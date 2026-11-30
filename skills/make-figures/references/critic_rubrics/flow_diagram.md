@@ -46,12 +46,15 @@ PARTIAL item. Return the scored rubric + edit list to the user.
   per arm
 
 ### PRISMA 2020 flow (systematic review)
-- Records identified from databases (n per database)
-- Records identified from other sources (registers, citation search, etc.)
-- Records after duplicates removed (n)
-- Records screened (n) → Records excluded (n)
+- Records identified from databases and from registers (n each; per source where feasible)
+- Records removed before screening, n for each of: duplicates, marked ineligible by automation tools, other reasons
+- Records screened (n) → Records excluded (n); if automation tools excluded records during
+  screening, show human and tool exclusions separately
 - Reports sought for retrieval (n) → Reports not retrieved (n)
 - Reports assessed for eligibility (n) → Reports excluded with reasons (n, reason categories)
+- If other methods were used (websites, organisations, citation searching): a separate branch
+  from records identified through reports sought, not retrieved, assessed and excluded,
+  joining the main branch only at inclusion. Registers belong with databases, not here.
 - Studies included in review (n) / Reports of included studies (n)
 
 ### Pipeline / methods

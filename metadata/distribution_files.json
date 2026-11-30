@@ -2233,8 +2233,8 @@
     },
     {
       "path": "skills/make-figures/references/critic_rubrics/flow_diagram.md",
-      "size": 8378,
-      "sha256": "7bf6218f888091f92c2ff4d14248c0e330bb0a854bb468d3a574de6d95510a5c"
+      "size": 8788,
+      "sha256": "34b81da43879e1cce9daf4b6e5c1995aff34598d0e1a6366b4c1fb2b0deca6cf"
     },
     {
       "path": "skills/make-figures/references/design_principles.md",
@@ -2333,23 +2333,23 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_diagrams/prisma/template_input.yaml",
-      "size": 1916,
-      "sha256": "b3ee8cce739f9c0c0cf7aa28fcc646922414b2bb9f976d77e84ae787cb435af6"
+      "size": 3437,
+      "sha256": "fdea3d920ec0a09a56c86b0607c7bd7d63ede219748c4ff42543e7077cf7257f"
     },
     {
       "path": "skills/make-figures/references/exemplar_diagrams/prisma/template_output.pdf",
-      "size": 41448,
-      "sha256": "5b90617a1d46ea0ede72cf169ffdecc8c8c2bcb4e390554efafc1c1a80353817"
+      "size": 45412,
+      "sha256": "b50860783cd0ae65e1c3d2bd7907475906b2e53b1defeb8ad056e99824583f91"
     },
     {
       "path": "skills/make-figures/references/exemplar_diagrams/prisma/template_output.png",
-      "size": 117859,
-      "sha256": "c9c9286f3a5e27100819533ac800fae15669e3e06fda5519b355811c0fb713dd"
+      "size": 106371,
+      "sha256": "994297768f8d91e27c8a3696546ccf8b0d280b8b7b6572580c77fa09ece0422c"
     },
     {
       "path": "skills/make-figures/references/exemplar_diagrams/prisma/template_output_600.png",
-      "size": 116229,
-      "sha256": "9a219152b54e6c0be305f177291bdbd2e779eadd8df41932d749518f12621bf1"
+      "size": 104116,
+      "sha256": "6f9055e7ffd2bbbd5a81f4791cafd3767aa8210a7308ac4255f1c76a1ef27ac9"
     },
     {
       "path": "skills/make-figures/references/exemplar_diagrams/stard/README.md",
