@@ -36,6 +36,9 @@ the figure types that do not yet have a generator.
 
 ## Contents
 
+- `prisma_flow.md` — PRISMA 2020 study-selection flow (the one flow diagram here, pairing with
+  `exemplar_diagrams/prisma/`): what each box counts (records, reports, studies) and how each
+  transition reconciles against the search, screening, retrieval and eligibility logs.
 - `forest_plot.md` — meta-analysis forest plot: per-study square-by-weight + CI, pooled diamond
   with the model named, prediction interval, I²/τ²/Q, no-pool discipline under extreme
   heterogeneity, subgroup-difference test, funnel/Egger only at k ≥ 10.
