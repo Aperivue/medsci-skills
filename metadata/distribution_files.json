@@ -2223,8 +2223,8 @@
     },
     {
       "path": "skills/make-figures/SKILL.md",
-      "size": 37306,
-      "sha256": "481851820945d14b228f0fd3535486ec0c8031346f162ef9294746275790334f"
+      "size": 37465,
+      "sha256": "dd58e0e08d46b430125b4ae945b0b32ba401703717b6f1f48e55938d0b4a3472"
     },
     {
       "path": "skills/make-figures/references/critic_rubrics/data_plot.md",
@@ -2408,8 +2408,8 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/README.md",
-      "size": 12410,
-      "sha256": "69cfcf25b82fb89cfdc1fb398796a773260e3a26d29898b267a1792f224de1e1"
+      "size": 12688,
+      "sha256": "514307c2437938736d10ffefdb117fd36d3ccea9f1f56ebb07761a2e79c5af66"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/ai_assistance_effect.md",
@@ -2490,6 +2490,11 @@
       "path": "skills/make-figures/references/exemplar_plots/mrmc_roc.md",
       "size": 3069,
       "sha256": "65fe48288db1df49cadf931f59795585714878686352d8ee0258febedc43bfb3"
+    },
+    {
+      "path": "skills/make-figures/references/exemplar_plots/prisma_flow.md",
+      "size": 3588,
+      "sha256": "11c35c89462b5388610f253c2d2df8a3d2c27a35f9c142a657b1a818507a6efe"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/raincloud_plot.md",
