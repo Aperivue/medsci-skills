@@ -33,6 +33,11 @@ when you pick them.
 
 ### Fixed
 
+- **`/meta-analysis` ratio-CI gate now flags reversed bounds as impossible.**
+  `check_ratio_ci_symmetry.py` compared each bound with the estimate but not the bounds with each
+  other, so when the estimate had fewer decimals, OR 1.0 (1.03, 0.98) got only a Minor
+  "not assessed" note and passed `--strict`. It is now a Major `RATIO_CI_IMPOSSIBLE`.
+  Exact decimal comparisons prevent float rounding from misclassifying touching boundaries.
 - **`/verify-refs` no longer reports a correct reference as an author MISMATCH when an author's
   surname has a particle.** Better BibTeX writes such names in the biblatex extended form
   (`family=Elm, given=Erik, prefix=von, useprefix=true`); the plain `Last, First` split read
