@@ -13,8 +13,8 @@
     },
     {
       "path": "THIRD-PARTY-NOTICES.md",
-      "size": 4272,
-      "sha256": "b63e3114160a561bae565ede5073e85e59f92f656fafc2f574fcb761985fcc11"
+      "size": 4830,
+      "sha256": "5a017479034d1b2834c670d4c1adde3c9ffe9bcd9d363ad9ce8be8f951edfb34"
     },
     {
       "path": "installers/check-setup-macos.command",
@@ -83,8 +83,8 @@
     },
     {
       "path": "skills/academic-aio/references/ai_tool_citation_framing.md",
-      "size": 4064,
-      "sha256": "e3c8403cc698a45bb5626b233c5cbf18eb283e6a606d6232471f0f0c657d0fec"
+      "size": 3940,
+      "sha256": "f267a1796a0caea74485ff555b5ae2d716a7f487325b119d8603c803aab548a5"
     },
     {
       "path": "skills/academic-aio/references/case_studies/kjr_mllm_2025.md",
@@ -183,8 +183,8 @@
     },
     {
       "path": "skills/add-journal/SKILL.md",
-      "size": 10308,
-      "sha256": "3df90500dbde0825f4d4f668405fcadeb36e8ae4c64caa2ea075b78a89a24a53"
+      "size": 10576,
+      "sha256": "d84661f4e9f0ee8237eda146c3eb63604e4af1089ae7f5bba590af219406fc73"
     },
     {
       "path": "skills/add-journal/references/write_paper_profile_template.md",
@@ -198,13 +198,13 @@
     },
     {
       "path": "skills/analyze-stats/SKILL.md",
-      "size": 27928,
-      "sha256": "ee32227f9665202c8c90ef85dc8053ed02e1290ada00ab1efa6aca8657bea174"
+      "size": 28993,
+      "sha256": "ccd69682f4f1b3f67d3cce0f16d416f9a73bde3d970dc53c89f942228d530aca"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/agreement_reliability.md",
-      "size": 8672,
-      "sha256": "6bf35d54a3884adf71114ec8f8b42ff13c5c8a01612809725368c519686d5deb"
+      "size": 9159,
+      "sha256": "6220f6f675730dbd8d40fe02756a2df03f4709b287022a0afdf18f0cef1a643e"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/burden_decomposition_forecasting.md",
@@ -288,13 +288,13 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/survival.md",
-      "size": 12892,
-      "sha256": "bdf908e2fe9c91066d81e3f21ad9dbfc58aae5ac15030046502677ddddd407ed"
+      "size": 14031,
+      "sha256": "b7d124b5bc7adba2df377f5d4f3903a5a30c0dcb12bbbbdc7b7636a92f94822d"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/test_selection.md",
-      "size": 4134,
-      "sha256": "2adf2534646c8a6d918254be7256d3e6290dc47b2de1a26491e5f363a0caf1b9"
+      "size": 5176,
+      "sha256": "e461c14fe624ee00c37ddfcffeafa26dc0575987bdac17c40ba09972e76dd190"
     },
     {
       "path": "skills/analyze-stats/references/analysis_run_workflow.md",
@@ -388,8 +388,8 @@
     },
     {
       "path": "skills/analyze-stats/references/table-standards/table-types/table1_demographics.md",
-      "size": 3846,
-      "sha256": "abaa78eee82c404c4e0ff86bae5b19773f6c60a0055ae7a96439fd9bda050a0b"
+      "size": 4095,
+      "sha256": "b70637a1bee2ae4dedc6b431ee9d25f9382c53fd4c55b00b6bb0403ac7a1183c"
     },
     {
       "path": "skills/analyze-stats/references/table-standards/tool-comparison.md",
@@ -423,8 +423,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/likert_summary.py",
-      "size": 17755,
-      "sha256": "2131f34e22c32eeac0ce99c1476ec6a02f11b8e2a94363d6d9ef825ac5c7dde9"
+      "size": 17673,
+      "sha256": "6ac20f8c0ef31373b2d69291621b354bedb81315ed4633e2aeec7252d561966c"
     },
     {
       "path": "skills/analyze-stats/references/templates/meta_analysis.R",
@@ -568,13 +568,13 @@
     },
     {
       "path": "skills/calc-sample-size/SKILL.md",
-      "size": 11713,
-      "sha256": "ee07845a609e1132a8e093b1fabd708561bedc634fccd82bfa3362e7eea93b2f"
+      "size": 12836,
+      "sha256": "d49ee99c27b167a345bb4e11d0bbcbb843d37135d21c4382ce562e7efac3db74"
     },
     {
       "path": "skills/calc-sample-size/references/formulas.md",
-      "size": 56078,
-      "sha256": "3932ca235a3faac0e35c1da70a0331a805ff26626703c1935fc155e0e2250533"
+      "size": 56135,
+      "sha256": "c255c6db3af492c821aedb9df7ebaf1a701d7bb4d4fceb6f71d0649d0e25c0f6"
     },
     {
       "path": "skills/calc-sample-size/references/justification_examples.md",
@@ -618,8 +618,8 @@
     },
     {
       "path": "skills/check-reporting/SKILL.md",
-      "size": 31552,
-      "sha256": "e819b2df51946a1e895b455c7c1c3a4ea6e148ecb96027941d38cf20b7db0986"
+      "size": 33399,
+      "sha256": "6642ac7a48f34eb4626ead241b900b27cac0d2a660b1c842adfec55e0752d548"
     },
     {
       "path": "skills/check-reporting/references/LICENSES.md",
@@ -903,8 +903,8 @@
     },
     {
       "path": "skills/check-reporting/references/step4d_prisma_figure_audit.md",
-      "size": 7090,
-      "sha256": "b0dbbc2efccf680e1678583bbe8d24f129a0d14c8b0d24ef760106e2b6a6fa8d"
+      "size": 7489,
+      "sha256": "3a2c3464d4aeab76d21886f9b6f380d0547191a4e4924e1603ee3c64bf890029"
     },
     {
       "path": "skills/check-reporting/scripts/check_checklist_exists.py",
@@ -923,8 +923,8 @@
     },
     {
       "path": "skills/check-reporting/scripts/check_prisma_figure.py",
-      "size": 8134,
-      "sha256": "89410c2b7e230befad15b30c8fcff5d1850cad274460cddce79e4cbcafc59a97"
+      "size": 9578,
+      "sha256": "02211582587a8cfa464d3b3181abda7fd078ff70910fca85fa1d749e3522ad5b"
     },
     {
       "path": "skills/check-reporting/scripts/prisma_cascade_check.py",
@@ -943,18 +943,18 @@
     },
     {
       "path": "skills/clean-data/SKILL.md",
-      "size": 8063,
-      "sha256": "6acb2b638a089e4f703dfd2b3dfb38028e894471f99d7ed2a435a3446e1d79b0"
+      "size": 11099,
+      "sha256": "e52c40f1a2aebff2db98c5db0498ffed919d363b4cbf74a66e95856a2e863cce"
     },
     {
       "path": "skills/clean-data/references/cleaning_patterns.md",
-      "size": 11864,
-      "sha256": "e39f89d2b3ef3dbe7010fed1e1a41c498259746d96561319441779ccb484f983"
+      "size": 12002,
+      "sha256": "da9b36ab54bd0fbde30221b768a3dc6a271b37dabad19a700c11d3c99625767f"
     },
     {
       "path": "skills/clean-data/references/implausible_value_rules.md",
-      "size": 6955,
-      "sha256": "ee8a3a8e782fa69c7362066b7b1c0f5e58cbce289857efd36d5fbe39b5c94c73"
+      "size": 8837,
+      "sha256": "fe3dc91d9e421f1e1ffd9d2be03edb2720784487b927596ce15a5b1f42bba95a"
     },
     {
       "path": "skills/clean-data/references/profiling_template.py",
@@ -963,8 +963,8 @@
     },
     {
       "path": "skills/clean-data/scripts/check_reverse_coding.py",
-      "size": 7828,
-      "sha256": "2773667a60eecb59ac38799f8daacddb9c4d0823f8cc019fc6aea0e6158bf666"
+      "size": 7758,
+      "sha256": "edc6b06834960a51ee98b6f2edf1d048cd6b3bf31f7243007b03edc5c79661bd"
     },
     {
       "path": "skills/clean-data/scripts/check_structural_zero.py",
@@ -1033,8 +1033,8 @@
     },
     {
       "path": "skills/define-variables/SKILL.md",
-      "size": 7577,
-      "sha256": "9bf85903bf29437f41bdaaafbf46ee789262d5bf6d15989cfb3ebb9db5f62219"
+      "size": 10071,
+      "sha256": "dd4da6674d15495a33889b2eb9a00216a0b772481be3a90e505add5b98c9c4c4"
     },
     {
       "path": "skills/define-variables/references/common_definitions.md",
@@ -1048,13 +1048,13 @@
     },
     {
       "path": "skills/define-variables/templates/variable_operationalization.md",
-      "size": 3332,
-      "sha256": "3a35004ad8507ed09a64451e83a15b9018208d31815303bdc04f6cbfe688d67d"
+      "size": 4073,
+      "sha256": "63beb02bbf9d18a481d077e121ce1f444102aca1b046004de35d91f78e35578a"
     },
     {
       "path": "skills/deidentify/SKILL.md",
-      "size": 15087,
-      "sha256": "bfc9300df626579ee8d7dea5a8520043ea8f949250f9fa03ae0a7e2810de479f"
+      "size": 15364,
+      "sha256": "bd441874b1d5667b6c39f7948954090076347434aef42f217e15f67d65dc0021"
     },
     {
       "path": "skills/deidentify/deidentify.py",
@@ -1148,8 +1148,8 @@
     },
     {
       "path": "skills/design-ai-benchmarking/SKILL.md",
-      "size": 9627,
-      "sha256": "fb18e9acb611a51132e25f4f8690ea61138c424ebdda5a18ea32da5c0cfb99d7"
+      "size": 11765,
+      "sha256": "e878a3ff45a9d848d2c17e4f7340fbeb4d27b76ebce12a4c1f7ced68bd9d1c9f"
     },
     {
       "path": "skills/design-ai-benchmarking/references/anchor_rotate_reader_allocation.md",
@@ -1173,8 +1173,8 @@
     },
     {
       "path": "skills/design-study/SKILL.md",
-      "size": 15586,
-      "sha256": "ee49cc85fe95901d752d55a9fe7f78de0af3864523fabcc4ef37012135c47b62"
+      "size": 16995,
+      "sha256": "9e0476d0d448f0b9d7fde3ae6736703f3b79174c3d69482c7b96b84ae654c5e4"
     },
     {
       "path": "skills/design-study/references/combine_models_ablation_design.md",
@@ -1193,8 +1193,8 @@
     },
     {
       "path": "skills/design-study/references/reader_elicitation_design.md",
-      "size": 8203,
-      "sha256": "5c1d097cedf6bb4c477633ee25847bb9b1462241c8e8abab8ee669eb9f7d898e"
+      "size": 10484,
+      "sha256": "6a955509fdb0241f89d915a1370e7c1476f38d1e70f8352f6a1ea5ac138563c2"
     },
     {
       "path": "skills/design-study/references/segmentation_failure_characterization_design.md",
@@ -1253,8 +1253,8 @@
     },
     {
       "path": "skills/design-study/scripts/adjustment_set_helper.py",
-      "size": 10296,
-      "sha256": "7b942a7060c3049620f2e5d894f79ff75717c7ea34f28da20dca665158609bee"
+      "size": 10247,
+      "sha256": "bb63cd4b13bb6bb8f688008ad33a5744b6bac1b6d3dd3e71161f1317cf87cc46"
     },
     {
       "path": "skills/design-study/skill.yml",
@@ -1268,8 +1268,8 @@
     },
     {
       "path": "skills/fill-icmje-coi/SKILL.md",
-      "size": 5897,
-      "sha256": "a119ef0a0e5c105233029c2a1fbc57fb0d88c8db170bd7a7697a9c68183e56df"
+      "size": 6505,
+      "sha256": "4179e139a656f2b1ace1b6bd483bc163f61e9325449670a87a6930864393b8dc"
     },
     {
       "path": "skills/fill-icmje-coi/references/seeds.md",
@@ -1368,13 +1368,13 @@
     },
     {
       "path": "skills/find-journal/POLICY.md",
-      "size": 5255,
-      "sha256": "c2b61b5830844fa3eebe333dc4864acb4d085097e81ba2dbc1ef72dd65bebee3"
+      "size": 6824,
+      "sha256": "c1b6aa3c6a9c9897dff2cb5cd4deb5006f47d8946d79d1559418b8f0d903c519"
     },
     {
       "path": "skills/find-journal/SKILL.md",
-      "size": 13683,
-      "sha256": "f4b4e02ee78b4d9b92cf80da53ee67e7901ce36e868fd3fd47e97e51d4931e83"
+      "size": 14522,
+      "sha256": "8fd44a898d68f11eb233fe10555bcb10539fe7b6e0db0ea871e883b24e6d5686"
     },
     {
       "path": "skills/find-journal/references/acceptance_signals_schema.md",
@@ -1388,8 +1388,8 @@
     },
     {
       "path": "skills/find-journal/references/journal_profiles/AJNR.md",
-      "size": 1451,
-      "sha256": "20f99385a0d6fae3c464691d5a414d7dc2788f67c619e9775a7269fdc9509df4"
+      "size": 2470,
+      "sha256": "87dde1440f76b5e83ce8cd4dcb15a98eee523b75c867ad5c5f0ccfb626d60692"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/AJR.md",
@@ -1608,8 +1608,8 @@
     },
     {
       "path": "skills/find-journal/references/journal_profiles/JNIS.md",
-      "size": 2622,
-      "sha256": "83725c920648b62683a02ae65eadf941e4c5e8d213509427510cea4cada6ab82"
+      "size": 3236,
+      "sha256": "2f18bf8db0b965b2bf18c6ef4c6855ed2883e2d75d132ec7dbb4d99019fe74e7"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/JVIR.md",
@@ -1908,8 +1908,8 @@
     },
     {
       "path": "skills/fulltext-retrieval/SKILL.md",
-      "size": 7790,
-      "sha256": "d96a28bb003ae19c0b4ab150958f48c28efe358b9706c547769177c9f1660f5f"
+      "size": 7936,
+      "sha256": "48a9012e70762be1d3bf1140bbba154bb18f9d24c2e252f4dafac0f6e6969790"
     },
     {
       "path": "skills/fulltext-retrieval/fetch_oa.py",
@@ -1998,8 +1998,8 @@
     },
     {
       "path": "skills/humanize/references/ai_patterns.md",
-      "size": 42110,
-      "sha256": "e228be68720872d417ec93900c5ce9f7879348da2c8748366ea338477755ddec"
+      "size": 42070,
+      "sha256": "17327ef9553832cc5de2dee595bb5c05b13a350dad9c37805581009dfa30da8c"
     },
     {
       "path": "skills/humanize/scripts/check_rewrite_fidelity.py",
@@ -2018,8 +2018,8 @@
     },
     {
       "path": "skills/imaging-data/SKILL.md",
-      "size": 11723,
-      "sha256": "d24f5a9301699da3f3de76fcc20e324886e9d62812a871d8755a2e0dc985956b"
+      "size": 12172,
+      "sha256": "e4e483d62c92d8b2ee497b6dd98fcd1895922c58483bb521980b4b2b7fe37910"
     },
     {
       "path": "skills/imaging-data/references/preprocessing_guide.md",
@@ -2163,8 +2163,13 @@
     },
     {
       "path": "skills/lit-sync/SKILL.md",
-      "size": 18551,
-      "sha256": "45ba031478d6b5dd41c85c61eea8b99e3611514a6b04afbfd9b8a2f7edef764b"
+      "size": 17447,
+      "sha256": "2f93246f14c179ac0d3c4ca70b0843694c9171a0d5661aa29df47efa14391f65"
+    },
+    {
+      "path": "skills/lit-sync/references/bbt_autoexport.md",
+      "size": 3062,
+      "sha256": "6f89bea617d72f1417c5cdc48822e299ca2bb74bff312f87a919911d343c51fa"
     },
     {
       "path": "skills/lit-sync/references/bbt_lookup.md",
@@ -2172,19 +2177,19 @@
       "sha256": "862f4402f5f44861829f165f6df7eecc0c9e03d4824639190d7252fdc0391223"
     },
     {
-      "path": "skills/lit-sync/references/concept_note_template.md",
-      "size": 1052,
-      "sha256": "58ab3eb06d20c5ade0072053b421d5c68f6bd6c015a82603327f0177bc905740"
-    },
-    {
       "path": "skills/lit-sync/references/fulltext_report.md",
       "size": 1590,
       "sha256": "71d371aa2bf697de0cd468daeb1ef495c0e74c32e73def980a1f071d5d828102"
     },
     {
-      "path": "skills/lit-sync/references/locale/ko/note_templates.md",
-      "size": 2548,
-      "sha256": "6b4e53770834859c8339fcf76c3c744eaf0ffbe02fb45eaad4b97f13e98ec149"
+      "path": "skills/lit-sync/references/pdf_folder_ingest.md",
+      "size": 3137,
+      "sha256": "fe0c76137186008fdc0d7deea98b2c53d7e37c8f5d419c6318e1caecb058b792"
+    },
+    {
+      "path": "skills/lit-sync/references/zotero_mcp_tools.md",
+      "size": 2186,
+      "sha256": "52605d327a716e0882835a1074b0370381394bb2fed8b5a1307dc917c5718eaa"
     },
     {
       "path": "skills/lit-sync/scripts/check_citekey_provenance.py",
@@ -2193,8 +2198,8 @@
     },
     {
       "path": "skills/lit-sync/skill.yml",
-      "size": 2949,
-      "sha256": "648560c259451cfaf060efd40ed667038745868b18718470787e6c21f0cd20b6"
+      "size": 3128,
+      "sha256": "ac4e7c9cadf00012dcb6db5eaa0d01fcd6223cdc827691396481aa65bd9e4e9c"
     },
     {
       "path": "skills/ma-scout/SKILL.md",
@@ -2223,8 +2228,8 @@
     },
     {
       "path": "skills/make-figures/SKILL.md",
-      "size": 33584,
-      "sha256": "38fc08aee5775b157572b4c189444c403579b7cfe9035e154643b616628b8b0d"
+      "size": 37465,
+      "sha256": "dd58e0e08d46b430125b4ae945b0b32ba401703717b6f1f48e55938d0b4a3472"
     },
     {
       "path": "skills/make-figures/references/critic_rubrics/data_plot.md",
@@ -2233,8 +2238,8 @@
     },
     {
       "path": "skills/make-figures/references/critic_rubrics/flow_diagram.md",
-      "size": 8273,
-      "sha256": "56f7526a08fee4a9b675bfcfd9f515b1a18c5e8bd932629fdeeaee1d599251db"
+      "size": 8788,
+      "sha256": "34b81da43879e1cce9daf4b6e5c1995aff34598d0e1a6366b4c1fb2b0deca6cf"
     },
     {
       "path": "skills/make-figures/references/design_principles.md",
@@ -2333,23 +2338,23 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_diagrams/prisma/template_input.yaml",
-      "size": 1916,
-      "sha256": "b3ee8cce739f9c0c0cf7aa28fcc646922414b2bb9f976d77e84ae787cb435af6"
+      "size": 3437,
+      "sha256": "fdea3d920ec0a09a56c86b0607c7bd7d63ede219748c4ff42543e7077cf7257f"
     },
     {
       "path": "skills/make-figures/references/exemplar_diagrams/prisma/template_output.pdf",
-      "size": 41448,
-      "sha256": "5b90617a1d46ea0ede72cf169ffdecc8c8c2bcb4e390554efafc1c1a80353817"
+      "size": 45412,
+      "sha256": "b50860783cd0ae65e1c3d2bd7907475906b2e53b1defeb8ad056e99824583f91"
     },
     {
       "path": "skills/make-figures/references/exemplar_diagrams/prisma/template_output.png",
-      "size": 117859,
-      "sha256": "c9c9286f3a5e27100819533ac800fae15669e3e06fda5519b355811c0fb713dd"
+      "size": 106371,
+      "sha256": "994297768f8d91e27c8a3696546ccf8b0d280b8b7b6572580c77fa09ece0422c"
     },
     {
       "path": "skills/make-figures/references/exemplar_diagrams/prisma/template_output_600.png",
-      "size": 116229,
-      "sha256": "9a219152b54e6c0be305f177291bdbd2e779eadd8df41932d749518f12621bf1"
+      "size": 104116,
+      "sha256": "6f9055e7ffd2bbbd5a81f4791cafd3767aa8210a7308ac4255f1c76a1ef27ac9"
     },
     {
       "path": "skills/make-figures/references/exemplar_diagrams/stard/README.md",
@@ -2408,8 +2413,8 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/README.md",
-      "size": 11940,
-      "sha256": "97a4919fb837a49adc9f4fef62607ecf22514846e45f2a7bdd3371175c7b3fce"
+      "size": 12688,
+      "sha256": "514307c2437938736d10ffefdb117fd36d3ccea9f1f56ebb07761a2e79c5af66"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/ai_assistance_effect.md",
@@ -2447,14 +2452,19 @@
       "sha256": "d237ce553ff9abefe6a5c2ea87d3f10e678468a2317007a9d1a3c237faaf5255"
     },
     {
+      "path": "skills/make-figures/references/exemplar_plots/dose_response_spline.md",
+      "size": 4568,
+      "sha256": "099c736b675431d2694af25d7a357c3a4636635dc4529eaf1ed4256fdfceec28"
+    },
+    {
       "path": "skills/make-figures/references/exemplar_plots/external_validation_comparison.md",
       "size": 3124,
       "sha256": "96e472b5364def9a14380634b925a5aa1521d1ad710e396fe04cdce918fdcc6d"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/forest_plot.md",
-      "size": 3210,
-      "sha256": "7a5a255ff3cb6e5dbe7f970ecdd8774148378a8bc063c1eb079ee05c6c52dca8"
+      "size": 3873,
+      "sha256": "eb9ef288b5b5cebe19fde46e60b2aa3db7b9d65d59805be07da2879e5d57c4dc"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/funnel_plot.md",
@@ -2485,6 +2495,11 @@
       "path": "skills/make-figures/references/exemplar_plots/mrmc_roc.md",
       "size": 3069,
       "sha256": "65fe48288db1df49cadf931f59795585714878686352d8ee0258febedc43bfb3"
+    },
+    {
+      "path": "skills/make-figures/references/exemplar_plots/prisma_flow.md",
+      "size": 3588,
+      "sha256": "11c35c89462b5388610f253c2d2df8a3d2c27a35f9c142a657b1a818507a6efe"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/raincloud_plot.md",
@@ -2528,8 +2543,8 @@
     },
     {
       "path": "skills/make-figures/references/figure_specs.md",
-      "size": 12808,
-      "sha256": "75310279723508d02ab65e131cab053b3d4051ea6708a271888429116ad05294"
+      "size": 13847,
+      "sha256": "1e08a47940f7905dc9dbe8829b17d596129ded69265ed1a960bae4b27accb51e"
     },
     {
       "path": "skills/make-figures/references/flow_diagram_lessons.md",
@@ -2673,8 +2688,8 @@
     },
     {
       "path": "skills/make-figures/scripts/validate_pptx_mac_compat.py",
-      "size": 8662,
-      "sha256": "195cf51710e151957987632c5c5de3b0c307e3c1457b02ab3893797bad364dd4"
+      "size": 8602,
+      "sha256": "dedcc683aed63c2fafc853c636d5c2835e106a1c7a577f8f5bad8a9937ce8ebd"
     },
     {
       "path": "skills/make-figures/skill.yml",
@@ -2803,8 +2818,8 @@
     },
     {
       "path": "skills/manage-refs/SKILL.md",
-      "size": 17277,
-      "sha256": "9facce47514f6a8c5425479055084f0392d24ff268999ce34c99c741c190c3f6"
+      "size": 17705,
+      "sha256": "4f96879829bdc025a03240df1ceb481ecd1a51b651c0992eb86881139f64aa73"
     },
     {
       "path": "skills/manage-refs/citation_styles/README.md",
@@ -3008,13 +3023,13 @@
     },
     {
       "path": "skills/manage-refs/scripts/check_reference_duplication.py",
-      "size": 10820,
-      "sha256": "f88764c931c2fa5c96c4c46c50ba0fa85a81a50c19e05e7ffa0163cd10111aae"
+      "size": 10736,
+      "sha256": "b5d605f3db96b2fdaf6b5169d880740eec144ef1552a2ac718bc771fbb4490fa"
     },
     {
       "path": "skills/manage-refs/scripts/check_xref.py",
-      "size": 36287,
-      "sha256": "9ffeab9a69c0cb772e575454a77ef834953e0f0fcbe833436a71b5e7ae6a570b"
+      "size": 42292,
+      "sha256": "d36fcd2b7d6ae553d5012e761418c2ee7131585064fa142fcd17dd757405ceac"
     },
     {
       "path": "skills/manage-refs/scripts/fill_journal_abbrev.py",
@@ -3038,8 +3053,8 @@
     },
     {
       "path": "skills/manage-refs/scripts/render_pandoc.sh",
-      "size": 7686,
-      "sha256": "1743def044ae81c741a7d9c2f640294d997f5ce2bc3935588aeba11698bbe3dc"
+      "size": 8402,
+      "sha256": "58f27ba1fae3a38636f4d8ed6bf07a895d395f94f419321e00a70d3b4a5d21b4"
     },
     {
       "path": "skills/manage-refs/scripts/strip_source_metadata.lua",
@@ -3053,8 +3068,8 @@
     },
     {
       "path": "skills/meta-analysis/SKILL.md",
-      "size": 36784,
-      "sha256": "d93ba5e580101185f31aa0b114428b570ba0294217c242ba4bb1b8569cafa2b9"
+      "size": 37689,
+      "sha256": "e7307e4ce6222692f9c1419adc01b3f1d503e7e23181803e5399711d539bdc0c"
     },
     {
       "path": "skills/meta-analysis/references/LICENSES.md",
@@ -3113,8 +3128,8 @@
     },
     {
       "path": "skills/meta-analysis/references/data_integrity_checklist.md",
-      "size": 5538,
-      "sha256": "9b2dc03572cb066528e1ef19b0699ec9434ec29cbad8b84f5fbab1492ead5480"
+      "size": 6443,
+      "sha256": "55e25253cbd3e6a86cfb0a7b2f451b91338af1b1f77b2441b6792da2e364d738"
     },
     {
       "path": "skills/meta-analysis/references/empirical_lessons.md",
@@ -3128,18 +3143,18 @@
     },
     {
       "path": "skills/meta-analysis/references/phase10_recovery.md",
-      "size": 6145,
-      "sha256": "d76a832de5f89a0c7c754290a10ad0155eaaf3d9df4824226826c10c6856d399"
+      "size": 6896,
+      "sha256": "38c8c3f9f79505ffaaa0a07279b2a66a2a11569cbef982174b5677a93c6ba5b9"
     },
     {
       "path": "skills/meta-analysis/references/phase3_screening_detail.md",
-      "size": 14377,
-      "sha256": "866946dbefe198f72dc43020f1d38feb2485776a867cd6d9f6dc416b070b9ecd"
+      "size": 15019,
+      "sha256": "a73834d18b435a65aca73b2e61a96b3b7a74bd6f1a68ca4989271d5e8031703d"
     },
     {
       "path": "skills/meta-analysis/references/phase4_extraction_detail.md",
-      "size": 11669,
-      "sha256": "c42fc32ecc07597038aa5643c27125de54ab43df0fde961ba82e253232c409e5"
+      "size": 12360,
+      "sha256": "f20e37d70b7381f7c293f095b6b3291ec3bb40acb3c9d5f09dea8bd4c052896f"
     },
     {
       "path": "skills/meta-analysis/references/phase4_km_composite.md",
@@ -3168,8 +3183,8 @@
     },
     {
       "path": "skills/meta-analysis/references/review_orchestration.md",
-      "size": 3825,
-      "sha256": "91e64e60c37df3e04e8917276f63d68663c58f01a82d579eb2c71cddd79693c6"
+      "size": 4079,
+      "sha256": "a426a1935476da724f2c63374a58ef473d55c5d7545cc2fdfecc88e76f6a2192"
     },
     {
       "path": "skills/meta-analysis/references/single_arm_proportion_ma.md",
@@ -3333,8 +3348,8 @@
     },
     {
       "path": "skills/mllm-eval/SKILL.md",
-      "size": 7865,
-      "sha256": "148f033be25b3d68a8936f9c485e07d522ed1499ee65a5d7d66709e96dd4172d"
+      "size": 8434,
+      "sha256": "89549bf1fdade989d8ff47b6684a5e407ab2d335c328aaa4952f770a0bf7be47"
     },
     {
       "path": "skills/mllm-eval/references/eval_manifest_schema.md",
@@ -3343,8 +3358,8 @@
     },
     {
       "path": "skills/mllm-eval/references/evaluation_axes.md",
-      "size": 12352,
-      "sha256": "d0c8d77204b85aa3830bb6b8d75e5c003192c7a8f1e10dea05fc93250e63f577"
+      "size": 12302,
+      "sha256": "5a93e2c1bb6459a26ecd15fada76f0af915a3a8b58818a5c49eb4d604cf5ed18"
     },
     {
       "path": "skills/mllm-eval/scripts/check_mllm_eval_completeness.py",
@@ -3393,8 +3408,8 @@
     },
     {
       "path": "skills/model-assessment/SKILL.md",
-      "size": 18064,
-      "sha256": "cfb3fcd9c4083ce13e08466b8d9557631a150f11d32c446b5a8413cf822d9340"
+      "size": 18619,
+      "sha256": "0b97e285e3a1e4e38c149da8ed44b081099ee08e600244e3d04c19d0e1962481"
     },
     {
       "path": "skills/model-assessment/references/explainability_guide.md",
@@ -3423,8 +3438,8 @@
     },
     {
       "path": "skills/model-assessment/references/validation_design.md",
-      "size": 14815,
-      "sha256": "965210d1cd5c8a7efeee8549e5514a751e31a2c5b548a48d5b2cd68e47e564b0"
+      "size": 16557,
+      "sha256": "5bb328753414a4eb78abddf89158621bec582c756b7419ebcb7bc6bd4e58e397"
     },
     {
       "path": "skills/model-assessment/scripts/check_explainability_report.py",
@@ -3853,8 +3868,8 @@
     },
     {
       "path": "skills/obsidian-paper-vault/SKILL.md",
-      "size": 6313,
-      "sha256": "996316c59d9cbb053c147e699b0b5fac972e32052689d02e9df9f6b15b9d13d7"
+      "size": 7413,
+      "sha256": "8f856a9c3281eefbbf46a8a8bae4fac2cd446be35c4237e141bbd485683094b0"
     },
     {
       "path": "skills/obsidian-paper-vault/assets/example_concept_note.md",
@@ -3878,8 +3893,8 @@
     },
     {
       "path": "skills/obsidian-paper-vault/references/locale/ko/note_templates.md",
-      "size": 3979,
-      "sha256": "9e31fb6491130e35907d292ed7646150560908174a6d23d98b6dc40e9fb549b3"
+      "size": 3996,
+      "sha256": "1aad937e8844f124fc9c8050d614622ed2581e5cac6e9422d627098830a43036"
     },
     {
       "path": "skills/obsidian-paper-vault/references/subagent-prompt.md",
@@ -3902,19 +3917,24 @@
       "sha256": "1ef1a1fbfeeb60b3b6c119f7249acffb84d0b876e0f2be0541bb4dafe8275860"
     },
     {
+      "path": "skills/obsidian-paper-vault/references/zotero_input.md",
+      "size": 2464,
+      "sha256": "1e5a94bffaa32e59eb2258ea7e839c237181f4b1ba2c79d2282fc2ad939c185d"
+    },
+    {
       "path": "skills/obsidian-paper-vault/scripts/extract_pdfs.py",
       "size": 3360,
       "sha256": "a35885c525e63496578677d0ae9ca6e5c7c9422e6970809874b1aedf31583d5a"
     },
     {
       "path": "skills/obsidian-paper-vault/skill.yml",
-      "size": 2735,
-      "sha256": "fb696bc14cd57e8ba23a61dc2ed314b421290e11dbba07b0a2ef00363b00f60b"
+      "size": 2882,
+      "sha256": "44d4628663a9a6470b06cab4f9c41e3babb1022898a56bd7d6a0d3debb336568"
     },
     {
       "path": "skills/orchestrate/SKILL.md",
-      "size": 33601,
-      "sha256": "0dbfa8b0365ccf02f61430022d0063020799ccc81d65575e148296f19c4a7484"
+      "size": 33640,
+      "sha256": "d925790b3423d2207d091e0d2ea9e37af51382c51b8e6e99d9a268cbdd9739a0"
     },
     {
       "path": "skills/orchestrate/references/data_flow_contract.md",
@@ -3943,18 +3963,23 @@
     },
     {
       "path": "skills/peer-review/SKILL.md",
-      "size": 49661,
-      "sha256": "6594ae48b8d40064cf7f56c10cd9b0ece35c7643e506f8f3b13802ecb3321de1"
+      "size": 59058,
+      "sha256": "4c09ff8410df02a7ba4e5cd24abed177725bac56cb90eabeb9e017903e879d2a"
     },
     {
       "path": "skills/peer-review/references/aczel_2021_reviewer2_patterns.md",
-      "size": 6654,
-      "sha256": "2509624c1a69bec5389bb43f53a59a04f832755cfce6c23816932cf1e0fd42c5"
+      "size": 6570,
+      "sha256": "fab83ad80b09907113590bcc03410d3224ae1e57e20dcbe6c7b2c5e35b464e4a"
+    },
+    {
+      "path": "skills/peer-review/references/arithmetic_and_completeness.md",
+      "size": 2601,
+      "sha256": "ff2cd8baef6ec10505d5f9692b0d3501ab5a6ec34fcb154cc87bc804195dc090"
     },
     {
       "path": "skills/peer-review/references/domain-probes/ai_overclaiming.md",
-      "size": 16991,
-      "sha256": "bd49626c2448c8f2838609a261a8828b280c3e2dcbc2750b9e12b10552077fe4"
+      "size": 18193,
+      "sha256": "d5bead6b9c80ac40206facd401d07110ffe8a7aca0e49a1c260915ce6a2b40d2"
     },
     {
       "path": "skills/peer-review/references/domain-probes/case_report.md",
@@ -3963,18 +3988,18 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/clinical_prediction_model.md",
-      "size": 14043,
-      "sha256": "7961e69a55a3431534cf0506f8902b184c5869857df4b3cd354f17ded1397a9f"
+      "size": 14919,
+      "sha256": "977623367a1537dd1263decde4b50b07cb997ea09be2b2bf522012a95ae2d95b"
     },
     {
       "path": "skills/peer-review/references/domain-probes/diagnostic_accuracy.md",
-      "size": 22829,
-      "sha256": "c89820cbf404e4cb52baa58ba0efe7b397582fb7cc137fde26562af748d3c69a"
+      "size": 25904,
+      "sha256": "22b2f490e783059e7209eb0af3df5dbf8785b4164e69e87388eefba28b3f6202"
     },
     {
       "path": "skills/peer-review/references/domain-probes/equity_fairness.md",
-      "size": 7665,
-      "sha256": "83f2c5116317f96ba564f459f2b679489cc2ad8d2a3ec8078345ce1390680eb2"
+      "size": 7611,
+      "sha256": "9d92dfcdd6bd4cd8e0ca44ade9971d305527d47c6b05589e7b2fbacd2fe8f88c"
     },
     {
       "path": "skills/peer-review/references/domain-probes/health_economic_evaluation.md",
@@ -3993,8 +4018,8 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/mllm_evaluation.md",
-      "size": 7785,
-      "sha256": "1b63f7d987bc2ba8b9e67008b1713d4e874437f22c46002a12dcda1da0b73d2a"
+      "size": 8722,
+      "sha256": "40057ab62e53588fc2871521a2dfb65d8b126cb93541a38467406ab3550ff6f0"
     },
     {
       "path": "skills/peer-review/references/domain-probes/model_development.md",
@@ -4013,8 +4038,8 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/observational_confounding.md",
-      "size": 36670,
-      "sha256": "ac64005f998ca882a0783f4c61bfab97b2d5eba2d3818bcbf47b9bb490cf57f0"
+      "size": 38453,
+      "sha256": "7ee14724885df10d97f3bf2f113f544e63ba0343d59b1a4ae6cd66f71f8adf58"
     },
     {
       "path": "skills/peer-review/references/domain-probes/polygenic_risk_score.md",
@@ -4053,8 +4078,8 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/sr_ma.md",
-      "size": 22905,
-      "sha256": "fda58b8530b62ef88d09f943611c3e1834901b84d9d70d8977d81086e8abcd5d"
+      "size": 28921,
+      "sha256": "bab3fadf7c9f671eb39bbde9139149de79bf6e2e0d0d9573ee5ba2977e4107f8"
     },
     {
       "path": "skills/peer-review/references/domain-probes/survey_research.md",
@@ -4063,13 +4088,13 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/survival_prognostic.md",
-      "size": 14660,
-      "sha256": "5f06058fbb2688c7d0d7348a57acf6db8ac001b5e3e7efe3dcb189bacdb4960d"
+      "size": 15346,
+      "sha256": "c38a77af6be91ef8a50b95032a375af1719a7e63073872258c3402ac4a8a1b77"
     },
     {
       "path": "skills/peer-review/references/exemplar_reviews/README.md",
-      "size": 2941,
-      "sha256": "8c12270b7d1d4400fda8dacad81afc6835fdff9b0f0799c6c4c4456fb00d4969"
+      "size": 3130,
+      "sha256": "3250d6d9902e85432160b31a18ca3f3b99bd394984289483d8fc0450194e3c13"
     },
     {
       "path": "skills/peer-review/references/exemplar_reviews/ai_overclaiming.md",
@@ -4090,6 +4115,11 @@
       "path": "skills/peer-review/references/exemplar_reviews/data_leakage.md",
       "size": 2385,
       "sha256": "47d851cccc256b15c2a8aa454e3bec0168cb86ed66a5b575125c067c41ae4d8e"
+    },
+    {
+      "path": "skills/peer-review/references/exemplar_reviews/immortal_time_bias.md",
+      "size": 5047,
+      "sha256": "906dd23ae84be2290994b7d2f5946802a08ab3af8bcb43db7efc2fe38fc63404"
     },
     {
       "path": "skills/peer-review/references/exemplar_reviews/optimistic_validation_reporting.md",
@@ -4128,8 +4158,8 @@
     },
     {
       "path": "skills/peer-review/references/reviewer_calibration/recommendation_calibration.md",
-      "size": 8081,
-      "sha256": "96c404a329a53b5515dfcd8f56f26d560fad3c5ab9ef911fe0be5bd2ebfa4836"
+      "size": 9391,
+      "sha256": "ba450caeb3d9f9bd1c250ca0ed6059db554ef495f1ef43a2009c246942f92bd2"
     },
     {
       "path": "skills/peer-review/references/reviewer_profiles/AJR.md",
@@ -4278,8 +4308,8 @@
     },
     {
       "path": "skills/peer-review/scripts/check_review_request_types.py",
-      "size": 14001,
-      "sha256": "43ad156c42ee62d63ec86a4cbb56cb107f024bf8cbd7e9bc1727cce546cf925e"
+      "size": 20384,
+      "sha256": "45f21adba6cb9cb3eb07031ad3b25d4876dda4472c4c981608e42436db19018d"
     },
     {
       "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/disciplined.txt",
@@ -4287,14 +4317,139 @@
       "sha256": "3974dd4241db1e253f435ed6ac7c40e8c48a424c2e0dfabccc18e6154dfe39b5"
     },
     {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/resubmit_mixed_resubmit.txt",
+      "size": 1382,
+      "sha256": "90ec6cebd3c6275b6cedd30ea81e3289f2fb3bec0382657db69005250f10b0a9"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/tier_blind/canonical_header.json",
+      "size": 1260,
+      "sha256": "23225e97043e0be43a18252b5cf5a8dbb8fe18b0555b86f6a800a0515f9a382e"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/tier_blind/canonical_header.txt",
+      "size": 813,
+      "sha256": "dd353583bf9da5b5a82a13b27f3de3698b0c7d6bbbb015524191906dea74abd2"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/tier_blind/computation_verbs.json",
+      "size": 1989,
+      "sha256": "7c8039f2a3742ac585a025d2f9513f42fff51900110ef5d7a1d1576cf9314750"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/tier_blind/computation_verbs.txt",
+      "size": 1378,
+      "sha256": "cfd41888fe4a7b307907954cd6b76693383149c663385462ec87215a688135c1"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/tier_blind/disciplined.json",
+      "size": 211,
+      "sha256": "21f285565575c50419848b2812f2a4ec7fd0e7f46fb632c7f8709905732d95fc"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/tier_blind/disciplined.txt",
+      "size": 155,
+      "sha256": "3974dd4241db1e253f435ed6ac7c40e8c48a424c2e0dfabccc18e6154dfe39b5"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/tier_blind/domain_nouns.json",
+      "size": 212,
+      "sha256": "e8c76de11649d3496c9fe5cb743de734243dd3fb88ea98e3c0f9fddb9e2e8dee"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/tier_blind/domain_nouns.txt",
+      "size": 156,
+      "sha256": "293aa4f55875e0784b7883628cb1399e1eede9507c4033e3997d85a607aaa560"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/tier_blind/new_data_only.json",
+      "size": 1256,
+      "sha256": "898a5557c591a2eddf68385471c48614428a9197bf379901788467d1fa5fe895"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/tier_blind/new_data_only.txt",
+      "size": 809,
+      "sha256": "6565e21c54c7c379cd2f26faa57bed4a6e72cb32e087f6a54c69d94805d50047"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/tier_blind/resubmit_mixed.json",
+      "size": 1655,
+      "sha256": "155acde0f8ba4c9f4e02954df8490029428a82b2345dc8607d61ad1f82b6f10b"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/tier_blind/resubmit_mixed.txt",
+      "size": 1126,
+      "sha256": "1c6e65cdd87251d5a69f72bdbaacbdba4c914896831b44d3855dc9afd728fa62"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/tier_blind/same_line_nested.json",
+      "size": 862,
+      "sha256": "51f8b01d3b1edc25859e10e21ab296ec62d25e6e587c12ed0b9bc106408c4f91"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/tier_blind/same_line_nested.txt",
+      "size": 577,
+      "sha256": "fbbd6e9f3f5afad2bf4d955b5b15d49e79516951973d4f9634f351be5729752b"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/tier_blind/strict_exit_codes.txt",
+      "size": 136,
+      "sha256": "f1dbfcd14c470e4f5b9153330969f5ddcc18e9adc11401bb1747772fe7d0b36c"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/tier_blind/undisciplined.json",
+      "size": 2495,
+      "sha256": "ee457cb909464a4731100b18566891cff29a64c2b1ac320b8318eefa05b7afcd"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/tier_blind/undisciplined.txt",
+      "size": 1720,
+      "sha256": "301f77498e96e71536a48afb54f82db48e3d245c8738b2ab6943b4c37f6aab08"
+    },
+    {
       "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/undisciplined.txt",
       "size": 1720,
       "sha256": "301f77498e96e71536a48afb54f82db48e3d245c8738b2ab6943b4c37f6aab08"
     },
     {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/expected/undisciplined_resubmit.txt",
+      "size": 2006,
+      "sha256": "44a5dd63bdaf337ab58b8ff99b7b96c1dce430c16864da8eac99d27568bd5a86"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/fixture/canonical_header.md",
+      "size": 470,
+      "sha256": "efef531bc6064ff6415d1635e1d44d7b9aa4801c0e89df09fcfc389d9724217d"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/fixture/computation_verbs.md",
+      "size": 377,
+      "sha256": "41f981b3eac71b53c3e2ee8ba5c0ac13639b5126e74988ab596a858275b1cdd2"
+    },
+    {
       "path": "skills/peer-review/scripts/check_review_request_types_challenge/fixture/disciplined.md",
       "size": 1093,
       "sha256": "b9fecdcfd79a2ba3174b9ce551f1296244d52c798a454e40579b7392d2d2e77d"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/fixture/domain_nouns.md",
+      "size": 668,
+      "sha256": "abc02da0e864a7261b0226c4201a2c13b5fb071e284782ab253623344ea45f6e"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/fixture/new_data_only.md",
+      "size": 367,
+      "sha256": "c9721856fe29d6d64a7780aa4811abb6e53cea8a2cd04ef0b88702abb2fd17b4"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/fixture/resubmit_mixed.md",
+      "size": 415,
+      "sha256": "3f269f3ae88cbbccc3a0e871c981b50557bce82cb8b66816c8634b1b63babb8a"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_review_request_types_challenge/fixture/same_line_nested.md",
+      "size": 295,
+      "sha256": "64bee3f7d37417931d95a6784645bc84eb5e589d8d30447dc5695f3e44445fd9"
     },
     {
       "path": "skills/peer-review/scripts/check_review_request_types_challenge/fixture/undisciplined.md",
@@ -4303,13 +4458,13 @@
     },
     {
       "path": "skills/peer-review/scripts/check_review_request_types_challenge/problem.md",
-      "size": 4279,
-      "sha256": "223776d2efddce8a199c7dc3bc273fb6c96f49709df93f674d1961c80f2fe591"
+      "size": 6893,
+      "sha256": "5d28befb31833ffc1f8b7ba326e6eaa25701c33ce90f2af41e67663109d6a686"
     },
     {
       "path": "skills/peer-review/scripts/check_review_request_types_challenge/verify.sh",
-      "size": 2049,
-      "sha256": "ea7f2d0db6940aa0529dc32e4322531a6fa223b3102bb736c8f5084a398670c2"
+      "size": 12708,
+      "sha256": "8e62763b9721abec4aadae5d3aab2d48e4841ed951f3de47eb54fa86b0d102f3"
     },
     {
       "path": "skills/peer-review/scripts/check_self_improvement_claims.py",
@@ -4363,8 +4518,8 @@
     },
     {
       "path": "skills/polish-language/scripts/lint_consistency.py",
-      "size": 16136,
-      "sha256": "cc892d682ea4ccd648effb1facf8d404503d9c5d89b2cf954acfedd12a967857"
+      "size": 18002,
+      "sha256": "0d5e2fd423661d41b5ef3766713361a0858ccd3805e0a82a3d5ced2409daefd4"
     },
     {
       "path": "skills/polish-language/scripts/lint_figure_locale.py",
@@ -4393,83 +4548,88 @@
     },
     {
       "path": "skills/present-paper/SKILL.md",
-      "size": 36610,
-      "sha256": "50bc7056660b1ef86c7df8900890c7a4eecf78e58b7732476c3e1a98c3868a6b"
+      "size": 42191,
+      "sha256": "6e6cbef19e461010a3718e2a29d9e138ef7c875e2797e87763cf985367510fd8"
     },
     {
       "path": "skills/present-paper/references/ai_slide_tells.md",
-      "size": 10916,
-      "sha256": "9e474b172f747528d9066dbf9bc19e63a5cdf25743b358991c04493926262e8b"
+      "size": 12641,
+      "sha256": "53b28d1266457af1e4f15cc830b93d205579caa085fbd4cc91d8f19f56450622"
     },
     {
       "path": "skills/present-paper/references/critic_rubrics/slide.md",
-      "size": 9892,
-      "sha256": "4c84caadb42f64a6607a3084fb6e27b1d3528a9e52ae48d6dc0c84fe91132718"
+      "size": 10282,
+      "sha256": "a04fefff703a98a4856d7e381c00bb57e7b53ad1163023fb2fc4542338470131"
     },
     {
       "path": "skills/present-paper/references/generate_pptx_templates.py",
-      "size": 23387,
-      "sha256": "21d216c8ffeb5488be3a6544ae800506385f345edebf044078584cf7eb751830"
+      "size": 23319,
+      "sha256": "e4655a9bec65cabfd548f1fc66dea8d0ad891a36c28086742998a062beffa395"
     },
     {
       "path": "skills/present-paper/references/generated_illustrations.md",
-      "size": 6373,
-      "sha256": "f6a711d6be81f33ca18e822c4b8a0d084f32db3f3048c5326073622d9c1a79cc"
+      "size": 6553,
+      "sha256": "f1e7f4a73149d0272e507c159e04e8c28e6809fb342537b4840944596ed5ce37"
     },
     {
       "path": "skills/present-paper/references/medical_presentation_templates.md",
-      "size": 15016,
-      "sha256": "1d1f38f182e4f7770dd5c1db52d7d510da77ab2f25fa6e25209ce1e887f64f43"
+      "size": 15103,
+      "sha256": "12bd73a453d7607b1f057612bf210e55a9143a10ffe467a966e613ffc7f7a62d"
     },
     {
       "path": "skills/present-paper/references/presentation_archetypes.md",
-      "size": 12544,
-      "sha256": "41278f88b4aa2b0396e08b4072fccda05e17eda3eca795068feb9cdca9274b9c"
+      "size": 12797,
+      "sha256": "9271070dc8ec57eca571d8b94920522f304696be4bf44ca67f5f76ea77298dd5"
     },
     {
       "path": "skills/present-paper/references/presentation_design_guidelines.md",
-      "size": 7427,
-      "sha256": "18055a84d53dad3cdefb2bfc383f34800719f542b66782794ac755fb5717fb91"
+      "size": 11760,
+      "sha256": "c8725e3d76a76698dd3d39f71293f02645843cb91d85c91152915554613537fb"
     },
     {
       "path": "skills/present-paper/references/slide_design_principles.md",
-      "size": 10689,
-      "sha256": "b5bb5866e79ad262e4cf28a32e1079e26ea20742edcdd55148df9c9547ee3ad6"
+      "size": 10613,
+      "sha256": "811cbe2c4e862d2ae0bebaa8920742dae7c7f9530efc56bd25564a076cd7e27b"
+    },
+    {
+      "path": "skills/present-paper/references/slide_template_layouts.md",
+      "size": 5756,
+      "sha256": "64d1dfb0ae6fe29b11916e2ecfa20386f54babad092399edc32454b2a6de93d8"
     },
     {
       "path": "skills/present-paper/references/slide_visual_styles/CATALOG.md",
-      "size": 3177,
-      "sha256": "78782ce6916212bcae9e1d8513197721a8ac72ed1faa33ce335b36d0c88a828f"
+      "size": 3188,
+      "sha256": "7c2000e9933773f7dcf9d46101d05c4bbcc4147d8b37c61c7613a33679c81814"
     },
     {
       "path": "skills/present-paper/references/slide_visual_styles/clinical_blue.md",
-      "size": 3249,
-      "sha256": "334ee770935b93a1ddf86c426a8f3da377d2618c0f6553308ccc38e871f26160"
+      "size": 3106,
+      "sha256": "d93b9a8fb4760d79610e019fb45a13b19993d86957c9e6953bc9146f484634e1"
     },
     {
       "path": "skills/present-paper/references/slide_visual_styles/dark_modern.md",
-      "size": 3197,
-      "sha256": "b5adf2331318a1276fa5eedf173a36c056d220fbfa04819a5c4d4d68b1109f68"
+      "size": 3106,
+      "sha256": "a6f8d81a7441960f38d3f901965ce0c11450fa37fafa616cbf8fd2705baf87b8"
     },
     {
       "path": "skills/present-paper/references/slide_visual_styles/editorial_mono.md",
-      "size": 3068,
-      "sha256": "db07e84bbf4d248f0a4837fe22ed61c82e176fe94055b590131e24d25c59f20b"
+      "size": 3023,
+      "sha256": "1a932a495e9d358dafcdbd4a10090251edda232aff88ff20e6351b608df5acc9"
     },
     {
       "path": "skills/present-paper/references/slide_visual_styles/institutional_brand.md",
-      "size": 4431,
-      "sha256": "c8b04c93bf61072fc6c4ee7d402e107d7375e933d60085bf325d74830896684a"
+      "size": 4233,
+      "sha256": "407ed993dd374f4e450ea5901c039ad9e10a0efddbb69c8362abfefa3005783f"
     },
     {
       "path": "skills/present-paper/references/slide_visual_styles/nature_lancet.md",
-      "size": 10721,
-      "sha256": "7f6bc69354220de042a8074d00e5e015972f232384efda72587208fbacd078e6"
+      "size": 10035,
+      "sha256": "9fb98e1634caf23c683a238475e767dc354421e051381202289d4de108cf4394"
     },
     {
       "path": "skills/present-paper/references/spoken_notes_and_bilingual.md",
-      "size": 8977,
-      "sha256": "f488b43cde59b2a654d44460ec5f7cd82ff820e00223334fabff8820d56c6586"
+      "size": 9083,
+      "sha256": "523ee0f79e38586af698ddcfa0dbf300d8aa0602abbac41ea184d0c68843403c"
     },
     {
       "path": "skills/present-paper/references/workflow-checklist.md",
@@ -4478,8 +4638,8 @@
     },
     {
       "path": "skills/present-paper/scripts/check_deck_budget.py",
-      "size": 16210,
-      "sha256": "fa0353b6b651294720a9c077465c020135ac1e6b644e6d284e0cd16cb24db43b"
+      "size": 16313,
+      "sha256": "722d910e13c456313ce1dc1edf13c5f59dcc27c25642e6b2b393975db301f28d"
     },
     {
       "path": "skills/present-paper/scripts/check_deck_budget_challenge/make_fixtures.py",
@@ -4523,8 +4683,8 @@
     },
     {
       "path": "skills/present-paper/scripts/check_slide_tells.py",
-      "size": 32480,
-      "sha256": "2bbfd4259a2b8eb030a2249cb49f1a21d781408b22cd648f5e3ac743f6c367be"
+      "size": 45084,
+      "sha256": "9620ee85a4fdf1a3761a2108348c9bc2411cbd3ea3a6a109a7040679b3f43cd3"
     },
     {
       "path": "skills/present-paper/scripts/check_slide_tells_challenge/make_fixtures.py",
@@ -4553,8 +4713,8 @@
     },
     {
       "path": "skills/present-paper/scripts/extract_pdf_figures.py",
-      "size": 10628,
-      "sha256": "cbde94de478b0bd1935fecb2ccc22966ed2eb3a8e2ade22532ad007b0ebcfcfc"
+      "size": 10557,
+      "sha256": "452641a735d2d3ff9460a8d879d68c473db0599a57573d4482fb575cb8dc9f76"
     },
     {
       "path": "skills/present-paper/scripts/inject_pronunciation_notes.py",
@@ -4573,8 +4733,8 @@
     },
     {
       "path": "skills/present-paper/scripts/strip_notes_for_sharing.py",
-      "size": 13159,
-      "sha256": "f18b4fedfa8fe531ce66164fdaed03af23dc0d4f9dd6cf485399d42c6992f698"
+      "size": 13101,
+      "sha256": "162d4c5038e778a427f6ebdf81f9a7b3c3c55fbc04108577df174a4ed9c231dc"
     },
     {
       "path": "skills/present-paper/scripts/trim_caption.py",
@@ -4588,8 +4748,38 @@
     },
     {
       "path": "skills/present-paper/templates/build_pptx_nature_lancet.py",
-      "size": 32525,
-      "sha256": "9e14b3845d961d3bb9ab12bffc9709414ac1b517b08c345a85556868a619afb3"
+      "size": 32362,
+      "sha256": "4a056d9c3726b69e5a7320c8df0fdc043cf5a3e8831fb7aed1706ba26b7e8f2c"
+    },
+    {
+      "path": "skills/present-paper/templates/slide_template/README.md",
+      "size": 24119,
+      "sha256": "59bf4d1e7d3b796a02f6fc80d416523d9eb17162248b09dba2bf06614341ef54"
+    },
+    {
+      "path": "skills/present-paper/templates/slide_template/build_handout_template.py",
+      "size": 8322,
+      "sha256": "84f660ca688a0ddfd3aea325d9089e40699ed82fc119e1ecbfeef945611976c4"
+    },
+    {
+      "path": "skills/present-paper/templates/slide_template/build_slide_template.py",
+      "size": 76053,
+      "sha256": "596743fa23ad74d06e76170439e9da35049947df0273fc5b762a558b804eccb7"
+    },
+    {
+      "path": "skills/present-paper/templates/slide_template/medsci_handout.docx",
+      "size": 35236,
+      "sha256": "c1325024690f60bf9228da2db1fcc7b0f21386454c68e839359e86c1bc751d6d"
+    },
+    {
+      "path": "skills/present-paper/templates/slide_template/medsci_slides.pptx",
+      "size": 54052,
+      "sha256": "7283566b73a0aa2625b288196195a1651e54d68be65ec130c53b14420233c9dd"
+    },
+    {
+      "path": "skills/present-paper/templates/slide_template/new_deck.py",
+      "size": 36286,
+      "sha256": "86000c8e306385e81fba157518019a38d84803f071dfa60ff2a5b80b3d9842fb"
     },
     {
       "path": "skills/profile-imaging/SKILL.md",
@@ -4598,8 +4788,8 @@
     },
     {
       "path": "skills/publish-skill/SKILL.md",
-      "size": 12914,
-      "sha256": "f05cd73ca9a1e94884ac5373142ebaadb1c7f7780effa0173ebc2c75b9c031b1"
+      "size": 13480,
+      "sha256": "603bf1489475b0d54b469a30da0061187d034c8763291c8d736ceff7eeed1688"
     },
     {
       "path": "skills/publish-skill/references/classroom-distribution.md",
@@ -4808,8 +4998,8 @@
     },
     {
       "path": "skills/revise/SKILL.md",
-      "size": 26660,
-      "sha256": "2cc398fb7367ac23430899fde0109e7e4f197f042fd016bb4a55408a3c7972bc"
+      "size": 28268,
+      "sha256": "9aa9cd47f199b006e5efefc52084a2d7ec20498e79e57abfe9f165fb92f9c4b0"
     },
     {
       "path": "skills/revise/references/r2r_voice.md",
@@ -4828,13 +5018,13 @@
     },
     {
       "path": "skills/revise/scripts/check_density_complaint.py",
-      "size": 8646,
-      "sha256": "1b3653ad34699b60a40deaee4669f8794160baa2656620a5aa851d8fa11237ed"
+      "size": 12402,
+      "sha256": "f170605040ba7c825f042348b6de79a5b5c5cb90551be1ffa54f73e8c6a8f14e"
     },
     {
       "path": "skills/revise/scripts/check_response_claims.py",
-      "size": 31576,
-      "sha256": "19cdfd955fbb547a0f87029aec9d4093d4088dae921202ede7b345974f11e1dd"
+      "size": 36774,
+      "sha256": "35cef7f5361cf4a719cd9ac1b9926c9dfee303e25f4b77b6c6960a1378ad84b3"
     },
     {
       "path": "skills/revise/scripts/density_complaint_challenge/fixture/decision_letter.md",
@@ -4873,8 +5063,8 @@
     },
     {
       "path": "skills/search-lit/SKILL.md",
-      "size": 18933,
-      "sha256": "d3ea8542a0b49d899e25b1e0629745e9a6efa7c1c719011a26897ada7a733e8b"
+      "size": 19438,
+      "sha256": "2b4b7d32a9b0d2b239a09cf6cdf3d9e6ccd06e0886f496fb828102c64a9452a0"
     },
     {
       "path": "skills/search-lit/references/embase_browser.md",
@@ -5003,13 +5193,13 @@
     },
     {
       "path": "skills/self-review/SKILL.md",
-      "size": 48300,
-      "sha256": "12d6f648e7a4770b49bac295e9833923b45adcd96a839b3e440a65b3bc34a31f"
+      "size": 49488,
+      "sha256": "2a6a200a5e2350ed7203d5efbe3c00ca73975932207a62087ad41377c8296b84"
     },
     {
       "path": "skills/self-review/references/domain-probes/ai_overclaiming.md",
-      "size": 16991,
-      "sha256": "bd49626c2448c8f2838609a261a8828b280c3e2dcbc2750b9e12b10552077fe4"
+      "size": 18193,
+      "sha256": "d5bead6b9c80ac40206facd401d07110ffe8a7aca0e49a1c260915ce6a2b40d2"
     },
     {
       "path": "skills/self-review/references/domain-probes/case_report.md",
@@ -5018,18 +5208,18 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/clinical_prediction_model.md",
-      "size": 14043,
-      "sha256": "7961e69a55a3431534cf0506f8902b184c5869857df4b3cd354f17ded1397a9f"
+      "size": 14919,
+      "sha256": "977623367a1537dd1263decde4b50b07cb997ea09be2b2bf522012a95ae2d95b"
     },
     {
       "path": "skills/self-review/references/domain-probes/diagnostic_accuracy.md",
-      "size": 22829,
-      "sha256": "c89820cbf404e4cb52baa58ba0efe7b397582fb7cc137fde26562af748d3c69a"
+      "size": 25904,
+      "sha256": "22b2f490e783059e7209eb0af3df5dbf8785b4164e69e87388eefba28b3f6202"
     },
     {
       "path": "skills/self-review/references/domain-probes/equity_fairness.md",
-      "size": 7665,
-      "sha256": "83f2c5116317f96ba564f459f2b679489cc2ad8d2a3ec8078345ce1390680eb2"
+      "size": 7611,
+      "sha256": "9d92dfcdd6bd4cd8e0ca44ade9971d305527d47c6b05589e7b2fbacd2fe8f88c"
     },
     {
       "path": "skills/self-review/references/domain-probes/health_economic_evaluation.md",
@@ -5048,8 +5238,8 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/mllm_evaluation.md",
-      "size": 7785,
-      "sha256": "1b63f7d987bc2ba8b9e67008b1713d4e874437f22c46002a12dcda1da0b73d2a"
+      "size": 8722,
+      "sha256": "40057ab62e53588fc2871521a2dfb65d8b126cb93541a38467406ab3550ff6f0"
     },
     {
       "path": "skills/self-review/references/domain-probes/model_development.md",
@@ -5068,8 +5258,8 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/observational_confounding.md",
-      "size": 36670,
-      "sha256": "ac64005f998ca882a0783f4c61bfab97b2d5eba2d3818bcbf47b9bb490cf57f0"
+      "size": 38453,
+      "sha256": "7ee14724885df10d97f3bf2f113f544e63ba0343d59b1a4ae6cd66f71f8adf58"
     },
     {
       "path": "skills/self-review/references/domain-probes/polygenic_risk_score.md",
@@ -5108,8 +5298,8 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/sr_ma.md",
-      "size": 22905,
-      "sha256": "fda58b8530b62ef88d09f943611c3e1834901b84d9d70d8977d81086e8abcd5d"
+      "size": 28921,
+      "sha256": "bab3fadf7c9f671eb39bbde9139149de79bf6e2e0d0d9573ee5ba2977e4107f8"
     },
     {
       "path": "skills/self-review/references/domain-probes/survey_research.md",
@@ -5118,8 +5308,8 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/survival_prognostic.md",
-      "size": 14660,
-      "sha256": "5f06058fbb2688c7d0d7348a57acf6db8ac001b5e3e7efe3dcb189bacdb4960d"
+      "size": 15346,
+      "sha256": "c38a77af6be91ef8a50b95032a375af1719a7e63073872258c3402ac4a8a1b77"
     },
     {
       "path": "skills/self-review/references/evalues_schema.md",
@@ -5153,8 +5343,8 @@
     },
     {
       "path": "skills/self-review/references/exemplar_findings/prediction_two_null_conflation.md",
-      "size": 2711,
-      "sha256": "f626c46ea6d58053d4b5ed5513715e5ed4bca4690f7345f9a98afec8a8a0defd"
+      "size": 2721,
+      "sha256": "dbdcba293fedb1805044f7e0a5412eabdd22fdc501a2e14f598e3ab9f9c973b9"
     },
     {
       "path": "skills/self-review/references/exemplar_findings/scope_overreach_cross_sectional.md",
@@ -5213,13 +5403,13 @@
     },
     {
       "path": "skills/self-review/references/phases/phase2_6_panel.md",
-      "size": 10425,
-      "sha256": "a27ada41080a3cb5cb66d6fa33acbcd50566fde3230c5bc7a28f6bf40b87c2b0"
+      "size": 11784,
+      "sha256": "b4965dedd3488cef5f1f15e058e7dd8cf7fd0a0d53817b0a7d0fdfaae264087d"
     },
     {
       "path": "skills/self-review/references/phases/phase2_systematic_check.md",
-      "size": 20377,
-      "sha256": "59167867f066e4de54ceebf2d885734c9cbf0f5a4b309b80e6c18fef1fa12881"
+      "size": 20917,
+      "sha256": "3c60a977e4f4e4720d7e5ca9f2f98c2f21294ae61e31a89c0092b1d6fc53d990"
     },
     {
       "path": "skills/self-review/references/phases/phase3c_json_output.md",
@@ -5228,8 +5418,8 @@
     },
     {
       "path": "skills/self-review/references/phases/phase4_fix_support.md",
-      "size": 3437,
-      "sha256": "2696961df7b12ad2d3f4221eb53800d1712b3cb22d2c91f0da24ec80d5bcf365"
+      "size": 3728,
+      "sha256": "16580c470c4f9bb82948081479666d915397fe0baaa21eeadf5502f5112c6082"
     },
     {
       "path": "skills/self-review/scripts/_frontmatter.py",
@@ -5348,13 +5538,13 @@
     },
     {
       "path": "skills/self-review/scripts/check_binning_consistency.py",
-      "size": 20339,
-      "sha256": "942b25348cffddd4226e1c0f783b28f71c5528886a110615ed46c167144043d7"
+      "size": 20278,
+      "sha256": "205e4413601bd433234a3212e9d476e76f53dfe27f5edec2708665e7f90ef97f"
     },
     {
       "path": "skills/self-review/scripts/check_citation_order.py",
-      "size": 22754,
-      "sha256": "edfc03e95da9abcf464e16b4a58ee6ee0d2da7ea600731806671a7f9beeac97d"
+      "size": 22701,
+      "sha256": "429b0f373229e705c7871b4be36a1e342fbfddacc5c0760afc85eb3fa25457eb"
     },
     {
       "path": "skills/self-review/scripts/check_claim_artifact.py",
@@ -5363,8 +5553,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_classical_style.py",
-      "size": 17314,
-      "sha256": "a6d726f4d473e03246f379cdd240425e85fe900c03caefeac6882e79ebc7f5ed"
+      "size": 17266,
+      "sha256": "065ccffbaf94742b74acca3090ce69b5efd1cc5bb1a0954f5ac0e613e99c96f1"
     },
     {
       "path": "skills/self-review/scripts/check_cohort_arithmetic.py",
@@ -5758,8 +5948,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_reviewer_team_consistency.py",
-      "size": 15498,
-      "sha256": "9af6a41312262a05b30abebf0ce41718ff5463fe5c613e11b27db1073f66e54e"
+      "size": 18005,
+      "sha256": "9fd15d01c6a5e7a57b385f5f5e82c225e88ad40c4ea7f02650776f77aded680a"
     },
     {
       "path": "skills/self-review/scripts/check_rhetorical_density.py",
@@ -5773,8 +5963,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_scope_coherence.py",
-      "size": 21565,
-      "sha256": "8832be5b380f340cb34f3228fd1e16632245ac97661ca0fb5955120a7bc9507e"
+      "size": 21539,
+      "sha256": "01d5c30c8dc7ef22d35c6ccde38e338bf18540afeef7f13c233140e44473a661"
     },
     {
       "path": "skills/self-review/scripts/check_supplement_hygiene.py",
@@ -6233,8 +6423,8 @@
     },
     {
       "path": "skills/sync-submission/SKILL.md",
-      "size": 30942,
-      "sha256": "14e9dc89e62e10fd280978fe41927d98d28864359ddc98a633ab9749e06f5e68"
+      "size": 33464,
+      "sha256": "9ec220ce2f5291bdb41aa6bf2b8e9d5714044dbb8883298031ff14f6331ed719"
     },
     {
       "path": "skills/sync-submission/examples/build_synthetic_bundle.py",
@@ -6293,8 +6483,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_asset_anonymization.py",
-      "size": 16518,
-      "sha256": "f02f564d08bffbd52d93120a464df0b99e3bf3af0d49be43867a68a30ab510f5"
+      "size": 35994,
+      "sha256": "a8523cc4eddabba826e88d6ea65d21c8c94e65eec6617d50c35380137a368419"
     },
     {
       "path": "skills/sync-submission/scripts/check_checklist_dump_leak.py",
@@ -6483,8 +6673,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/scope_drift_check.py",
-      "size": 12047,
-      "sha256": "595a77b9b262b64e09e845d0635da1fc0a30f1eef8878521454a7875b3ae9db1"
+      "size": 12253,
+      "sha256": "285e023d0dbb7f10c8d43db0dc19ef052d4cdaf58c5d5ac8d4635b9a15c1542b"
     },
     {
       "path": "skills/sync-submission/scripts/sync_submission.py",
@@ -6508,13 +6698,13 @@
     },
     {
       "path": "skills/verify-refs/SKILL.md",
-      "size": 12586,
-      "sha256": "282664d1cfed36b0ffb185f44f93634e9e66cf1c58921c209f87479a27b43527"
+      "size": 13114,
+      "sha256": "39d83cc1fda7b7527bbfb18311d61ddb95bfc78678bd84a1980c6e3bb966a605"
     },
     {
       "path": "skills/verify-refs/references/claim_evidence_workflow.md",
-      "size": 6854,
-      "sha256": "68e8b8e8d3994635af037119fa2cc29b0181e40efaa02c25f5df79580b587011"
+      "size": 7440,
+      "sha256": "5a3751201b118b925b3b99fc195a535f823c91df6eabdf42bee3cec9dd70f268"
     },
     {
       "path": "skills/verify-refs/references/manual_checkpoint_guide.md",
@@ -6583,8 +6773,8 @@
     },
     {
       "path": "skills/verify-refs/scripts/verify_refs.py",
-      "size": 73409,
-      "sha256": "040d782369a123522e5741086d183bec3977e989a3f69258084a339128e21c4a"
+      "size": 75068,
+      "sha256": "52ad6af52842cfb3f8a716759ca1a4f308e2c79a09b48b29b1442d83641e69b8"
     },
     {
       "path": "skills/verify-refs/skill.yml",
@@ -6613,8 +6803,8 @@
     },
     {
       "path": "skills/write-paper/SKILL.md",
-      "size": 36198,
-      "sha256": "07dee8fece78d2026884d06e8fb4dded48d6f89b5bed305514e37955be072b94"
+      "size": 36681,
+      "sha256": "a0fcc2fbe2a0d69e452bc24b190885b2e36f14a245d1ba3e84b5b615745684be"
     },
     {
       "path": "skills/write-paper/references/exemplar_abstract.md",
@@ -6733,8 +6923,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/AJNR.md",
-      "size": 6381,
-      "sha256": "9f644f4c374c9b76fb4641af5bb1ae4835f8d71b53769e281d22790286064967"
+      "size": 15773,
+      "sha256": "dfcb3fac414b86d694c1df020d91a1231ed7af20072b234684dd52f5b320a680"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/AJR.md",
@@ -6928,8 +7118,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JNIS.md",
-      "size": 10418,
-      "sha256": "0ba37375a08032323ee15dae79c878957e2099b50b8ebf26d7caa4e1e9e50df4"
+      "size": 14782,
+      "sha256": "eb46f184dbd287ff14e0332632846c8a90a2ebb482bad7a8cfa84c2b364ab68d"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JVIR.md",
@@ -7138,8 +7328,8 @@
     },
     {
       "path": "skills/write-paper/references/phase8_cover_letter.md",
-      "size": 1999,
-      "sha256": "9aa9b78e075d5fd3a16b0db5e67dad042aefa27ab1e34acfb2f0a2c7f2baacc3"
+      "size": 2774,
+      "sha256": "1a933273e757a9dc70672d6b123ad2a54d593e22055d65d74f588ff54367be4e"
     },
     {
       "path": "skills/write-paper/references/section_guides/discussion.md",

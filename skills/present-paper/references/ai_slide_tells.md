@@ -55,6 +55,18 @@ going to do, delete it and let the next sentence do it.
 **Test:** delete the sentence. If nothing is lost, it was scaffolding. (Every pattern in the
 detector's bank passes this test — that is the admission criterion for the bank.)
 
+### Two habits to listen for in the notes
+
+Read the notes aloud; these two are easier to hear than to see. Cut one only if no claim goes
+with it:
+
+- **The correction pair** — "This is not a failure of the algorithm. It is a reminder that the
+  data matter." The first sentence denies something nobody said so that the second can arrive as a
+  turn. Say the second.
+- **The closing maxim** — a note that ends on a line built to be quoted ("Accuracy is where the
+  conversation begins"). Once in a talk it is a choice; at the end of every third slide it is a
+  rhythm the room hears. End on the fact, the number or the next step.
+
 ---
 
 ## 2. The furniture along the edges
@@ -62,7 +74,7 @@ detector's bank passes this test — that is the admission criterion for the ban
 The little words at the top and bottom of every slide: the all-caps eyebrow label, the
 `2026 · NEUROGENETICS` brand footer, the section tag, the running theme.
 
-**This project used to mandate them.** `academic-lecture-style.md` required an eyebrow on *every*
+**This project used to mandate them.** An earlier house style required an eyebrow on *every*
 slide and a brand footer on *every* slide, and `nature_lancet.md` gave them fixed coordinates. We
 were manufacturing the single most-cited visual tell and calling it house style.
 
@@ -83,6 +95,23 @@ rounded rectangle — and repeats it until the slide is full.
 If five things are genuinely parallel, say so **once**, in a table or a list. If they are not
 parallel, the shapes should differ, because the ideas differ. A row of identical boxes with
 different words in them is a list wearing a costume.
+
+### The same headline, five times, is the same tell in words
+
+Assertion headlines can be stamped from one mould as easily as boxes. An invented example: "Bus
+route A runs late", "Bus route B runs late", "Bus route C runs late". By the third, the audience
+knows the predicate of the next before the slide appears. Read the titles alone, in order, as one
+list. Where consecutive titles share a predicate, keep them if the parallel is the comparison you
+are making; otherwise give each the more specific thing it has to say, or make them one slide.
+
+### A row of oversized numbers is the same tell without the boxes
+
+Three or four large figures side by side, each over a small grey caption ("569 aspirates · 30
+measurements · 3 classifiers"), is the dashboard tile with its border taken off. It is what a
+generator reaches for when a slide of text looks empty, and a reader recognises it at once. One
+number that is the finding, alone on its slide, is a different thing (the Key Finding layout).
+If the slide needs something to look at, show the data: a few rows of the real table, or the
+figure.
 
 ### The drop shadow under the box is part of the same tell
 

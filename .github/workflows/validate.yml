@@ -524,6 +524,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: bash skills/verify-refs/tests/test_author_normalization.sh
 
+      - name: "Run verify-refs biblatex extended-name test (de/von/ó particles are not an author mismatch)"
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: bash skills/verify-refs/tests/test_biblatex_extended_names.sh
+
       - name: "Run verify-refs BibTeX and-others test (a declared et-al is not an author mismatch)"
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: bash skills/verify-refs/tests/test_bibtex_et_al.sh
@@ -570,9 +574,17 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: bash skills/revise/tests/test_response_claims.sh
 
+      - name: "Run revise response-claim extra-source test (found elsewhere is minor and named; a near match excuses nothing)"
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: bash skills/revise/tests/test_response_claim_sources.sh
+
       - name: "Run revise density-complaint challenge (point-by-point revision that got longer must fail)"
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: bash skills/revise/scripts/density_complaint_challenge/verify.sh
+
+      - name: "Run revise density body-bounds test (the body ends at a section name, not at a sentence)"
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: bash skills/revise/tests/test_density_body_bounds.sh
 
       - name: Run sync-submission marked-manuscript round-trip gate test (move-aware)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
@@ -746,6 +758,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: python3 skills/present-paper/tests/test_extract_pdf_figures.py
 
+      - name: "Run present-paper slide-template test (README idx table, palettes and contrast, no media, no names)"
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: python3 skills/present-paper/tests/test_slide_template.py
+
       - name: Run version-dataset manifest/verify test
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: bash skills/version-dataset/tests/test_version_dataset.sh
@@ -765,6 +781,10 @@ jobs:
       - name: "Run manage-refs inline-figure test (write-paper's own embed form is a caption, not MISSING_BODY)"
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: bash skills/manage-refs/tests/test_xref_inline_figures.sh
+
+      - name: "Run manage-refs inline-table test (a caption line beside its table is a caption, not MISSING_BODY)"
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: bash skills/manage-refs/tests/test_xref_inline_tables.sh
 
       - name: "Run manage-refs citation-key boundary test (a full stop is not part of the key)"
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}

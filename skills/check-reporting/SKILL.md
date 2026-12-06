@@ -102,9 +102,9 @@ is ambiguous, ask the user to confirm before selecting a guideline.
 | Qualitative study (interviews, focus groups, ethnography, grounded theory, phenomenology, document analysis) | SRQR (all qualitative approaches); COREQ (interviews/focus groups specifically) | -- |
 | Randomized controlled trial | CONSORT 2025 | CONSORT-AI |
 | Diagnostic accuracy study | STARD 2015 | STARD-AI |
-| Prediction model (development/validation) | TRIPOD | TRIPOD+AI |
-| Polygenic (risk) score prediction study | PGS-RS (with TRIPOD / TRIPOD+AI) | -- |
-| Prognostic tumor-marker / biomarker study (single or multiple markers; e.g., ctDNA / molecular residual disease) | REMARK (pair with STROBE for the observational-design items; TRIPOD / TRIPOD+AI if a prognostic model is developed) | -- |
+| Prediction model (development/validation) | TRIPOD+AI (regression or ML; TRIPOD 2015 when named) | -- |
+| Polygenic (risk) score prediction study | PGS-RS (with TRIPOD+AI; TRIPOD 2015 when the request or the journal specifies that version) | -- |
+| Prognostic tumor-marker / biomarker study (single or multiple markers; e.g., ctDNA / molecular residual disease) | REMARK (pair with STROBE for the observational-design items; TRIPOD+AI if a prognostic model is developed, TRIPOD 2015 when the request or the journal specifies that version) | -- |
 | Causal / comparative-effectiveness question emulated on observational data (treatment vs treatment, screening vs none, drug A vs B on registry / EHR / claims data) | TARGET (pair with the /design-study target-trial-emulation module for design; RECORD / STROBE for the routinely-collected-data items) | -- |
 | Health-estimate / burden-of-disease modeling study (GBD or GBD-satellite, comparative-risk / population-attributable-fraction, cause-of-death or prevalence/incidence estimation, with or without forecasts) | GATHER (pair with `/analyze-stats` burden-decomposition-forecasting guide for the analytic layer) | -- |
 | Systematic review / meta-analysis | PRISMA 2020 | PRISMA 2020 for Abstracts (run on the abstract, scored separately) |
@@ -151,11 +151,17 @@ is ambiguous, ask the user to confirm before selecting a guideline.
   line at the top of the report saying which instrument fits better and the command to rerun, e.g.
   `/check-reporting STARD-AI`. Do not switch or add instruments on your own: the user maps the report
   to the checklist form the journal asked for.
-- If the study involves AI/ML, apply the AI version of the guideline. CONSORT-AI and SPIRIT-AI are scored alongside their base guideline; TRIPOD+AI, STARD-AI and TRIPOD-LLM replace theirs (below).
-  - **Exception — TRIPOD**: TRIPOD+AI 2024 (Collins et al., BMJ 2024) is a complete rewrite, not an addendum to TRIPOD 2015 (Moons et al., Ann Intern Med 2015). For non-AI prediction models, use TRIPOD 2015 only. For AI/ML prediction models, use TRIPOD+AI 2024 only. Do NOT apply both simultaneously.
+- **A guideline named because a reviewer or editor asked for it still gets that line.** A request is
+  not evidence that the guideline fits the design. When another guideline addresses the design more
+  directly (for example, a study of agreement or reliability between raters or methods, with no
+  target condition to classify, scored against STARD, where the mapping above gives GRRAS), say so in
+  the top line and name that guideline, so the user can decide how to answer the request.
+- When the user names no guideline and the study involves AI/ML, apply the AI version of the guideline. CONSORT-AI and SPIRIT-AI are scored alongside their base guideline; TRIPOD+AI, STARD-AI and TRIPOD-LLM replace theirs (below).
+  - **Exception — TRIPOD**: TRIPOD+AI 2024 (Collins et al., BMJ 2024) is a complete rewrite, not an addendum to TRIPOD 2015 (Moons et al., Ann Intern Med 2015). TRIPOD+AI covers prediction models developed or evaluated with regression or machine-learning methods (`references/checklists/TRIPOD_AI.md`), so use it for either; score TRIPOD 2015 when it is the named instrument (for example, the form a journal asks for). Do NOT apply both simultaneously.
 - **STARD-AI** (Sounderajah et al., Nat Med 2025) extends STARD 2015 with 14 new and 4 modified items (40 total) and incorporates all STARD 2015 items. For AI diagnostic accuracy studies use STARD-AI only — do NOT apply STARD 2015 and STARD-AI simultaneously.
 - **TRIPOD-LLM** (Gallifant et al., Nat Med 2025) is the reporting guideline for studies that develop, fine-tune, prompt, or evaluate a large language model for a clinical/biomedical task. It extends the TRIPOD family (TRIPOD 2015 → TRIPOD+AI 2024 → TRIPOD-LLM 2025); name the base instrument and the extension and cite each. It is modular — task-specific items (Annotation, Prompting, Summarization, Instruction-tuning) are N/A when that component is absent. Use TRIPOD-LLM for LLM studies in place of TRIPOD+AI; pair with MI-CLEAR-LLM when LLM accuracy is an evaluated outcome. The vendored checklist is an educational summary (own-words paraphrase of item intent); complete the official instrument for a submission checklist.
-- **MI-CLEAR-LLM** is a supplementary checklist (8 item categories in the 2025 update; the 2024 original had 6), not a standalone reporting guideline. Always pair it with the study's primary guideline (e.g., STARD-AI for AI diagnostic accuracy, CLAIM for imaging AI). Apply it whenever the study evaluates LLM accuracy as an outcome — do NOT apply it merely because the manuscript was written with LLM assistance. Its scope is **LLM accuracy** studies (including VLMs interpreting images); it does **not** apply at study level when a generative model *produces* the images under study (next bullet).
+- **MI-CLEAR-LLM** is a supplementary checklist (8 item categories in the 2025 update; the 2024 original had 6), not a standalone reporting guideline. Always pair it with the study's primary guideline (e.g., STARD-AI for AI diagnostic accuracy, CLAIM for imaging AI). Apply it whenever the study evaluates LLM accuracy as an outcome — do NOT apply it merely because the manuscript was written with LLM assistance. Its scope is **LLM accuracy** studies (including VLMs interpreting images); it does **not** apply at study level when a generative model *produces* the images under study (see "Generative-AI images as the study object" below).
+- **FLAIR** (Framework for LLM Assessment in Radiology; Kottlors J et al., *Radiology* 2026;318(2):e250913, doi:10.1148/radiol.250913) and **REFINE** (reporting checklist for foundation and large language models in medical research; Mese I et al., *Diagn Interv Radiol* 2026, epub ahead of print, doi:10.4274/dir.2026.263812; official checklist at https://refinechecklist.github.io/refine/checklist.html) have no vendored checklist here; if the user or journal names one, point to the published source rather than scoring it from memory.
 - **Generative-AI images as the study object** (a generative model synthesizes images and the study evaluates their realism, controllability, real-vs-synthetic distinguishability, or model-vs-model quality) has **no single dominant checklist**. Assemble: CLAIM 2024 (imaging-AI umbrella; model-development items N/A when commercial models are used as-is) + FUTURE-AI traceability + MI-CLEAR-LLM **transparency items only** (prompt/model/version/params/runs — for generation provenance, not study-level compliance) on the generator side; STARD-AI (for real-vs-synthetic detection) + GRRAS (reader reliability) + MRMC reporting on the evaluation side. Map applicable items and cite base + extension; never claim wholesale compliance. Full decision aid: `${CLAUDE_SKILL_DIR}/references/genai_image_study_object_decision_aid.md`.
 - If multiple guidelines apply (e.g., a diagnostic accuracy study that is also an AI study), check against all relevant guidelines and merge into one report.
 
@@ -418,6 +424,12 @@ criteria, or guideline recommendations — flag anything uncertain `[VERIFY]` an
 
 When the user asks for the filled checklist a journal requires, build it from the *Submission
 checklist export* template in `${CLAUDE_SKILL_DIR}/references/report_templates.md`.
+
+Before an item number or item name leaves this audit (a submission checklist, a Methods or
+Abstract sentence, a response letter), check it against the official instrument (the published
+statement or the developers' checklist form, in the edition and extension that apply to the
+submission), not against the vendored file or a table derived
+from it: several vendored checklists paraphrase item intent rather than reproduce the wording.
 
 ---
 

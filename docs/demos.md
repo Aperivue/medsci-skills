@@ -34,6 +34,7 @@ data = load_breast_cancer()  # 569 samples, zero download
 | [Confusion Matrices](../demo/01_wisconsin_bc/analysis/figures/confusion_matrices.png) | Per-model confusion matrices at threshold 0.5 |
 | [STARD Flow](../demo/01_wisconsin_bc/figures/stard_flow.svg) | D2-generated STARD 2015 flow diagram |
 | [Reporting Checklist](../demo/01_wisconsin_bc/qc/reporting_checklist.md) | STARD 2015 — 60.9% compliance (14/23 applicable) |
+| [Talk](../demo/01_wisconsin_bc/presentation/) | 10-minute conference deck on the medsci slide template, shown plain and with the section band |
 | [Self-Review](../demo/01_wisconsin_bc/qc/self_review.md) | Initial 82 (REVISE) → 88 (PASS) after 1 fix iteration; final 0 major / 1 minor |
 | [Pipeline Log](../demo/01_wisconsin_bc/qc/_pipeline_log.md) | 7-step E2E execution trace |
 
@@ -141,6 +142,15 @@ knowledge, because the headline question is not answerable honestly without it.
 counterfactual that must fail) &rarr; `model-assessment` (split gate) &rarr; nnU-Net training &rarr;
 `model-assessment` (metrics) &rarr; `make-figures` &rarr; write-up. `bash reproduce.sh` re-runs the gates and the whole
 across-cohort analysis on a laptop; training needs ~50 GPU-hours and says so.
+
+## Demo 6: A lecture deck — the Circle of Willis
+
+Not a study pipeline: an example of `/present-paper` on a teaching talk.
+[`demo/06_circle_of_willis_lecture/presentation/`](../demo/06_circle_of_willis_lecture/presentation/)
+is a 30-minute resident lecture of 22 slides built on the medsci slide template, with the section
+band and the black Imaging layouts for MRA, CTA and DSA. Its figures are cropped from seven
+open-access articles; each is credited on its slide and listed with its licence in
+`assets/SOURCES.md`. They are CC BY material, not covered by this repository's MIT licence.
 
 ## Project Folder Structure
 

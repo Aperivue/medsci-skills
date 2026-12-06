@@ -39,8 +39,9 @@
 **References** (`skills/peer-review/references/`):
 
 - `aczel_2021_reviewer2_patterns.md`
+- `arithmetic_and_completeness.md`
 - `domain-probes/` (23 files)
-- `exemplar_reviews/` (8 files)
+- `exemplar_reviews/` (9 files)
 - `narrative_review_audit.md`
 - `review_draft_template.md`
 - `reviewer_calibration/` (3 files)
@@ -53,7 +54,7 @@
 - `check_review_boxes.py`
 - `check_review_length.py`
 - `check_review_request_types.py`
-- `check_review_request_types_challenge/` (6 files)
+- `check_review_request_types_challenge/` (31 files)
 - `check_self_improvement_claims.py`
 - `scan_pdf_layers.py`
 

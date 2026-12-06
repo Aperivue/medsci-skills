@@ -2,6 +2,412 @@
 
 ## [Unreleased]
 
+**Re-check if you used `/lit-sync` for Obsidian notes:** it no longer writes them. Notes now come
+only from `/obsidian-paper-vault`, which can start from a Zotero collection or `refs.bib` as well as
+a PDF folder, writes a note only for a paper whose PDF is stored, and creates concept notes only
+when you pick them.
+
+### Changed
+
+- **One skill writes notes, one skill writes the library.** `/lit-sync` and `/obsidian-paper-vault`
+  both wrote literature and concept notes into the same vault folders, each with its own template
+  and concept-extraction procedure. `/lit-sync` now owns only Zotero and `refs.bib` (it keeps the
+  citekey audit, `check_citekey_provenance.py`); `/obsidian-paper-vault` owns all notes. From a
+  Zotero collection it names notes by citekey, adds `notetype`, `citekey` and `doi` so the audit can
+  check them, and links to the Zotero item instead of embedding the PDF. Papers without a stored PDF
+  get no note; a sync used to leave one empty stub note per reference.
+- **Concept notes are proposed, not created.** `/obsidian-paper-vault` lists candidates on request
+  (or offers once at 10+ literature notes) and creates only the ones you pick.
+
+### Added
+
+- **`/lit-sync` takes a folder of PDFs.** Every PDF goes into a dry-run table first (DOI found,
+  CrossRef title, whether that title is on page 1–2, already in the library) and is added only after
+  you approve it, because a first-page DOI can belong to another paper. Rows of a
+  `/fulltext-retrieval` report marked `consistent`, whose file hash still matches, enter the table
+  already checked.
+- **`/lit-sync` can register the Better BibTeX auto-export** for `refs.bib` through BBT's JSON-RPC
+  `autoexport.add`, after showing you the collection path, format and target path. It then checks
+  that the file is actually written. Tried on Zotero 10.0.9 with Better BibTeX 9.0.77 on macOS only;
+  BBT has no call to list or remove an auto-export, so the manual menu route stays as the fallback.
+
+### Fixed
+
+- **`/verify-refs` no longer reports a correct reference as an author MISMATCH when an author's
+  surname has a particle.** Better BibTeX writes such names in the biblatex extended form
+  (`family=Elm, given=Erik, prefix=von, useprefix=true`); the plain `Last, First` split read
+  `family=Elm` as the surname. Every author named von, van, de, ó and the like was affected, and
+  because `render_pandoc.sh` stops on MISMATCH, so was the build. The particle is now kept in
+  front of the family (`von Elm`), as CrossRef and PubMed give it.
+- **`/lit-sync` calls Zotero MCP tools that exist.** It named `zotero_add_by_doi`,
+  `zotero_add_by_url`, `zotero_add_from_file`, `zotero_create_collection` and
+  `zotero_manage_collections`, which zotero-mcp merged in 0.16 and removed in 0.17. The skill now
+  names each operation by what it does and maps it to the current tool in
+  `references/zotero_mcp_tools.md` (checked against 0.17.4).
+- **`/lit-sync` no longer adds a PMID-only paper by its PubMed URL.** A URL became a webpage item
+  that later DOI lookups did not match. A PMID is resolved to a DOI first; without one it is added
+  as a PMID, which gives a journal article.
+- **`/lit-sync` stops when Zotero cannot be reached** instead of skipping the Zotero phase and going
+  on to notes. With Zotero's local API every call fails while the app is closed, and the skip let a
+  library stop receiving papers unnoticed. If you choose to go on, the entries not added are kept
+  as a `pending` list in `references/zotero_collection.json`.
+- **`render_pandoc.sh` writes its reference audit into the project that owns the `.bib`**, not the
+  folder the render was started from, and prints the path. Run from a parent folder, it left a
+  stray `qc/` there.
+- **`docs/zotero_policy.md`** names the project owner by role and states the Zotero version needed
+  for local-API writes.
+
+## [6.5.0] - 2026-11-23
+
+**Re-check two things if you used an earlier version:** (1) `/present-paper`'s deck checks used to
+skip text that sat in template placeholders, so a deck built on the bundled slide template could
+pass with almost nothing measured; run `check_slide_tells.py` and `check_deck_budget.py` on such a
+deck again, and expect findings that were not reported before; (2) the bundled slide template was
+rebuilt: its small type is now 20 pt, the left column of Limitations is narrower, and theme accents
+4 and 5 are the second emphasis colour, so a deck that used those two theme colours for something
+else will change colour if it is moved onto the new template. New in this release: colours and an
+optional section band chosen when a deck is started, two accent colours, a one-page set of slide
+rules for use without a coding agent, and a sixth demo, an example lecture deck.
+
+### Added
+
+- **A one-page set of slide rules, in English and Korean** (`docs/slide_guide_en.md`,
+  `docs/slide_guide_ko.md`), for people who use the slide template without a coding agent: what
+  one slide carries, figures and images, emphasis and colour, what to leave out, what a medical
+  talk has to respect, which layout to pick and what to check afterwards. The template README
+  links to both.
+- **Demo 6: an example lecture deck.** `demo/06_circle_of_willis_lecture/presentation/` is a
+  30-minute resident lecture on the Circle of Willis built with `/present-paper` on the slide
+  template: section band, both accents, and the black Imaging layouts for MRA, CTA and DSA, which
+  no earlier demo showed. Its figures are cropped from seven open-access CC BY articles, credited
+  on each slide and listed with their licences in `assets/SOURCES.md` and
+  `THIRD-PARTY-NOTICES.md`.
+- **`/present-paper`: two accent colours, a set from your own main colours, and the questions that
+  choose them.** Every palette of the slide template now has a second accent (amber with `mono`,
+  teal with `stone`, plum with `pine`); `put_rich` writes it from `[[2|words]]` and
+  `set_cell(..., accent=2)` puts it in a table cell. `--main HEX [--second HEX]` on
+  `build_slide_template.py` and `new_deck.py` works a whole set out from one or two colours:
+  lightness is adjusted until every pair passes the contrast check, a missing second colour is
+  chosen away from the first without pairing red and green, and `--show-palette` prints the
+  result. When there is no institutional template the skill now asks for the main colours and
+  whether to use the section band before it builds, and offers the older fixed styles only when
+  named. The guidelines say: emphasis by colour before weight, each accent with one meaning for
+  the deck, a text-only slide gets a table or figure from the study and not a row of oversized
+  numbers, and short lines do not wrap. `medsci_slides.pptx` is rebuilt (theme accents 4 and 5
+  changed).
+
+- **`/present-paper`: choose the palette and an optional section band when a deck is started.**
+  `new_deck.py OUT.pptx --palette pine --band` builds that variant of the slide template on the
+  spot. `--band` (also on `build_slide_template.py`) turns the section name on the white layouts
+  into a slim band across the top and gives the research-talk layouts a section name; the plain
+  look stays the default and `medsci_slides.pptx` is unchanged. PowerPoint draws the band on a
+  slide whose section name is empty, so such a slide has to lose the box
+  (`new_deck.drop_empty_bands`). New helpers for deck scripts: `put_rich` (`**bold**` and
+  `[[accent]]` spans, in theme colours), `credit` (a source line, in the layout's source slot
+  where there is one) and `set_cell(..., accent=True)`. The layout guide now says that the black
+  layouts are for radiological images, that the cover carries no content figure, and what
+  lectures that hold a room have in common; the design guidelines allow a talk about your own
+  paper to show its panels when they are legible.
+
+### Changed
+
+- **Demos 2 to 5: the talks are rebuilt on the medsci slide template.** Each
+  `demo/*/presentation/` now starts from `new_deck.py` and shows a different choice: Demo 2 `mono`
+  and plain, Demo 3 `stone` with the section band, Demo 4 `pine` and plain, Demo 5 a set worked out
+  from one main colour, with the band. Every number is still read from the demo's files. Each
+  folder gains a contact sheet rendered through PowerPoint.
+- **`/present-paper`: `fit_picture(..., trim=True)` cuts a figure's own plain margin before fitting
+  it**, so a plot saved with wide margins fills its slot instead of sitting small in it.
+- **`/present-paper`: guidance that disagreed with itself is reconciled.** Found by having a fresh
+  session build a deck from the skill alone. Notes are sized to each slide's time (130–150 words
+  or about 300 Korean characters a minute) instead of three different per-slide lengths; the
+  24-pt target and the 20-pt floor the deck check enforces are stated together; the archetype
+  table names the medsci template as the skin for clinical talks; the layout guide says how a
+  research talk names its sections when the speaker chose the band, and not to repeat the title
+  in it; the render step prefers PowerPoint; a figure is drawn on the slide's own ground.
+- **`/present-paper`: the Limitations layout gives its left column less room.** The name of a
+  limitation is short, so the left column is 3.9 in (was 4.9 in) and the text on what it does to
+  the result gains the difference. `medsci_slides.pptx` is rebuilt. Demo 1's talk now marks
+  emphasis in the accent colour, keeps each take-home line on one line and opens the question
+  slide with a table of the measurements by class.
+- **`/present-paper`: guidance for borrowed figures, small edits and terms.** The design guidelines
+  now list what a cropped panel must keep (axes, legend, scale bar, panel letter, side and
+  sequence labels on an image), the form of the source line on a slide and what a shared copy adds to it, and what the row for
+  a paper figure in the image log (`assets/SOURCES.md`) records. `SKILL.md` says that a request to change slides changes those slides and
+  what points at them, without a new analysis or a restyle, and the paper analysis fixes one
+  spelling per term for slides, notes and Q&A. No check is added.
+- **Demo 1's talk is rebuilt on the medsci slide template.** `demo/01_wisconsin_bc/presentation/`
+  now starts from `new_deck.py` (pine palette, section band) and uses the template's helpers; nine
+  slides for ten minutes, every number still read from the analysis tables. The folder gains a
+  contact sheet and a plain-against-banded image of three slides, both PowerPoint renders.
+
+### Fixed
+
+- **`/present-paper`: the deck checks now measure text in template placeholders.** A slide filled
+  through a layout's placeholders usually carries neither a position nor a type size of its own;
+  both come from the layout and the master. `check_slide_tells.py` and `check_deck_budget.py` read
+  the slide alone and dropped such text, so a deck built on the bundled template passed with
+  almost nothing measured. The reader now resolves position and size through the layout and the
+  master, and the type size of each run through the list styles of the slide, the layout
+  placeholder, the master placeholder and the master's title and body text styles. A placeholder
+  left empty is not counted; a partial position written on the slide still reports
+  `ZERO_AREA_TEXT`, and so now does placeholder text whose layout or master cannot be found. The
+  type floor is applied to the smallest run in a block, so a 9-pt run no longer passes beside a
+  larger one; a hidden shape is not read. Not read: a shrink-to-fit scale, and the default size of
+  a free text box. Expect new findings on decks that passed only because their text was not seen.
+- **`/present-paper`: `TOPIC_TITLE` reads the slide's title placeholder.** The headline was taken to
+  be the largest type in the upper half of the slide, which picked a large number under a sentence
+  title, or a small label when the title's size was inherited. A title placeholder with text in it is
+  now the headline; without one the earlier rule applies. A divider's number, the page number and
+  edge labels no longer count as the body that turns a label title into a finding.
+- **`/present-paper`: the bundled slide template has no text under 20 pt outside the source line.**
+  The section name (16 pt), the cover's event and affiliation lines, the QR caption and body
+  levels 3 to 5 (18 pt) are now 20 pt, the floor the deck check applies to a lecture or a
+  conference talk. `medsci_slides.pptx` is rebuilt.
+
+- **`/sync-submission`: the anonymization check now reports a Zotero library id left in a
+  `.docx`.** Citations inserted with the Zotero plugin from a synced library store the library's
+  numeric user or group id in the citation data, and documents written from the
+  same library can be linked by it. `check_asset_anonymization.py` reads it from the citation fields
+  under `word/` and, in bookmark mode, from the citation properties in `docProps/custom.xml`, and reports it as `review`
+  (`docx_reference_manager_id`): it fails only when the check runs with `--strict`. A local,
+  unsynced library carries no such id and is not reported. A `docProps/custom.xml` that cannot
+  be parsed is now reported as an unreadable part.
+- **Shipped files no longer point at paths on the maintainer's machine.** Files in ten skills cited the maintainer's personal rule files, by a home-directory path or
+  by bare file name; those files are not part of this package, so the pointer led nowhere for
+  anyone else. The pointers are removed; where one stood
+  in for a checklist, the text now names the shipped file instead. Two printed messages
+  (`check_reverse_coding.py`, the `likert_summary.py` template) lose a trailing "see ..."
+  clause; what they flag is unchanged.
+
+- **`/find-journal`, `/write-paper`: the AJNR and JNIS profiles had drifted from the journals'
+  author pages.** AJNR: Original Research is 4000 words counted with references and tables, a
+  350-word abstract, 50 references, 5 tables and 7 figures in 15 parts; the "What This Adds" box
+  is replaced by a three-cell summary section after acceptance; supplemental material is one PDF
+  cited as "Supplemental Data"; case reports are not an article type. JNIS: article types and
+  limits follow the page, double-anonymised review needs two files, key messages are three to
+  five sentences under three headings, and the AI section follows the publisher's policy. A value
+  the page does not state is marked as not found instead of filled in.
+
+- **A second set of guidance sentences that overstated a rule.** A two-group test is invalid when
+  it treats a subset and the cohort containing it as independent samples (the probes said any
+  subset-versus-parent P value was invalid); "two-gate sampling overestimates accuracy" and "closed
+  APIs are non-deterministic" become "can"; events-per-variable levels and the three-run floor in
+  `/mllm-eval` are labelled rules of thumb; odds-ratio size labels are removed from
+  `/calc-sample-size`; a covariate imbalanced in Table 1 is requested as an adjustment only when the
+  comment argues it is a confounder; included-study labels are matched to the reference list by
+  report, not by year string; a date known only to the month or year keeps its original value and
+  precision in `/clean-data`; records the identifier match leaves unmatched are deduplicated by
+  hand in `/meta-analysis`. Case-like numbers were removed from two probes, and references to
+  private rule paths in two shipped files were replaced by in-repository ones.
+
+### Changed
+
+- **Guidance from candidates that had been waiting for a second occurrence, in thirteen skills.**
+  `/peer-review`: what to do when the authors' response or previous version is missing, anchoring
+  comments without readable line numbers, naming the remedy when a statistic cannot support a
+  claim, what an external dataset can provide before proposing it, re-reading a heading after
+  softening a comment, and checking the data a proposed re-analysis would run on. `/deidentify`:
+  a self-run check on a file that may hold identifiers prints only counts and true/false
+  results. `/analyze-stats`: score point tables are compared with the defining publication,
+  hand-written estimators are checked against a worked example, and the survival guide covers the
+  censoring date, weights for loss to follow-up and fixed-time outcomes. Also `/present-paper`
+  (stable slide keys, counting what a safety pass replaced, confirming a correction),
+  `/verify-refs`, `/calc-sample-size`, `/design-study`, `/clean-data`, `/imaging-data`,
+  `/search-lit`, `/find-journal` and `/make-figures`.
+
+## [6.4.0] - 2026-11-21
+
+**Re-check three things if you used an earlier version:** (1) in `/clean-data`, several
+implausible-value rules listed the normal relation where they meant the violation (dates in order,
+a recomputed BMI that matches, menopause age below current age), so an agent following them could
+flag correct records; (2) `/check-reporting` told you to score a regression-based prediction model
+against TRIPOD 2015 only, and now uses TRIPOD+AI for regression and machine-learning models alike;
+(3) `/sync-submission`'s anonymization check missed names and accounts kept in some parts of a
+`.docx`, so a file it passed is worth scanning again before it goes out for anonymous review. A new
+deck from `/present-paper` now starts from the bundled mono slide template unless you ask for
+another style.
+
+### Fixed
+
+- **`/sync-submission`: the anonymization check missed places where a `.docx` keeps a person's
+  name.** `check_asset_anonymization.py` now also reads the Manager and Company properties, the
+  tracked-change author in every XML part under `word/`, and the account identifier Word stores
+  beside a tracked-change author, which survives when the author name is replaced. Parts are
+  parsed as XML, so quoting, prefixes, CDATA, entities and encoding no longer decide whether a name
+  is seen, and a part that cannot be read is reported instead of discarding the other findings. A
+  value counts as tool-written only on an exact match: a prefix match used to clear real names that
+  begin with a placeholder word, and tool values such as `python-docx` were reported as people.
+  A file that passed before can now fail if it holds a name in one of these places.
+
+- **`/peer-review`: the request-type check no longer flags new-data requests under a
+  reject-and-resubmit recommendation.** `check_review_request_types.py` takes
+  `--recommendation {reject-and-resubmit,reject,major-revision,minor-revision,accept}`. Under
+  `reject-and-resubmit` the new-data and heavy-computation findings are reported as informational
+  exemptions, because those two exist for a revision deadline; unjustified computation, nested-group
+  P values and unnamed estimators are flagged as before. The script does not read the tier from
+  the draft. Without the option, and for the other values, output and exit codes are unchanged.
+
+- **Guidance sentences that were wrong or overstated as general rules, in twelve skills.** A
+  reproduced table shows internal consistency, not that the data are genuine (`sr_ma` P0); a P
+  value comparing a subset with the cohort that contains it is invalid because the groups are
+  nested (`diagnostic_accuracy` D2, `observational_confounding`); k is the number of distinct
+  studies contributing to an analysis, and a CSV row count equals it only with one row per study
+  (`/meta-analysis` DI-7); the implausible-value rules in `/clean-data` listed the normal relation
+  where they meant the violation (dates, recomputed BMI, age, eGFR, totals, menopause age);
+  TRIPOD+AI covers regression-based models as well as machine learning (`/check-reporting`);
+  events-per-variable and the n > 30 and expected-count-below-5 conventions are labelled rules of
+  thumb (`/calc-sample-size`, `/analyze-stats`); a never-smoker's years since cessation is not
+  applicable, not zero (`/define-variables`); a registration amendment is filed when the registered
+  protocol changes, not bundled (`/meta-analysis`); reader recruitment follows the target reader
+  population (`/design-study`). Several case-like examples in the probes were replaced by generic
+  wording. Three sentences state hazards no automated check covers: rater columns from different
+  occasions, sharing a whole build folder, and a Fisher P value computed by resampling on a table
+  larger than 2 × 2.
+
+- **`/revise`: the density gate ended the body at a sentence.** `check_density_complaint.py` stopped
+  counting at any line beginning with "Supplementary", "Funding", "Conflict" and similar words,
+  so a prose line such as "Supplementary Table 2 lists ..." hid everything after it in both
+  versions and a revision that had been cut was reported as unchanged. A line without a heading
+  mark now ends the body only when it is a section name, alone or as a run-in label such as
+  "Funding: ..."; a markdown heading ends it as before, and "## Acknowledgements" now does too.
+  The report states which lines were counted (`measured_span`).
+
+- **`/polish-language`: a plural now counts as a use of its abbreviation.** "95% CIs" was not
+  read as a use of CI, so `lint_consistency.py` reported an abbreviation the text needed as
+  "defined but never used". A plural definition, "confidence intervals (CIs)", now defines CI, and
+  the uses of a defined abbreviation are counted by its own token, so one such as "IL2R" or "H2AX"
+  is no longer reported unused because the use pattern could not read its shape.
+- **`/self-review`, `/sync-submission`: "Materials & Methods" is the Methods section.**
+  `check_reviewer_team_consistency.py` and `scope_drift_check.py` recognised only "Methods" and
+  "Materials and Methods". Under an ampersand heading (also pandoc's `\&`), "Material and
+  Methods", "Patients and Methods" or "Methods and Materials", the Methods text was empty and the reviewer-team check passed without
+  seeing the dual-review claim. When no Methods heading is recognised at all,
+  `check_reviewer_team_consistency.py` now says so on stderr, in the report, and as
+  `methods_section_found: false` in its JSON. The exit code is unchanged.
+- **`/peer-review`: "computers", "computed tomography" and "derivation cohort" are not computation
+  requests.** `check_review_request_types.py` matched the stems `comput` and `deriv`, so an ask
+  that only named the imaging modality was flagged `COMPUTATION_UNJUSTIFIED`. A fixed list of noun
+  phrases is now set aside before the stems are read; the verbs still fire.
+- **`/manage-refs`: a table caption beside its table is a caption.** `check_xref.py` read table
+  captions only under a caption heading, so a manuscript that places each table after its first
+  citation (`**Table 1.** ...` directly above or below the table) was blocked with `MISSING_BODY`.
+  The table must be a real table block (a pipe table whose header and delimiter rows have the same
+  number of cells, a closed grid table, or an HTML table), one table defines one caption, and a
+  caption line with no table beside it is still not a definition.
+- **`/check-reporting`: an unreadable PRISMA figure source is "not assessed", not a mismatch.**
+  When `check_prisma_figure.py` read no count from the figure source (or from the body) it exited
+  `1` and wrote `audit_safe: false` without naming a defect. It now exits `2`, the code already
+  documented for unparsable input, and writes `"status": "not_assessed"`. An arithmetic mismatch
+  on the side that was read is still listed in `action_items`.
+
+### Added
+
+- **`/present-paper`: a slide template and handout that are now the default look for a new deck.**
+  `templates/slide_template/` ships `medsci_slides.pptx`, a template with no slides (31 layouts, including ten for research
+  talks), `new_deck.py` with five starter decks, a plain Word handout, and the scripts that
+  build them. The research-talk layouts have no band, rule or box; colours are `mono` (default),
+  `stone` or `pine`, or your own through `--accent`, `--palette-file` and similar, and a colour
+  below WCAG AA contrast stops the build. The Nature / Lancet style stays available on request.
+
+- **`/revise`: `check_response_claims.py --extra-source <path>`** (repeatable) for text the revision
+  changed outside the manuscript file: a title page, a supplement, a figure source. Text absent
+  from the manuscript and present word for word in a named file is reported as minor
+  (`RESPONSE_QUOTE_IN_EXTRA_SOURCE`, `RESPONSE_CITATION_IN_EXTRA_SOURCE`) with the file named,
+  instead of as a major unverified claim. A near match there changes nothing.
+### Changed
+
+- **`/meta-analysis`, `/check-reporting`, `/verify-refs`: review-conduct guidance.** A registration
+  amendment is scoped against the current registry record, field by field; a study-level value
+  stated more than once is identified (which statistic, population, time point) before it is
+  extracted; each reviewer's independent screening decisions are frozen before agreement is
+  computed; every reported number, table and figure is traced to its source; an archived search
+  string is re-run before a count is called unreproducible. `/check-reporting` keeps its top-line
+  note when a requested guideline fits the design less well than another, and `/verify-refs`
+  treats a claim an abstract does not mention as unresolved.
+- **`/self-review`, `/peer-review`, `/mllm-eval`, `/check-reporting`, `/fill-icmje-coi`: author-side
+  checks and literature-backed additions.** `/self-review` re-runs the whole-document gates after
+  any edit, checks each figure citation against the cited panel, anchors comments that criticise a
+  claim to the current draft, checks a label against the source that assigns it, and guards panel
+  reviews against truncated replies and against a fix limit hiding a design point. Shared probes:
+  growth-endpoint definition sensitivity (`observational_confounding` O16); planning, conduct and
+  timing as separate questions for a registered review (`sr_ma` P16); how prompts were executed
+  (`mllm_evaluation`, citing the MI-CLEAR-LLM 2025 update); what the AI did and showed in an
+  assisted reader arm (`diagnostic_accuracy` D12, citing CONSORT-AI); two published guides as
+  background reading (`ai_overclaiming`). `/peer-review` Phase 1 checks that the journal permits an
+  AI tool before the manuscript is entered into it (ICMJE Recommendations II.C.3).
+  `/check-reporting` names FLAIR and REFINE with pointers to their publications and asks that item
+  numbers be checked against the official instrument; `/fill-icmje-coi` treats item 1 as each
+  author's own answer.
+
+- **`/design-study`, `/design-ai-benchmarking`, `/model-assessment`: design-stage guidance that was
+  missing.** Reader studies: decide the claim's scope for readers and for cases separately (fixed
+  set or defined population) before spending budget on reader breadth; fix a dichotomy's
+  definition before the confirmatory read and record the boundary-defining attributes per reader
+  and case; each record identifies the instrument version the rater actually used. A novelty claim
+  of the form "study X did not do Y" needs X's full text before the design is locked. Benchmarks:
+  the timed comparison read and the reference standard are separate roles; per-category tallies
+  shown to raters are a bias path; merging rating records from several devices must not let an
+  opened or unsubmitted record replace a submitted one. Validation: tie each result to the tool
+  version and configuration that produced it, and compare cohorts only under the same
+  pre-specified inference configuration.
+
+- **`/peer-review` (and the domain probes `/self-review` shares): reviewer-side checks that were
+  missing.** Phase 2 gains an arithmetic-closure step for original articles on the first round,
+  as the SR/MA branch already had (`references/arithmetic_and_completeness.md`), asks what
+  acquisition parameters an imaging study leaves out, and reads an attached reporting checklist's
+  negative marks first, then verifies negative and positive marks alike. Phase 4 item 15 now covers claims
+  about the manuscript's own tables and availability statements, absence claims about the files
+  received, the provenance of criticised sentences in R1+ rounds, and estimators with two
+  conventions. The salvage-reframe self-audit triggers on the remedy a comment asks for rather than
+  on a Reject-leaning recommendation. Domain probes: `sr_ma` P21 for checklist-adherence reviews, also routed for
+  meta-research and reporting audits (item-level agreement, denominators, dual-scoring coverage, unreported planned analyses), the
+  paper's own multiplicity procedure in P9, very small k in P17, reading a leave-one-out table in P2, estimator
+  conventions in P0, demographics in the characteristics table (P13); `diagnostic_accuracy` D2 on
+  validation samples stratified on the index test and on outcome-dependent subsets;
+  `clinical_prediction_model` CP2 on discrimination metrics carrying risk claims;
+  `survival_prognostic` S2 on visit-detected event times.
+- **`/clean-data`, `/define-variables`, `/analyze-stats`, `/calc-sample-size`: what to confirm and
+  record before analysis.** `/clean-data` asks what a new delivery of an existing dataset is before
+  combining it, what a blank input to a derived column means, at what precision a partial date
+  was recorded, what an age that does not move with the event date refers to, and what precision
+  the source system stores. `/define-variables` gains a `Value source` column and three failure
+  modes (a registry value taken for a study-read value, no time axis at the analysis unit, chart
+  abstraction checked only against its own source). The test-selection guide says that
+  independent-samples variance tests do not apply to paired measurements, and `/calc-sample-size`
+  that a precision target for a pooled rate does not give one per item.
+
+- **Writing and submission guidance in seven skills.** `/find-journal`: when a rejection asks for
+  what the data cannot supply, decide first which claim the data support; POLICY now says how to
+  search before writing that something was not found. `/add-journal`, `/find-journal` POLICY:
+  verification dates written into a profile are given at month precision. `/write-paper`: the
+  journal's own rule on suggested reviewers comes first, and omitting optional ones is decided
+  with the user; AI used in the conduct of the study is reported in Methods from what was
+  done. `/sync-submission`: an earlier deck is only a candidate figure source, checked against the
+  approved figure; after sections are merged, check what the journal requires of the section;
+  an edit script checks the saved file against independent expected values. `/revise`: re-check
+  every sentence whose claim or citation link changed. `/manage-refs`: judge table wrapping in the
+  journal's review PDF when one exists. `/publish-skill`: a real-paper example is kept only when
+  accurate, non-identifying and redistributable; otherwise a synthetic one.
+- **`/make-figures`, `/present-paper`: added figure and deck guidance.**
+  `/make-figures` now asks for the source of every asset inside a co-author's assembled figure, rules
+  out decorative generative assets in a paper that is itself about AI reliability (a model output
+  under study is kept and labelled), keeps figure numbers out of the image, checks image mode and
+  text collisions before export, and adds a palette lock for figure sets drawn by several authors;
+  the forest-plot and flow-diagram references say what to look at in the rendered file.
+  `/present-paper` now measures a reused figure before any licence work, treats an empty licence
+  lookup as a failed lookup, checks notes against the source when a figure is swapped, and checks
+  where the minutes of an outline go; its references describe four more slide and speaker-note
+  habits. Thresholds in this text are labelled as rules of thumb.
+
+- **`/find-journal` POLICY: the promotion checklist no longer forbids every `[TODO: verify at journal site]` marker.**
+  `/add-journal` tells profile authors to mark a value they cannot find instead of guessing it, and
+  public profiles already carry such markers. The checklist item now asks that each remaining marker
+  name a value the journal's pages do not state, and that values the pages do state are transcribed.
+- **`/deidentify`: dropped a generic three-bullet "Anti-Hallucination" block** about journal metadata,
+  DOIs and package names. None of it concerned de-identification; the skill's own safety rules are
+  unchanged.
+
 ## [6.3.0] - 2026-11-10
 
 **Re-check one review suggestion:** before 6.3.0, `/peer-review` and `/self-review` (probe AO2) suggested rewording an unsupported "outperforms" as "comparable to". A non-significant difference is not evidence of similarity, so a review or manuscript drafted with an earlier version that carries that wording should report the difference with its CI instead, and keep "comparable" for a pre-specified margin.

@@ -8,7 +8,8 @@ After scoring, produce a list of concrete edits that would resolve every FAIL or
 item. Return the scored rubric + edit list to the user.
 
 > **Sources** for these rules: `slide_design_principles.md` (Reynolds, Duarte, Knaflic,
-> Tufte) and `~/.claude/rules/pptx-mac-compatibility.md`. Items marked **medical** are
+> Tufte) and the Mac-compatibility checklist
+> (`references/slide_visual_styles/nature_lancet.md` §7). Items marked **medical** are
 > drawn from RadioGraphics 2025 ("Winning at the Radiology Podium") and RSNA refresher
 > course conventions.
 
@@ -38,8 +39,8 @@ item. Return the scored rubric + edit list to the user.
 ## C. Visual hierarchy (Knaflic preattentive)
 
 10. **Size hierarchy** — title > subtitle > body > caption (≥ 4 pt step between levels).
-11. **Color carries meaning** — accent color used on the one element that matters; rest
-    is neutral. Colors ≤ 3 + 1 accent.
+11. **Color carries meaning** — an accent color on the one or two elements that matter; rest
+    is neutral. At most two accents in the deck, each meaning one thing throughout.
 12. **Position priority** — conclusion / take-home placed at slide top, not bottom.
 13. **Direct labels on chart series** — legend only when ≥ 4 series; otherwise label
     each curve / bar / wedge directly.
@@ -49,8 +50,9 @@ item. Return the scored rubric + edit list to the user.
 14. **Font count ≤ 2** throughout the deck (typically 1 for title, 1 for body).
 15. **Font size ≥ 18 pt body** for slides; ≥ 24 pt for posters; ≥ 28 pt for room sizes
     > 100 seats.
-16. **Single Korean font** when the deck mixes Korean + English (`Apple SD Gothic Neo`
-    or `Pretendard`); avoid system Times-fallback for CJK text.
+16. **Single Korean font** when the deck mixes Korean + English (the template's own, e.g.
+    `Malgun Gothic` on the medsci template; else `Apple SD Gothic Neo` or `Pretendard`); avoid
+    system Times-fallback for CJK text.
 17. **Capitalization consistency** — sentence case OR title case throughout, not mixed.
 
 ## E. Native objects (editability)
@@ -105,7 +107,10 @@ Run this once on the final deck before sending to a Mac viewer:
 ## H. References and AI policy
 
 33. **Inline citation at point-of-use** — `[Smith 2024]` placed on the slide where the
-    fact appears, not consolidated on a single end-slide.
+    fact appears, not consolidated on a single end-slide. Where the cited work is the
+    speaker's own, ask whether it belongs to this talk's topic or is there because it is
+    theirs; cut an off-topic self-citation, and re-check any disclosure line that it alone
+    required.
 34. **Reference list slide ≤ 1** — if mandated by venue, capped to one slide; otherwise
     move full bibliography to a handout or supplementary.
 35. **AI-image policy verified** — if any visual abstract / Central Illustration is

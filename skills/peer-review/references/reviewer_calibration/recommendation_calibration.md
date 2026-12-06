@@ -75,16 +75,30 @@ access and timing like level (2). Seeing how a defect could be fixed is not the 
 authors being able to fix it in a revision; when feasibility is unknown, say "unclear" rather than default
 to (1) or (2).
 
+**Check the data a proposed re-analysis would run on.** When the recommendation is softened because an
+analysis of data the authors already hold would repair a defect (level 1), first identify what that
+analysis requires and check those prerequisites in the Methods and supplement (for example, whether
+eligibility for the groups compared is conditioned on events after baseline, and whether the outcome's
+operational definition matches the standard the manuscript names, when they bear on the estimand). If a
+necessary prerequisite is undocumented, record that remedy's fixability as unclear and put the question
+to the authors rather than counting it as level (1). The grading weighs only the defects the review has
+already found, so a problem in data the review has not examined does not lower it.
+
 **Salvage-reframe that shrinks the contribution is NOT a fixable major revision.** When your proposed fix
 for a construct/validity flaw is to *narrow the claim* (a clinical claim reframed as a weaker technical
 signal, a full study reframed as a proof-of-concept), check whether that narrower framing survives
 the novelty/importance bar. If novelty/importance is ALREADY weak — your own scorecard, or a second
-opinion, puts Originality or Reader-interest at or below mid — then the reframe *reduces* the
-contribution and makes the importance problem worse, not better. A contribution shrunk to survive a
-validity flaw is a **Reject-leaning** outcome (the contribution is the product, not
-addressable-in-revision), not an encourage-major-revision. Deterministic trigger to self-audit: if
-your confidential note calls the claim narrower or more modest than the manuscript claims AND your
-recommendation is Reject-family-adjacent, do not upgrade it to major revision on the reframe.
+opinion, puts Originality or Reader-interest at or below mid — then the reframe can *reduce* the
+contribution further and make the importance problem worse, not better. A contribution shrunk to survive a
+validity flaw can be a **Reject-leaning** outcome (the contribution is the product, not
+addressable-in-revision); whether it is depends on the reassessment below, not on the narrowing itself. Trigger the self-audit on the comments
+you have written, not on the recommendation you lean towards (a trigger that requires a Reject-leaning
+recommendation never fires on the lenient draft it exists to catch): fire it whenever a proposed
+remedy materially narrows the claim the paper can support. Then write the narrowed claim out in full
+and decide the recommendation again against the journal's stated criteria, whatever the draft says;
+a narrower claim that still meets them is not by itself grounds for Reject.
+If your scorecard ratings and the recommendation pull in different directions, explain why in the
+confidential note, or change the one whose rationale does not hold.
 
 **Review/narrative/primer escalation** *(the contribution IS the product)*: for a review article there is no
 data to re-analyze; the distinct contribution — novelty, integrative synthesis, domain-specificity — is the

@@ -11,7 +11,7 @@ metadata:
 
 ### Step 0a — Load design references (read before drafting outline)
 
-Read three files **now**, in full. Read the rest only **when the answer to Q0/Q2 tells you which one
+Read three files **now**, in full. Read the rest only **when the answer to Q0/Q1/Q2 tells you which one
 you need** — a talk has one venue and one style, and reading the others teaches nothing you will use.
 
 **Read now (always):**
@@ -29,15 +29,16 @@ brief (Minto's pyramid, action titles, Kawasaki's 10/20/30). The *archetype* (wh
 preference; the skeleton is not.** Its mechanical half is `scripts/check_deck_budget.py`.
 
 **C. `references/presentation_design_guidelines.md`** — the enforceable rules (assertion headlines,
-24-pt floor, negative space, ≤3 colours, colourblind-safe palettes, redraw-don't-screenshot,
+24-pt floor, negative space, at most two accents, colourblind-safe palettes, redraw-don't-screenshot,
 animation discipline) plus the G1–G10 self-check the Phase 3.5 critic scores against.
 
-**Read on demand — after Q0/Q2 tell you which one:**
+**Read on demand — after Q0–Q2 tell you which one:**
 
 | File | Read it when |
 |---|---|
 | `references/medical_presentation_templates.md` | the venue is one of the five medical ones — then read **that section only** |
-| `references/slide_visual_styles/CATALOG.md` → one style file | Q2 has chosen a style |
+| `references/slide_visual_styles/CATALOG.md` → one style file | the user named one of the older fixed styles |
+| `references/slide_template_layouts.md` | you are building on the default template and choosing a layout per slide |
 | `references/slide_design_principles.md` | you are stuck on *why* a slide is not landing — the Reynolds / Duarte / Knaflic / Tufte theory under the rules in **C** |
 | `references/generated_illustrations.md` | you are about to generate any image for a slide, or a text-only slide keeps failing the critic; its first rule (never generate a medical image) is not optional |
 | `references/spoken_notes_and_bilingual.md` | you are drafting speaker notes, or the deck is not monolingual |
@@ -71,25 +72,46 @@ room comes out generic in exactly the way every reviewer can see.
 
 **Q1 — "Do you have an institutional or branded template to use?"**
 - **Yes** → the user supplies a `.pptx`/`.potx`. Switch to **Mode C** (Phase 3, "Fill an
-  institutional template"). Do **not** also ask Q2 — the template's theme *is* the style.
-- **No / none** → ask Q2.
+  institutional template"). Do **not** also ask Q2 or Q3 — the template's theme *is* the style.
+- **No / none** → the deck is built on the medsci template (`templates/slide_template/`); ask Q2
+  and Q3, which set its colours and whether it carries a band.
 
-**Q2 — "Which visual style should I generate in?"** Offer the `CATALOG.md` menu with a
-one-line preview each (recommended option first, labelled):
+**Q2 — "What are your main colours, one or two?"** Offer, in this order:
 
-| Option | One-line preview |
-|--------|------------------|
-| **Nature / Lancet** *(recommended for medical academic talks)* | White, navy + coral accent, hairline dividers, Inter/Pretendard — restrained editorial-academic |
-| **Clinical Blue** | White/light-blue, navy-teal, calm and trustworthy, colorblind-safe — grand rounds / CME |
-| **Editorial Mono** | High-contrast black-on-white, oversized type, one accent — single big-message keynote |
-| **Dark Modern** | Deep-slate background, off-white text, electric accent — AI / method / tech talks |
-| **Other** | Describe a palette/feel, or name a journal/brand to emulate |
+- **Their own**: one or two colours, as hex values or named after the institution or society whose
+  colours they are (look the hex up; do not guess a brand colour). Work the set out and show it
+  before building:
 
-Record the choice and pass the matching style spec to Phase 3. With no preference and a medical
-academic talk, default to **Nature / Lancet**. Style changes only Phase 3 rendering — not the
-outline, script, or Q&A.
+  ```bash
+  python3 "${CLAUDE_SKILL_DIR}/templates/slide_template/build_slide_template.py" \
+    --main 5B2C83 --second 00A3AD --show-palette       # --second is optional
+  ```
 
-**Q3 — conference decks only: is slide 1 a submission requirement?** Many societies require the
+  The first colour becomes the first accent and tints the text, the section ground and the greys;
+  the second becomes the second accent (left out, one is chosen well away in hue). A colour too
+  light to read on white is darkened, and the printout says what each role became. Show the user
+  the eight values, say which were adjusted, pass on any `note:` line (a red against a green), and
+  get a yes. A pair refused as too alike needs another second colour.
+- **A ready set**: `mono` (blue, with amber), `stone` (ochre, with teal), `pine` (green, with plum).
+- **No preference** → `mono`.
+
+**Q3 — "A section band across the top, or plain?"** Plain is the default: white, no band. The band
+(`--band`) puts the section name in a slim strip of the section colour on every white slide; some
+speakers and rooms find the plain look bare, and a repeated band is ordinary slide design. Ask;
+do not decide for them.
+
+Then start the deck with what they chose, and carry the two answers to Phase 3:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/templates/slide_template/new_deck.py" talk.pptx --type conference-oral \
+  --main 5B2C83 --second 00A3AD --band                 # or --palette pine; --band only if they said yes
+```
+
+A user who names one of the older fixed looks (Nature/Lancet, Clinical Blue, Editorial Mono, Dark
+Modern; `references/slide_visual_styles/CATALOG.md`) gets it; do not offer them unasked. Colours
+and band change only Phase 3 rendering — not the outline, script, or Q&A.
+
+**Q4 — conference decks only: is slide 1 a submission requirement?** Many societies require the
 title slide to carry the title, authors, affiliations and country **exactly as entered in the
 abstract submission**. Do not shorten them to satisfy the density check — **the requirement wins**.
 Copy the fields from the submission portal, and record `SLIDE_TOO_DENSE` on slide 1 as consciously
@@ -122,6 +144,10 @@ Read the paper and produce a structured analysis:
 ### Patient/Case Summary Table
 [If applicable — structured table of individual cases or subgroups]
 
+### Terms
+[One spelling per model name, dataset, outcome, metric and abbreviation, with its first-use
+expansion — the slides, the notes and the Q&A sheet use these and no synonyms]
+
 ### Limitations
 1. [Limitation 1]
 
@@ -143,6 +169,12 @@ Create a slide-by-slide outline with time allocation:
 | ... | ... | ... | ... |
 | N | Take-home messages | 0:30 | 3-5 key points |
 ```
+
+Before asking for approval, check where the minutes land, not only how many there are: for each
+block of time, mark whether it delivers what the title promises, and show the split beside the
+title. For a talk whose main purpose is reporting results, as a rule of thumb (ours, not a
+standard), flag an outline whose own findings hold under about 40% of the time; for a journal
+club, look at the time on the target paper's results and critique.
 
 **Gate: User approves outline before proceeding.**
 
@@ -187,7 +219,8 @@ Draft a complete speaker script:
    suppresses fluid signal to highlight edema").
 3. **Pronunciation guide** in the user's language for drug names and abbreviations
    ("lecanemab (leh-KAN-eh-mab)").
-4. **Timing markers** per slide. Script length must match the allocated time (roughly 130–150
+4. **Timing markers** per slide. Script length must match the allocated time (about 300 characters
+   a minute in Korean; in English roughly 130–150
    words per minute for academic talks).
 5. **Transition phrases** connecting each slide to the narrative arc.
 
@@ -227,8 +260,9 @@ Step 0b). Pick the mode from the Step 0b answer.
 
 **Mode A: Generate new slide deck**
 
-Generate a fully-editable PPTX from structured inline data using `python-pptx`. Two template
-libraries:
+Generate a fully-editable PPTX from structured inline data using `python-pptx`. The default is
+`${CLAUDE_SKILL_DIR}/templates/slide_template/new_deck.py` (start a deck from `medsci_slides.pptx`,
+fill it by layout name and placeholder idx; its README has the table). Two template libraries:
 
 - `${CLAUDE_SKILL_DIR}/references/generate_pptx_templates.py` — generic T_lead / T_text / T_table /
   T_image_right / … templates (its docstring lists them; `build_demo_slides()` exercises each). Use
@@ -307,6 +341,11 @@ footnotes. More than 1,000 characters with ≥5 stat tokens → compress. The me
 - **Every external number in the notes is checked against the source, exactly like a number in the
   body.** A benchmark typed from memory ("95% of 152 models rated high risk" where the source said
   87%, of 148 of 171) survives a correctly cited reference list — only the digits were remembered.
+- **A schematic of a paper's result, and the paper's own figure when it replaces one, are checked
+  against the source.** When the schematic is drawn and again at the swap, compare that slide's
+  notes, caption and bullets with the matching panel and result in the paper: the numbers, and also
+  the population, the direction of the comparison, the uncertainty and any negative wording ("not
+  significant" is not "no difference").
 - **When you edit generated text, the count of injection expressions must not fall.** Where a build
   script draws numbers from an artifact (`f"{N['primary']}"`), compressing the prose is where they
   get flattened into literals — the body stays gated and the notes silently disagree with it.
@@ -349,6 +388,11 @@ and they travel further. Before any of them goes out:
   while the review sheet the speaker would answer questions from still said 54.1%. Whenever the
   deck's numbers move, sweep the sibling `.md` files for the superseded values. Fence a deliberately
   quoted old figure (`<!-- superseded-quotation -->`) rather than exempting the file.
+- **Confirm a correction by its new value.** A claim on a slide can also appear in the speaker
+  notes, the source line and any figure that draws it. After a correction, check the corrected
+  claim, label and value together wherever it is shown, and regenerate each figure that draws it
+  from its script and data: a search for the old value
+  comes back empty from the place you edited, and finds nothing inside a picture.
 - **Operator material in an audience document.** A brief written to prepare *you* ("the point they
   will push back on", "the fallback position", a minute-by-minute plan) reads, handed to the person
   it describes, as a strategy for managing them. Make it two documents: an internal one with the
@@ -380,6 +424,21 @@ frames. Three rules keep slides stable:
 - **Forbidden**: TIFF (Mac PowerPoint silently drops it); JPEG for line art (artifacts on
   diagonals); raw SVG (PowerPoint Mac handles it inconsistently).
 - **Caption**: re-draft for a listener with 5–10 seconds of attention, not the journal legend.
+- **Reusing a published figure — measure before clearing rights.** If the web image is a small
+  preview, look for the publisher PDF first (ask the user when download is blocked) and check
+  whether the figure in it is vector (`pdftoppm -r` re-renders it). For a raster panel, compare the
+  pixels that exist in the source, not those made by rendering a page at high DPI, with the pixels
+  it will occupy. Under about 200 dpi at its slot (our rule of thumb) is a signal to look
+  closer; decide by whether text, lines and detail are legible at final size.
+- **Licence and open-access status are looked up per article**, by DOI, else on the
+  publisher's article page. An empty search is a failed lookup, not "not open
+  access"; do not infer a licence from the journal or guess an identifier. Read the panel's own
+  caption and credit line too. Judge room showing and published recording or slides
+  separately; a figure whose right for a use is unconfirmed is left out of, or replaced in, that
+  final version.
+- **A borrowed panel is cropped to stay readable, credited on the slide and logged in
+  `assets/SOURCES.md`** — the checklist and the format are in
+  `references/presentation_design_guidelines.md` §5.
 - **Put the claim in the slide, not in the raster.** A conclusion or headline number drawn *into*
   the PNG stops tracking the talk the moment the bullet above it is edited, and no text search can
   find it. Numbers and conclusions live in the slide's own text.
@@ -468,8 +527,21 @@ A from-scratch generation script must:
 - Copy `<a:srcRect>` from another deck verbatim — values are 1/1000-percent (cap 100000), never EMU.
   A unit-conversion bug here crops 99% of the image off-slide.
 - Print slide count, notes count, file size, and editability check at the end.
+- **Find slides by a stable key** (a slide id or a tag the script sets), not by title text; if a
+  step still finds slides by title, finish all such lookups before running the rename pass once.
+  After a rename, a title lookup can fail, or
+  quietly match fewer slides than before.
+- **Count what a safety pass did.** A pass that replaces material that must not ship (unpublished
+  screenshots, superseded numbers) compares the items replaced in the saved file with the items expected
+  (which ones, not only how many) and stops the build when they differ, because a pass that matches fewer slides still
+  finishes without error.
 
 ### Patch over Rebuild — editing an existing PPTX
+
+**A request to change slides is not a request for a new talk.** Change the slides named and
+whatever points at them (a number repeated in the notes, the take-home, a figure that draws it, the
+companion documents); do not re-analyse the paper, reorder the story or restyle untouched slides.
+Then re-run the deck checks on the whole file and look at the changed slides in a render.
 
 For surgical edits to a supplied deck (textbox width, image crop, font swap, sp3d removal), patch the
 unzipped XML with regex/sed rather than regenerating with `python-pptx`. A from-scratch rebuild
@@ -580,7 +652,9 @@ again; treat the first run's silence on everything else as unread, not as passed
 half the Mac-compatibility check and the portable fallback) and measure it:
 
 ```bash
-soffice --headless --convert-to pdf output/presentation.pptx
+# Export through PowerPoint when it is installed (File > Export, or the scripted export in the
+# slide template README): LibreOffice wraps and substitutes differently and hides some faults.
+soffice --headless --convert-to pdf output/presentation.pptx      # where PowerPoint is not available
 python3 scripts/check_text_overflow.py output/presentation.pptx --pdf output/presentation.pdf \
         --json qc/text_overflow.json
 ```
@@ -719,3 +793,4 @@ All outputs go in the user's presentation directory:
 | Manuscript reporting checklist parallel | `/check-reporting` for the same paper | Paper presentations often shadow manuscript revision; reporting-guideline gaps surface in Q&A |
 | Visual abstract / Central Illustration | `/make-figures` visual-abstract templates | Then check the target journal's AI-image policy (JACC prohibits, Radiology allows with disclosure) |
 | References on slides | `/verify-refs` (audit-only) before delivery | Same anti-hallucination gate as manuscript references |
+| Keep the talk's papers in your reference library | `/lit-sync` | This skill does not write to Zotero; `/lit-sync` adds the items without duplicates |
