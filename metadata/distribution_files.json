@@ -3233,8 +3233,8 @@
     },
     {
       "path": "skills/meta-analysis/scripts/check_ratio_ci_symmetry.py",
-      "size": 14694,
-      "sha256": "b6d31e3df42be7be3fc5f3db2e5257715ed08200412758da0e37a52c9f4f01f6"
+      "size": 15424,
+      "sha256": "af4ef9f328f2d90a50f29743a645cff3d65acc629fe3da775d242e65f087b7d1"
     },
     {
       "path": "skills/meta-analysis/scripts/check_ratio_ci_symmetry_challenge/fixture/extraction_negative.csv",
