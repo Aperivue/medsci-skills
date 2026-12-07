@@ -4093,8 +4093,8 @@
     },
     {
       "path": "skills/peer-review/references/exemplar_reviews/README.md",
-      "size": 3130,
-      "sha256": "3250d6d9902e85432160b31a18ca3f3b99bd394984289483d8fc0450194e3c13"
+      "size": 3288,
+      "sha256": "279643d46d7ad9d5af3944b3c5a097949524f153efc0e7529cfff97c9d265c75"
     },
     {
       "path": "skills/peer-review/references/exemplar_reviews/ai_overclaiming.md",
@@ -4120,6 +4120,11 @@
       "path": "skills/peer-review/references/exemplar_reviews/immortal_time_bias.md",
       "size": 5047,
       "sha256": "906dd23ae84be2290994b7d2f5946802a08ab3af8bcb43db7efc2fe38fc63404"
+    },
+    {
+      "path": "skills/peer-review/references/exemplar_reviews/multiplicity_unaddressed.md",
+      "size": 4870,
+      "sha256": "48b54d24cba317a0161e6d3f4e8c3998ec6f1bec3976a4c379e14f32819a965f"
     },
     {
       "path": "skills/peer-review/references/exemplar_reviews/optimistic_validation_reporting.md",

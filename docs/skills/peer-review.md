@@ -41,7 +41,7 @@
 - `aczel_2021_reviewer2_patterns.md`
 - `arithmetic_and_completeness.md`
 - `domain-probes/` (23 files)
-- `exemplar_reviews/` (9 files)
+- `exemplar_reviews/` (10 files)
 - `narrative_review_audit.md`
 - `review_draft_template.md`
 - `reviewer_calibration/` (3 files)
