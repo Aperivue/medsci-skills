@@ -195,7 +195,7 @@ REMOVE / MOVE / TIGHTEN, not "add a caveat."
 | Check | What to look for | Action |
 |-------|-----------------|--------|
 | Hedge density | Defensive-caveat tokens stacking up per 1,000 narrative words — the prose hedges faster than it asserts. Keep the load-bearing caveats; cut the reflexive ones. | TIGHTEN |
-| Repeated caveat | The same caveat motif ("no deployable claim", "not generalizable", "hypothesis-generating") repeated across body + Abstract. Say it once, firmly. | TIGHTEN |
+| Repeated caveat | The same caveat motif ("no deployable claim", "not generalizable", "hypothesis-generating") repeated across body + Abstract. Say it once, firmly. The detector matches a fixed motif list: a study-specific limitation (an upper bound on an accuracy estimate) restated in Results, Discussion and Abstract is found by reading the Limitations paragraph against those sections. | TIGHTEN |
 | Audit minutiae in body | Provenance tokens (SHA / git commit / unit-test / post-lock timeline / manifest / seed=N / audit trail) in the Introduction / Results / Discussion narrative. Reproducibility detail belongs in a Methods statement or a supplement. | MOVE |
 | Limitations volume | A Limitations passage that enumerates a long list of discrete items reads as a rebuttal letter; consolidate related items. | TIGHTEN |
 | Pre-emptive defence | A sentence whose only job is to fend off a criticism no one has raised yet, or a "we do not claim X" declaration. State what was measured instead; anticipated objections go to the response-letter bank, and an in-body pre-emptive answer stays short — ideally one numeric sentence (e.g. a CI bound) where the question would arise, once. Methodological justification the design needs (sampling rationale, reflexivity, why a comparator was chosen) and a limitation that carries the conclusion ("cannot establish causality") stay. | TIGHTEN |
@@ -203,7 +203,7 @@ REMOVE / MOVE / TIGHTEN, not "add a caveat."
 | Abstract caveat load | The Abstract carries several caveat clauses, burying the headline result before a reader reaches it. Lead with the result; keep one or two essential qualifiers. | TIGHTEN |
 | Buried defense | A strong numeric robustness / sensitivity result sitting only in Limitations or the supplement, with no robustness mention in Results. Promote it into Results — it is *evidence for* the finding, not a caveat against it. (The inverse of the scope-coherence gate, which pushes a *weak* analysis out of Results.) | MOVE |
 
-Run the deterministic gate (Phase 2.5g) rather than eyeballing it — these are all counts and placements:
+Run the deterministic gate (Phase 2.5g) for the counts and placements rather than eyeballing them; the rows above say what it cannot match and must be read:
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/check_editorial_impression.py" \
