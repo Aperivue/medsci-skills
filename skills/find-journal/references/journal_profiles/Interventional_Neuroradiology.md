@@ -26,4 +26,4 @@ neurointerventional radiology, mechanical thrombectomy, cerebral aneurysm, flow 
 - **Field:** Interventional neuroradiology
 
 ## Special Notes
-Interventional Neuroradiology is the official journal of ESMINT and WFITN, dedicated exclusively to minimally invasive neurovascular procedures. Accepts smaller case series (N=5-20) for novel techniques as technical notes. Requires explicit reporting of all complications including minor ones. Choose INSI over AJNR when the study is purely about interventional technique, devices, or endovascular outcomes. AI policy: follows ICMJE — disclose AI use in Methods.
+Interventional Neuroradiology is the official journal of ESMINT and WFITN, dedicated exclusively to minimally invasive neurovascular procedures. Accepts smaller case series (N=5-20) for novel techniques as technical notes. Requires explicit reporting of all complications including minor ones. Choose Interventional Neuroradiology over AJNR when the study is purely about interventional technique, devices, or endovascular outcomes. AI policy: follows ICMJE — disclose AI use in Methods.

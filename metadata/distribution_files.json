@@ -183,13 +183,13 @@
     },
     {
       "path": "skills/add-journal/SKILL.md",
-      "size": 10576,
-      "sha256": "d84661f4e9f0ee8237eda146c3eb63604e4af1089ae7f5bba590af219406fc73"
+      "size": 12998,
+      "sha256": "1d750e8ffed55cbf00118901b4f645086ca46b535ba51f6a47394a96a6e1a504"
     },
     {
       "path": "skills/add-journal/references/write_paper_profile_template.md",
-      "size": 3175,
-      "sha256": "8d24c4de643b9936dea7b465c73d6eeb406a42ebebafbd98e5dce432fc64a75d"
+      "size": 5093,
+      "sha256": "56f8f736a2893a4810342a703bbccf848527bc61994b79ff63e53b0de74ab93b"
     },
     {
       "path": "skills/add-journal/skill.yml",
@@ -1368,13 +1368,13 @@
     },
     {
       "path": "skills/find-journal/POLICY.md",
-      "size": 6824,
-      "sha256": "c1b6aa3c6a9c9897dff2cb5cd4deb5006f47d8946d79d1559418b8f0d903c519"
+      "size": 7884,
+      "sha256": "bf28d7ab369796048870150f11550279bc78d38765aff86af24b038616f3ff86"
     },
     {
       "path": "skills/find-journal/SKILL.md",
-      "size": 14522,
-      "sha256": "8fd44a898d68f11eb233fe10555bcb10539fe7b6e0db0ea871e883b24e6d5686"
+      "size": 14728,
+      "sha256": "1401f2a316a06c20da31e716e05368aee4602f25acabe837a368f2440c45b63b"
     },
     {
       "path": "skills/find-journal/references/acceptance_signals_schema.md",
@@ -1537,9 +1537,9 @@
       "sha256": "a1b3868bb8846b2431414cc3f85748faf36d421e8c4591150688bfa9d997a046"
     },
     {
-      "path": "skills/find-journal/references/journal_profiles/INSI.md",
-      "size": 1660,
-      "sha256": "75302b86cb8171d2a50def26d0de545a20a494c631101365d55d0c06f303db2a"
+      "path": "skills/find-journal/references/journal_profiles/Interventional_Neuroradiology.md",
+      "size": 1685,
+      "sha256": "2e034c3b88d01fb472ad6ea85abf7492e9ebcc94741b747ab01395ac0b127cc5"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/Investigative_Radiology.md",
@@ -1598,8 +1598,8 @@
     },
     {
       "path": "skills/find-journal/references/journal_profiles/JMIR.md",
-      "size": 1479,
-      "sha256": "060039cddf428a27d2216f7471b595542b84662b9ecd9b869f15ec259181d590"
+      "size": 1808,
+      "sha256": "03029e3a7f8a36ffb6886d308a0745f85d62633daa5d3f1aff376ea251816ad8"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/JMIR_Medical_Education.md",
@@ -2748,8 +2748,8 @@
     },
     {
       "path": "skills/manage-project/SKILL.md",
-      "size": 6375,
-      "sha256": "e14d6a4a02682078678186614cdb4f0bec6344f5ecf42ae4e0ba5ade1ece0b5f"
+      "size": 6649,
+      "sha256": "4fbea28512e95d6a5c3a0f5d7cfc510a739247cb8603175e3a746842bc4b0353"
     },
     {
       "path": "skills/manage-project/references/init_scaffold.md",
@@ -4188,8 +4188,8 @@
     },
     {
       "path": "skills/peer-review/references/reviewer_profiles/README.md",
-      "size": 1866,
-      "sha256": "ea221ca85c29d0cbc510b86b1141343661c956393aca977d09971f8e213ff847"
+      "size": 2192,
+      "sha256": "06fc2dcb1ed46191281eee638d87cbcfcfa96c75006606a2f2966f934b6d7ca5"
     },
     {
       "path": "skills/peer-review/references/reviewer_profiles/RYAI.md",
@@ -6138,8 +6138,8 @@
     },
     {
       "path": "skills/self-review/scripts/disclosure_placement_challenge/verify.sh",
-      "size": 6422,
-      "sha256": "dbe775ce797755b6cfc3d57c342970a473d01495f593ebb83083f27475ea0b9b"
+      "size": 6688,
+      "sha256": "695dbebf3c71404b46e9d3eaa051abb4bd815a30b0888c11479ffcffae7bb7a8"
     },
     {
       "path": "skills/self-review/scripts/refinement_regression.py",
@@ -6428,8 +6428,8 @@
     },
     {
       "path": "skills/sync-submission/SKILL.md",
-      "size": 33464,
-      "sha256": "9ec220ce2f5291bdb41aa6bf2b8e9d5714044dbb8883298031ff14f6331ed719"
+      "size": 35639,
+      "sha256": "d57fcffeaa5fa00d79de0d8d6ccee47814c6584e851daca5795ab29918d52711"
     },
     {
       "path": "skills/sync-submission/examples/build_synthetic_bundle.py",
@@ -6453,8 +6453,8 @@
     },
     {
       "path": "skills/sync-submission/references/springer_em_packaging.md",
-      "size": 3085,
-      "sha256": "2f76aefa7252b3ce15c3f9b9980e65be6a35964ecb1bb0317ecf6bafe16d6d9d"
+      "size": 3357,
+      "sha256": "7a2508f1260370fdd803c700f58a6c6688e3dbc022bee720c6568da02793407b"
     },
     {
       "path": "skills/sync-submission/scripts/_quote_match.py",
@@ -7052,9 +7052,9 @@
       "sha256": "b73f90dffd457496ef97f83aec6cc89d06722841c5ddc8408774fbe94822512e"
     },
     {
-      "path": "skills/write-paper/references/journal_profiles/INSI.md",
-      "size": 7234,
-      "sha256": "1cdb06378dfe5436404a960e66537550326161a83a0eca56e11c63adf8bd4018"
+      "path": "skills/write-paper/references/journal_profiles/Interventional_Neuroradiology.md",
+      "size": 7302,
+      "sha256": "07a9a57a6bec49fdda96f69750a44566659a8f4d65c0f03ce73b89e9d79f4131"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Investigative_Radiology.md",
@@ -7113,8 +7113,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JMIR.md",
-      "size": 3737,
-      "sha256": "4379cf4bb198a6a7e51a94db9712295970e44f4de43df43b23be28ab06fa3217"
+      "size": 5990,
+      "sha256": "dc05559c7a19120922b04626f6d36678253fc034a250ebfb337810ea9d854deb"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JMIR_Medical_Education.md",
@@ -7148,8 +7148,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Journal_of_Stroke.md",
-      "size": 7737,
-      "sha256": "079a49839844824645be89c0d5abbccace3ddb765f925f2bee0ec43cc8c806c3"
+      "size": 7762,
+      "sha256": "0e0dfae6b11cdcda4b2fc147916f48a49e1739a44f2d912987e09c82aa3ab68a"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/KJR.md",
@@ -7218,8 +7218,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/RYAI.md",
-      "size": 5982,
-      "sha256": "ab87c4a4ecb695c6be4127a7481014b69312c82bbcb7a0885c9514410d29492c"
+      "size": 7755,
+      "sha256": "fa9d7059be084218d7281c918726b6d2d650b8ea9c9a172a41a4126049f0aff4"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Radiology.md",
@@ -7263,8 +7263,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/npj_Digital_Medicine.md",
-      "size": 6280,
-      "sha256": "25a50631414d7bdc7a921e8933250439007cbaa480027fd1cf9d1a0d1c01851e"
+      "size": 10089,
+      "sha256": "e21e2c1abc18eeef3b9f3a3ec5eba078fa3341ed78e0bcdf2caad267e95503c1"
     },
     {
       "path": "skills/write-paper/references/paper_types/ai_validation.md",
@@ -7348,8 +7348,8 @@
     },
     {
       "path": "skills/write-paper/references/section_guides/methods.md",
-      "size": 6455,
-      "sha256": "3aa2f5aa6a9b6899a8d606a5f530bea95299ea8cdf8c8b94aa6396c8aa2245a9"
+      "size": 6837,
+      "sha256": "0a9f8aca9157604d30d5d96dbe9026d67e31a5b08a28140cd04bf2d39164e91d"
     },
     {
       "path": "skills/write-paper/references/section_guides/results.md",
