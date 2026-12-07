@@ -176,16 +176,17 @@ def build_report(
         "round3_exclude": r3.get("EXCLUDE", 0),
     }
 
+    # Excluded at a handoff is what did not proceed from that stage.
+    # round1_to_round2: round1_total - round1_include.
+    # round2_to_round3: round1_include - round2_include (round 2 is fed by
+    # round 1's includes). The docstring example (458, 220, 87) is 238 then 133.
     cascade: dict[str, dict] = {
         "round1_to_round2": {
-            "excluded": stage_counts["round1_total"] - stage_counts["round2_include"],
+            "excluded": stage_counts["round1_total"] - stage_counts["round1_include"],
             "checked": True,
         },
         "round2_to_round3": {
-            "excluded": (
-                stage_counts["round2_include"]
-                - (stage_counts["round3_include"] + stage_counts["round3_exclude"])
-            ),
+            "excluded": stage_counts["round1_include"] - stage_counts["round2_include"],
             "checked": True,
         },
     }

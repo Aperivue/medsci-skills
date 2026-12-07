@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **`/check-reporting` PRISMA cascade excluded counts.** `prisma_cascade_check.py`
+  subtracted the next stage's includes from an earlier total, so the docstring
+  example (458 screened, 220 past round 1, 87 past round 2) reported 371 and 0
+  excluded instead of 238 and 133. Each handoff now counts what did not proceed
+  from that stage: round 1 total minus round 1 includes, then round 1 includes
+  minus round 2 includes.
+
 ## [6.6.0] - 2026-12-07
 
 **Re-check if you used `/lit-sync` for Obsidian notes:** it no longer writes them. Notes now come

@@ -38,9 +38,11 @@ build_tsv() {
 
 # --------------------------------------------------------------------------
 # Case 1: matching counts (no manuscript) => PASS.
-# round 1: 5 INCLUDE, 5 EXCLUDE
-# round 2: 3 INCLUDE, 2 EXCLUDE
+# round 1: 5 INCLUDE, 5 EXCLUDE  (total 10, include 5)
+# round 2: 3 INCLUDE, 2 EXCLUDE  (include 3)
 # round 3: 2 INCLUDE, 1 EXCLUDE
+# Handoff excluded: round1_total - round1_include = 5,
+#                   round1_include - round2_include = 2.
 # --------------------------------------------------------------------------
 build_tsv "$TMP/c1_r1.tsv" decision INCLUDE INCLUDE INCLUDE INCLUDE INCLUDE EXCLUDE EXCLUDE EXCLUDE EXCLUDE EXCLUDE
 build_tsv "$TMP/c1_r2.tsv" decision INCLUDE INCLUDE INCLUDE EXCLUDE EXCLUDE
@@ -54,7 +56,11 @@ r = json.load(open(sys.argv[1]))
 sc = r["stage_counts"]
 assert sc["round1_total"] == 10, sc
 assert sc["round1_include"] == 5, sc
+assert sc["round2_include"] == 3, sc
 assert sc["round3_include"] == 2, sc
+ca = r["cascade_arithmetic"]
+assert ca["round1_to_round2"]["excluded"] == 5, ca
+assert ca["round2_to_round3"]["excluded"] == 2, ca
 PY
 
 # --------------------------------------------------------------------------

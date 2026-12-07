@@ -928,8 +928,8 @@
     },
     {
       "path": "skills/check-reporting/scripts/prisma_cascade_check.py",
-      "size": 11143,
-      "sha256": "e13259d686a5087f761bb5122343f6920606c4c0893d8e090e1fe541c281925a"
+      "size": 11340,
+      "sha256": "9906d2fa3737de1d162812138a86808e77ef17bbf437aa86647d10403c8faa80"
     },
     {
       "path": "skills/check-reporting/scripts/verify_checklist_fidelity.py",
