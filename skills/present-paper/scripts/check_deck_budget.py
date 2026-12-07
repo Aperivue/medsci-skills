@@ -12,10 +12,34 @@ It checks the things about a deck that are mechanical, and therefore checkable:
                       style choice; it is a talk that will be cut off at the microphone.
   SLIDE_TOO_DENSE     words on a slide, against what this archetype's audience can absorb while
                       also listening to you. A keynote audience is not reading.
-  TYPE_TOO_SMALL      the back row exists. Below the floor, the slide is decoration.
+  TYPE_TOO_SMALL      the back row exists. Below the floor, the slide is decoration. Body text
+                      only: credit lines under the floor are listed apart (below).
   ZERO_AREA_TEXT      text sitting in a box with no width or no height. Nothing below can measure
                       it, so the three checks above are unreliable until it is fixed — and a deck
                       in this state passes them by being unreadable rather than by being right.
+
+Information, not a finding:
+
+  SMALL_TYPE_CREDIT   text under the floor that is a credit, source or attribution line. It is
+                      printed and written to the JSON under "information", and it does not count
+                      toward TYPE_TOO_SMALL or the exit code. An image credit is meant to be
+                      small; reporting it as unreadable body text taught authors to waive the
+                      whole type finding.
+
+A text block counts as credit only when every one of its lines is a credit line. A line is a
+credit line when it:
+  - starts with a label and a colon: Image, Images, Photo, Photograph, Picture, Illustration,
+    Source, Sources, Data source, Credit, Credits, Image credit, Photo credit;
+  - starts with Adapted from, Adapted with permission from, Modified from, Reproduced from,
+    Reproduced with permission from, Reprinted from, Reprinted with permission from, Courtesy of
+    or Image courtesy of;
+  - starts with a copyright sign, "(c)" or the word Copyright;
+  - is only a URL or only a DOI;
+  - or, in a text block whose top edge sits in the lowest fifth of the slide, contains a year
+    (1900 to 2099) and either "et al" or a year followed by ";" or ":" and a number (the
+    "2020;45:123" of a reference).
+Anything else is body text, including a line that mentions "source" mid-sentence or a figure
+caption that starts with "Figure 2." When the rule is unsure, the text stays a finding.
 
 The clock stops at the backup section. Nearly every conference deck carries one — the slides you
 do not present, and open only if someone asks. Counting them against the clock told people to
@@ -251,6 +275,42 @@ def find_closing_start(slides, end: int, h: int) -> Optional[int]:
     return j if closes and j < end else None
 
 
+# Credit lines (see the module docstring). Each pattern is matched against one stripped line.
+_CREDIT_LEAD_RE = re.compile(
+    r"^(?:(?:image|photo)\s+credits?|data\s+sources?|images?|photo(?:graph)?s?|pictures?"
+    r"|illustrations?|sources?|credits?)\s*:"
+    r"|^(?:adapted|modified|reproduced|reprinted)(?:\s+with\s+permission)?\s+from\b"
+    r"|^(?:image\s+)?courtesy\s+of\b"
+    r"|^(?:©|\(c\)|copyright\b)",
+    re.I)
+_URL_ONLY_RE = re.compile(r"^(?:https?://|www\.)\S+$", re.I)
+_DOI_ONLY_RE = re.compile(r"^(?:doi:\s*|https?://(?:dx\.)?doi\.org/)?10\.\d{4,9}/\S+$", re.I)
+_YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")
+_REF_MARK_RE = re.compile(r"\bet\s+al\b|\b(?:19|20)\d{2}\s*[;:]\s*\d", re.I)
+FOOTER_TOP = 0.8  # a text block whose top edge is at or below this fraction of the slide height
+
+
+def is_credit_line(line: str, in_footer: bool) -> bool:
+    ln = line.strip()
+    if not ln:
+        return False
+    if _CREDIT_LEAD_RE.match(ln) or _URL_ONLY_RE.match(ln) or _DOI_ONLY_RE.match(ln):
+        return True
+    return in_footer and bool(_YEAR_RE.search(ln)) and bool(_REF_MARK_RE.search(ln))
+
+
+def is_credit_block(s, h: int) -> bool:
+    """True only when every non-empty line of the shape is a credit line."""
+    lines = [ln for ln in (s.broken_text or s.text).splitlines() if ln.strip()]
+    in_footer = s.y >= FOOTER_TOP * h
+    return bool(lines) and all(is_credit_line(ln, in_footer) for ln in lines)
+
+
+# Credit lines under the floor found by the last audit(): information, not findings, so they
+# never reach the exit code. main() prints them and writes them to the JSON.
+LAST_INFO: List[Finding] = []
+
+
 def audit(deck: Path, archetype: str, minutes: float,
           backup_from: Optional[int] = None) -> List[Finding]:
     from check_slide_tells import mark_chrome  # noqa: PLC0415
@@ -351,14 +411,25 @@ def audit(deck: Path, archetype: str, minutes: float,
             ))
 
     # --- the back row -----------------------------------------------------------------------
+    # Body text and credit lines are reported apart: a credit line is meant to be small.
     small: List[str] = []
+    credits: List[str] = []
     for i, shapes in enumerate(slides, start=1):
         for s in shapes:
             if s.is_chrome or is_page_number(s.text) or not s.text or not s.max_pt:
                 continue
             smallest = getattr(s, "min_pt", 0.0) or s.max_pt   # the smallest run is what must be read
             if smallest < b.min_pt:
-                small.append(f"slide {i}: {smallest:g} pt — {s.text[:44]!r}")
+                entry = f"slide {i}: {smallest:g} pt — {s.text[:44]!r}"
+                (credits if is_credit_block(s, h) else small).append(entry)
+    LAST_INFO.clear()
+    if credits:
+        LAST_INFO.append(Finding(
+            DETECTOR, "SMALL_TYPE_CREDIT", None,
+            f"{len(credits)} credit or source line(s) fall below the {b.min_pt} pt floor. They "
+            "are listed for information and are not part of TYPE_TOO_SMALL.",
+            credits[:6] + ([f"and {len(credits) - 6} more"] if len(credits) > 6 else []),
+        ))
     if small:
         out.append(Finding(
             DETECTOR, "TYPE_TOO_SMALL", None,
@@ -374,7 +445,8 @@ def main() -> int:
         description=__doc__.split("\n")[0],
         epilog="Exit codes: 0 when the run completes (report-only, or --strict with no finding); "
                "1 under --strict when any finding is reported; 2 when the deck cannot be opened or "
-               "parsed, or on an invalid option (including --backup-from outside the deck).")
+               "parsed, or on an invalid option (including --backup-from outside the deck). "
+               "Information (SMALL_TYPE_CREDIT) never changes the exit code.")
     ap.add_argument("deck", nargs="?", type=Path)
     ap.add_argument("--archetype", choices=sorted(BUDGETS))
     ap.add_argument("--minutes", type=float)
@@ -417,7 +489,8 @@ def main() -> int:
              "minutes": a.minutes,
              "backup_from": None if LAST_BACKUP[0] is None else LAST_BACKUP[0] + 1,
              "clock_stops_at": None if LAST_BOUNDARY[0] is None else LAST_BOUNDARY[0] + 1,
-             "findings": [f.__dict__ for f in findings]},
+             "findings": [f.__dict__ for f in findings],
+             "information": [f.__dict__ for f in LAST_INFO]},
             indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     b = BUDGETS[a.archetype]
@@ -434,16 +507,22 @@ def main() -> int:
               "slides from there on are backup or closing, off the clock")
     if not findings:
         print(f"OK: the deck fits {b.label} at {a.minutes:g} minutes.")
-        return 0
-
-    print(f"{len(findings)} finding(s) — {b.label}, {a.minutes:g} min\n")
-    for f in findings:
-        where = f"slide {f.slide}" if f.slide else "deck"
-        print(f"  [{f.verdict}] ({where})")
-        print(f"      {f.summary}")
+    else:
+        print(f"{len(findings)} finding(s) — {b.label}, {a.minutes:g} min\n")
+        for f in findings:
+            where = f"slide {f.slide}" if f.slide else "deck"
+            print(f"  [{f.verdict}] ({where})")
+            print(f"      {f.summary}")
+            for e in f.evidence:
+                print(f"      - {e}")
+            print()
+    # Information has no brackets, so a reader of the [VERDICT] lines never counts it.
+    for f in LAST_INFO:
+        print(f"  info {f.verdict}: {f.summary}")
         for e in f.evidence:
             print(f"      - {e}")
-        print()
+    if not findings:
+        return 0
     return 1 if a.strict else 0
 
 

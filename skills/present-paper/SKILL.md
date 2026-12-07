@@ -611,6 +611,14 @@ slide: its number; Questions then References needs nothing; N = slides + 1: noth
 **Known limits:** a short finding that opens with one of those backup words ("Appendix perforation
 in children") is still taken for the backup divider and stops the clock there; check the printed
 `clock: stops at slide N` line and pass `--backup-from N` when it is wrong.
+`TYPE_TOO_SMALL` covers body text only. A small credit, source or attribution block is listed as
+information (`SMALL_TYPE_CREDIT`, JSON key `information`) and never changes the exit code. A
+block is credit only when every line of it starts with a label and a colon (Image, Photo,
+Picture, Illustration, Source, Data source, Credit, Image credit), starts with Adapted from,
+Modified from, Reproduced from, Reprinted from or Courtesy of, starts with ©, "(c)" or Copyright,
+is only a URL or a DOI, or, in a box whose top is in the lowest fifth of the slide, reads as a
+reference (a year with "et al" or "2020;45:123"). Anything else, including "source" mid-sentence
+and a "Figure 2." caption, stays body text.
 
 Six slide-tell verdicts, each one a mark reviewers spot instantly. **Every one must be cleared or
 consciously overruled**, with the reason written down:
