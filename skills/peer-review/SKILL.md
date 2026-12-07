@@ -135,7 +135,7 @@ not installed.
    - Reference standard validity
    - Validation strategy / confidence intervals / calibration
    - Clinical comparator / incremental value
-   - Reproducibility (preprocessing, hyperparameters, segmentation)
+   - Reproducibility (preprocessing, hyperparameters, segmentation; for a reader-dependent measurement that carries a result, check number of readers, blinding, the reading criteria (the ROI definition where one is used) and, where the conclusion depends on reproducibility across readers, agreement: ask for agreement data the authors have or the limitation the matching probe requires, which also sets severity: D14, O4, O9, MD8)
    - Protocol heterogeneity; for imaging, acquisition parameters *missing* from the Methods, supplement and tables (vendor, field strength, kernel, slice thickness) and, where the data allow, whether the result varies with them (`references/arithmetic_and_completeness.md` §2)
    - Intended use clarity
    - Overclaiming relative to evidence level
@@ -152,7 +152,7 @@ not installed.
    - Priority / contribution calibration: weak novelty plus weak clinical utility can justify a stronger
      recommendation even when the statistical/reporting critique is otherwise constructive.
    - Sample size adequacy
-   - Statistical methodology appropriateness
+   - Statistical methodology appropriateness; for a claim that methods, readers or pipelines agree or are interchangeable, a correlation does not show agreement and a concordance coefficient alone does not establish interchangeability: ask for bias and 95% limits of agreement (each limit with its CI) in the measurement's units against a stated tolerance and the proportion of failed or unmeasurable cases (categorical: raw percentage agreement beside kappa)
    - Effect-size clinical meaningfulness (scored separately from the validation / CI / calibration axis
      above): translate the headline effect to a real-world unit shift (see `/analyze-stats` "Effect-Size
      Real-World Translation") and compare it to a known minimal clinically important difference. Flag

@@ -198,8 +198,8 @@
     },
     {
       "path": "skills/analyze-stats/SKILL.md",
-      "size": 28993,
-      "sha256": "ccd69682f4f1b3f67d3cce0f16d416f9a73bde3d970dc53c89f942228d530aca"
+      "size": 29427,
+      "sha256": "55406f1cfeb20e9aaa8333bb8572ec66b7921d5cccdd4af1186b4fb4613e1916"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/agreement_reliability.md",
@@ -3963,8 +3963,8 @@
     },
     {
       "path": "skills/peer-review/SKILL.md",
-      "size": 60657,
-      "sha256": "7d18694ca0334d6801ca01e93faeb5ed668163c398054c079c1ee114b1cc1b93"
+      "size": 61436,
+      "sha256": "21a58813801e657e3ea37203e7f6230ea86a30cb9aaea1bb706ec0e68d230165"
     },
     {
       "path": "skills/peer-review/references/aczel_2021_reviewer2_patterns.md",
@@ -3978,8 +3978,8 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/ai_overclaiming.md",
-      "size": 18193,
-      "sha256": "d5bead6b9c80ac40206facd401d07110ffe8a7aca0e49a1c260915ce6a2b40d2"
+      "size": 19414,
+      "sha256": "9fc580adc281ddc181fcd6c3a0e200b9cff440ce3dd1d4fc9e6774cde28ff8d2"
     },
     {
       "path": "skills/peer-review/references/domain-probes/case_report.md",
@@ -5198,13 +5198,13 @@
     },
     {
       "path": "skills/self-review/SKILL.md",
-      "size": 49488,
-      "sha256": "2a6a200a5e2350ed7203d5efbe3c00ca73975932207a62087ad41377c8296b84"
+      "size": 49533,
+      "sha256": "33eca8eef226562e79ece981fe73001ae5bf7d4d8128cf8b2d37a76123b724b0"
     },
     {
       "path": "skills/self-review/references/domain-probes/ai_overclaiming.md",
-      "size": 18193,
-      "sha256": "d5bead6b9c80ac40206facd401d07110ffe8a7aca0e49a1c260915ce6a2b40d2"
+      "size": 19414,
+      "sha256": "9fc580adc281ddc181fcd6c3a0e200b9cff440ce3dd1d4fc9e6774cde28ff8d2"
     },
     {
       "path": "skills/self-review/references/domain-probes/case_report.md",
@@ -5413,8 +5413,8 @@
     },
     {
       "path": "skills/self-review/references/phases/phase2_systematic_check.md",
-      "size": 22654,
-      "sha256": "9c54ba846694b2826f91fd932d2918e90181a45fc19b6a528595df59786ebe6d"
+      "size": 24894,
+      "sha256": "c63170ed406c01e5748aada142d42a0f74be388ddd405903c7b48dd37a252b3d"
     },
     {
       "path": "skills/self-review/references/phases/phase3c_json_output.md",
