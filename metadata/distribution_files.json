@@ -6483,8 +6483,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/build_marked_manuscript.py",
-      "size": 11623,
-      "sha256": "67badef3544a584db042846839fbc6b6e59b6e302a60b4aac8a33945ba1e7691"
+      "size": 11617,
+      "sha256": "a29f49556cd5b578c7807a9b6626d6f11ce3e297c8b209ab2906ec67ce115bca"
     },
     {
       "path": "skills/sync-submission/scripts/check_asset_anonymization.py",
