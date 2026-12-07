@@ -204,7 +204,7 @@ the repository is pushed and the artifact is built (Phase 6).
 
 - **(a) Detectability.** Now: `LICENSE` is the unmodified canonical text of one licence. Keep
   third-party notices in a separate file (for example `THIRD_PARTY_NOTICES`); text appended to
-  `LICENSE` makes GitHub's detector report no licence. After push: run
+  `LICENSE` can stop GitHub's detector from recognising the licence. After push: run
   `gh api repos/{owner}/{repo} --jq .license.spdx_id` and confirm the id is the licence chosen
   for the package in Phase 0, not `NOASSERTION`, null or any other id.
 - **(b) Notices travel.** Now: if an extraction step uses an allowlist, it names both the
