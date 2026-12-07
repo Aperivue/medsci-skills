@@ -352,9 +352,11 @@ _MONTH_NUM = {m.lower(): i + 1 for i, m in enumerate(_MONTHS.split("|"))}
 _DATE = (rf"\d{{4}}-\d{{2}}-\d{{2}}|\d{{1,2}}\s+(?:{_MONTHS})\s+\d{{4}}|"
          rf"(?:{_MONTHS})\s+\d{{1,2}},?\s+\d{{4}}")
 _PROSPECTIVE_RE = re.compile(r"\bprospectiv\w*\b", re.I)
-_REGISTRY_RE = re.compile(r"\b(?:PROSPERO|CRD42\d{9}|OSF|ClinicalTrials|NCT\d{6,})\b", re.I)
+# A PROSPERO number has 14 characters up to 2024 and 15 from 2026 (either in 2025), so both
+# lengths are recognised here. Judging the format against the year is the prose rule's job.
+_REGISTRY_RE = re.compile(r"\b(?:PROSPERO|CRD42\d{9,10}|OSF|ClinicalTrials|NCT\d{6,})\b", re.I)
 _REG_DATE_RE = re.compile(
-    rf"(?:registered|registration|PROSPERO|CRD42\d{{9}}|OSF)[^.]*?\bon\b\s+({_DATE})"
+    rf"(?:registered|registration|PROSPERO|CRD42\d{{9,10}}|OSF)[^.]*?\bon\b\s+({_DATE})"
     rf"|(?:registered|registration)[^.]{{0,60}}?({_DATE})", re.I)
 _SEARCH_END_RE = re.compile(
     rf"search\w*[^.]*?\b(?:to|through|up to|until|inception to)\b\s+({_DATE})"

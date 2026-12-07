@@ -112,6 +112,16 @@ check "REGISTRATION_CHRONOLOGY detected" has_verdict REGISTRATION_CHRONOLOGY
 RC="$HERE/fixtures/claim_registration_clean.md"
 python3 "$SCRIPT" --manuscript "$RC" --strict >/dev/null 2>&1
 check "exit 0 on genuinely-prospective + no-prospective-claim registrations" test "$?" -eq 0
+# The registry number alone anchors the claim, at both lengths: 14 characters (a 2024 record)
+# and 15 (a 2026 record). Neither text names PROSPERO or says "registered".
+for rid in CRD42024123456 CRD420261234567; do
+    RN="$(mktemp -t ca_regid_XXXX).md"
+    printf 'We searched the databases from inception to 31 March 2026.\nThe review protocol was prospectively lodged as %s on 16 April 2026.\n' "$rid" > "$RN"
+    python3 "$SCRIPT" --manuscript "$RN" --out "$OUT" --strict >/dev/null 2>&1
+    check "exit 1 when only the registry number $rid anchors a late registration" test "$?" -eq 1
+    check "REGISTRATION_CHRONOLOGY detected for $rid" has_verdict REGISTRATION_CHRONOLOGY
+    rm -f "$RN"
+done
 
 # YAML front matter is not body prose. A project that honestly records "the primary
 # endpoint was changed ..." in a `changelog:` block was handed PRIMARY_REASSIGNED — a P0 —

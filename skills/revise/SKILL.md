@@ -252,9 +252,9 @@ word in one of those files is reported as `RESPONSE_QUOTE_IN_EXTRA_SOURCE` or
 the file it was found in. The gate cannot tell whether that file is where the letter says the edit
 went, so read each one. A near match in an extra source changes nothing.
 
-The gate skips reviewer comments only when they are `>` blockquotes. If the letter reproduces a
-comment as plain text ("Comment 3: the authors added the sentence ..."), the reviewer's own
-quotation is checked as if it were your claim; put reviewer comments in blockquotes.
+Reviewer-comment text is excluded whether or not it is a `>` blockquote: a paragraph introduced by
+a reviewer or comment label ("Comment 3: ..."), and what follows it up to the next response label
+("Response 3."), is the reviewer's own text. Author text outside any label is still checked.
 
 `RESPONSE_QUOTE_UNVERIFIED` (a quoted added sentence absent from the body) and
 `RESPONSE_CITATION_UNVERIFIED` (an added citation whose token is nowhere in the body) are real

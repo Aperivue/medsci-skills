@@ -66,10 +66,11 @@ target journals are English-language.
      project's status file (`STATUS.md`, `project_state.json` or `project.yaml`, whichever the
      project keeps). The Phase 2 entry check looks for it. A pilot search is fine before
      submission; the formal search, screening and extraction, AI first-pass drafts included, are not.
-   - **Registration-ID format gate.** A PROSPERO ID is `CRD42` + 9 digits (14 characters total),
-     e.g. `CRD42024500001`. Validate any ID that appears in the manuscript or registration doc with
-     `grep -oE 'CRD42[0-9]+'` and assert a 14-character length / `^CRD42\d{9}$` — a 15-character ID
-     (a stray digit) is a transcription error a reviewer will check against the live record.
+   - **Registration-ID format gate.** A PROSPERO ID's length follows its year (the digits after
+     `CRD4`): 14 characters up to 2024 (`CRD42024500001`), 15 from 2026, either in 2025. Validate
+     any ID in the manuscript or registration doc with `grep -oE 'CRD42[0-9]+'` against
+     `^CRD42(0(1\d|2[0-4])\d{6}|025\d{6,7}|0(2[6-9]|[3-9]\d)\d{7})$`; a length that does not fit the year
+     (a stray or missing digit) is a transcription error a reviewer will check against the live record.
    - **Review-type selection.** Pick the *least-wrong* portal review type for the actual design and
      state any portal constraint in the protocol. A descriptive single-arm proportion synthesis is
      not an "Intervention review"; choosing that type only to satisfy a portal field contradicts a

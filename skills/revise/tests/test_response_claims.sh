@@ -92,6 +92,35 @@ OUT="$(python3 "$V" --response "$TMP/response.md" --manuscript "$TMP/body_bad.md
 echo "$OUT" | grep -q RESPONSE_QUOTE_UNVERIFIED && echo "$OUT" | grep -q RESPONSE_CITATION_UNVERIFIED
 ck "both expected verdicts present" 0 "$?"
 
+# --- reviewer text that is NOT blockquoted, introduced by a reviewer or comment label -------
+# The reviewer's sentence quotes a claim the reviewer could not find; it is the reviewer's own
+# text, not an author addition, and must not be read as one.
+cat > "$TMP/body_ext.md" <<'MD'
+## Methods
+External validation used 120 patients from a second centre.
+MD
+cat > "$TMP/resp_rev_plain.md" <<'MD'
+Reviewer 1, Comment 1. The authors wrote that they have added the sentence "The model was validated on an external cohort of 120 patients." but I cannot find it.
+
+Response 1. Thank you. We have added the sentence "External validation used 120 patients from a second centre." to the Methods.
+MD
+OUT="$(python3 "$V" --response "$TMP/resp_rev_plain.md" --manuscript "$TMP/body_ext.md" --strict 2>&1)"
+ck "plain-text reviewer quote not flagged (--strict)" 0 "$?"
+echo "$OUT" | grep -q RESPONSE_QUOTE_UNVERIFIED
+ck "plain-text reviewer quote: no RESPONSE_QUOTE_UNVERIFIED" 1 "$?"
+
+# negative control: the author's own added sentence is absent, under the usual label forms
+# (bold, combined, '#' number, colon, heading); each must still fail on its named verdict.
+for lab in '**Reviewer 1, Comment 2.**' 'Comment 2:' 'Reviewer #2:' '## Reviewer 2' '- **Comment 2.**'; do
+  printf '%s The authors should report where external validation was done. They state "the cohort was recruited at two hospitals" without detail.\n\n**Response 2.** We have added the sentence "The external cohort came from a tertiary referral centre in a different region." to the Methods.\n' \
+    "$lab" > "$TMP/resp_rev_neg.md"
+  OUT="$(python3 "$V" --response "$TMP/resp_rev_neg.md" --manuscript "$TMP/body_ext.md" --strict 2>&1)"
+  ck "absent author sentence after '$lab' fails" 1 "$?"
+  echo "$OUT" | grep -q "RESPONSE_QUOTE_UNVERIFIED.*tertiary referral centre" \
+    && ! echo "$OUT" | grep -q "recruited at two hospitals"
+  ck "  ...on the author's sentence only" 0 "$?"
+done
+
 # --- extraction tolerance: a CORRECT quote must survive a dirty extraction ---------------
 # Each manuscript below really does contain the claimed sentence; the variants are what an
 # extractor emits, not what the author wrote. A contiguous substring test calls every one of

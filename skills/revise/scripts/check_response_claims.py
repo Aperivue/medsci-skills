@@ -52,9 +52,13 @@ figure source. --extra-source (repeatable) names those files:
     Anything short of a word-for-word match in an extra source changes nothing.
 
 Vague claims with no quote and no citation ("we clarified the Methods") are not
-verifiable and are intentionally NOT flagged. Reviewer-comment blockquotes
-(lines beginning with '>') are excluded so the reviewer's own quoted text is
-never mistaken for an author addition.
+verifiable and are intentionally NOT flagged. Reviewer-comment text is excluded
+so the reviewer's own quoted text is never mistaken for an author addition:
+blockquote lines (beginning with '>'), and, whether or not the letter marks it as
+a blockquote, a paragraph introduced by a reviewer or comment label ("Reviewer 1,
+Comment 2.", "**Comment 3.**", "Reviewer #2:") together with what follows it up to
+the next response label ("Response 3.", "Reply:", "## Response to Reviewer 2").
+Author text outside any label is still checked.
 
 Usage:
     check_response_claims.py --response response.md --manuscript revised.md [--strict]
@@ -189,9 +193,46 @@ def normalize(s: str) -> str:
     return s.casefold().strip()
 
 
+# Labels that open a reviewer comment or an author response at the start of a line. A label
+# ends in punctuation or at the end of the line, so author prose that merely begins with the
+# word ("Reviewer 2 is right that ...") is not a label. Markdown heading, list and emphasis
+# markers before the label are allowed.
+_LABEL_LEAD = r"^[ \t]*(?:#{1,6}[ \t]*)?(?:[-+][ \t]+)?(?:\*\*|__|\*|_)?[ \t]*"
+_LABEL_NUM = r"(?:[ \t]*#?[ \t]*[\w.\-]{1,6})?"
+_LABEL_END = r"[ \t]*(?:\*\*|__|\*|_)?[ \t]*(?:[:.,)\]]|$)"
+REVIEWER_LABEL = re.compile(
+    _LABEL_LEAD
+    + r"(?:reviewer(?:'s)?" + _LABEL_NUM
+    + r"(?:[ \t]*,?[ \t]*comment" + _LABEL_NUM + r")?"
+    + r"|comment" + _LABEL_NUM + r")"
+    + _LABEL_END,
+    re.IGNORECASE,
+)
+RESPONSE_LABEL = re.compile(
+    _LABEL_LEAD
+    + r"(?:(?:author(?:s|'s|s')?|our)[ \t]+)?(?:response|reply|answer)s?" + _LABEL_NUM
+    + r"(?:" + _LABEL_END + r"|[ \t]+to[ \t]+(?:the[ \t]+)?(?:reviewer|editor|comment))",
+    re.IGNORECASE,
+)
+
+
 def strip_response_blockquotes(text: str) -> str:
-    """Drop reviewer-comment blockquote lines (>) so their quotes aren't scanned."""
-    keep = [ln for ln in text.splitlines() if not ln.lstrip().startswith(">")]
+    """Drop reviewer-comment text so the reviewer's own quotes aren't scanned.
+
+    Drops blockquote lines ('>') and, blockquoted or not, every line from a reviewer or
+    comment label up to (not including) the next response label. Lines outside any label
+    are kept, so an unlabelled author paragraph is still checked.
+    """
+    keep: list[str] = []
+    in_reviewer = False
+    for ln in text.splitlines():
+        if RESPONSE_LABEL.match(ln):
+            in_reviewer = False
+        elif REVIEWER_LABEL.match(ln):
+            in_reviewer = True
+        if in_reviewer or ln.lstrip().startswith(">"):
+            continue
+        keep.append(ln)
     return "\n".join(keep)
 
 

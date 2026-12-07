@@ -156,13 +156,15 @@ can be read from source: the `"detector"` key, and `summary.verdict` in `OK` / `
 wording and exit codes there are the target for new or modified detectors; many existing ones
 still differ.
 
-Three ways a detector, or its challenge card, stays green without checking anything:
+Three ways a detector, or its challenge card, stays green without checking anything. A passing
+test does not show that a gate gates: put the defect back and watch the gate fail.
 
 - **An exit-code assertion on a detector that only emits Minor claims.** Under the convention above,
   `--strict` exits 1 only for a Major claim, so such a detector exits 0 whether it fires or not. Its
   `verify.sh` asserts the findings themselves: the claim is present on the positive case and absent
   on the negative control, read from the JSON output or a golden stdout. An exit-code assertion
-  tests something only when the positive case produces a Major claim.
+  tests something only when the positive case produces a Major claim. Keep one defect per fixture
+  and assert the named case and the value it carries, not "at least one error".
 - **A pattern that matches a name the field already uses.** A short stem chosen for a method or a
   design feature can also be the name of a public dataset, a challenge or a vendor, or sit inside a
   longer everyday word, and a sentence about that other thing then satisfies the criterion. Before
@@ -176,7 +178,9 @@ Three ways a detector, or its challenge card, stays green without checking anyth
   item, and running it on a package the map already covers never shows this. Print the items no
   rule covered, by name; under `--strict` report a non-empty skipped set as `NOT_ASSESSED` (exit 2
   in the table above) rather than as a pass; and build the summary line from the loop's own counters, not from a separate count of what
-  the document contains.
+  the document contains. Where a gate depends on a fact about the environment, assert that fact
+  directly, and gate the artifact the producer wrote rather than the source it should have used. A
+  failure path never takes the gate's pass value.
 
 A green run of `.github/workflows/validate.yml` is required before any release is
 cut.

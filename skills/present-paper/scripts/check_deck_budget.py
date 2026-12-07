@@ -26,7 +26,13 @@ order they are shown (presentation.xml), and the output says where the clock sto
 keyword also matches a short finding that opens with one of those words ("Appendix perforation in
 children"); --backup-from N sets the boundary explicitly when the detected one is wrong.
 
-Density and type size still apply to those slides. Anything you might put on a screen has to be
+Closing slides are off the clock too: the run of slides headed Thank you, Questions, References or
+Acknowledgements that ends the talk (immediately before the backup section, or at the end of the
+deck), when that run contains a Thank you or Questions slide. A References heading earlier in the
+deck is not a boundary, and a deck that ends with References alone keeps it on the clock. For any
+other layout use --backup-from N, which sets the boundary exactly and skips this walk.
+
+Density and type size still apply to those backup or closing slides. Anything you might put on a screen has to be
 readable when it gets there; a backup slide is shown under questioning, which is the worst possible
 moment to discover it is a wall of 11-point text.
 
@@ -103,6 +109,9 @@ BUDGETS: Dict[str, Budget] = {
 # The boundary the last audit() used (0-based index or None), so main() can say where the clock
 # stopped instead of leaving the user to guess why a long deck passed.
 LAST_BOUNDARY: List[Optional[int]] = [None]
+# Whether that boundary is the start of a closing run (Thank you, Questions, References) rather
+# than a backup divider or --backup-from.
+LAST_CLOSING: List[bool] = [False]
 
 
 @dataclass
@@ -167,6 +176,43 @@ def find_backup_boundary(slides) -> Optional[int]:
     return None
 
 
+# A closing slide: its headline (first line) is short and starts with one of these words. Only a
+# Thank you or Questions slide makes a trailing run of them a close; References and
+# Acknowledgements ride along when they sit in that run.
+_CLOSING_RE = re.compile(
+    r"^\W*(?:(thank(?:s|\s+you)|(?:any\s+)?questions?)|references?|acknowledge?ments?)(?![A-Za-z])",
+    re.I)
+
+
+def _headline(shapes) -> str:
+    """First line of the slide's headline: the title placeholder when it has text, otherwise the
+    text shape set in the largest type (topmost on a tie). Chrome and page numbers are skipped."""
+    texts = [s for s in shapes if s.text and s.text.strip() and not s.is_chrome
+             and not is_page_number(s.text)]
+    if not texts:
+        return ""
+    titled = [s for s in texts if s.ph_type in ("title", "ctrTitle")]
+    head = titled[0] if titled else max(texts, key=lambda s: (s.max_pt, -s.y))
+    return next((ln.strip() for ln in head.text.splitlines() if ln.strip()), "")
+
+
+def find_closing_start(slides, end: int) -> Optional[int]:
+    """Index where the closing run before `end` starts, or None when there is no close.
+
+    Walk back from slide end-1 while the headline is a short Thank you / Questions / References /
+    Acknowledgements heading. The run is a close only if it holds a Thank you or Questions slide.
+    """
+    j, closes = end, False
+    while j > 0:
+        head = _headline(slides[j - 1])
+        m = _CLOSING_RE.match(head) if head and len(head.split()) <= 6 else None
+        if not m:
+            break
+        closes = closes or bool(m.group(1))
+        j -= 1
+    return j if closes and j < end else None
+
+
 def audit(deck: Path, archetype: str, minutes: float,
           backup_from: Optional[int] = None) -> List[Finding]:
     from check_slide_tells import mark_chrome  # noqa: PLC0415
@@ -195,7 +241,8 @@ def audit(deck: Path, archetype: str, minutes: float,
         ))
 
     # --- the clock -------------------------------------------------------------------------
-    # Backup slides are not part of the talk, so they are not part of its clock.
+    # Backup and closing slides are not part of the talk, so they are not part of its clock.
+    LAST_CLOSING[0] = False
     if backup_from is not None:
         if not 1 <= backup_from <= len(slides):
             raise ValueError(f"--backup-from {backup_from} is outside the deck's "
@@ -203,12 +250,16 @@ def audit(deck: Path, archetype: str, minutes: float,
         backup_at: Optional[int] = backup_from - 1
     else:
         backup_at = find_backup_boundary(slides)
+        closing = find_closing_start(slides, len(slides) if backup_at is None else backup_at)
+        if closing is not None:
+            backup_at, LAST_CLOSING[0] = closing, True
     LAST_BOUNDARY[0] = backup_at
     n = backup_at if backup_at is not None else len(slides)
     allowed = max(1, round(minutes * b.slides_per_minute))
     if n > allowed * 1.25:  # 25% of slack: some slides are a divider, some are a single number
         held = "" if backup_at is None else (
-            f" ({len(slides) - backup_at} more are held in backup from slide {backup_at + 1}, "
+            f" ({len(slides) - backup_at} more are held as backup or closing slides from slide "
+            f"{backup_at + 1}, "
             "off the clock.)")
         out.append(Finding(
             DETECTOR, "DECK_OVER_BUDGET", None,
@@ -279,8 +330,8 @@ def main() -> int:
     ap.add_argument("--json", type=Path)
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("--backup-from", type=int, metavar="N",
-                    help="slide N (1-based, presentation order) opens the backup section; "
-                         "overrides the detected divider")
+                    help="slide N (1-based, presentation order) opens the backup or closing "
+                         "section; overrides the detected divider and closing slides")
     a = ap.parse_args()
 
     if a.list:
@@ -317,11 +368,13 @@ def main() -> int:
 
     b = BUDGETS[a.archetype]
     if LAST_BOUNDARY[0] is None:
-        print("clock: every slide counts (no backup divider found; --backup-from N sets one)")
+        print("clock: every slide counts (no backup divider or closing slides found; "
+              "--backup-from N sets one)")
     else:
-        how = "given by --backup-from" if a.backup_from is not None else "detected divider"
+        how = ("given by --backup-from" if a.backup_from is not None
+               else "closing slides" if LAST_CLOSING[0] else "detected divider")
         print(f"clock: stops at slide {LAST_BOUNDARY[0] + 1} ({how}); "
-              "slides from there on are backup, off the clock")
+              "slides from there on are backup or closing, off the clock")
     if not findings:
         print(f"OK: the deck fits {b.label} at {a.minutes:g} minutes.")
         return 0

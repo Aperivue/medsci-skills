@@ -169,6 +169,40 @@ if r.returncode != 2:
     fails.append(f"--backup-from past the last slide must exit 2, got {r.returncode}")
 
 
+# --- closing slides are off the clock too ------------------------------------------
+# The run of Thank you / Questions / References / Acknowledgements slides that ends the talk is
+# off the clock when it holds a Thank you or Questions slide. Each case asserts the slide count.
+def clock(path, minutes=10):
+    found = budget.audit(path, "conference_oral", minutes)
+    slides, _n, _w, _h = budget.read_deck(path)
+    at = budget.LAST_BOUNDARY[0]
+    return (len(slides) if at is None else at), [f.verdict for f in found]
+
+
+TWELVE = [f"Finding {i} changed what we do" for i in range(12)]
+CLOSING_CASES = [
+    ("References then Thank you", TWELVE + ["References", "Thank you"], 12, False),
+    ("Thank you then References", TWELVE + ["Thank you", "References"], 12, False),
+    ("closing run before a Backup section",
+     TWELVE + ["Thank you", "References", "Backup"] + [f"Answer {i}" for i in range(4)], 12, False),
+    ("mid-deck References heading is not a boundary",
+     TWELVE[:6] + ["References"] + TWELVE[6:], 13, True),
+    ("References alone at the end stays on the clock", TWELVE + ["References"], 13, True),
+]
+for name, heads, want_n, want_over in CLOSING_CASES:
+    n, v = clock(deck(heads))
+    if n != want_n:
+        fails.append(f"{name}: want {want_n} presented slides, got {n}")
+    if ("DECK_OVER_BUDGET" in v) != want_over:
+        fails.append(f"{name}: DECK_OVER_BUDGET {'missing' if want_over else 'raised'} ({v})")
+
+r = subprocess.run([sys.executable, str(SCRIPT), str(deck(TWELVE + ["References", "Thank you"])),
+                    "--archetype", "conference_oral", "--minutes", "10"],
+                   capture_output=True, text=True)
+if "clock: stops at slide 13 (closing slides)" not in r.stdout:
+    fails.append(f"the closing boundary must be printed: {r.stdout}{r.stderr}")
+
+
 # --- legibility does NOT stop there -------------------------------------------------
 # A dense, tiny backup slide is shown under questioning. It still has to be readable.
 dense = deck(TALK + ["Backup"] + ["Answer"], body_words=0)
@@ -193,4 +227,5 @@ if fails:
     for f in fails:
         print("  ·", f)
     sys.exit(1)
-print(f"PASS — boundary ({len(CASES)} cases), clock stops at backup, legibility does not")
+print(f"PASS — boundary ({len(CASES)} cases), clock stops at backup and closing slides "
+      f"({len(CLOSING_CASES)} cases), legibility does not")
