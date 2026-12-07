@@ -127,7 +127,9 @@ EOF
 python3 - "$DET" "$HERE/fixture" <<'PY' || ok=0
 import copy, glob, importlib.util, json, os, sys
 spec = importlib.util.spec_from_file_location("det", sys.argv[1])
-det = importlib.util.module_from_spec(spec); spec.loader.exec_module(det)
+det = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = det  # dataclasses look the module up by name before Python 3.12
+spec.loader.exec_module(det)
 RANK = {"CLEAN": 0, "SUSPICIOUS": 1, "INJECTION DETECTED": 2}
 def score(m):
     rep, _ = det.audit(m)

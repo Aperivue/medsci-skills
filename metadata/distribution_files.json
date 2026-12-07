@@ -4458,8 +4458,8 @@
     },
     {
       "path": "skills/peer-review/scripts/check_pdf_injection_challenge/verify.sh",
-      "size": 10433,
-      "sha256": "05bcb12501f2b306366ba844ee516437b2292da6b078dbc04ffbe949c3ed6309"
+      "size": 10522,
+      "sha256": "03adc99710d7a540ad8bfd906ab5b9f181ab99e72889cb38c0b4c3571b7ae865"
     },
     {
       "path": "skills/peer-review/scripts/check_review_boxes.py",
