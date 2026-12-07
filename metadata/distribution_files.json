@@ -6513,8 +6513,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_marked_manuscript.py",
-      "size": 26904,
-      "sha256": "08cb4fd4aa169b44b177088ea3726fe528061c8082444e5a2ffa89b19decfc57"
+      "size": 29955,
+      "sha256": "0a10ef9298321815f345b817688d216c870d087fc28da84e0565c39ec3b9811c"
     },
     {
       "path": "skills/sync-submission/scripts/check_portal_field_residue.py",

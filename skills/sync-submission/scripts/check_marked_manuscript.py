@@ -59,10 +59,23 @@ black. A dark grey counts as black (every channel at most 0x60, channels within
 0x20 of each other), and a clear shading whose fill has every channel at or above
 0xF0 counts as no shading: text pasted from a browser carries both and prints as
 black on white. A stored hex value is judged as it is; a theme name decides only
-when no hex value is stored. A run that holds only spaces counts for highlight and
-shading, not for font colour; a symbol counts as a character. Each paragraph owns
+when no hex value is stored. A style ID that styles.xml does not define is read as
+the default style of its kind. A run that holds only spaces or tabs counts for
+highlight and shading, not for font colour; a symbol and a no-break or soft hyphen
+count as characters. A run hidden by a direct w:vanish is not judged. Paragraph
+shading counts only when a character outside link text remains. An equation run
+(m:r) is judged by its direct colour, highlight and shading. Each paragraph owns
 only the runs whose nearest paragraph it is, and the Fallback copy of a text box is
 not counted. Any other run with visible text counts as body text.
+
+Known limits of the colour check:
+  - the styles part is read from word/styles.xml; a package that relocates it
+    through the relationships file is read as having no styles
+  - inside a paragraph, both branches of an AlternateContent element are read, so a
+    Fallback branch that differs from the Choice branch can be reported
+  - cached text of a field nested inside another field's instruction is read as
+    body text
+  - a hyperlink element that wraps a text box does not exempt the text in the box
 
 Usage:
     check_marked_manuscript.py --marked marked.docx \\
@@ -186,6 +199,10 @@ COLOR, HIGHLIGHT, SHD = W + "color", W + "highlight", W + "shd"
 P, R, PPR, RPR = W + "p", W + "r", W + "pPr", W + "rPr"
 PSTYLE, RSTYLE, HYPERLINK, FLD_SIMPLE = W + "pStyle", W + "rStyle", W + "hyperlink", W + "fldSimple"
 FLD_CHAR, INSTR_TEXT, SYM = W + "fldChar", W + "instrText", W + "sym"
+NB_HYPHEN, SOFT_HYPHEN, TAB, VANISH = W + "noBreakHyphen", W + "softHyphen", W + "tab", W + "vanish"
+GLYPHS = (SYM, NB_HYPHEN, SOFT_HYPHEN)  # characters without a text element
+M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
+M_R, M_T = M + "r", M + "t"
 MC_FALLBACK = "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"
 BLACK = {"auto", "000000"}
 # Theme names, used only when no hex value is stored beside them.
@@ -371,49 +388,87 @@ def coloured_paragraphs(doc: ET.Element, styles_root: ET.Element | None) -> list
     found: list[dict] = []
     paras = [p for p in doc.iter(P) if not in_fallback(p)]
     for index, para in enumerate(paras, start=1):
-        runs = [r for r in para.iter(R) if owner(r) is para]
-        text = "".join(t.text or "" for r in runs for t in r if t.tag == TEXT)
-        if not text.strip() and not any(el.tag == SYM for r in runs for el in r):
-            continue
+        # Text runs and equation runs whose nearest paragraph is this one, in document order.
+        runs = [r for r in para.iter() if r.tag in (R, M_R) and owner(r) is para]
         ppr = para.find(PPR)
         ps = ppr.find(PSTYLE) if ppr is not None else None
-        p_chain = _chain(styles, ps.get(W + "val") if ps is not None else p_default)
+        # A style ID that styles.xml does not define shows as the default style of its kind.
+        p_chain = _chain(styles, _known(styles, ps.get(W + "val") if ps is not None else None, p_default))
         # A heading keeps only marks set by hand: Word's built-in heading styles are coloured.
         heading = _is_heading(p_chain)
-        kinds: list[str] = []
         # Paragraph shading: direct pPr, then the paragraph style chain.
         p_levels = [(ppr, False)] + [(st.find(PPR), True) for st in p_chain]
-        _add(kinds, _resolve([lv for lv in p_levels if not (heading and lv[1])]))
+        p_marks = _resolve([lv for lv in p_levels if not (heading and lv[1])])
+        run_kinds: list[str] = []
+        words: list[str] = []
+        visible = False  # any character shows, link text included
+        body = False  # a character shows outside link text
         fields: list[dict] = []  # complex fields open in this paragraph, innermost last
         for run in runs:
-            # (is a glyph, is link text) for each visible element, at its own position
-            seen = _step_fields(run, fields)
-            if not seen or all(linked for _, linked in seen) or _in_hyperlink(run, para, parents):
-                continue
             rpr = run.find(RPR)
-            rs = rpr.find(RSTYLE) if rpr is not None else None
-            r_chain = _chain(styles, rs.get(W + "val") if rs is not None else r_default)
-            if _is_hyperlink_style(r_chain):
+            # (is a glyph, is link text) for each visible element, at its own position
+            if run.tag == M_R:
+                seen = [(bool((t.text or "").strip()), False) for t in run if t.tag == M_T and t.text]
+                texts = [t.text or "" for t in run if t.tag == M_T]
+            else:
+                seen = _step_fields(run, fields)
+                texts = [t.text or "" for t in run if t.tag == TEXT]
+            if _hidden(rpr) or not seen:
+                continue  # hidden text is neither displayed nor printed
+            words.extend(texts)
+            visible = visible or any(glyph for glyph, _ in seen)
+            if all(linked for _, linked in seen) or _in_hyperlink(run, para, parents):
                 continue
-            levels = (
-                [(rpr, False)]
-                + [(st.find(RPR), True) for st in r_chain]
-                + [(st.find(RPR), True) for st in p_chain]
-            )
+            if run.tag == M_R:
+                # An equation run has no character style: only its direct marks count.
+                levels = [(rpr, False)]
+            else:
+                rs = rpr.find(RSTYLE) if rpr is not None else None
+                r_chain = _chain(styles, _known(styles, rs.get(W + "val") if rs is not None else None, r_default))
+                if _is_hyperlink_style(r_chain):
+                    continue
+                levels = (
+                    [(rpr, False)]
+                    + [(st.find(RPR), True) for st in r_chain]
+                    + [(st.find(RPR), True) for st in p_chain]
+                )
             marks = _resolve([lv for lv in levels if not (heading and lv[1])])
-            # A highlight or shading shows on a space; a font colour does not.
-            if not any(glyph for glyph, linked in seen if not linked):
+            glyph = any(g for g, linked in seen if not linked)
+            body = body or glyph
+            # A highlight or shading shows on a space or a tab; a font colour does not.
+            if not glyph:
                 marks = [m for m in marks if m[0] != "colour"]
-            _add(kinds, marks)
+            _add(run_kinds, marks)
+        if not visible:
+            continue
+        kinds: list[str] = []
+        if body:  # paragraph shading behind link text alone is not a body mark
+            _add(kinds, p_marks)
+        for k in run_kinds:
+            if k not in kinds:
+                kinds.append(k)
         if kinds:
+            text = "".join(words)
             found.append({"paragraph": index, "kinds": kinds, "first_words": " ".join(text.split()[:8])})
     return found
+
+
+def _known(styles: dict[str, ET.Element], sid: str | None, default: str | None) -> str | None:
+    """The named style when styles.xml defines it, else the default style of that kind."""
+    return sid if sid in styles else default
+
+
+def _hidden(rpr: ET.Element | None) -> bool:
+    """Hidden text (w:vanish set directly on the run and not switched off)."""
+    v = rpr.find(VANISH) if rpr is not None else None
+    return v is not None and (v.get(W + "val") or "true").lower() not in ("0", "false", "off")
 
 
 def _step_fields(run: ET.Element, fields: list[dict]) -> list[tuple[bool, bool]]:
     """Advance the complex-field state through one run, in document order, and return
     (is a glyph, is link text) for each visible element of the run: a text element
-    with any characters (a glyph unless it is only whitespace) or a symbol. Link text
+    with any characters (a glyph unless it is only whitespace), a symbol or a
+    no-break or soft hyphen (glyphs), or a tab (whitespace). Link text
     is the result of a HYPERLINK field at any nesting depth, judged at the element's
     own position, so a field that ends inside the run covers only what precedes it.
 
@@ -432,9 +487,10 @@ def _step_fields(run: ET.Element, fields: list[dict]) -> list[tuple[bool, bool]]
                 fields.pop()
         elif el.tag == INSTR_TEXT and fields and not fields[-1]["result"]:
             fields[-1]["instr"] += el.text or ""
-        elif (el.tag == TEXT and el.text) or el.tag == SYM:
+        elif (el.tag == TEXT and el.text) or el.tag in GLYPHS or el.tag == TAB:
             linked = any(f["result"] and _is_hyperlink_instr(f["instr"]) for f in fields)
-            seen.append((el.tag == SYM or bool(el.text.strip()), linked))
+            glyph = el.tag in GLYPHS or (el.tag == TEXT and bool(el.text.strip()))
+            seen.append((glyph, linked))
     return seen
 
 

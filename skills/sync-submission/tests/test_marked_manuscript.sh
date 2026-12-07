@@ -254,7 +254,7 @@ STYLES = "".join([
     style("paragraph", "ChapterHead", "Chapter Head", based="OutlineBase"),
 ])
 
-def docx(name, *blocks, extra=None):
+def docx(name, *blocks, extra=None, styles=None):
     doc = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
            f'<w:document {NS}><w:body>{"".join(blocks)}<w:sectPr/></w:body></w:document>')
     with zipfile.ZipFile(TMP / name, "w", zipfile.ZIP_DEFLATED) as z:
@@ -262,7 +262,7 @@ def docx(name, *blocks, extra=None):
                    '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>')
         z.writestr("word/document.xml", doc)
         z.writestr("word/styles.xml",
-                   f'<?xml version="1.0" encoding="UTF-8"?><w:styles {NS}>{STYLES}</w:styles>')
+                   f'<?xml version="1.0" encoding="UTF-8"?><w:styles {NS}>{STYLES if styles is None else styles}</w:styles>')
         for part, xml in (extra or {}).items():
             z.writestr(part, xml)
 
@@ -366,6 +366,46 @@ docx("col_sym.docx", *body(p(run(B2), '<w:r><w:rPr>' + RED + '</w:rPr><w:sym w:f
 docx("nc_hyperlink_localname.docx", *body(p(run(B2, rstyle("FollowedHyperlink")))))
 docx("nc_outline_heading.docx", *body(p(run(B2), ppr=pstyle("ChapterHead"))))
 docx("col_outline_heading_hl.docx", *body(p(run(B2, HL_YELLOW), ppr=pstyle("ChapterHead"))))
+# A: a style ID that styles.xml does not define falls back to the default style of its kind
+RED_DEFAULTS = "".join([
+    style("paragraph", "Normal", "Normal", rpr=RED, default=True),
+    style("paragraph", "Plain", "Plain"),
+    style("character", "DefaultParagraphFont", "Default Paragraph Font", default=True),
+])
+RED_CHAR_DEFAULT = "".join([
+    style("paragraph", "Normal", "Normal", default=True),
+    style("character", "DefaultParagraphFont", "Default Paragraph Font", rpr=RED, default=True),
+    style("character", "PlainChar", "Plain Char"),
+])
+docx("col_dangling_pstyle.docx", p(run(A), ppr=pstyle("Plain")), p(run(B2), ppr=pstyle("Missing")),
+     p(run(C), ppr=pstyle("Plain")), styles=RED_DEFAULTS)
+docx("col_dangling_rstyle.docx", p(run(A, rstyle("PlainChar"))), p(run(B2, rstyle("Missing"))),
+     p(run(C, rstyle("PlainChar"))), styles=RED_CHAR_DEFAULT)
+# B: a no-break or soft hyphen is a character; a tab is whitespace
+docx("col_nbhyphen.docx", *body(p(run("Bravo"), '<w:r><w:rPr>' + RED + '</w:rPr><w:noBreakHyphen/></w:r>',
+     run(" revised. "))))
+docx("col_softhyphen.docx", *body(p(run("Bravo"), '<w:r><w:rPr>' + RED + '</w:rPr><w:softHyphen/></w:r>',
+     run(" revised. "))))
+docx("col_tab_hl.docx", *body(p(run("Bravo "), '<w:r><w:rPr>' + HL_YELLOW + '</w:rPr><w:tab/></w:r>',
+     run("revised. "))))
+docx("nc_tab_colour.docx", *body(p(run("Bravo "), '<w:r><w:rPr>' + RED + '</w:rPr><w:tab/></w:r>',
+     run("revised. "))))
+# C: hidden text is not judged; vanish switched off is ordinary text
+docx("nc_hidden.docx", *body(p(run(B2, RED + "<w:vanish/>"))))
+docx("col_vanish_off.docx", *body(p(run(B2, RED + '<w:vanish w:val="false"/>'))))
+# D: paragraph shading on a paragraph whose only text is a link
+docx("nc_link_para_shd.docx", *body(p(f'<w:hyperlink r:id="rId9">{run(B2)}</w:hyperlink>',
+     ppr='<w:shd w:val="clear" w:color="auto" w:fill="FFFF00"/>')))
+# E: a red equation character, in a paragraph of its own
+M_NS = 'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"'
+def omath(t, rpr=""):
+    return (f'<m:oMath {M_NS}><m:r>{"<w:rPr>" + rpr + "</w:rPr>" if rpr else ""}'
+            f'<m:t>{t}</m:t></m:r></m:oMath>')
+docx("col_equation.docx", p(run(A)), p(run(B2)), p(omath("x", RED)), p(run(C)))
+docx("nc_equation.docx", p(run(A)), p(run(B2)), p(omath("x")), p(run(C)))
+# F: a stored hex value wins over the theme name, on inputs where the two readings differ
+docx("nc_hex_over_theme_colour.docx", *body(p(run(B2, '<w:color w:val="000000" w:themeColor="accent1"/>'))))
+docx("nc_hex_over_theme_fill.docx", *body(p(run(B2, '<w:shd w:val="clear" w:color="auto" w:fill="FFFFFF" w:themeFill="accent2"/>'))))
 docx("nc_black.docx", p(run(A, '<w:color w:val="auto"/>')), p(run(B2, '<w:color w:val="000000"/>')),
      p(run(C, '<w:color w:val="000000" w:themeColor="text1"/><w:highlight w:val="none"/>')))
 PY
@@ -386,7 +426,7 @@ colour() {  # $1 = revised file; prints the gate output, sets RC to the --strict
 }
 for case in "col_font.docx:colour" "col_highlight.docx:highlight" "col_run_shd.docx:shading" \
             "col_para_shd.docx:shading" "col_pstyle.docx:style" "col_rstyle.docx:style" \
-            "col_in_table.docx:colour" "col_field_ref.docx:colour" "col_field_open.docx:colour" \
+            "col_field_ref.docx:colour" "col_field_open.docx:colour" \
             "col_heading_hl.docx:highlight" "col_heading_colour.docx:colour" \
             "col_heading_shd.docx:shading" "col_colour_002060.docx:colour" \
             "col_colour_7F7F7F.docx:colour" "col_colour_C00000.docx:colour" \
@@ -395,7 +435,9 @@ for case in "col_font.docx:colour" "col_highlight.docx:highlight" "col_run_shd.d
             "col_run_mixed.docx:colour" "col_theme_tint.docx:colour" \
             "col_theme_noval_tint.docx:colour" "col_theme_accent.docx:colour" \
             "col_themefill.docx:shading" "col_space_hl.docx:highlight" "col_sym.docx:colour" \
-            "col_outline_heading_hl.docx:highlight"; do
+            "col_outline_heading_hl.docx:highlight" "col_dangling_pstyle.docx:style" \
+            "col_dangling_rstyle.docx:style" "col_nbhyphen.docx:colour" "col_softhyphen.docx:colour" \
+            "col_tab_hl.docx:highlight" "col_vanish_off.docx:colour"; do
   f="${case%%:*}"; kind="${case##*:}"
   colour "$f"
   echo "$OUT" | grep -q "MARKED_BASE_COLOURED: .* 1 body paragraph(s): paragraph 2 ($kind): 'Bravo revised.'"
@@ -420,7 +462,8 @@ for f in nc_hyperlink_el.docx nc_hyperlink_style.docx nc_heading.docx nc_other_p
          nc_field_hyperlink.docx nc_field_nested.docx nc_white_hl.docx \
          nc_grey_222222.docx nc_grey_111111.docx nc_grey_3C4043.docx nc_fill_FCFCFC.docx \
          nc_fldsimple_hyperlink.docx nc_theme_text1.docx nc_themefill_bg.docx nc_space_colour.docx \
-         nc_hyperlink_localname.docx nc_outline_heading.docx; do
+         nc_hyperlink_localname.docx nc_outline_heading.docx nc_tab_colour.docx nc_hidden.docx \
+         nc_link_para_shd.docx nc_equation.docx nc_hex_over_theme_colour.docx nc_hex_over_theme_fill.docx; do
   colour "$f"
   echo "$OUT" | grep -q MARKED_BASE_COLOURED
   ck "$f does not report MARKED_BASE_COLOURED" 1 "$?"
@@ -432,6 +475,20 @@ OUT="$(python3 "$V" --marked "$TMP/marked_cell.docx" --original "$TMP/original_c
 echo "$OUT" | grep -q MARKED_BASE_COLOURED
 ck "nc_cell_shd.docx does not report MARKED_BASE_COLOURED" 1 "$?"
 ck "nc_cell_shd.docx passes --strict" 0 "$RC"
+
+# a red run in a table cell, against the matching table pair: the colour verdict is the only one
+OUT="$(python3 "$V" --marked "$TMP/marked_cell.docx" --original "$TMP/original_cell.docx" \
+  --revised "$TMP/col_in_table.docx" --strict 2>&1)"; RC=$?
+[ "$(echo "$OUT" | grep -c '^  \[')" = 1 ] && \
+  echo "$OUT" | grep -q "MARKED_BASE_COLOURED: .* 1 body paragraph(s): paragraph 2 (colour): 'Bravo revised.'"
+ck "table-cell red run is the only verdict" 0 "$?"
+ck "table-cell red run fails --strict" 1 "$RC"
+
+# an equation character: the paragraph that holds only the equation is reported
+colour col_equation.docx
+echo "$OUT" | grep -q "MARKED_BASE_COLOURED: .* 1 body paragraph(s): paragraph 3 (colour): 'x'"
+ck "red equation character reports MARKED_BASE_COLOURED" 0 "$?"
+ck "red equation character fails --strict" 1 "$RC"
 
 # a text box stored twice: its red paragraph is one finding, with its own first words
 OUT="$(python3 "$V" --marked "$TMP/marked_textbox.docx" --original "$TMP/original_textbox.docx" \
