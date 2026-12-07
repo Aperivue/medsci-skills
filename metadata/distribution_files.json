@@ -4643,8 +4643,8 @@
     },
     {
       "path": "skills/present-paper/scripts/check_deck_budget.py",
-      "size": 22418,
-      "sha256": "69e988e882bf81d0d38a412637837f17f4f9cda2fc8acfed84dfd698e16ca636"
+      "size": 22622,
+      "sha256": "59509725276236038619d2f36660b9e6545ff458f580bf9ef751c7ca01ee244a"
     },
     {
       "path": "skills/present-paper/scripts/check_deck_budget_challenge/make_fixtures.py",
@@ -4688,8 +4688,8 @@
     },
     {
       "path": "skills/present-paper/scripts/check_slide_tells.py",
-      "size": 46113,
-      "sha256": "1a3feb7333e0e553ee0b929d71cec71ef09e33c5eec5b2a6a87b750477d097bf"
+      "size": 46524,
+      "sha256": "47a25cf1c921497208a03046e6e7f9fe0847011c5a64197ba87788f2854dc0f5"
     },
     {
       "path": "skills/present-paper/scripts/check_slide_tells_challenge/make_fixtures.py",

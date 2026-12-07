@@ -132,6 +132,10 @@ class Shape:
     prst: str = ""
     max_pt: float = 0.0       # largest type on the shape: what a headline is picked by
     min_pt: float = 0.0       # smallest type on a run with text: what the back row has to read
+    # Largest size a paragraph gives (<a:pPr><a:defRPr sz>) to a run with text that sets none.
+    # Kept apart from max_pt and min_pt, which read run sizes only: check_deck_budget uses it
+    # to pick the headline of a closing slide, and no other check reads it.
+    para_pt: float = 0.0
     has_arrow: bool = False
     is_textbox: bool = False  # <p:cNvSpPr txBox="1"/> — text, not a drawn shape
     is_chrome: bool = False   # small type hugging the top or bottom edge
@@ -429,6 +433,7 @@ def parse_shape(el: ET.Element, kind: str, inh: Optional[Inherited] = None) -> O
     if geometry_inherited and kind == "sp" and not text:
         return None
 
+    para_pt = 0.0
     if ph is not None and inh is not None:
         tx_body = el.find(f"{P}txBody")
         chain = [tx_body.find(f"{A}lstStyle") if tx_body is not None else None]
@@ -441,15 +446,16 @@ def parse_shape(el: ET.Element, kind: str, inh: Optional[Inherited] = None) -> O
         max_pt, min_pt = _placeholder_sizes(el, chain)
     else:
         sizes = [pt for pt in (_points(rpr.get("sz")) for rpr in el.iter(f"{A}rPr")) if pt]
-        # A run that gives no size takes the size its paragraph gives (<a:pPr><a:defRPr sz>).
+        # A run that gives no size may take the size its paragraph gives (<a:pPr><a:defRPr sz>).
+        # That size goes to para_pt only; max_pt and min_pt stay run sizes.
         for p_el in el.iter(f"{A}p"):
             dflt = p_el.find(f"{A}pPr/{A}defRPr")
-            para_pt = _points(dflt.get("sz")) if dflt is not None else None
-            for r in p_el.iter(f"{A}r") if para_pt else ():
+            p_size = _points(dflt.get("sz")) if dflt is not None else None
+            for r in p_el.iter(f"{A}r") if p_size else ():
                 rpr = r.find(f"{A}rPr")
                 own = _points(rpr.get("sz")) if rpr is not None else None
                 if not own and "".join(t.text or "" for t in r.iter(f"{A}t")).strip():
-                    sizes.append(para_pt)
+                    para_pt = max(para_pt, p_size)
         max_pt = max(sizes) if sizes else 0.0
         min_pt = min(sizes) if sizes else 0.0
 
@@ -471,7 +477,7 @@ def parse_shape(el: ET.Element, kind: str, inh: Optional[Inherited] = None) -> O
 
     return Shape(kind=kind, text=text, x=x, y=y, cx=cx, cy=cy, prst=prst, max_pt=max_pt,
                  min_pt=min_pt, has_arrow=has_arrow, is_textbox=is_textbox, ph_type=ph_type,
-                 broken_text=broken_text)
+                 broken_text=broken_text, para_pt=para_pt)
 
 
 def _rels(z: zipfile.ZipFile, part: str) -> List[ET.Element]:

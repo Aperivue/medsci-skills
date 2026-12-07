@@ -205,7 +205,8 @@ def _headlines(shapes, h: int) -> List[str]:
     """The slide's headline, picked as check_slide_tells.check_topic_titles does: the title
     placeholder when it has text, wherever it sits and in whatever size; otherwise the largest
     type in the upper half of the slide (topmost on a tie), or with nothing there the topmost
-    text. Chrome and page numbers are skipped in that fallback only.
+    text. Chrome and page numbers are skipped in that fallback only. In that fallback a run
+    that sets no size is read at the size its paragraph sets, when it sets one.
 
     Whichever shape is chosen, its text is read with line breaks inside a paragraph as new
     lines (Shape.broken_text), and both its lines joined by spaces and its first line alone
@@ -221,7 +222,8 @@ def _headlines(shapes, h: int) -> List[str]:
         if not texts:
             return [""]
         upper = [s for s in texts if s.cym < h * 0.5]
-        head = (max(upper, key=lambda s: (s.max_pt, -s.y)) if upper
+        # A text box may be sized on its paragraph, not on its runs (Shape.para_pt).
+        head = (max(upper, key=lambda s: (max(s.max_pt, s.para_pt), -s.y)) if upper
                 else min(texts, key=lambda s: s.y))
     lines = [ln.strip() for ln in (head.broken_text or head.text).splitlines() if ln.strip()]
     return [" ".join(" ".join(lines).split()), lines[0]] if lines else [""]

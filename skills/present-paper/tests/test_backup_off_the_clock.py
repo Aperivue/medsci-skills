@@ -372,8 +372,9 @@ if r.returncode != 2 or "Traceback" in r.stderr:
     fails.append(f"slide size without cx: want exit 2 and no traceback, got {r.returncode}")
 
 
-# A size set on the paragraph (<a:pPr><a:defRPr sz>) is the size of its runs that give none:
-# "Thank you" at 40 pt set that way is the headline over "Contact" at 16 pt set on the run.
+# A size set on the paragraph (<a:pPr><a:defRPr sz>) counts when the closing headline is
+# picked: "Thank you" at 40 pt set that way is the headline over "Contact" at 16 pt set on
+# the run.
 from pptx.oxml.ns import qn  # noqa: E402
 prs = Presentation()
 prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
@@ -394,6 +395,11 @@ n, _v = clock(p_para)
 if n != 12:
     fails.append(f"'Thank you' sized on its paragraph (40 pt) over 'Contact' (16 pt): want 12 "
                  f"presented slides, got {n}")
+# The paragraph size is kept apart from the run sizes the other checks read.
+_shape = next(s for s in budget.read_deck(p_para)[0][12] if s.text.strip() == "Thank you")
+if (_shape.max_pt, _shape.min_pt, _shape.para_pt) != (0.0, 0.0, 40.0):
+    fails.append("paragraph-level size: want max_pt 0, min_pt 0, para_pt 40 on 'Thank you', got "
+                 f"{(_shape.max_pt, _shape.min_pt, _shape.para_pt)}")
 
 
 # --- legibility does NOT stop there -------------------------------------------------
