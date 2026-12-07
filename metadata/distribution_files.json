@@ -3978,8 +3978,8 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/ai_overclaiming.md",
-      "size": 19414,
-      "sha256": "9fc580adc281ddc181fcd6c3a0e200b9cff440ce3dd1d4fc9e6774cde28ff8d2"
+      "size": 19933,
+      "sha256": "424418ba3bfd2a0fccdd7addebb10650f2c51b9ba204c810aa563c4d86e5a289"
     },
     {
       "path": "skills/peer-review/references/domain-probes/case_report.md",
@@ -4023,13 +4023,13 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/model_development.md",
-      "size": 15846,
-      "sha256": "ad77a2570fb7309ead982afc94acd0f357668198429999ecd6fa56dc7dae2c64"
+      "size": 16672,
+      "sha256": "e9e686c550fbbf4ad132b32c88e29f71f615746c7f74eafa284dec6f13805aa7"
     },
     {
       "path": "skills/peer-review/references/domain-probes/narrative_review.md",
-      "size": 12972,
-      "sha256": "a2549fe13042148d132d76dc0c74447e97558001bcb24d3ed705232d483911e4"
+      "size": 13743,
+      "sha256": "4fa1392553e3ef1986cb3566e953ac92670da38033d4ccab52e9d3a25af019d0"
     },
     {
       "path": "skills/peer-review/references/domain-probes/network_meta_analysis.md",
@@ -5203,8 +5203,8 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/ai_overclaiming.md",
-      "size": 19414,
-      "sha256": "9fc580adc281ddc181fcd6c3a0e200b9cff440ce3dd1d4fc9e6774cde28ff8d2"
+      "size": 19933,
+      "sha256": "424418ba3bfd2a0fccdd7addebb10650f2c51b9ba204c810aa563c4d86e5a289"
     },
     {
       "path": "skills/self-review/references/domain-probes/case_report.md",
@@ -5248,13 +5248,13 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/model_development.md",
-      "size": 15846,
-      "sha256": "ad77a2570fb7309ead982afc94acd0f357668198429999ecd6fa56dc7dae2c64"
+      "size": 16672,
+      "sha256": "e9e686c550fbbf4ad132b32c88e29f71f615746c7f74eafa284dec6f13805aa7"
     },
     {
       "path": "skills/self-review/references/domain-probes/narrative_review.md",
-      "size": 12972,
-      "sha256": "a2549fe13042148d132d76dc0c74447e97558001bcb24d3ed705232d483911e4"
+      "size": 13743,
+      "sha256": "4fa1392553e3ef1986cb3566e953ac92670da38033d4ccab52e9d3a25af019d0"
     },
     {
       "path": "skills/self-review/references/domain-probes/network_meta_analysis.md",
@@ -5413,8 +5413,8 @@
     },
     {
       "path": "skills/self-review/references/phases/phase2_systematic_check.md",
-      "size": 24894,
-      "sha256": "c63170ed406c01e5748aada142d42a0f74be388ddd405903c7b48dd37a252b3d"
+      "size": 26323,
+      "sha256": "1d7afd5dfb4bd1043dc21776f9136e45fd0de74266bb71c7733efc560b40fb74"
     },
     {
       "path": "skills/self-review/references/phases/phase3c_json_output.md",
@@ -7338,8 +7338,8 @@
     },
     {
       "path": "skills/write-paper/references/section_guides/discussion.md",
-      "size": 7383,
-      "sha256": "908b932a98b4fe6fc77e3bac07d204c5e8727f2c15aeebb0dffef9282f3c81b6"
+      "size": 8046,
+      "sha256": "b0e90874e0a699ee806149bde4ad42307e7db9aa54038634731381f9490a4ee7"
     },
     {
       "path": "skills/write-paper/references/section_guides/introduction.md",
