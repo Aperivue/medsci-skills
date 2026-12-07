@@ -118,6 +118,9 @@ BODY = [
     ("(B) Follow-up CT at 6 months, doi:10.1148/radiol.2020123456", FOOTER),
     ("The source of bleeding was found in nine patients", MID),
     ("Author A, et al. Journal 2020;295:123-130.", MID),   # a reference, but not in the footer
+    # a year, a semicolon and a ratio are not a bibliographic tail
+    ("Follow-up from 2021;3:1 randomisation", FOOTER),
+    ("Dose escalation in 2020; 12: 8 mg", FOOTER),
 ]
 for line, y in BODY:
     expect_body(f"body {line!r}", [(line, y)], line)
@@ -135,6 +138,7 @@ CREDIT = [
     ("Author A, et al. Journal 2020;295:123-130.", FOOTER),
     ("Author A. Radiology 2020;295(2):e123", FOOTER),
     ("Author A, et al. Radiology. PMID 31234567", FOOTER),
+    ("Author A. Radiol Case Rep 2020;1:5-9", FOOTER),   # single-digit pages, as a range
     ("10.1148/radiol.2020123456", MID),          # a bare DOI, away from the footer
     ("doi: 10.1148/radiol.2020123456", MID),
 ]
@@ -147,6 +151,18 @@ expect_credit("three credit boxes",
                ("Adapted from Smith et al. Radiology 2020;295:1-9", 5.0),
                ("https://doi.org/10.1148/radiol.2020123456", 5.5)],
               "Source: hospital registry", n_blocks=3)
+
+# --- more credit boxes than a finding prints: the information still names every one ---------------
+# (eight boxes on one slide may raise a density finding; the claim here is about the list only)
+eight = [(f"Source: registry extract number {k}", 3.2 + 0.42 * k) for k in range(8)]
+r, d = run(eight)
+info = d.get("information", [])
+listed = info[0]["evidence"] if len(info) == 1 else []
+if ("OK: the deck fits" not in r.stdout and "finding(s)" not in r.stdout) or len(listed) != 8 or any(
+        not any(f"number {k}" in e for e in listed) for k in range(8)):
+    fails.append(f"eight credit boxes: want all eight listed, got {r.returncode}: {info}")
+if "TYPE_TOO_SMALL" in [f["verdict"] for f in d.get("findings", [])]:
+    fails.append(f"eight credit boxes: credit lines reached TYPE_TOO_SMALL: {d.get('findings')}")
 
 # --- body and credit in separate boxes on one slide: the finding names the body only ---------------
 r, d = run([("Recurrence was lower in every subgroup we examined", 3.5),

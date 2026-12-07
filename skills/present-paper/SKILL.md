@@ -621,9 +621,10 @@ source line taught in `references/presentation_design_guidelines.md` (`Fig. 2b Â
 2024`, optionally after Redrawn from or Adapted from); is only a URL or a DOI; or, in a box whose
 top is in the lowest fifth of the slide, holds `2020;295(2):123`, a DOI or a PMID and does not
 open as a caption or panel label. Anything else, including "source" mid-sentence and
-`Fig. 2b. Recurrence fell`, stays body text. **Known limit:** a source line in the template's
+`Fig. 2b. Recurrence fell`, stays body text. **Known limits:** a source line in the template's
 source slot sits in the bottom chrome band, is never measured against the floor, and so is not
-listed as information either.
+listed as information either; a body line that opens with one of those labels ("Source: left
+gastric artery") is listed as information, so read the printed list, which names every block.
 
 Six slide-tell verdicts, each one a mark reviewers spot instantly. **Every one must be cleared or
 consciously overruled**, with the reason written down:

@@ -40,13 +40,16 @@ credit line when it:
     a middle dot ("Fig. 2b · Author, Journal 2024");
   - is only a URL or only a DOI;
   - or, in a text block whose top edge sits in the lowest fifth of the slide, holds a
-    bibliographic tail (year;volume:pages, with an optional (issue), as in "2020;295(2):e123"),
-    a DOI or a PMID, and does not open as a caption or panel label (Figure 2, Fig. 2, Table 1,
-    "(c)" without a year).
+    bibliographic tail (year;volume:pages, with an optional (issue) and pages of two digits or
+    more or a page range, as in "2020;295(2):e123"), a DOI or a PMID, and does not open as a
+    caption or panel label (Figure 2, Fig. 2, Table 1, "(c)" without a year).
 Anything else is body text, including a line that mentions "source" mid-sentence and a caption
 such as "Fig. 2b. Recurrence fell" (no middle dot). When the rule is unsure, the text stays a
-finding. Known limit: a source line in the template's source slot sits in the bottom chrome band,
-is not measured against the floor at all, and so is not listed as information either.
+finding. Known limits: a source line in the template's source slot sits in the bottom chrome band,
+is not measured against the floor at all, and so is not listed as information either. A body line
+that opens with one of the labels above ("Source: left gastric artery") has the form of a credit
+and is listed as information; every listed block is printed with its slide and first words, so
+read the list.
 
 The clock stops at the backup section. Nearly every conference deck carries one — the slides you
 do not present, and open only if someone asks. Counting them against the clock told people to
@@ -300,9 +303,11 @@ _URL_ONLY_RE = re.compile(r"^(?:https?://|www\.)\S+$", re.I)
 _DOI_ONLY_RE = re.compile(r"^(?:doi:\s*|https?://(?:dx\.)?doi\.org/)?10\.\d{4,9}/\S+$", re.I)
 # A line that opens as a caption or a panel label is body text before any reference test.
 _CAPTION_OPEN_RE = re.compile(r"^(?:fig(?:ure)?\.?\s*\d+|table\s+\d+|\([a-z]\))", re.I)
-# A bibliographic tail (year;volume(issue):pages), a DOI or a PMID.
+# A bibliographic tail (year;volume(issue):pages), a DOI or a PMID. The pages are two digits or
+# more, or a range, so "2021;3:1 randomisation" is not a tail.
 _REF_TAIL_RE = re.compile(
-    r"\b(?:19|20)\d{2}\s*;\s*\d+\s*(?:\(\s*[\w-]+\s*\))?\s*:\s*[a-z]?\d+"
+    r"\b(?:19|20)\d{2}\s*;\s*\d+\s*(?:\(\s*[\w-]+\s*\))?\s*:\s*"
+    r"(?:[a-z]?\d{2,}|\d+\s*[-\u2013]\s*\d+)"
     r"|\b10\.\d{4,9}/\S+|\bpmid\s*:?\s*\d+", re.I)
 FOOTER_TOP = 0.8  # a text block whose top edge is at or below this fraction of the slide height
 
@@ -448,7 +453,7 @@ def audit(deck: Path, archetype: str, minutes: float,
             DETECTOR, "SMALL_TYPE_CREDIT", None,
             f"{len(credits)} credit or source text block(s) fall below the {b.min_pt} pt floor. They "
             "are listed for information and are not part of TYPE_TOO_SMALL.",
-            credits[:6] + ([f"and {len(credits) - 6} more"] if len(credits) > 6 else []),
+            credits,   # every block, uncapped: this list is how an author checks what was set aside
         ))
     if small:
         out.append(Finding(
