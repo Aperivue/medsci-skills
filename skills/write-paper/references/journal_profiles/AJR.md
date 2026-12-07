@@ -132,6 +132,5 @@ AJR endorses the SAMPL (Statistical Analyses and Methods in the Published Litera
 
 ## Special Considerations for Education-Research Manuscripts
 
-- Paper 3 (Educational Effectiveness) could fit AJR's scope if framed around radiology education and AI-assisted learning tools.
 - The Highlights (Key Finding and Importance) are mandatory and should be drafted early to clarify the paper's contribution.
 - AJR values clinical relevance; frame AI findings in terms of educational or clinical impact rather than pure technical performance.
