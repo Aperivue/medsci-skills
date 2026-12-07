@@ -253,8 +253,8 @@ the file it was found in. The gate cannot tell whether that file is where the le
 went, so read each one. A near match in an extra source changes nothing.
 
 Reviewer-comment text is excluded whether or not it is a `>` blockquote: after a reviewer or comment
-label, the quotation right after it, or else the text up to the next response label or paragraph end,
-is the reviewer's own. Everything else, including an answer on the label's line, is still checked.
+label, the quotation right after it, or else the text up to the next label, the paragraph end or the
+first sentence in the authors' voice ("We have added ..."). Everything after that is still checked.
 
 `RESPONSE_QUOTE_UNVERIFIED` (a quoted added sentence absent from the body) and
 `RESPONSE_CITATION_UNVERIFIED` (an added citation whose token is nowhere in the body) are real

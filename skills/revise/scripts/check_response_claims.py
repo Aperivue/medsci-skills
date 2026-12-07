@@ -59,7 +59,8 @@ a blockquote, the text a reviewer or comment label introduces ("Reviewer 1,
 Comment 2.", "**Comment 3.**", "Reviewer #2:"): a quotation right after the label
 ("**Comment 2.** *'...'* We have added ...": the answer after it is checked), or
 else unquoted text up to the next response label ("Response 3.", "Reply:",
-"## Response to Reviewer 2") or the end of the paragraph, whichever comes first.
+"## Response to Reviewer 2"), the end of the paragraph, or the first sentence in
+the authors' voice ("... unclear. We have added ..."), whichever comes first.
 When it is unclear whose text a line is, it is checked. A claim's search window
 stops at the next response label and at removed text.
 
@@ -262,10 +263,55 @@ def _drop_label_quote(par: str, after: int) -> int | None:
     return j
 
 
+# Where the authors' answer starts inside reviewer text that has no response label: a sentence
+# that opens in the authors' voice, or one that claims a change (CLAIM_VERB) without naming the
+# authors in the third person. Quotations are masked first, so a reviewer sentence quoting the
+# manuscript ('The authors state that "we have added ..."') stays the reviewer's.
+_AUTHOR_OPENER = re.compile(
+    r"(?:We\b|We've|Our\b|In response|As suggested|As requested|Thank you|Thanks|Agreed|Done"
+    r"|Corrected|Revised|This has been|The sentence|The text|The manuscript now)")
+_THIRD_PERSON = re.compile(r"\b(?:the\s+authors?|authors'|they|their|them)\b", re.IGNORECASE)
+_SENTENCE_END = re.compile(r"[.!?][\"'”’)\]*_]*\s+")
+
+
+def _mask_quotes(text: str) -> str:
+    """Same text with every closed quotation's content replaced by 'x' (same length)."""
+    chars = list(text)
+    i = 0
+    while i < len(text):
+        if text[i] in QUOTE_CLOSERS and (i == 0 or not text[i - 1].isalnum()):
+            j = _closing_mark(text, i)
+            if j is not None:
+                for t in range(i + 1, j):
+                    if not text[t].isspace():
+                        chars[t] = "x"
+                i = j + 1
+                continue
+        i += 1
+    return "".join(chars)
+
+
+def _author_answer_start(region: str) -> int | None:
+    """Offset of the first sentence in `region` that is the authors' answer, or None."""
+    masked = _mask_quotes(region)
+    starts = [0] + [m.end() for m in _SENTENCE_END.finditer(masked)]
+    for st in starts:
+        lead = len(region[st:]) - len(region[st:].lstrip(" \t\n*_"))
+        st += lead
+        if st >= len(region):
+            continue
+        nxt = _SENTENCE_END.search(masked, st)
+        sent = masked[st: nxt.end() if nxt else len(masked)]
+        if _AUTHOR_OPENER.match(region, st):
+            return st
+        if CLAIM_VERB.search(sent) and not _THIRD_PERSON.search(sent):
+            return st
+    return None
+
+
 def _strip_paragraph(par: str) -> str:
     lines = par.split("\n")
     out: list[str] = []
-    in_reviewer = False
     k = 0
     while k < len(lines):
         ln = lines[k]
@@ -278,11 +324,9 @@ def _strip_paragraph(par: str) -> str:
             out.append("|".join(BOUNDARY if REVIEWER_LABEL.match(c.strip()) else
                                 (BOUNDARY + c if RESPONSE_LABEL.match(c.strip()) else c)
                                 for c in cells))
-            in_reviewer = False
             k += 1
             continue
         if RESPONSE_LABEL.match(ln):
-            in_reviewer = False
             out.append(BOUNDARY + ln)
             k += 1
             continue
@@ -295,16 +339,23 @@ def _strip_paragraph(par: str) -> str:
             if q_end is not None:
                 tail = rest[q_end:]
                 lines = lines[:k] + [BOUNDARY + tail.split("\n")[0]] + tail.split("\n")[1:]
-                in_reviewer = False
                 out.append(lines[k])
                 k += 1
                 continue
-            in_reviewer = True  # unquoted reviewer prose: to the next response label or paragraph end
-            out.append(BOUNDARY)
-            k += 1
+            # Unquoted reviewer prose runs to the next response or reviewer label or the end of
+            # the paragraph, unless the authors' answer starts inside it with no label of its own:
+            # from that sentence on, the text is checked.
+            r = k + 1
+            while r < len(lines) and not (RESPONSE_LABEL.match(lines[r])
+                                          or _reviewer_label_at(lines, r)):
+                r += 1
+            region = "\n".join([lines[k][m.end():]]
+                               + [x for x in lines[k + 1:r] if not x.lstrip().startswith(">")])
+            at = _author_answer_start(region)
+            out.append(BOUNDARY + ("" if at is None else region[at:]))
+            k = r
             continue
-        if not in_reviewer:
-            out.append(ln)
+        out.append(ln)
         k += 1
     return "\n".join(out)
 
@@ -314,8 +365,11 @@ def strip_response_blockquotes(text: str) -> str:
 
     Dropped: blockquote lines ('>'); a reviewer or comment label and the quotation that
     directly follows it ("**Comment 2.** *'...'* We have added ..." keeps the author's
-    answer); unquoted text after such a label up to the next response label or the end of
-    the paragraph, whichever comes first; table cells that open with a reviewer label.
+    answer); unquoted text after such a label up to the next response or reviewer label or
+    the end of the paragraph, unless the authors' answer starts inside it without a label (a
+    sentence opening in the authors' voice, "We ...", "As suggested ...", "Thank you ...", or
+    one claiming a change without naming the authors in the third person), from which point
+    the text is checked; table cells that open with a reviewer label.
     Everything else is kept and checked: when it is unclear whose text a line is, it is
     checked. Known limit: a lazy blockquote continuation (a line without '>' right after a
     '>' line) is read as author text, because letters often put the answer on that line.

@@ -140,6 +140,37 @@ ck "r2r one-line format: absent added sentence fails (--strict)" 1 "$?"
 echo "$OUT" | tr '\n' ' ' | grep -q "RESPONSE_QUOTE_UNVERIFIED.*Eligible patients were adults"
 ck "  ...on the author's added sentence" 0 "$?"
 
+# Comment and reply run together in one paragraph with no response label: the reviewer's
+# unquoted text is dropped only up to the first sentence in the authors' voice.
+printf '## Methods\nPatients were excluded if imaging was older than 30 days.\n' > "$TMP/body_run.md"
+printf '**Comment 1.** The cohort definition is unclear and should be stated. We have added the following sentence to the Methods: "Patients were excluded if imaging was older than 30 days."\n' > "$TMP/resp_run.md"
+python3 "$V" --response "$TMP/resp_run.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "run-together comment + reply: absent sentence fails (--strict)" 1 "$?"
+python3 "$V" --response "$TMP/resp_run.md" --manuscript "$TMP/body_run.md" --strict > /dev/null 2>&1
+ck "run-together comment + reply: present sentence passes (--strict)" 0 "$?"
+
+# The reviewer quotes the manuscript, and the quotation holds "we have added"; the authors
+# reply after it. The reviewer's quotation stays dropped and the reply is checked.
+printf '**Comment 2.** The Methods read "we have added every consecutive patient seen during the study period", which is vague. We have added the sentence "Patients were excluded if imaging was older than 30 days." to the Methods.\n' > "$TMP/resp_run_we.md"
+OUT="$(python3 "$V" --response "$TMP/resp_run_we.md" --manuscript "$TMP/body_run.md" --strict 2>&1)"
+ck "reviewer quotation holding 'we have added' not flagged" 0 "$?"
+OUT="$(python3 "$V" --response "$TMP/resp_run_we.md" --manuscript "$TMP/body_ext.md" --strict 2>&1)"
+echo "$OUT" | grep -q "RESPONSE_QUOTE_UNVERIFIED.*older than 30 days" \
+  && ! echo "$OUT" | grep -q "every consecutive patient"
+ck "  ...the reply after it is checked, the quotation is not" 0 "$?"
+
+# Two such paragraphs in a row: each reply is checked; here the second one's sentence is absent.
+cat > "$TMP/resp_run_two.md" <<'MD'
+**Comment 1.** The exclusion criteria are incomplete. We have added the sentence "Patients were excluded if imaging was older than 30 days." to the Methods.
+
+**Comment 2.** The reference standard is not described. As suggested, we added "The reference standard was consensus reading by two neuroradiologists." to the Methods.
+MD
+OUT="$(python3 "$V" --response "$TMP/resp_run_two.md" --manuscript "$TMP/body_run.md" --strict 2>&1)"
+ck "two run-together paragraphs: absent second sentence fails" 1 "$?"
+echo "$OUT" | grep -q "RESPONSE_QUOTE_UNVERIFIED.*consensus reading" \
+  && ! echo "$OUT" | grep -q "RESPONSE_QUOTE_UNVERIFIED.*older than 30 days"
+ck "  ...on the second reply only" 0 "$?"
+
 # A label word in author prose is not a label: a paragraph that opens with "Reviewer input,"
 # and a wrapped line that opens with "Reviewer 2," stay author text and are checked.
 printf '**Response 1.** Thank you.\n\nReviewer input, especially on outcomes, was helpful. We have added the sentence "Eligible patients were adults with a first contrast-enhanced scan at either centre." to the Methods.\n' > "$TMP/resp_prose_rev.md"
