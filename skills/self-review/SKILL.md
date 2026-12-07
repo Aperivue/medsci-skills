@@ -541,7 +541,9 @@ It exits 0 even under `--strict` and emits up to six verdicts, each tagged with 
 
 `HEDGE_REPEAT` matches a fixed list of caveat motifs. A limitation specific to the study, such as an
 upper bound on an accuracy estimate, restated in Results, Discussion and Abstract is not matched:
-read the Limitations paragraph against those sections, state each such limitation once, and point to it.
+read the Limitations paragraph against those sections, state the limitation in full once, in the
+Limitations paragraph, keep the brief statement a required location needs (a structured abstract's
+limitation item, one qualifying clause beside the headline result), and cut the other restatements.
 
 Each finding becomes a Minor `issues[]` entry with `category: "L"`, `category_name: "Editorial
 impression"`, `issue_type: "editorial_impression"`, `subtype: <verdict>`, and `action: "REMOVE" |
@@ -550,13 +552,17 @@ impression"`, `issue_type: "editorial_impression"`, `subtype: <verdict>`, and `a
 edit — except a clearly redundant `HEDGE_REPEAT`, which `--fix` may collapse to one statement.
 
 When an earlier phase recommends adding a caveat, disclosure, analysis or explanation, weigh it
-against L and give it a placement: at most one sentence in the main text and the detail in the
-supplement, unless it changes the primary result or how it is read, and except a robustness result
-that `BURIED_DEFENSE` would move to Results. An integrity-critical disclosure is a must, stated once
-and crisply; a defensive over-disclosure is a cut or move. Technical discussion of a method
-(agreement statistics, funnel-plot asymmetry, model specification) goes to the supplement where the
-journal accepts one; where it does not, keep it to one sentence in the Methods. Place it once and
-point to it rather than repeating it at every claim site.
+against L and give it a placement. What the journal or the reporting guideline requires in the main
+text (ethics approval and consent, the primary method, a required checklist item) goes where they
+require it, at the detail they require. Anything else gets at most one sentence in the main text and
+the detail in the supplement (or stays concise in the Methods or Limitations where the journal
+accepts no supplement), unless it changes the primary result or how it is read. A robustness result
+moves to Results only when reading confirms that it bears on the primary result; `BURIED_DEFENSE`
+flags candidates by number and phrase. An integrity-critical disclosure is a must, stated once and
+crisply; a defensive over-disclosure is a cut or move. Technical discussion of a method that is
+ancillary to the primary method (agreement statistics, funnel-plot asymmetry, model specification)
+goes to the supplement where the journal accepts one; where it does not, keep it to one sentence in
+the Methods. Place it once and point to it rather than repeating it at every claim site.
 
 ### Phase 2.5h: Baseline Drift (anchor to the last human-approved version)
 
