@@ -195,6 +195,24 @@ with the attribution header or license notice it requires; convert non-compatibl
 matrix's URL Reference Pattern; mark GPL/LGPL tools as optional external dependencies; treat an
 unknown license as incompatible (remove, or get permission).
 
+### Detectability and Distribution Checklist
+
+Compatibility is not enough: the licence must also be detectable and must travel with every
+artifact. Run these three checks by hand (no script):
+
+- **(a) Detectability.** `LICENSE` is the unmodified canonical text of one licence. Keep
+  third-party notices in a separate file (for example `THIRD_PARTY_NOTICES`); text appended to
+  `LICENSE` makes GitHub's detector report no licence. Once the repository exists, run
+  `gh api repos/{owner}/{repo} --jq .license.spdx_id` and confirm a real SPDX id, not
+  `NOASSERTION` or null.
+- **(b) Notices travel.** Every distribution artifact the package declares (ZIP, plugin bundle,
+  installer payload) must contain the licence file and any third-party notices file. List the
+  built artifact itself (for example `unzip -l <artifact>`), not the repository. If an
+  extraction step uses an allowlist, both files must be on it.
+- **(c) Entry point.** If bundled content carries a use-restricting licence (non-commercial or
+  share-alike), the file a non-programmer opens first (for example the artifact's README) must
+  name that restriction.
+
 ### Output
 
 Present license audit table:
@@ -202,6 +220,17 @@ Present license audit table:
 ```
 | File | Source | License | Compatible? | Action |
 |------|--------|---------|------------|--------|
+```
+
+Then record the checklist result (PASS or FAIL with the evidence, such as the SPDX id or the
+artifact listing):
+
+```
+| Check | Result | Evidence |
+|-------|--------|----------|
+| (a) Detectability | | |
+| (b) Notices travel | | |
+| (c) Entry point | | |
 ```
 
 ---
