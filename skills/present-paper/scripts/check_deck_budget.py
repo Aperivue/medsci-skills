@@ -371,8 +371,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n")[0],
         epilog="Exit codes: 0 when the run completes (report-only, or --strict with no finding); "
-               "1 under --strict when any finding is reported; 2 on an unreadable deck or an "
-               "invalid option (including --backup-from outside the deck).")
+               "1 under --strict when any finding is reported; 2 when the deck cannot be opened or "
+               "parsed, or on an invalid option (including --backup-from outside the deck).")
     ap.add_argument("deck", nargs="?", type=Path)
     ap.add_argument("--archetype", choices=sorted(BUDGETS))
     ap.add_argument("--minutes", type=float)

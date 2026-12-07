@@ -106,7 +106,7 @@ raise SystemExit(0 if not any(c['verdict']=='PRIMARY_LABEL_CODE_DRIFT' for c in 
 # search completion (31 Mar 2026) -> REGISTRATION_CHRONOLOGY (Major), exit 1.
 RB="$HERE/fixtures/claim_registration_bad.md"
 python3 "$SCRIPT" --manuscript "$RB" --out "$OUT" --strict >/dev/null 2>&1
-check "exit 1 on retrospective registration under a prospective claim" test "$?" -eq 1
+check "exit 1 on registration after search end under a prospective claim" test "$?" -eq 1
 check "REGISTRATION_CHRONOLOGY detected" has_verdict REGISTRATION_CHRONOLOGY
 # Silent when registration precedes search-end, and when no "prospective" claim is made. The
 # second input is also run with the claim added, so it stays silent only for want of the claim.
@@ -132,10 +132,11 @@ python3 "$SCRIPT" --manuscript "$RMT" --strict >/dev/null 2>&1
 check "exit 0 when a 2024 number has the 2026 length before a late date" test "$?" -eq 0
 rm -f "$RNCP" "$RMT"
 # The registry number alone anchors the claim, at both lengths: 14 characters (a 2024 record)
-# and 15 (a 2026 record), each with dates in its own year. Neither text names PROSPERO or says
-# "registered". Each case writes a fresh JSON, and the assertions read that file's fields.
+# and 15 (a 2026 record), each with dates in its own year, and a 2025 record at either length.
+# Neither text names PROSPERO or says "registered". Each case writes a fresh JSON, and the
+# assertions read that file's fields.
 REGDIR="$(mktemp -d -t ca_regid_XXXX)"
-for case in CRD42024123456:2024 CRD420261234567:2026; do
+for case in CRD42024123456:2024 CRD420261234567:2026 CRD42025123456:2025 CRD420251234567:2025; do
     rid="${case%%:*}"; yr="${case##*:}"
     RN="$REGDIR/$rid.md"; RJ="$REGDIR/$rid.json"
     printf 'We searched the databases from inception to 31 March %s.\nThe review protocol was prospectively lodged as %s on 16 April %s.\n' "$yr" "$rid" "$yr" > "$RN"

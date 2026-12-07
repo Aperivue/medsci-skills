@@ -4643,8 +4643,8 @@
     },
     {
       "path": "skills/present-paper/scripts/check_deck_budget.py",
-      "size": 22395,
-      "sha256": "a9e2f79af8cb3f2d6f8d82195de1198c53b1e6db7075acc69d2979f44f3baf11"
+      "size": 22418,
+      "sha256": "69e988e882bf81d0d38a412637837f17f4f9cda2fc8acfed84dfd698e16ca636"
     },
     {
       "path": "skills/present-paper/scripts/check_deck_budget_challenge/make_fixtures.py",
@@ -4688,8 +4688,8 @@
     },
     {
       "path": "skills/present-paper/scripts/check_slide_tells.py",
-      "size": 45552,
-      "sha256": "f9a5c4cd000001896315ca4992b62b2213c2bb7fe4b83c4873e0cdf411d289c2"
+      "size": 46113,
+      "sha256": "1a3feb7333e0e553ee0b929d71cec71ef09e33c5eec5b2a6a87b750477d097bf"
     },
     {
       "path": "skills/present-paper/scripts/check_slide_tells_challenge/make_fixtures.py",
@@ -5003,8 +5003,8 @@
     },
     {
       "path": "skills/revise/SKILL.md",
-      "size": 28283,
-      "sha256": "0a0a9d3b1313c877fc73c5e7579b17226f3ca6838bc8dc201daf53330904f1c2"
+      "size": 28268,
+      "sha256": "9aa9cd47f199b006e5efefc52084a2d7ec20498e79e57abfe9f165fb92f9c4b0"
     },
     {
       "path": "skills/revise/references/r2r_voice.md",
@@ -5028,8 +5028,8 @@
     },
     {
       "path": "skills/revise/scripts/check_response_claims.py",
-      "size": 43167,
-      "sha256": "974534f013abeedd073d964ea65db830d35e70bf705815546d27db7efd4c8069"
+      "size": 36774,
+      "sha256": "35cef7f5361cf4a719cd9ac1b9926c9dfee303e25f4b77b6c6960a1378ad84b3"
     },
     {
       "path": "skills/revise/scripts/density_complaint_challenge/fixture/decision_letter.md",
@@ -5553,8 +5553,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_claim_artifact.py",
-      "size": 35808,
-      "sha256": "2339e36d214d840115eec24a8fe05757e62e72cb22817858aaad07aa9ed155f7"
+      "size": 36054,
+      "sha256": "736095c32d289cd08949100783385834fa566dbf868d9f293919f38c64dc1043"
     },
     {
       "path": "skills/self-review/scripts/check_classical_style.py",
@@ -6809,7 +6809,7 @@
     {
       "path": "skills/write-paper/SKILL.md",
       "size": 37353,
-      "sha256": "c59800828e8ead79e7e45cf0b539966bf14df9fc421df22349dade8dadab6a64"
+      "sha256": "ac756f01e9f322c994aa1638cb9805cfa5493a8c97d2dd2f15e94a3e6d120908"
     },
     {
       "path": "skills/write-paper/references/exemplar_abstract.md",
@@ -7328,8 +7328,8 @@
     },
     {
       "path": "skills/write-paper/references/phase7_polish_detail.md",
-      "size": 21080,
-      "sha256": "edffe258de9fed2a9024aed791cb212990dc6cbe1d4a6f33cacc06acc7e4cf6f"
+      "size": 21083,
+      "sha256": "97e5090a0fd26071dc6adae7e106ff8d7cdd53f24ca5e0ac55b39ac32ed8aff1"
     },
     {
       "path": "skills/write-paper/references/phase8_cover_letter.md",
@@ -7358,8 +7358,8 @@
     },
     {
       "path": "skills/write-paper/references/section_guides/step7_1_classical_qc.md",
-      "size": 4024,
-      "sha256": "103e86e432c8fcfbe6c012fc05ab7e1488eb264853bc840ce44ec8e519367c69"
+      "size": 4232,
+      "sha256": "6fb31d6ae33fcf5c74b3d365dc36a47b144fd80467cb77d85813dde080aa2514"
     },
     {
       "path": "skills/write-paper/references/section_guides/step7_4a_audit_recovery.md",

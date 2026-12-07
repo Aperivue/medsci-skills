@@ -441,6 +441,15 @@ def parse_shape(el: ET.Element, kind: str, inh: Optional[Inherited] = None) -> O
         max_pt, min_pt = _placeholder_sizes(el, chain)
     else:
         sizes = [pt for pt in (_points(rpr.get("sz")) for rpr in el.iter(f"{A}rPr")) if pt]
+        # A run that gives no size takes the size its paragraph gives (<a:pPr><a:defRPr sz>).
+        for p_el in el.iter(f"{A}p"):
+            dflt = p_el.find(f"{A}pPr/{A}defRPr")
+            para_pt = _points(dflt.get("sz")) if dflt is not None else None
+            for r in p_el.iter(f"{A}r") if para_pt else ():
+                rpr = r.find(f"{A}rPr")
+                own = _points(rpr.get("sz")) if rpr is not None else None
+                if not own and "".join(t.text or "" for t in r.iter(f"{A}t")).strip():
+                    sizes.append(para_pt)
         max_pt = max(sizes) if sizes else 0.0
         min_pt = min(sizes) if sizes else 0.0
 

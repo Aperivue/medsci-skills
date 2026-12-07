@@ -249,7 +249,7 @@ if d.get("backup_from") != 15 or d.get("clock_stops_at") != 13:
 r = subprocess.run([sys.executable, str(SCRIPT), "--help"], capture_output=True, text=True,
                    env={**__import__("os").environ, "COLUMNS": "40"})
 flat = " ".join(r.stdout.split())        # argparse wraps to the terminal width
-if not all(t in flat for t in ("Exit codes: 0", "1 under --strict", "2 on an unreadable")):
+if not all(t in flat for t in ("Exit codes: 0", "1 under --strict", "2 when the deck cannot be opened or")):
     fails.append(f"--help does not name the exit contract: {r.stdout[-300:]}")
 
 
@@ -311,7 +311,7 @@ r = subprocess.run([sys.executable, str(SCRIPT), str(p_ty), "--archetype", "conf
 if r.returncode != 2:
     fails.append(f"--backup-from 15 on 13 slides must exit 2, got {r.returncode}")
 
-# A deck that cannot be opened (no read permission) exits 2, like any unreadable deck.
+# A deck that cannot be opened (no read permission) exits 2, like one that cannot be parsed.
 import os  # noqa: E402
 if hasattr(os, "geteuid") and os.geteuid() != 0:
     locked = deck(TWELVE)
@@ -370,6 +370,30 @@ r = subprocess.run([sys.executable, str(SCRIPT), str(bad), "--archetype", "confe
                     "--minutes", "10"], capture_output=True, text=True)
 if r.returncode != 2 or "Traceback" in r.stderr:
     fails.append(f"slide size without cx: want exit 2 and no traceback, got {r.returncode}")
+
+
+# A size set on the paragraph (<a:pPr><a:defRPr sz>) is the size of its runs that give none:
+# "Thank you" at 40 pt set that way is the headline over "Contact" at 16 pt set on the run.
+from pptx.oxml.ns import qn  # noqa: E402
+prs = Presentation()
+prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
+for hd in TWELVE:
+    prs.slides.add_slide(prs.slide_layouts[6]).shapes.add_textbox(
+        Inches(0.7), Inches(0.5), Inches(11), Inches(1)).text_frame.text = hd
+sl = prs.slides.add_slide(prs.slide_layouts[6])
+tb = sl.shapes.add_textbox(Inches(0.7), Inches(0.8), Inches(11), Inches(1.5))
+tb.text_frame.text = "Thank you"
+ppr = tb.text_frame.paragraphs[0]._p.get_or_add_pPr()
+ppr.append(ppr.makeelement(qn("a:defRPr"), {"sz": "4000"}))
+tb = sl.shapes.add_textbox(Inches(0.7), Inches(2.5), Inches(11), Inches(1))
+tb.text_frame.text = "Contact"
+tb.text_frame.paragraphs[0].runs[0].font.size = Pt(16)
+p_para = Path(tempfile.mkdtemp()) / "para_size.pptx"
+prs.save(str(p_para))
+n, _v = clock(p_para)
+if n != 12:
+    fails.append(f"'Thank you' sized on its paragraph (40 pt) over 'Contact' (16 pt): want 12 "
+                 f"presented slides, got {n}")
 
 
 # --- legibility does NOT stop there -------------------------------------------------

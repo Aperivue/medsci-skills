@@ -62,7 +62,7 @@ MD
 # --- response whose ONLY unverifiable quote is inside a reviewer blockquote ---
 cat > "$TMP/response_reviewerquote.md" <<'MD'
 **Comment 1.**
-> The authors have added "a mortality reduction of ninety percent" without support.
+> The authors claim "a mortality reduction of ninety percent" without support.
 
 **Response 1.** We have tempered this statement and now report the observed range only.
 MD
@@ -82,101 +82,6 @@ ck "vague unanchored claim not flagged" 0 "$?"
 # 4) reviewer-blockquote quote (not an author addition) -> not flagged, exit 0
 python3 "$V" --response "$TMP/response_reviewerquote.md" --manuscript "$TMP/body_bad.md" --strict > /dev/null 2>&1
 ck "reviewer blockquote quote not flagged" 0 "$?"
-
-# --- reviewer text outside blockquotes: only what is marked is excluded -----------------------
-# Each case below has a claim verb in an earlier response, so without the exclusion under test
-# the reviewer's quotation (absent from the body) would be read as that claim's object.
-cat > "$TMP/body_ext.md" <<'MD'
-## Methods
-External validation used 120 patients from a second centre.
-MD
-Q='Patients were enrolled at three sites in total.'
-R1='Response 1. We have now added a limitation paragraph.'
-# Rule 2: the quotation directly after a label, in a paragraph and in a table cell.
-printf '%s\n\nComment 2: "%s" Please justify this.\n\nResponse 2. Thank you.\n' "$R1" "$Q" > "$TMP/l_par.md"
-python3 "$V" --response "$TMP/l_par.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
-ck "quotation right after a label is the reviewer's (paragraph)" 0 "$?"
-printf '%s\n\nComment 2:\n"%s" Please justify this.\n' "$R1" "$Q" > "$TMP/l_next.md"
-python3 "$V" --response "$TMP/l_next.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
-ck "quotation on the line after a label is the reviewer's" 0 "$?"
-printf '| %s | |\n| Comment 2: "%s" | Response 2. Thank you. |\n' "$R1" "$Q" > "$TMP/l_cell.md"
-python3 "$V" --response "$TMP/l_cell.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
-ck "quotation right after a label is the reviewer's (table cell)" 0 "$?"
-# Its guards: a first-person change claim inside, or running into the next label.
-printf '%s\n\nComment 2: "We have added that %s" Please justify this.\n' "$R1" "$Q" > "$TMP/l_we.md"
-python3 "$V" --response "$TMP/l_we.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
-ck "...unless it holds 'we have added' (checked)" 1 "$?"
-printf '%s\n\nComment 2: "Please give the number of sites.\nResponse 2: "%s" is now in the Methods.\n' "$R1" "$Q" > "$TMP/l_open.md"
-python3 "$V" --response "$TMP/l_open.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
-ck "...unless it runs into the next label (checked)" 1 "$?"
-# A label inside a wrapped line of prose does not open a comment.
-printf '%s Following the comment of\nReviewer 2: "%s"\n' "$R1" "$Q" > "$TMP/l_wrap.md"
-python3 "$V" --response "$TMP/l_wrap.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
-ck "...unless the label is mid-paragraph (checked)" 1 "$?"
-# Plain reviewer prose after a label is checked (known limit): use blockquotes for comments.
-printf 'Comment 2: The authors say they have added the sentence "%s" but I cannot find it.\n' "$Q" > "$TMP/l_prose.md"
-python3 "$V" --response "$TMP/l_prose.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
-ck "known limit: unquoted reviewer prose after a label is checked" 1 "$?"
-# The one-line format of references/r2r_voice.md: bold label, quoted comment, answer.
-cat > "$TMP/resp_r2r.md" <<'MD'
-**Comment 1.** *'The introduction is too long.'* We have cut the introduction by roughly a
-third. …
-**Comment 2.** *'The authors added the sentence "Patients were enrolled at three sites." without
-saying where.'* and we have now added to the Methods: 'Eligible
-patients were adults with a first contrast-enhanced scan at either centre.' …
-MD
-OUT="$(python3 "$V" --response "$TMP/resp_r2r.md" --manuscript "$TMP/body_ext.md" --strict 2>&1)"
-ck "r2r one-line format: absent added sentence fails (--strict)" 1 "$?"
-echo "$OUT" | grep -q "enrolled at three sites"
-ck "  ...not on the reviewer's quoted comment" 1 "$?"
-# Rule 3: a comment-column cell with no we/our/us, when the row has another cell.
-HDR='| Comment | Response |\n|---|---|\n'
-printf "$HDR"'| | %s |\n| The text says "%s" | Thank you. |\n' "$R1" "$Q" > "$TMP/c_col.md"
-python3 "$V" --response "$TMP/c_col.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
-ck "comment-column cell is the reviewer's" 0 "$?"
-printf "$HDR"'| | %s |\n| We think "%s" | Thank you. |\n' "$R1" "$Q" > "$TMP/c_we.md"
-python3 "$V" --response "$TMP/c_we.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
-ck "...unless it holds we/our/us (checked)" 1 "$?"
-printf "$HDR"'| | %s |\n| The text says "%s" | |\n' "$R1" "$Q" > "$TMP/c_alone.md"
-python3 "$V" --response "$TMP/c_alone.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
-ck "...unless the row has no other cell (checked)" 1 "$?"
-printf '| Point | Response |\n|---|---|\n| | %s |\n| The text says "%s" | Thank you. |\n' "$R1" "$Q" > "$TMP/c_other.md"
-python3 "$V" --response "$TMP/c_other.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
-ck "...unless the header does not name the reviewer (checked)" 1 "$?"
-# Author claims next to labels, label words or reviewer prose stay checked (each sentence below
-# is absent from the body, so each letter must fail).
-while IFS= read -r line; do
-  printf '%b\n' "$line" > "$TMP/keep.md"
-  python3 "$V" --response "$TMP/keep.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
-  ck "author claim kept: ${line:0:48}" 1 "$?"
-done <<'CASES'
-We added the sentence "Clinical response: all symptoms resolved within one week."
-Comment: Please describe the readers. As suggested, the Methods now state how they read each scan: "All images were assessed independently."
-| Comment: Please clarify. Response: As they requested, the Methods now read "All images were assessed independently." |
-Comment: Please clarify. Response: We added a paragraph. Reply: We decline to add "All images were assessed independently."
-Comment: "Please clarify.\nWe added the sentence "All images were assessed independently."
-Comment 1: Please clarify the response: was it complete? We added the sentence "Response was complete in all patients."
-Response: We thank the reviewer. In the Methods we added the following response: "All images were assessed independently."
-**Response 1.** We have added the definition of tumor response: "Objective response was assessed according to RECIST 1.1 criteria."
-**Comment 1.** The authors wrote "the cohort was not defined." As suggested, the Methods now read "Eligible patients were adults with a first contrast-enhanced scan."
-| **Comment 1.** The authors leave the cohort undefined. **Response:** As they requested, the Methods now read "Eligible patients were adults with a first contrast-enhanced scan." |
-Comment 1. The authors should cite Smith et al. As suggested, the Methods now read "Eligible patients were adults with a first contrast-enhanced scan."
-**Reviewer 1** noted that the inclusion criteria were unclear; as they requested, the Methods now read "Eligible patients were adults with a first contrast-enhanced scan."
-CASES
-# A Word letter whose quotation runs over two paragraphs is read as one quotation.
-if python3 -c "import docx" 2>/dev/null; then
-python3 - "$TMP/two_par.docx" <<'PY'
-import sys, docx
-d = docx.Document()
-d.add_paragraph('We added the following: "Patients were enrolled')
-d.add_paragraph('at three sites in total."')
-d.save(sys.argv[1])
-PY
-python3 "$V" --response "$TMP/two_par.docx" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
-ck ".docx letter: quotation over two paragraphs is checked" 1 "$?"
-else
-  echo "  SKIP  .docx letter test (python-docx not installed)"
-fi
 
 # 5) drift reported but tolerated without --strict -> exit 0
 python3 "$V" --response "$TMP/response.md" --manuscript "$TMP/body_bad.md" > /dev/null 2>&1

@@ -42,9 +42,11 @@ if [ -f "$CS" ]; then
   CSJ="$(mktemp)"
   if ! python3 "$CS" --manuscript "$MD" --out "$CSJ" --quiet || [ ! -s "$CSJ" ]; then
     echo "FAIL: check_classical_style.py did not run; em-dashes not counted"
-  elif grep -q EM_DASH_OVERUSE "$CSJ"; then
+  elif python3 -c 'import json, sys; sys.exit(0 if any(c.get("verdict") == "EM_DASH_OVERUSE" for c in json.load(open(sys.argv[1])).get("claims", [])) else 1)' "$CSJ"; then
     echo "WARN: EM_DASH_OVERUSE (see $CSJ); use commas or colons"
   fi
+elif [ ! -r "$MD" ]; then
+  echo "FAIL: cannot read $MD; em-dashes not counted"
 else
   # Fallback: grep also counts table cells, so this number is an upper bound.
   N=$(grep -o "—" "$MD" | wc -l | tr -d ' ')
