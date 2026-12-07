@@ -13,9 +13,10 @@ highest-value, deterministic instances:
   2. E-VALUE — is a reported E-value arithmetically consistent with its adjacent
      effect estimate, and is it attached to the *primary* estimate rather than a
      secondary/exploratory one quoted as if it bounded the headline claim?
-  3. REGISTRATION CHRONOLOGY — a "prospectively registered" claim is falsifiable
-     against the manuscript's own dates: if the registration date postdates search
-     completion, the review was registered retrospectively. Manuscript-internal
+  3. REGISTRATION CHRONOLOGY — a "prospectively registered" claim is checked
+     against the manuscript's own dates: when the registration date postdates search
+     completion, the claim depends on when screening and extraction began, which the
+     manuscript should state (or reframe the claim). Manuscript-internal
      (needs no external prereg artifact); include supplement text in --manuscript
      to catch an overclaim that survives only in the supplement.
 
@@ -340,9 +341,10 @@ def check_code_labels(manuscript: str, scripts_dir: str | None) -> list[dict]:
 
 
 # --- Check: REGISTRATION_CHRONOLOGY ----------------------------------------
-# A "prospectively registered" claim is falsifiable against the manuscript's own
-# dates: if the registration date postdates search completion, the review was
-# registered *retrospectively*, and a reviewer flags the overclaim on sight. This
+# A "prospectively registered" claim is checked against the manuscript's own dates.
+# A registration after search completion is not retrospective by itself (the probe's
+# P16): the claim then depends on when screening and extraction began, so the
+# manuscript should state that order or reframe the claim. This
 # is manuscript-internal (no external prereg artifact needed) -- both dates and the
 # claim live in the text (body or supplement). Fires only when a prospective claim
 # co-occurs with a registry AND both dates parse AND registration > search-end.
@@ -352,9 +354,14 @@ _MONTH_NUM = {m.lower(): i + 1 for i, m in enumerate(_MONTHS.split("|"))}
 _DATE = (rf"\d{{4}}-\d{{2}}-\d{{2}}|\d{{1,2}}\s+(?:{_MONTHS})\s+\d{{4}}|"
          rf"(?:{_MONTHS})\s+\d{{1,2}},?\s+\d{{4}}")
 _PROSPECTIVE_RE = re.compile(r"\bprospectiv\w*\b", re.I)
-_REGISTRY_RE = re.compile(r"\b(?:PROSPERO|CRD42\d{9}|OSF|ClinicalTrials|NCT\d{6,})\b", re.I)
+# A PROSPERO number has 14 characters up to 2024 and 15 from 2026 (either in 2025): the
+# year digits start right after CRD4 (CRD42024... is 2024). Only a number whose length fits
+# its year anchors a registration date, so a mistyped number and the date of its correction
+# are passed over.
+_CRD = r"\bCRD42(?:0(?:1[0-9]|2[0-4])[0-9]{6}|025[0-9]{6,7}|0(?:2[6-9]|[3-9][0-9])[0-9]{7})\b"
+_REGISTRY_RE = re.compile(rf"\b(?:PROSPERO|OSF|ClinicalTrials|NCT\d{{6,}})\b|{_CRD}", re.I)
 _REG_DATE_RE = re.compile(
-    rf"(?:registered|registration|PROSPERO|CRD42\d{{9}}|OSF)[^.]*?\bon\b\s+({_DATE})"
+    rf"(?:registered|registration|PROSPERO|{_CRD}|OSF)[^.]*?\bon\b\s+({_DATE})"
     rf"|(?:registered|registration)[^.]{{0,60}}?({_DATE})", re.I)
 _SEARCH_END_RE = re.compile(
     rf"search\w*[^.]*?\b(?:to|through|up to|until|inception to)\b\s+({_DATE})"
@@ -397,8 +404,9 @@ def check_registration_chronology(manuscript: str) -> list[dict]:
         "artifact_source": f"search completed {srch_s.strip()} (manuscript)",
         "verdict": "REGISTRATION_CHRONOLOGY",
         "detail": (f"a prospective-registration claim, but registration ({reg_s.strip()}) postdates "
-                   f"search completion ({srch_s.strip()}) — the review was registered "
-                   f"retrospectively; reframe as \"registered with\" or correct the chronology"),
+                   f"search completion ({srch_s.strip()}), so the claim depends on when screening "
+                   f"and extraction began; state that order (only steps after registration are "
+                   f"prospective) or reframe as \"registered with\""),
     })
     return claims
 
