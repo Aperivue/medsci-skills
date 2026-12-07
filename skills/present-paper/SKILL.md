@@ -602,10 +602,14 @@ evidence that it is worth keeping.
 budgets. It also reports `ZERO_AREA_TEXT`, which decides whether the other three mean anything —
 see Step 3.7. Table text is measured with the rest; chart and SmartArt text lives in parts of its
 own and is not. The clock stops at the first short headline that starts with "Backup",
-"Appendix", "Q&A", "Reserve" or "Supplementary", and the output names the slide it stopped at;
-pass `--backup-from N` when that is not where your backup begins.
-**Known limits:** a short finding that opens with one of those words ("Appendix perforation in
-children") is still taken for the backup divider and stops the clock there; check the printed
+"Appendix", "Q&A", "Reserve" or "Supplementary", and the output names the slide it stopped at.
+Closing slides are off the clock too: the run of slides headed Thank you, Questions, References or
+Acknowledgements that ends the talk (immediately before the backup section, or at the end of the
+deck), when that run contains a Thank you or Questions slide. A References heading earlier in the
+deck is not a boundary. Otherwise pass `--backup-from N` (References · QR after the template's end
+slide: its number; Questions then References needs nothing; N = slides + 1: nothing is backup).
+**Known limits:** a short finding that opens with one of those backup words ("Appendix perforation
+in children") is still taken for the backup divider and stops the clock there; check the printed
 `clock: stops at slide N` line and pass `--backup-from N` when it is wrong.
 
 Six slide-tell verdicts, each one a mark reviewers spot instantly. **Every one must be cleared or
