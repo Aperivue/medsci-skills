@@ -110,8 +110,7 @@ Multiple checklists may apply (e.g., CLAIM + STARD-AI for a diagnostic AI study)
 
 ## Special Considerations for Education-Research Manuscripts
 
-- Paper 1 (S5 Multi-agent Validation) and Paper 2 (MLLM Image Reliability) are strong fits for RYAI.
-- CLAIM checklist is mandatory for both.
+- CLAIM checklist is mandatory for studies involving AI/ML in medical imaging.
 - Emphasis on reproducibility: pipeline code, prompt templates, and evaluation criteria should be described in detail or provided as supplements.
 - For LLM/MLLM studies: model version, API date, temperature settings, prompt text (or reference to supplement) must be reported in Methods.
 
