@@ -616,15 +616,19 @@ information (`SMALL_TYPE_CREDIT`, JSON key `information`) and never changes the 
 block is credit only when every line of it: starts with Source(s), Data source(s), Credit(s),
 Image credit(s) or Photo credit(s) and a colon (write "Image credit:", not "Image:"); starts with
 Adapted, Modified, Reproduced or Reprinted (with permission) from, Redrawn from, Courtesy of or
-Image courtesy of; starts with ©, "(c)" and a year, or Copyright and a year, © or "(c)"; is the
-source line taught in `references/presentation_design_guidelines.md` (`Fig. 2b · Author, Journal
-2024`, optionally after Redrawn from or Adapted from); is only a URL or a DOI; or, in a box whose
-top is in the lowest fifth of the slide, holds `2020;295(2):123`, a DOI or a PMID and does not
-open as a caption or panel label. Anything else, including "source" mid-sentence and
-`Fig. 2b. Recurrence fell`, stays body text. **Known limits:** a source line in the template's
-source slot sits in the bottom chrome band, is never measured against the floor, and so is not
-listed as information either; a body line that opens with one of those labels ("Source: left
-gastric artery") is listed as information, so read the printed list, which names every block.
+Image courtesy of; starts with ©, or Copyright and a year, © or "(c)" (not a bare "(c) 2020",
+which also opens a panel caption); is the source line taught in
+`references/presentation_design_guidelines.md` (`Fig. 2b · Author, Journal 2024`: the text after
+the middle dot ends in a year or holds a DOI or PMID); is only a URL, a DOI or a PMID; or, in a
+box whose top is in the lowest fifth of the slide, is a reference, numbered or not: journal-first
+(`N Engl J Med 2020;382:727-733`), or opening as an author list (`Smith AB, Jones C`,
+`Smith et al. Radiology`) with `2020;295(2):123`, a DOI or a PMID outside parentheses and
+brackets. Anything else stays body text: "source" mid-sentence, captions and panel labels with
+or without a citation (`Fig. 2b. ...`, `Table S1 ...`, `Panel A ...`), a sentence that cites its
+source in parentheses or is followed by a reference. **Known limits** are listed in the script's
+docstring in both directions: body-like lines that are listed (read the printed list, which names
+every block) and credit forms that stay findings (start those with "Source:"). A source line in
+the template's source slot sits in the bottom chrome band, is never measured, and is not listed.
 
 Six slide-tell verdicts, each one a mark reviewers spot instantly. **Every one must be cleared or
 consciously overruled**, with the reason written down:

@@ -33,23 +33,41 @@ credit line when it:
     "Source:", not "Image:", which opens captions as often as credits);
   - starts with Adapted from, Modified from, Reproduced from or Reprinted from (each also with
     "with permission" before "from"), Redrawn from, Courtesy of or Image courtesy of;
-  - starts with a copyright sign, with "(c)" and a year, or with the word Copyright and a year,
-    a copyright sign or "(c)";
-  - is the source line references/presentation_design_guidelines.md teaches: an optional
-    "Redrawn from" or "Adapted from", then Fig. or Figure, a number with an optional letter, then
-    a middle dot ("Fig. 2b · Author, Journal 2024");
-  - is only a URL or only a DOI;
-  - or, in a text block whose top edge sits in the lowest fifth of the slide, holds a
-    bibliographic tail (year;volume:pages, with an optional (issue) and pages of two digits or
-    more or a page range, as in "2020;295(2):e123"), a DOI or a PMID, and does not open as a
-    caption or panel label (Figure 2, Fig. 2, Table 1, "(c)" without a year).
-Anything else is body text, including a line that mentions "source" mid-sentence and a caption
-such as "Fig. 2b. Recurrence fell" (no middle dot). When the rule is unsure, the text stays a
-finding. Known limits: a source line in the template's source slot sits in the bottom chrome band,
-is not measured against the floor at all, and so is not listed as information either. A body line
-that opens with one of the labels above ("Source: left gastric artery") has the form of a credit
-and is listed as information; every listed block is printed with its slide and first words, so
-read the list.
+  - starts with a copyright sign, or with the word Copyright and a year, a copyright sign or
+    "(c)" (a bare "(c) 2020 ..." is not accepted: a panel caption opens the same way);
+  - is the source line references/presentation_design_guidelines.md teaches: Fig. or Figure, a
+    number with an optional letter, a middle dot, then text that ends in a year or holds a DOI
+    or a PMID ("Fig. 2b · Author, Journal 2024");
+  - is only a URL, only a DOI or only a PMID;
+  - or, in a text block whose top edge sits in the lowest fifth of the slide, is a reference,
+    with or without a reference number in front ("1.", "[2]"): either a journal-first short
+    citation (up to four words, then year;volume:pages to the end of the line, "N Engl J Med
+    2020;382:727-733"), or a line that opens as an author list and holds year;volume:pages, a
+    DOI or a PMID outside parentheses and square brackets. An author list opens with a
+    capitalised surname followed by a comma, by "et al", or by initials and a comma or period,
+    and goes on with a capitalised word or "et al" ("Smith, Radiology", "Smith et al. Radiology",
+    "Smith AB, Jones C"); a label and a letter ("Panel A.", "Table B,") is not one, and neither
+    is "However, recurrence fell" or "Kim et al. showed". year;volume:pages is written without spaces, with an optional (issue) and pages of
+    two digits or more or a page range ("2020;295(2):e123", "2020;1:5-9").
+Anything else is body text: a line that mentions "source" mid-sentence; a caption or panel label
+("Fig. 2b. Recurrence fell", "Table S1 ...", "Suppl. Fig. 3 ...", "Panel A ...", "(b) ...",
+"Image: ..."), with or without a citation; a sentence that cites its source in parentheses; a
+sentence followed by a reference on the same line. When the rule is unsure, the text stays a
+finding.
+
+Known limits, lines listed as information that an audience may have to read: a body line that
+opens with one of the labels above ("Source: left gastric artery"); a caption written in the
+taught source form that ends in a year ("Fig. 2b · Recurrence fell in 2021"); a footer sentence
+that itself opens like an author list (a word, a comma and a capitalised word) and is followed on
+the same line by a reference outside parentheses ("However, CT showed no change. Radiology
+2021;300:123-130"). Every listed block is printed with its slide and
+first words, so read the list.
+Known limits, credit lines that stay findings: a reference written with spaces ("2020; 295:
+123-130"), with a prefixed page range ("S5-S9"), dated before 1900, opening with a lower-case
+surname ("van Ginneken B, ...") or wrapped whole in parentheses; a bare "(c) 2020 ..." notice; a
+reference outside the lowest fifth of the slide. Start such a line with "Source:" to have it
+listed. A source line in the template's source slot sits in the bottom chrome band, is not
+measured against the floor at all, and so is not listed either.
 
 The clock stops at the backup section. Nearly every conference deck carries one — the slides you
 do not present, and open only if someone asks. Counting them against the clock told people to
@@ -292,24 +310,61 @@ _CREDIT_LEAD_RE = re.compile(
     r"|^redrawn\s+from\b"
     r"|^(?:image\s+)?courtesy\s+of\b"
     r"|^©"
-    r"|^\(c\)\s*(?:19|20)\d{2}\b"
     r"|^copyright\s*(?:©|\(c\)|(?:19|20)\d{2}\b)",
     re.I)
+_DOI = r"\b10\.\d{4,9}/\S+"
+_PMID = r"\bpmid\s*:?\s*\d+"
+# year;volume(issue):pages, written without spaces. The pages are two digits or more, or a range,
+# so "2021;3:1 randomisation" and "2020; 12: 24 mg" are not a tail.
+_YVP = r"\b(?:19|20)\d{2};\d+(?:\([\w-]+\))?:(?:[a-z]?\d{2,}|\d+[-\u2013]\d+)(?![\w:])"
 # The source line references/presentation_design_guidelines.md teaches:
-# "Fig. 2b · Author, Journal 2024" or "Redrawn from Fig. 2b · ...". The middle dot is required.
+# "Fig. 2b · Author, Journal 2024". The middle dot is required, and the text after it ends in a
+# year or holds a DOI or a PMID, so "Fig. 2b · Recurrence fell after treatment" stays a caption.
 _TAUGHT_SOURCE_RE = re.compile(
-    r"^(?:(?:redrawn|adapted)\s+from\s+)?(?:fig\.|figure)\s*\d+[a-z]?\s*\u00b7", re.I)
+    r"^(?:fig\.|figure)\s*\d+[a-z]?\s*\u00b7.*(?:\b(?:19|20)\d{2}\W*$|" + _DOI + "|" + _PMID + ")",
+    re.I)
 _URL_ONLY_RE = re.compile(r"^(?:https?://|www\.)\S+$", re.I)
 _DOI_ONLY_RE = re.compile(r"^(?:doi:\s*|https?://(?:dx\.)?doi\.org/)?10\.\d{4,9}/\S+$", re.I)
-# A line that opens as a caption or a panel label is body text before any reference test.
-_CAPTION_OPEN_RE = re.compile(r"^(?:fig(?:ure)?\.?\s*\d+|table\s+\d+|\([a-z]\))", re.I)
-# A bibliographic tail (year;volume(issue):pages), a DOI or a PMID. The pages are two digits or
-# more, or a range, so "2021;3:1 randomisation" is not a tail.
-_REF_TAIL_RE = re.compile(
-    r"\b(?:19|20)\d{2}\s*;\s*\d+\s*(?:\(\s*[\w-]+\s*\))?\s*:\s*"
-    r"(?:[a-z]?\d{2,}|\d+\s*[-\u2013]\s*\d+)"
-    r"|\b10\.\d{4,9}/\S+|\bpmid\s*:?\s*\d+", re.I)
+_PMID_ONLY_RE = re.compile(r"^pmid\s*:?\s*\d+$", re.I)
+_REF_TAIL_RE = re.compile(_YVP + "|" + _DOI + "|" + _PMID, re.I)
+# A journal-first short citation: up to four words, an optional period, then the tail through the
+# end of the line ("N Engl J Med 2020;382:727-733.").
+_JOURNAL_FIRST_RE = re.compile(
+    r"^(?:[a-z]+\s+){0,3}[a-z]+\.?\s*" + _YVP + r"(?:[-\u2013]\d+)?\W*$", re.I)
+# The opening of an author list: a surname, then a comma, "et al", or initials and a comma or
+# period ("Smith,", "Smith et al.", "Smith AB.", "Kim J-H,"). A bare word and a period is not one,
+# so "Fig. 2b." and "Suppl. Fig. 3." are not. Case matters here, so no re.I; the capital that opens
+# the surname is checked in _opens_as_author, and so is the word that follows.
+_INITIALS = r"\s+[A-Z][A-Z.\-]{0,4}"
+_AUTHOR_OPEN_RE = re.compile(
+    r"^[^\W\d_][\w'\u2019-]+(?:(?:" + _INITIALS + r")?(?:\s*,|\s+et\s+al\b)|" + _INITIALS
+    + r"\s*\.)")
+_AUTHOR_NEXT_RE = re.compile(r"(?:et\s+al\b|and\b|&)")
+# A label and a letter open a caption or a panel, not an author list ("Panel A.", "Table B,").
+_LABEL_LETTER_RE = re.compile(r"^(?:panels?|fig(?:ure)?s?|tables?|images?)\s+[a-z]\b", re.I)
+# A reference number or footnote mark in front of a reference ("1.", "[2]", "(3)", "*").
+_REF_MARK_RE = re.compile(
+    r"^(?:\[\d{1,3}\]|\(\d{1,3}\)|\d{1,3}[.)]|[\u00b9\u00b2\u00b3\u2070-\u2079]+|[*\u2020\u2021])\s*")
 FOOTER_TOP = 0.8  # a text block whose top edge is at or below this fraction of the slide height
+
+
+def _opens_as_author(ln: str) -> bool:
+    m = _AUTHOR_OPEN_RE.match(ln)
+    if not m or not ln[:1].isupper() or _LABEL_LETTER_RE.match(ln):
+        return False
+    # an author list goes on with another name, a title or a journal: "However, recurrence fell"
+    # and "Kim et al. showed" go on in lower case and are sentences
+    rest = ln[m.end():].lstrip(" .,;")
+    return rest[:1].isupper() or bool(_AUTHOR_NEXT_RE.match(rest))
+
+
+def _has_ref_outside_brackets(ln: str) -> bool:
+    """True when a bibliographic tail, a DOI or a PMID starts outside parentheses and brackets."""
+    for m in _REF_TAIL_RE.finditer(ln):
+        before = ln[:m.start()]
+        if before.count("(") <= before.count(")") and before.count("[") <= before.count("]"):
+            return True
+    return False
 
 
 def is_credit_line(line: str, in_footer: bool) -> bool:
@@ -317,11 +372,14 @@ def is_credit_line(line: str, in_footer: bool) -> bool:
     if not ln:
         return False
     if (_CREDIT_LEAD_RE.match(ln) or _TAUGHT_SOURCE_RE.match(ln) or _URL_ONLY_RE.match(ln)
-            or _DOI_ONLY_RE.match(ln)):
+            or _DOI_ONLY_RE.match(ln) or _PMID_ONLY_RE.match(ln)):
         return True
-    if _CAPTION_OPEN_RE.match(ln):
+    if not in_footer:
         return False
-    return in_footer and bool(_REF_TAIL_RE.search(ln))
+    ref = _REF_MARK_RE.sub("", ln, count=1)
+    if _JOURNAL_FIRST_RE.match(ref):
+        return True
+    return _opens_as_author(ref) and _has_ref_outside_brackets(ref)
 
 
 def is_credit_block(s, h: int) -> bool:
@@ -452,7 +510,7 @@ def audit(deck: Path, archetype: str, minutes: float,
         LAST_INFO.append(Finding(
             DETECTOR, "SMALL_TYPE_CREDIT", None,
             f"{len(credits)} credit or source text block(s) fall below the {b.min_pt} pt floor. They "
-            "are listed for information and are not part of TYPE_TOO_SMALL.",
+            "are listed for information and do not count as a type-size finding.",
             credits,   # every block, uncapped: this list is how an author checks what was set aside
         ))
     if small:
