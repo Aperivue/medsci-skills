@@ -111,6 +111,10 @@ def _box_histogram(samples: bytes, width: int, height: int,
     y0 = max(0, int(math.floor(box[1])))
     x1 = min(width, int(math.ceil(box[2])))
     y1 = min(height, int(math.ceil(box[3])))
+    if x1 <= x0 or y1 <= y0:
+        # No overlap. Without this a box left of the render that spans row 0 gave a
+        # negative slice end, and Python read that as "from the end": most of row 0.
+        return {}
     hist: dict[tuple[int, int, int], int] = {}
     stride = width * 3
     for y in range(y0, y1):
@@ -234,43 +238,80 @@ def _match_hidden(bbox: tuple, text: str, hidden: list[dict]) -> dict | None:
 
 def _page_box(page: "fitz.Page") -> "fitz.Rect":
     """The visible page in the coordinates get_text() uses: unrotated, origin at the
-    CropBox's top-left. page.rect is rotated, so on a /Rotate 90 page it marked
-    ordinary text in the lower part of the page as off-page."""
-    return fitz.Rect(0, 0, page.cropbox.width, page.cropbox.height)
+    CropBox's top-left, scaled by /UserUnit. page.rect is rotated, so on a /Rotate 90
+    page it marked ordinary text in the lower part of the page as off-page; the
+    CropBox size is not scaled, so on a /UserUnit 2 page it did the same to a footer.
+    Derotating page.rect gives both right."""
+    r = page.rect * page.derotation_matrix
+    r.normalize()
+    return r
 
 
 def _span_text(span: dict) -> str:
     return "".join(ch.get("c", "") for ch in span.get("chars", ()))
 
 
+def _char_key(ch: dict) -> tuple:
+    """Identity of one glyph across two reads of the same page."""
+    o = ch.get("origin") or ch.get("bbox", (0, 0))[:2]
+    return ch.get("c", ""), round(float(o[0]), 2), round(float(o[1]), 2)
+
+
+def _centre_on(box: "fitz.Rect", bbox) -> bool:
+    r = fitz.Rect(bbox)
+    return box.contains(fitz.Point((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2))
+
+
 def _page_spans(page: "fitz.Page") -> list[dict]:
-    """The page's rawdict spans, plus every span that lies at least partly outside the
-    page box.
+    """The page's rawdict spans in extraction order, with the text outside the page
+    box added as separate spans marked "off_page".
 
     get_text() clips to the CropBox and, under TEXT_MEDIABOX_CLIP (the same bit as
     TEXT_CLIP), drops glyphs outside the MediaBox or the current clip path. pypdf
     returns text outside the page box, so a model reading the PDF through it saw an
-    instruction this scan never saw. A second read with neither clip supplies the spans
-    not wholly on the page; the detector then sees their on-page fraction. Spans wholly
-    on the page come from the first read only, so text that a clip path hides ON the
-    page is not read here (see the challenge card's known limits). A span crossing the
-    page edge comes back cut from the first read and whole from the second; the cut
-    copy is dropped."""
+    instruction this scan never saw. So the page is read twice:
+      - the clipped read gives every on-page span, cut at the page edge, in its
+        reading position, with its own render evidence;
+      - a read with neither clip gives, for each span not wholly on the page, the
+        glyphs that the clipped read did not return and whose centre lies outside the
+        page box. They form one off-page span, placed right after the clipped span
+        holding the last glyph read so far (so the on-page part of a crossing span is
+        followed by its off-page part, and an all-off-page span keeps its place).
+    A span without per-glyph boxes is kept whole as an off-page span: hidden rather
+    than visible. Glyphs that a clip path hides ON the page are in neither part, as
+    before (see the challenge card's known limits)."""
     def read(**kw) -> list[dict]:
         return [sp for b in page.get_text("rawdict", **kw).get("blocks", [])
                 for ln in b.get("lines", []) for sp in ln.get("spans", [])]
     box = _page_box(page)
-    outside = [sp for sp in read(flags=fitz.TEXTFLAGS_RAWDICT & ~fitz.TEXT_MEDIABOX_CLIP,
-                                 clip=fitz.INFINITE_RECT())
-               if not box.contains(fitz.Rect(sp["bbox"]))]
-
-    def cut_copy(sp: dict) -> bool:
-        key = "".join(_span_text(sp).split())
-        r = fitz.Rect(sp["bbox"])
-        return bool(key) and any(
-            r.intersects(fitz.Rect(o["bbox"])) and key in "".join(_span_text(o).split())
-            for o in outside)
-    return [sp for sp in read() if not cut_copy(sp)] + outside
+    clipped = read()
+    where = {_char_key(ch): i for i, sp in enumerate(clipped) for ch in sp.get("chars", ())}
+    after: dict[int, list[dict]] = {}
+    last = -1
+    for sp in read(flags=fitz.TEXTFLAGS_RAWDICT & ~fitz.TEXT_MEDIABOX_CLIP,
+                   clip=fitz.INFINITE_RECT()):
+        chars = sp.get("chars") or []
+        hits = [where[k] for k in map(_char_key, chars) if k in where]
+        last = max([last] + hits)
+        if box.contains(fitz.Rect(sp["bbox"])):
+            continue
+        if not chars:
+            part = dict(sp, off_page=True)
+        else:
+            off = [ch for ch in chars
+                   if _char_key(ch) not in where and not _centre_on(box, ch["bbox"])]
+            if not off:
+                continue
+            r = fitz.Rect(off[0]["bbox"])
+            for ch in off[1:]:
+                r |= fitz.Rect(ch["bbox"])
+            part = dict(sp, chars=off, bbox=tuple(r), off_page=True)
+        after.setdefault(last, []).append(part)
+    out = list(after.get(-1, ()))
+    for i, sp in enumerate(clipped):
+        out.append(sp)
+        out.extend(after.get(i, ()))
+    return out
 
 
 def _visible_fraction(bbox: "fitz.Rect", page_rect: "fitz.Rect") -> float:
@@ -355,7 +396,7 @@ def extract(path: str) -> dict:
         traces = _text_traces(page)
         prect = _page_box(page)
         for span in _page_spans(page):
-            text = _span_text(span)
+            text = _span_text(span) if "chars" in span else span.get("text", "")
             if not text.strip():
                 continue
             bbox = fitz.Rect(span["bbox"])
@@ -371,7 +412,8 @@ def extract(path: str) -> dict:
                 "size": round(float(span.get("size", 12.0)), 2),
                 "color": color,
                 "bg": local_bg if local_bg is not None else page_bg,
-                "visible_frac": round(_visible_fraction(bbox, prect), 3),
+                "visible_frac": (0.0 if span.get("off_page")
+                                 else round(_visible_fraction(bbox, prect), 3)),
                 "glyphs": glyphs,
                 "glyphs_inked": inked,
             }

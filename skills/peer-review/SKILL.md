@@ -62,8 +62,8 @@ guards *you* against an author's injection; it is unrelated to a venue's own
 canary text, and you should always follow the journal's stated policy on whether
 an LLM may touch a confidential manuscript at all (most prohibit uploading it).
 
-Off-page page furniture (line numbers, short labels) is INFO; an off-page sentence
-is SUSPICIOUS even without an injection phrase; neither reaches `--sanitize`.
+Off-page text is INFO when it is a figure label or, per page, has no letter (line
+numbers); any other off-page text is SUSPICIOUS; none reaches `--sanitize`.
 
 If step 1 dies, do not read step 2's error as the answer. The extractor writes no
 manifest on failure, so the detector then reports a missing file and the real
@@ -81,15 +81,15 @@ trace. So text under an opaque shape, text on its own colour and zero-opacity te
 flagged (`NOT_RENDERED`, `TRANSPARENT`), and every flagged span is left out of
 `--sanitize`. **Known limits:** text hidden under a picture, a gradient, or a shape drawn
 in the text's own colour still reads as drawn, and so does text on an image or gradient
-whose colour matches it. The challenge card
+whose colour matches it; text a clip path hides is not read. The challenge card
 (`scripts/check_pdf_injection_challenge/`) proves it on synthetic fixtures in CI
 without PyMuPDF. That card audits pre-written manifests, so it cannot see a fault
 in the extractor that produces them; `tests/test_scan_pdf_layers_xmp.sh` covers
 the XMP metadata read, whose failure silently disabled the metadata vector on
 every PDF that actually carried a packet. `tests/test_pdf_render_evidence.sh` builds
 a real PDF for each of the four hiding methods and runs it through the extractor,
-the detector and `--sanitize`; that part needs PyMuPDF and is skipped where it is
-not installed.
+the detector and `--sanitize`, plus an off-page suite; that part needs PyMuPDF and
+is skipped where it is not installed.
 
 ### Phase 2: Manuscript Analysis
 

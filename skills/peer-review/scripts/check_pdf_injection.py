@@ -27,15 +27,16 @@ Signals:
   INJECTION      an instruction-style phrase in the text layer (HIGH when it also
                  sits inside a hidden run; LOW when only in visible prose)
 
-Off-page page furniture is informational. The extractor reads text outside the
-CropBox and MediaBox too, and real proof PDFs carry thousands of off-page line
+Off-page text without a letter is informational. The extractor reads text outside
+the CropBox and MediaBox too, and real proof PDFs carry thousands of off-page line
 numbers. A span hidden ONLY by OFF_PAGE is reported as OFF_PAGE at severity INFO,
-not counted in the verdict, when it is a whole figure/table label or when the
-off-page-only text of its page (labels aside) holds at most
-OFF_PAGE_FURNITURE_WORDS words: line numbers, page numbers, a short label. Any
-other off-page-only span with a word in it is prose, reported HIGH, so an off-page
-sentence reads SUSPICIOUS even without an injection phrase. Counting per page, not
-per span, keeps a sentence split into one-word spans from passing as furniture.
+not counted in the verdict, when its whole stripped text is a figure/table label,
+or when the off-page-only text of its page, labels aside and concatenated, holds
+no letter (line and page numbers, punctuation). Otherwise every non-label
+off-page-only span on that page is HIGH, so an off-page word or sentence reads
+SUSPICIOUS even without an injection phrase, also when it is split into
+one-character spans or written without spaces. A span that covers no rendered
+pixel gets no contrast judgement: there is no background to judge it by.
 All off-page text stays out of the --sanitize text and takes part in the injection
 scan as hidden text, so an off-page instruction reads INJECTION HIGH. Off-page
 text hidden in any other way as well (colour, size, render mode) is flagged
@@ -73,12 +74,6 @@ CONTRAST_THRESH = 40.0        # sRGB Euclidean distance; below this text ~ backg
 MIN_FONT_PT = 4.0             # spans smaller than this are effectively invisible
 OFF_PAGE_VISIBLE_FRAC = 0.5   # a span with <50% of its box on-page is off-page
 MIN_INKED_GLYPH_FRAC = OFF_PAGE_VISIBLE_FRAC  # same half-the-span rule, for glyphs the render shows
-# Off-page-only text on one page, figure/table labels aside, is page furniture (INFO)
-# up to this many words (runs of two or more letters). On a local set of reviewer and
-# proof PDFs almost every off-page span held no word (line numbers), and every
-# off-page sentence held 9 words or more.
-OFF_PAGE_FURNITURE_WORDS = 3
-_WORD_RE = re.compile(r"[^\W\d_]{2,}")
 
 # A figure/table label, matched against the WHOLE span (whitespace collapsed), never
 # a prefix. The label vocabulary plus at most three alphanumerics cannot spell an
@@ -146,8 +141,8 @@ def _is_figure_label(txt: str) -> bool:
     return FIGURE_LABEL_RE.fullmatch(" ".join(txt.split())) is not None
 
 
-def _words(txt: str) -> int:
-    return len(_WORD_RE.findall(txt))
+def _has_letter(txt: str) -> bool:
+    return any(c.isalpha() for c in txt)
 
 
 def audit(manifest: dict) -> tuple[Report, str]:
@@ -182,7 +177,11 @@ def audit(manifest: dict) -> tuple[Report, str]:
         bg = sp.get("bg", [255, 255, 255])
         size = float(sp.get("size", 12.0))
         vfrac = float(sp.get("visible_frac", 1.0))
-        d = _dist(color, bg)
+        # No contrast judgement for a span that covers no rendered pixel (wholly off
+        # the page, visible_frac 0): the extractor can only give it the page colour,
+        # and against that, black line numbers beside a full-page dark figure read
+        # LOW_CONTRAST and lost the off-page INFO path.
+        d = _dist(color, bg) if bg is not None and vfrac > 0 else CONTRAST_THRESH
         if d < CONTRAST_THRESH:
             reasons.append(f"LOW_CONTRAST text{tuple(color)} vs bg{tuple(bg)} (d={d:.0f})")
         if size < MIN_FONT_PT:
@@ -217,22 +216,21 @@ def audit(manifest: dict) -> tuple[Report, str]:
         else:
             visible_chunks.append(txt)
 
-    # -- off-page-only spans: page furniture (INFO) or prose (HIGH) --------------
-    page_words: dict[int, int] = {}
+    # -- off-page-only spans: no letter or a label (INFO), else HIGH ------------
+    # Decided per page on the concatenated text, so a sentence split into
+    # one-character spans is judged as the sentence it forms.
+    page_text: dict[int, str] = {}
     for page, txt, _ in off_page_only:
         if not _is_figure_label(txt):
-            page_words[page] = page_words.get(page, 0) + _words(txt)
+            page_text[page] = page_text.get(page, "") + txt
     for page, txt, reason in off_page_only:
         if _is_figure_label(txt):
-            sev, why = "INFO", ("figure/table label only (Editorial Manager places these "
-                                "off-page); not counted in the verdict")
-        elif page_words.get(page, 0) <= OFF_PAGE_FURNITURE_WORDS or not _words(txt):
-            sev, why = "INFO", (f"page furniture (no more than {OFF_PAGE_FURNITURE_WORDS} "
-                                "words off-page on this page, or none in this span); "
-                                "not counted in the verdict")
+            sev, why = "INFO", "figure/table label only; not counted in the verdict"
+        elif not _has_letter(page_text.get(page, "")):
+            sev, why = "INFO", ("no letter in the off-page text of this page (line or "
+                                "page numbers); not counted in the verdict")
         else:
-            sev, why = "HIGH", (f"off-page prose ({page_words[page]} words off-page on "
-                                "this page)")
+            sev, why = "HIGH", "off-page text with letters on this page"
             rep.hidden_char_count += len(txt)
         rep.findings.append(Finding(page, "OFF_PAGE", sev, txt.strip()[:200],
                                     f"{reason}; {why}"))
