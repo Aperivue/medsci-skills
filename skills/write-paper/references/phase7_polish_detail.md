@@ -2,11 +2,11 @@
 
 Load-on-demand companion to `/write-paper` Phase 7. SKILL.md keeps the strict step
 sequence (7.1 → 7.7), the command that runs at each step, and every HALT condition;
-this file carries the detail behind them — the AI-disclosure four-token grep, the
+this file carries the detail behind them — the step 7.3 claim-fidelity check, the AI-disclosure four-token grep, the
 Step 7.4a recovery routing table, the DOCX/citeproc build options and bundled CSL
 list, and the Step 7.6a cross-reference status matrix with its per-symptom fix routes.
 
-Read it when you reach the build steps (7.5 → 7.6a), when a HALT fires, or when the
+Read it when you reach step 7.3, the build steps (7.5 → 7.6a), when a HALT fires, or when the
 manuscript carries an AI/LLM-use disclosure paragraph.
 
 Two deeper references are cited from here and from SKILL.md:
@@ -73,13 +73,13 @@ user and loop back: owner runs `/search-lit` → `/lit-sync` to import entries,
 collaborators flag via owner. Do NOT proceed to 7.3.2 until the grep is clean.
 
 **7.3.2 — Audit.** Call `/verify-refs` on the current manuscript. Per v1.2.0
-contract, its sole output is `qc/reference_audit.json` (no longer writes
+contract, its sole output of the metadata audit is `qc/reference_audit.json` (the claim-fidelity step below writes its own files; no longer writes
 `references/*`). Parse that file: if `submission_safe: false`, stop the pipeline
 and surface the `FABRICATED` / `MISMATCH` records AND any `duplicate_findings[]`
 entries (duplicate PMID/DOI; cite renumbering required) to the user. If
 `/verify-refs` is unavailable, flag every reference not confirmed by DOI/PMID with
 `[UNVERIFIED - NEEDS MANUAL CHECK]` rather than treating it as verified.
-For every sentence that reports another paper's number, definition, conclusion or study population, also run the /verify-refs Claim Fidelity step (check_claim_fidelity.py on full texts from /fulltext-retrieval) and fill the evidence table for the sentence-citation pairs it recognises; read the others by eye. List rows that remain not_assessed to the user as unchecked (in autonomous mode, write them to qc/_pipeline_log.md).
+For every sentence that reports another paper's number, definition, conclusion or study population, also run the /verify-refs Claim Fidelity step (check_claim_fidelity.py on full texts from /fulltext-retrieval) and follow `skills/verify-refs/references/claim_evidence_workflow.md`: record each assessment in the JSON that workflow names (`qc/claim_fidelity.json`), never in the Markdown evidence table, which is a derived view regenerated as the workflow says (rerun with `--reviewed-report qc/claim_fidelity.json` and the retrieval and reference-audit reports so that recorded assessments are kept, not reset); read sentence-citation pairs the script does not recognise by eye. List to the user every row that is `not_assessed` or `unresolved`, and every characterising sentence whose manual check was not completed, each with its reason (in autonomous mode, write them to qc/_pipeline_log.md). When a row is `contradicted`, or the script reports that a quoted span is absent from the source, correct the sentence or the citation and run the check again before step 7.4 (in autonomous mode, log it the same way).
 
 #### Steps 7.3a / 7.3b / 7.3c: Integrity audits (numerical / estimand / reference-adequacy)
 

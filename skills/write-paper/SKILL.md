@@ -231,7 +231,7 @@ Log every insertion to `qc/_pipeline_log.md`.
 `grep -nE '\[@NEW:[^]]+\]' manuscript/index.qmd manuscript/manuscript.md`, looping back to
 `/search-lit` → `/lit-sync`. Then `/verify-refs`: parse `qc/reference_audit.json` and **stop the
 pipeline** if `submission_safe: false`, surfacing every `FABRICATED` / `MISMATCH` and any
-`duplicate_findings[]`; then the /verify-refs Claim Fidelity step for sentences that characterise a cited study (detail in references/phase7_polish_detail.md).
+`duplicate_findings[]`; then the /verify-refs Claim Fidelity step for sentences that characterise a cited study; a `contradicted` row or an absent quoted span is corrected and rechecked before 7.4 (detail in references/phase7_polish_detail.md).
 
 **7.3a / 7.3b / 7.3c — Integrity audits.** Run all three between 7.3 and 7.4; each can HALT and
 route to 7.4a. **7.3a** numerical claims (text ↔ Table ↔ extraction CSV + primary-source check; a
@@ -242,7 +242,7 @@ direction reversal or a p<0.05↔p≥0.05 crossing is a **P0 blocker**). **7.3b*
 
 **7.4 — Self-Review + Fix Loop.** Call `/self-review --json --fix`: it reviews, applies
 `fixable_by_ai` edits, and re-reviews (≤2 iterations), stopping early on `PASS`. Log the score,
-verdict, iteration count, and residual issues. **Any surviving `severity: "fatal"` issue routes to
+verdict, iteration count, and residual issues; if it changes a sentence that characterises a cited study, rerun claim fidelity before the build steps so the evidence table matches the final text. **Any surviving `severity: "fatal"` issue routes to
 7.4a — do not proceed to 7.5.**
 
 **7.4a — Audit Recovery Branch.** When a finding is structural — the data, protocol, or analysis
@@ -466,7 +466,7 @@ Severity levels: **ENFORCED** = pipeline halts on failure (cannot proceed to nex
 | 7.0 | `[@NEW:topic]` drain (delegate `/manage-refs`; `check_citation_keys.py` reports them as UNDEFINED, exit 1) | ENFORCED at 7.6 entry | `[@NEW:topic]` markers remain | Resolve each before DOCX render |
 | 7.1 | Classical-style QC (`check_classical_style.py`) | ENFORCED | a § section cross-reference. An AI disclosure in the body halts only when the target's placement is known (`--profile` or `--disclosure-placement`); the 7.1 call above passes neither, so it is reported as Minor and does not halt. More than 25 prose em-dashes is reported as Minor and does not halt | Auto-fix or HALT for senior MA reviewer prep |
 | 7.2 | Reporting guideline compliance (`/check-reporting`) | ENFORCED at submission | <100% mandatory items present | Auto-fix MISSING; ADVISORY for partial |
-| 7.3 | Reference audit (`/verify-refs --strict`) | ENFORCED | `submission_safe: false` (any FABRICATED or MISMATCH row, or a non-empty `duplicate_findings[]`), or any UNVERIFIED row (`--strict` exits 1 on those too) | Halt; fix in Zotero, re-render refs.bib via `/lit-sync` |
+| 7.3 | Reference audit (`/verify-refs --strict`) | ENFORCED | `submission_safe: false` (any FABRICATED or MISMATCH row, or a non-empty `duplicate_findings[]`), or any UNVERIFIED row (`--strict` exits 1 on those too), or a `contradicted` claim-fidelity row or absent quoted span left uncorrected | Halt; fix in Zotero, re-render refs.bib via `/lit-sync` |
 | 7.4 | Self-review fix loop (`/self-review --json --fix`) | ENFORCED | score below threshold after 2 iterations | Route to Step 7.4a Audit Recovery |
 | 7.4a | Audit Recovery branch (route to `/meta-analysis` Phase 10 for MA manuscripts) | ENFORCED in `--e2e` | self-review surfaced structural data issue | HALT with `RECOVERY_HALT_HUMAN_DECISION` if recovery validation fails twice |
 | 7.5 | Humanize density (`/humanize`) | ADVISORY | AI patterns > 2.0 / 1000 words | Sweep + flag remaining; user reviews |

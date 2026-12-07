@@ -2228,8 +2228,8 @@
     },
     {
       "path": "skills/make-figures/SKILL.md",
-      "size": 37589,
-      "sha256": "4fd808b5006013185abd31c5d363c351643e70d98e29f32c2a7d7f60ba72d972"
+      "size": 37762,
+      "sha256": "cd5c3b4973398cab0e0e4e4b45cef3dfabd10a39074afe4aff9356d6f0fa14ea"
     },
     {
       "path": "skills/make-figures/references/critic_rubrics/data_plot.md",
@@ -3068,8 +3068,8 @@
     },
     {
       "path": "skills/meta-analysis/SKILL.md",
-      "size": 38171,
-      "sha256": "10ff7970064a930371e7a632b4ce2ca62820df280c18f1db48a6ef47ea3ec674"
+      "size": 38235,
+      "sha256": "feb6c478d7394d950e41727c4176b2c56f038910513dac65151086ed95ac791c"
     },
     {
       "path": "skills/meta-analysis/references/LICENSES.md",
@@ -5413,8 +5413,8 @@
     },
     {
       "path": "skills/self-review/references/phases/phase2_systematic_check.md",
-      "size": 26831,
-      "sha256": "68b90fddd6deaf7e39c1b2fd8cb65d1feceb5606f59b8b862cb1dc40edcaf5ca"
+      "size": 26911,
+      "sha256": "009d772eeef8fd2f39d66389167e1c61d5a3fe8ecf3d6ed6e0987998692815d3"
     },
     {
       "path": "skills/self-review/references/phases/phase3c_json_output.md",
@@ -6808,8 +6808,8 @@
     },
     {
       "path": "skills/write-paper/SKILL.md",
-      "size": 36829,
-      "sha256": "558dc241cc3dd3ca2d0a94daef638c9baecb02d794b2c07ef02ccd1f15332621"
+      "size": 37142,
+      "sha256": "812a68d7562d39a4d3497cd129b2842ad8608555981bf51224c1bf940378463b"
     },
     {
       "path": "skills/write-paper/references/exemplar_abstract.md",
@@ -7328,8 +7328,8 @@
     },
     {
       "path": "skills/write-paper/references/phase7_polish_detail.md",
-      "size": 20274,
-      "sha256": "1b8c422a1700a0f6080a6b5baef8126b4039ae507c7112d1725ce4e4471c833f"
+      "size": 21080,
+      "sha256": "edffe258de9fed2a9024aed791cb212990dc6cbe1d4a6f33cacc06acc7e4cf6f"
     },
     {
       "path": "skills/write-paper/references/phase8_cover_letter.md",
@@ -7353,8 +7353,8 @@
     },
     {
       "path": "skills/write-paper/references/section_guides/results.md",
-      "size": 4630,
-      "sha256": "9daa26aa63abfe528f5a0ad1ce13a9dcea78bbf60b058c74ac6e9f8a3af665c3"
+      "size": 4743,
+      "sha256": "8d2e0fc30c480c7b295f4d7cc1adfa55340bbd6d0ab4c7da22030721298160dd"
     },
     {
       "path": "skills/write-paper/references/section_guides/step7_1_classical_qc.md",

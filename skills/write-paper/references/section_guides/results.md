@@ -107,7 +107,7 @@ Before finalizing Results:
 - [ ] Flowchart present with internally consistent numbers?
 - [ ] Table 1 present with consistent decimal places?
 - [ ] All primary endpoints have 95% CI and exact p-values?
-- [ ] Every Table and Figure referenced in the text, and every number the text draws from a figure also given as an exact value (count with denominator, median with IQR, estimate with 95% CI) in the text, a table or a supplementary table?
+- [ ] Every Table and Figure referenced in the text, and every number the text draws from a figure also given as an exact value taken from the analysis output or source data, not read off the plot (count with denominator, median with IQR, estimate with 95% CI), in the text, a table or a supplementary table?
 - [ ] Zero interpretation (no "why", no literature comparisons)?
 - [ ] No blank cells in tables (NA with footnote instead)?
-- [ ] All data in Results was described in Methods, and every condition of a multi-condition comparison (models, sources, modalities, transfer directions) reported in a table or the supplement, including those that run against the headline?
+- [ ] All data in Results was described in Methods, and every condition of a multi-condition comparison (models, sources, modalities, transfer directions) reported in the text, a table, a figure that gives the values, or the supplement, including those that run against the headline?
