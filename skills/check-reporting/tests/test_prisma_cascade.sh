@@ -261,6 +261,26 @@ assert ca["round1_to_round2"]["excluded"] == 238, ca
 assert ca["round2_to_round3"]["excluded"] == 133, ca
 assert ca["round2_to_round3"]["checked"] is True, ca
 assert ca["round2_to_round3"]["unaccounted"] == 0, ca
+assert ca["round1_to_round2"]["checked"] is True, ca
+PY
+
+# --------------------------------------------------------------------------
+# Case 11: a round-1 label other than INCLUDE / MAYBE / EXCLUDE. Excluded
+# stays non-negative (4 rows, 2 includes → 2) but is not the single EXCLUDE
+# row, so checked is false.
+# --------------------------------------------------------------------------
+build_tsv "$TMP/c11_r1.tsv" decision INCLUDE INCLUDE EXCLUDE HOLD
+build_tsv "$TMP/c11_r2.tsv" decision INCLUDE INCLUDE
+build_tsv "$TMP/c11_r3.tsv" round3_decision INCLUDE INCLUDE
+python3 "$SCRIPT" --round1 "$TMP/c11_r1.tsv" --round2 "$TMP/c11_r2.tsv" \
+    --round3 "$TMP/c11_r3.tsv" --out "$TMP/c11.json" --quiet
+assert_exit "case 11: round 1 other label, checked false" 0 $?
+python3 - "$TMP/c11.json" <<'PY' || fail=$((fail + 1))
+import json, sys
+r = json.load(open(sys.argv[1]))
+r1 = r["cascade_arithmetic"]["round1_to_round2"]
+assert r1["excluded"] == 2 and r1["excluded"] >= 0, r1
+assert r1["checked"] is False, r1
 PY
 
 echo ""

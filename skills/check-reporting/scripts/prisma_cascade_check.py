@@ -68,7 +68,8 @@ That is 133 when those rows are the 220 that passed round 1. `checked` is
 whether round 2's row count equals round 1's includes; it is false when round 2
 re-screens every round-1 record. `unaccounted` is round-2 includes with no
 round-3 INCLUDE or EXCLUDE (42 + 45 = 87 above, so 0). Round 1 is the first
-sheet, so its `checked` stays true.
+sheet, so its `checked` is whether `excluded` equals the EXCLUDE rows. In
+the example every other row is an exclusion, so it is true.
 
 When --manuscript is supplied but none of the stage phrases is found in it,
 the drift check could not run: `manuscript_check` is "unverifiable",
@@ -183,19 +184,22 @@ def build_report(
         "round3_exclude": r3.get("EXCLUDE", 0),
     }
 
-    # Exclusions come from each stage's own rows. Round 2 re-screens every
-    # round-1 record, so its includes can exceed round 1's and
-    # round1_include - round2_include goes negative.
+    # Exclusions come from each stage's own rows, so neither count can go
+    # negative. Round 2 re-screens every round-1 record, and its includes
+    # can exceed round 1's; round1_include - round2_include is not an
+    # exclusion count.
     # round1_to_round2: round1_total - round1_include. Round 1 is the first
-    # sheet, so there is no upstream count to compare and `checked` stays true.
-    # round2_to_round3: round2_total - round2_include. `checked` is whether
+    # sheet, so checked is whether that count equals the EXCLUDE rows
+    # (every counted decision is INCLUDE, MAYBE, or EXCLUDE).
+    # round2_to_round3: round2_total - round2_include. checked is whether
     # that row count equals round 1's includes. When it does, the docstring
     # example (458 screened, 220 past round 1, 87 past round 2) is 238 then 133.
-    # `unaccounted` is round-2 includes with no round-3 INCLUDE or EXCLUDE.
+    # unaccounted is round-2 includes with no round-3 INCLUDE or EXCLUDE.
+    r1_excluded = stage_counts["round1_total"] - stage_counts["round1_include"]
     cascade: dict[str, dict] = {
         "round1_to_round2": {
-            "excluded": stage_counts["round1_total"] - stage_counts["round1_include"],
-            "checked": True,
+            "excluded": r1_excluded,
+            "checked": r1_excluded == r1.get("EXCLUDE", 0),
         },
         "round2_to_round3": {
             "excluded": r2.get("_total", 0) - stage_counts["round2_include"],

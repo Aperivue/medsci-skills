@@ -11,8 +11,11 @@
   own rows: total minus includes (238). Round 2's exclusions are its own rows
   too (133 when that sheet is the 220 past round 1), which stays non-negative
   when round 2 re-screens every round-1 record. `checked` on that handoff is
-  whether round 2's row count equals round 1's includes. Round-2 includes with
-  no round-3 decision are `unaccounted` (0 in the example), not exclusions.
+  whether round 2's row count equals round 1's includes. Round 1's `checked`
+  is whether its excluded count equals the EXCLUDE rows, so a decision other
+  than INCLUDE, MAYBE, or EXCLUDE is not reported as a verified exclusion.
+  Round-2 includes with no round-3 decision are `unaccounted` (0 in the
+  example), not exclusions.
 
 ## [6.6.0] - 2026-12-07
 
