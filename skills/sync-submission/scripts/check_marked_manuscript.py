@@ -41,6 +41,20 @@ Verdicts (all major):
   MARKED_TABLE_LOSS        the marked file has fewer/more tables than --revised
   MARKED_BASE_TRACKED      --original / --revised themselves carry tracked changes,
                            which makes the round trip ill-defined
+  MARKED_BASE_COLOURED     --revised (the clean file) still shows revision colour in
+                           its body text: a font colour other than automatic or black,
+                           a highlight, or run or paragraph shading, set directly or
+                           through a paragraph or character style
+
+CLEAN-FILE COLOUR. Editorial offices return a clean file that still shows red or
+highlighted text. The check reads word/document.xml and word/styles.xml only, so
+headers, footers, footnotes and comments are out of scope. It resolves each run's
+colour, highlight and shading in Word's order (direct formatting, then the
+character style chain, then the paragraph style chain, following basedOn). It does
+not flag text inside a hyperlink or in a hyperlink character style, paragraphs in
+a heading or title style (Word colours its built-in headings), shading set on a
+table cell, or colour values that mean automatic or black. Any other run with text
+counts as body text.
 
 Usage:
     check_marked_manuscript.py --marked marked.docx \\
@@ -67,6 +81,15 @@ INS, DEL = W + "ins", W + "del"
 MOVE_TO, MOVE_FROM = W + "moveTo", W + "moveFrom"
 TEXT, DEL_TEXT = W + "t", W + "delText"
 TBL = W + "tbl"
+
+
+def styles_xml(path: Path) -> bytes | None:
+    """The style definitions of a .docx, or None when the package has none."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            return z.read("word/styles.xml")
+    except KeyError:
+        return None
 
 
 def document_xml(path: Path) -> bytes:
@@ -149,6 +172,156 @@ def n_tables(root: ET.Element) -> int:
     return sum(1 for _ in root.iter(TBL))
 
 
+# Revision colour in the clean file. Each run property is resolved the way Word
+# resolves it: the first level that sets it wins.
+COLOR, HIGHLIGHT, SHD = W + "color", W + "highlight", W + "shd"
+P, R, PPR, RPR = W + "p", W + "r", W + "pPr", W + "rPr"
+PSTYLE, RSTYLE, HYPERLINK, FLD_SIMPLE = W + "pStyle", W + "rStyle", W + "hyperlink", W + "fldSimple"
+BLACK = {"auto", "000000"}
+BLACK_THEME = {"text1", "dark1"}
+NO_FILL = {"auto", "ffffff", "none"}
+NO_SHADE = {"clear", "nil"}
+HEADING_NAME = re.compile(r"^(heading\s*\d*|title|subtitle)$", re.I)
+SHOWN = 5  # paragraphs listed in the finding
+
+
+def _style_table(root: ET.Element | None) -> tuple[dict[str, ET.Element], str | None, str | None]:
+    """Styles by id, plus the default paragraph and character style ids."""
+    if root is None:
+        return {}, None, None
+    by_id: dict[str, ET.Element] = {}
+    default = {"paragraph": None, "character": None}
+    for st in root.iter(W + "style"):
+        sid = st.get(W + "styleId")
+        if not sid:
+            continue
+        by_id[sid] = st
+        kind = st.get(W + "type")
+        if st.get(W + "default") in ("1", "true", "on") and kind in default:
+            default[kind] = sid
+    return by_id, default["paragraph"], default["character"]
+
+
+def _chain(styles: dict[str, ET.Element], sid: str | None) -> list[ET.Element]:
+    """A style and its basedOn ancestors, nearest first (cycle-safe)."""
+    out: list[ET.Element] = []
+    seen: set[str] = set()
+    while sid and sid in styles and sid not in seen:
+        seen.add(sid)
+        st = styles[sid]
+        out.append(st)
+        based = st.find(W + "basedOn")
+        sid = based.get(W + "val") if based is not None else None
+    return out
+
+
+def _style_label(st: ET.Element) -> str:
+    name = st.find(W + "name")
+    return (name.get(W + "val") if name is not None else None) or st.get(W + "styleId") or ""
+
+
+def _is_heading(chain: list[ET.Element]) -> bool:
+    return any(HEADING_NAME.match(_style_label(st).strip()) for st in chain)
+
+
+def _is_hyperlink_style(chain: list[ET.Element]) -> bool:
+    return any(_style_label(st).replace(" ", "").lower() in ("hyperlink", "followedhyperlink") for st in chain)
+
+
+def _marks(props: ET.Element | None) -> dict[str, bool | None]:
+    """What one properties element sets: True (visible), False (explicitly plain),
+    None (does not say)."""
+    out: dict[str, bool | None] = {"colour": None, "highlight": None, "shading": None}
+    if props is None:
+        return out
+    c = props.find(COLOR)
+    if c is not None:
+        val = (c.get(W + "val") or "auto").lower()
+        theme = (c.get(W + "themeColor") or "").lower()
+        out["colour"] = not (val in BLACK or theme in BLACK_THEME)
+    h = props.find(HIGHLIGHT)
+    if h is not None:
+        out["highlight"] = (h.get(W + "val") or "none").lower() != "none"
+    s = props.find(SHD)
+    if s is not None:
+        val = (s.get(W + "val") or "clear").lower()
+        fill = (s.get(W + "fill") or "auto").lower()
+        out["shading"] = val not in NO_SHADE or fill not in NO_FILL
+    return out
+
+
+def _resolve(levels: list[tuple[ET.Element | None, bool]]) -> list[str]:
+    """Visible marks of a run. `levels` runs from direct formatting outward; the
+    flag says whether that level is a style. A mark set by a style reports as
+    'style'."""
+    kinds: list[str] = []
+    for key in ("colour", "highlight", "shading"):
+        for props, is_style in levels:
+            v = _marks(props)[key]
+            if v is None:
+                continue
+            if v:
+                kind = "style" if is_style else key
+                if kind not in kinds:
+                    kinds.append(kind)
+            break
+    return kinds
+
+
+def coloured_paragraphs(doc: ET.Element, styles_root: ET.Element | None) -> list[dict]:
+    """Body paragraphs of a clean file that still show revision colour."""
+    styles, p_default, r_default = _style_table(styles_root)
+    parents = {c: p for p in doc.iter() for c in p}
+    found: list[dict] = []
+    for index, para in enumerate(doc.iter(P), start=1):
+        ppr = para.find(PPR)
+        ps = ppr.find(PSTYLE) if ppr is not None else None
+        p_chain = _chain(styles, ps.get(W + "val") if ps is not None else p_default)
+        if _is_heading(p_chain):
+            continue
+        text = "".join(t.text or "" for t in para.iter(TEXT))
+        if not text.strip():
+            continue
+        kinds: list[str] = []
+        # Paragraph shading: direct pPr, then the paragraph style chain.
+        p_levels = [(ppr, False)] + [(st.find(PPR), True) for st in p_chain]
+        for k in _resolve(p_levels):
+            if k not in kinds:
+                kinds.append(k)
+        for run in para.iter(R):
+            if not any((t.text or "").strip() for t in run.iter(TEXT)):
+                continue
+            if _in_hyperlink(run, para, parents):
+                continue
+            rpr = run.find(RPR)
+            rs = rpr.find(RSTYLE) if rpr is not None else None
+            r_chain = _chain(styles, rs.get(W + "val") if rs is not None else r_default)
+            if _is_hyperlink_style(r_chain):
+                continue
+            levels = (
+                [(rpr, False)]
+                + [(st.find(RPR), True) for st in r_chain]
+                + [(st.find(RPR), True) for st in p_chain]
+            )
+            for k in _resolve(levels):
+                if k not in kinds:
+                    kinds.append(k)
+        if kinds:
+            found.append({"paragraph": index, "kinds": kinds, "first_words": " ".join(text.split()[:8])})
+    return found
+
+
+def _in_hyperlink(run: ET.Element, para: ET.Element, parents: dict) -> bool:
+    cur = run
+    while cur is not para and cur in parents:
+        cur = parents[cur]
+        if cur.tag == HYPERLINK:
+            return True
+        if cur.tag == FLD_SIMPLE and "HYPERLINK" in (cur.get(W + "instr") or "").upper():
+            return True
+    return False
+
+
 def first_divergence(a: str, b: str, window: int = 60) -> str:
     """Where two texts first differ, with context — a mismatch must be actionable."""
     i = 0
@@ -175,6 +348,8 @@ def check(
     marks = revision_marks(m_root)
     authors = sorted(revision_authors(m_root))
     tbl_marked, tbl_revised = n_tables(m_root), n_tables(r_root)
+    r_styles = styles_xml(revised)
+    coloured = coloured_paragraphs(r_root, ET.fromstring(r_styles) if r_styles else None)
 
     findings: list[dict] = []
 
@@ -265,6 +440,25 @@ def check(
             }
         )
 
+    if coloured:
+        where = "; ".join(
+            f"paragraph {c['paragraph']} ({', '.join(c['kinds'])}): {c['first_words']!r}"
+            for c in coloured[:SHOWN]
+        )
+        more = f"; and {len(coloured) - SHOWN} more" if len(coloured) > SHOWN else ""
+        findings.append(
+            {
+                "verdict": "MARKED_BASE_COLOURED",
+                "severity": "major",
+                "detail": (
+                    f"the revised (clean) manuscript shows revision colour in {len(coloured)} "
+                    f"body paragraph(s): {where}{more}. Remove the colour, highlight and "
+                    "shading in Word (including any set by a style) before upload."
+                ),
+                "paragraphs": coloured,
+            }
+        )
+
     summary = {
         "marked": str(marked),
         "original": str(original),
@@ -272,6 +466,7 @@ def check(
         "revision_marks": marks,
         "revision_authors": authors,
         "tables": {"marked": tbl_marked, "revised": tbl_revised},
+        "revised_coloured_paragraphs": len(coloured),
         "accept_roundtrip_ok": accepted == want_revised,
         "reject_roundtrip_ok": rejected == want_original,
         "chars": {

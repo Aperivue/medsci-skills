@@ -203,6 +203,137 @@ OUT="$(python3 "$V" --marked "$TMP/marked_edit.docx" --original "$TMP/original_d
 echo "$OUT" | grep -q MARKED_BASE_TRACKED
 ck "baseline with live tracked changes reports MARKED_BASE_TRACKED" 0 "$?"
 
+# --- 8) a clean file that still carries revision colour -------------------------------
+# The revised (clean) files below hold the same text as revised_edit.docx, so the round
+# trip holds and only the colour check can fire. Each negative control is a file whose
+# colour a correct check must ignore; a check that flagged it would fail that line.
+python3 - "$TMP" <<'PY'
+import sys, zipfile
+from pathlib import Path
+
+TMP = Path(sys.argv[1])
+NS = ('xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"')
+A, B2, C = "Alpha. ", "Bravo revised. ", "Charlie. "
+
+def run(t, rpr=""):
+    return f'<w:r>{"<w:rPr>" + rpr + "</w:rPr>" if rpr else ""}<w:t xml:space="preserve">{t}</w:t></w:r>'
+def p(*inner, ppr=""):
+    return f'<w:p>{"<w:pPr>" + ppr + "</w:pPr>" if ppr else ""}' + "".join(inner) + "</w:p>"
+def pstyle(sid): return f'<w:pStyle w:val="{sid}"/>'
+def rstyle(sid): return f'<w:rStyle w:val="{sid}"/>'
+RED = '<w:color w:val="FF0000"/>'
+
+def style(kind, sid, name, rpr="", ppr="", based=None, default=False):
+    return (f'<w:style w:type="{kind}" w:styleId="{sid}"{" w:default=\"1\"" if default else ""}>'
+            f'<w:name w:val="{name}"/>' + (f'<w:basedOn w:val="{based}"/>' if based else "")
+            + (f"<w:pPr>{ppr}</w:pPr>" if ppr else "") + (f"<w:rPr>{rpr}</w:rPr>" if rpr else "")
+            + "</w:style>")
+
+STYLES = "".join([
+    style("paragraph", "Normal", "Normal", default=True),
+    style("character", "DefaultParagraphFont", "Default Paragraph Font", default=True),
+    # colour reaches the text only through basedOn: RevisedText -> RedBase
+    style("paragraph", "RedBase", "Red Base", rpr=RED, based="Normal"),
+    style("paragraph", "RevisedText", "Revised Text", based="RedBase"),
+    style("character", "RedChar", "Red Char", rpr=RED, based="DefaultParagraphFont"),
+    style("character", "Hyperlink", "Hyperlink", rpr='<w:color w:val="0563C1"/><w:u w:val="single"/>'),
+    style("paragraph", "Heading1", "heading 1", rpr='<w:color w:val="2F5496"/>', based="Normal"),
+    style("paragraph", "Title", "Title", rpr='<w:color w:val="2F5496"/>', based="Normal"),
+])
+
+def docx(name, *blocks, extra=None):
+    doc = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+           f'<w:document {NS}><w:body>{"".join(blocks)}<w:sectPr/></w:body></w:document>')
+    with zipfile.ZipFile(TMP / name, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml",
+                   '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>')
+        z.writestr("word/document.xml", doc)
+        z.writestr("word/styles.xml",
+                   f'<?xml version="1.0" encoding="UTF-8"?><w:styles {NS}>{STYLES}</w:styles>')
+        for part, xml in (extra or {}).items():
+            z.writestr(part, xml)
+
+def body(b2):
+    return (p(run(A)), b2, p(run(C)))
+
+# positives: each mark of revision colour on the middle paragraph
+docx("col_font.docx", *body(p(run(B2, RED))))
+docx("col_highlight.docx", *body(p(run(B2, '<w:highlight w:val="yellow"/>'))))
+docx("col_run_shd.docx", *body(p(run(B2, '<w:shd w:val="clear" w:color="auto" w:fill="FFFF00"/>'))))
+docx("col_para_shd.docx", *body(p(run(B2), ppr='<w:shd w:val="clear" w:color="auto" w:fill="FFFF00"/>')))
+docx("col_pstyle.docx", *body(p(run(B2), ppr=pstyle("RevisedText"))))
+docx("col_rstyle.docx", *body(p(run(B2, rstyle("RedChar")))))
+# a coloured run in a table cell is still body text
+docx("col_in_table.docx", p(run(A)),
+     f'<w:tbl><w:tr><w:tc>{p(run(B2, RED))}</w:tc></w:tr></w:tbl>', p(run(C)))
+# six coloured paragraphs: the finding lists the first five and counts the rest
+docx("col_many.docx", *[p(run(t, RED)) for t in ("One. ", "Two. ", "Three. ", "Four. ", "Five. ", "Six. ")])
+
+# negative controls
+docx("nc_hyperlink_el.docx", *body(p(f'<w:hyperlink r:id="rId9">{run(B2, RED)}</w:hyperlink>')))
+docx("nc_hyperlink_style.docx", *body(p(run(B2, rstyle("Hyperlink")))))
+docx("nc_heading.docx", p(run(A), ppr=pstyle("Heading1")), p(run(B2), ppr=pstyle("Title")), p(run(C)))
+docx("nc_cell_shd.docx", p(run(A)),
+     '<w:tbl><w:tr><w:tc><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="D9D9D9"/></w:tcPr>'
+     f'{p(run(B2))}</w:tc></w:tr></w:tbl>', p(run(C)))
+RED_PART = (f'<?xml version="1.0" encoding="UTF-8"?><w:{{0}} {NS}>'
+            f'{p(run("Coloured note. ", RED + "<w:highlight w:val=\"yellow\"/>"))}</w:{{0}}>')
+docx("nc_other_parts.docx", *body(p(run(B2))), extra={
+    "word/header1.xml": RED_PART.format("hdr"), "word/footer1.xml": RED_PART.format("ftr"),
+    "word/footnotes.xml": RED_PART.format("footnotes"), "word/comments.xml": RED_PART.format("comments")})
+docx("nc_black.docx", p(run(A, '<w:color w:val="auto"/>')), p(run(B2, '<w:color w:val="000000"/>')),
+     p(run(C, '<w:color w:val="000000" w:themeColor="text1"/><w:highlight w:val="none"/>')))
+PY
+
+# the unchanged contract: a passing run with no coloured body text prints and exits as before
+GOT="$(python3 "$V" --marked "$TMP/marked_edit.docx" --original "$TMP/original.docx" \
+  --revised "$TMP/revised_edit.docx" --author "Submitting Author" --strict 2>&1)"; RC=$?
+WANT="marked_edit.docx: ins 1, del 1, moveTo 0, moveFrom 0, tables 0
+  PASS  accept-all reproduces the revised manuscript
+  PASS  reject-all reproduces the original manuscript
+  OK — marked manuscript verified; safe to upload"
+[ "$GOT" = "$WANT" ] && [ "$RC" -eq 0 ]
+ck "passing run without colour prints and exits as before" 0 "$?"
+
+colour() {  # $1 = revised file; prints the gate output, sets RC to the --strict exit code
+  OUT="$(python3 "$V" --marked "$TMP/marked_edit.docx" --original "$TMP/original.docx" \
+    --revised "$TMP/$1" --strict 2>&1)"; RC=$?
+}
+for case in "col_font.docx:colour" "col_highlight.docx:highlight" "col_run_shd.docx:shading" \
+            "col_para_shd.docx:shading" "col_pstyle.docx:style" "col_rstyle.docx:style" \
+            "col_in_table.docx:colour"; do
+  f="${case%%:*}"; kind="${case##*:}"
+  colour "$f"
+  echo "$OUT" | grep -q "MARKED_BASE_COLOURED: .* 1 body paragraph(s): paragraph 2 ($kind): 'Bravo revised.'"
+  ck "$f reports MARKED_BASE_COLOURED ($kind)" 0 "$?"
+  ck "$f fails --strict" 1 "$RC"
+done
+
+OUT="$(python3 "$V" --marked "$TMP/marked_edit.docx" --original "$TMP/original.docx" \
+  --revised "$TMP/col_many.docx" --out "$TMP/many.json" 2>&1)"
+echo "$OUT" | grep -q "in 6 body paragraph(s): paragraph 1 (colour): 'One.'.*paragraph 5 (colour): 'Five.'; and 1 more"
+ck "six coloured paragraphs: first five listed, one more counted" 0 "$?"
+python3 - "$TMP/many.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+assert d["summary"]["revised_coloured_paragraphs"] == 6, d["summary"]
+f = [x for x in d["findings"] if x["verdict"] == "MARKED_BASE_COLOURED"][0]
+assert f["severity"] == "major" and len(f["paragraphs"]) == 6, f
+PY
+ck "JSON carries the count and every paragraph" 0 "$?"
+
+for f in nc_hyperlink_el.docx nc_hyperlink_style.docx nc_heading.docx nc_other_parts.docx nc_black.docx; do
+  colour "$f"
+  echo "$OUT" | grep -q MARKED_BASE_COLOURED
+  ck "$f does not report MARKED_BASE_COLOURED" 1 "$?"
+  ck "$f passes --strict" 0 "$RC"
+done
+# table-cell shading: the table adds MARKED_TABLE_LOSS against this pair, so assert the verdict only
+colour nc_cell_shd.docx
+echo "$OUT" | grep -q MARKED_BASE_COLOURED
+ck "nc_cell_shd.docx does not report MARKED_BASE_COLOURED" 1 "$?"
+
 echo "----"
 echo "test_marked_manuscript: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
