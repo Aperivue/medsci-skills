@@ -1221,6 +1221,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: python3 skills/present-paper/tests/test_backup_off_the_clock.py
 
+      - name: "Run present-paper small-type test (credit lines are information, body text is TYPE_TOO_SMALL)"
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: python3 skills/present-paper/tests/test_small_type_credit_lines.py
+
       - name: Run present-paper markdown-parity test
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: python3 skills/present-paper/tests/test_md_parity.py
