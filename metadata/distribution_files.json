@@ -1173,8 +1173,8 @@
     },
     {
       "path": "skills/design-study/SKILL.md",
-      "size": 17279,
-      "sha256": "bba1356e82e6231da64540f76fc0fbc89e05c3e08cd45180d15fbbe8a576a6fe"
+      "size": 17325,
+      "sha256": "3d76263ddf99e63e016ab0abbd71dc3a71f29fcbad0ff3ddfddd18182c3369b5"
     },
     {
       "path": "skills/design-study/references/combine_models_ablation_design.md",
@@ -3963,8 +3963,8 @@
     },
     {
       "path": "skills/peer-review/SKILL.md",
-      "size": 60229,
-      "sha256": "7e0479273ac2cebd49aeb31b5b9b872c50a9a6b94641cea61bb17b0049d0e268"
+      "size": 60657,
+      "sha256": "7d18694ca0334d6801ca01e93faeb5ed668163c398054c079c1ee114b1cc1b93"
     },
     {
       "path": "skills/peer-review/references/aczel_2021_reviewer2_patterns.md",
@@ -3993,8 +3993,8 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/diagnostic_accuracy.md",
-      "size": 26657,
-      "sha256": "4b78637dce1ae5c48bbc3c799a6b2f767a0d292fb05d010c3ae087d2e7c37eab"
+      "size": 26739,
+      "sha256": "3cdb47169d5b344a77fba071928498cb2d4a1d88c4f3466c63af021eed0906bc"
     },
     {
       "path": "skills/peer-review/references/domain-probes/equity_fairness.md",
@@ -5218,8 +5218,8 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/diagnostic_accuracy.md",
-      "size": 26657,
-      "sha256": "4b78637dce1ae5c48bbc3c799a6b2f767a0d292fb05d010c3ae087d2e7c37eab"
+      "size": 26739,
+      "sha256": "3cdb47169d5b344a77fba071928498cb2d4a1d88c4f3466c63af021eed0906bc"
     },
     {
       "path": "skills/self-review/references/domain-probes/equity_fairness.md",
@@ -5413,8 +5413,8 @@
     },
     {
       "path": "skills/self-review/references/phases/phase2_systematic_check.md",
-      "size": 22165,
-      "sha256": "951bd5ce60b742cd305493dace25df1f4f5528ac9a65b34523a753a9957f8a32"
+      "size": 22654,
+      "sha256": "9c54ba846694b2826f91fd932d2918e90181a45fc19b6a528595df59786ebe6d"
     },
     {
       "path": "skills/self-review/references/phases/phase3c_json_output.md",
