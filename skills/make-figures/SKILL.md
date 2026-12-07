@@ -314,6 +314,8 @@ that cannot run (physical width without DPI metadata, OCR without `pytesseract`)
    published papers are not shipped (see that directory's README); a user's own local exemplars can
    be used instead. For a non-flow data plot, read the matching anatomy model in
    `${CLAUDE_SKILL_DIR}/references/exemplar_plots/` (e.g., `forest_plot.md`).
+   For PRISMA, read `${CLAUDE_SKILL_DIR}/references/exemplar_plots/prisma_flow.md` to reconcile
+   counts of records, reports, and studies across the diagram.
 4. Score every rubric item as PASS / PARTIAL / FAIL with a one-line note,
    using the format at the bottom of the rubric file.
 5. Emit a **"Required edits before next render"** list of concrete
