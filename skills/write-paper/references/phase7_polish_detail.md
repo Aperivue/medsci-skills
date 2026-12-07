@@ -79,6 +79,7 @@ and surface the `FABRICATED` / `MISMATCH` records AND any `duplicate_findings[]`
 entries (duplicate PMID/DOI; cite renumbering required) to the user. If
 `/verify-refs` is unavailable, flag every reference not confirmed by DOI/PMID with
 `[UNVERIFIED - NEEDS MANUAL CHECK]` rather than treating it as verified.
+For every sentence that reports another paper's number, definition, conclusion or study population, also run the /verify-refs Claim Fidelity step (check_claim_fidelity.py on full texts from /fulltext-retrieval) and fill the evidence table for the sentence-citation pairs it recognises; read the others by eye. List rows that remain not_assessed to the user as unchecked (in autonomous mode, write them to qc/_pipeline_log.md).
 
 #### Steps 7.3a / 7.3b / 7.3c: Integrity audits (numerical / estimand / reference-adequacy)
 

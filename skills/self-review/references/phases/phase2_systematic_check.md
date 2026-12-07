@@ -107,7 +107,7 @@ Match the manuscript type to the appropriate checklist and verify key items:
 | Diagnostic accuracy | STARD / STARD-AI | Flow diagram, reference standard, spectrum |
 | Prediction model (non-AI) | TRIPOD 2015 | Model development vs validation, calibration, missing data |
 | Prediction model (AI/ML) | TRIPOD+AI 2024 | Model development vs validation, calibration, leakage, fairness |
-| AI / Radiomics | CLAIM 2024 / CLEAR | Feature selection transparency, external validation |
+| AI / Radiomics | CLAIM 2024 / CLEAR | Feature selection transparency, external validation, failure analysis (CLAIM 2024 item 39) where errors drive the clinical claim |
 | RCT | CONSORT / CONSORT-AI | Randomization, blinding, ITT |
 | Systematic review (interventions) | PRISMA 2020 | Search strategy, screening, risk of bias |
 | Meta-analysis (observational) | MOOSE + PRISMA 2020 | Confounding assessment, heterogeneity, publication bias |

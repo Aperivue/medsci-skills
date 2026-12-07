@@ -231,7 +231,7 @@ Log every insertion to `qc/_pipeline_log.md`.
 `grep -nE '\[@NEW:[^]]+\]' manuscript/index.qmd manuscript/manuscript.md`, looping back to
 `/search-lit` → `/lit-sync`. Then `/verify-refs`: parse `qc/reference_audit.json` and **stop the
 pipeline** if `submission_safe: false`, surfacing every `FABRICATED` / `MISMATCH` and any
-`duplicate_findings[]`.
+`duplicate_findings[]`; then the /verify-refs Claim Fidelity step for sentences that characterise a cited study (detail in references/phase7_polish_detail.md).
 
 **7.3a / 7.3b / 7.3c — Integrity audits.** Run all three between 7.3 and 7.4; each can HALT and
 route to 7.4a. **7.3a** numerical claims (text ↔ Table ↔ extraction CSV + primary-source check; a
@@ -277,7 +277,7 @@ score, reporting-compliance %, FATAL flags. Interactive: present summary, await 
 
 | File | Read it when |
 |---|---|
-| `references/phase7_polish_detail.md` | you reach the build steps (7.5–7.6a), a HALT fires, or the manuscript has an AI-disclosure paragraph |
+| `references/phase7_polish_detail.md` | you reach step 7.3 or the build steps (7.5–7.6a), a HALT fires, or the manuscript has an AI-disclosure paragraph |
 | `references/phase7_integrity_audits.md` | running 7.3a / 7.3b / 7.3c |
 | `references/section_guides/step7_4a_audit_recovery.md` | 7.4 left a fatal finding |
 

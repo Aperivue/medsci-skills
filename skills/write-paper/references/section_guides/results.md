@@ -49,7 +49,7 @@ characteristics first, then index test findings, then statistical comparisons.
 
 - Use the minimum number of figures that convey the key findings
 - Each figure must be clear and high-resolution
-- Representative cases: select typical examples, not cherry-picked best cases
+- Representative cases: select typical examples, not cherry-picked best cases; where the study reports an error analysis, include at least one failure it describes
 
 ---
 
@@ -107,7 +107,7 @@ Before finalizing Results:
 - [ ] Flowchart present with internally consistent numbers?
 - [ ] Table 1 present with consistent decimal places?
 - [ ] All primary endpoints have 95% CI and exact p-values?
-- [ ] Every Table and Figure referenced in the text?
+- [ ] Every Table and Figure referenced in the text, and every number the text draws from a figure also given as an exact value (count with denominator, median with IQR, estimate with 95% CI) in the text, a table or a supplementary table?
 - [ ] Zero interpretation (no "why", no literature comparisons)?
 - [ ] No blank cells in tables (NA with footnote instead)?
-- [ ] All data in Results was described in Methods?
+- [ ] All data in Results was described in Methods, and every condition of a multi-condition comparison (models, sources, modalities, transfer directions) reported in a table or the supplement, including those that run against the headline?
