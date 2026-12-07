@@ -49,7 +49,11 @@ Maximum 250 words. Must be self-contained.
 
 ### For All Manuscripts
 - **Title page**: title, short title (50 chars), authors with affiliations, corresponding author, word count, number of figures/tables/references.
-- **Key Points**: Not required (unlike AJR).
+- **Key Points**: No AJR-style Key Points list, but a summary statement is still required (next line).
+- **Summary statement**: one sentence summarizing the study (editorial-office message) [TODO: verify at journal site].
+- **Title**: within the journal's title length limit (editorial-office message) [TODO: verify at journal site for the limit].
+- **Industry support and data control**: when industry supported the work, a statement of that support and of which authors had control of the data, placed at the start of Methods (editorial-office message) [TODO: verify at journal site].
+- **Acknowledgments**: written permission from every person named (editorial-office message) [TODO: verify at journal site].
 - **Data Availability Statement**: Required. Must specify whether data and code are available and under what conditions.
 - **Author Contributions**: CRediT taxonomy required.
 - **Conflict of Interest Disclosures**: Required for all authors.
@@ -61,6 +65,10 @@ Maximum 250 words. Must be self-contained.
 - **AI Disclosure in Acknowledgments**: Must acknowledge AI writing assistance if used, specifying the tool and its role.
 - **Code Availability**: Strongly encouraged. GitHub repository or equivalent.
 - **Model Card**: Encouraged for studies introducing new AI models.
+
+### Revision
+- **Scope of changes**: change only what the reviewers requested; mark any unavoidable extra edit as an author change (editorial-office message) [TODO: verify at journal site].
+- **Upload limits**: the portal refuses very large figure files and archive (.zip) files; upload each file individually within the portal's size limit (editorial-office message) [TODO: verify at journal site for the exact limits].
 
 ## Reporting Guidelines
 
@@ -100,17 +108,17 @@ Multiple checklists may apply (e.g., CLAIM + STARD-AI for a diagnostic AI study)
 - Subgroup performance metrics required for fairness assessment (CLAIM requirement).
 - Effect sizes with units; avoid "significant" without accompanying statistics.
 - Statistical software and version must be named in Methods.
+- Every percentage in text, tables and figures carries its numerator and denominator, e.g. 45% (18 of 40) (editorial-office message) [TODO: verify at journal site].
 - Statistical review for all accepted manuscripts.
 
 ## Review Process
 
-- Single-blind peer review.
+- Double-anonymized peer review, as the reviewer profile in this repository records from the Instructions for Authors [TODO: verify at journal site].
 - Typical first decision: 4-6 weeks.
 - Revisions usually due within 60 days.
 
-## Special Considerations for Education-Research Manuscripts
+## Special Considerations for AI and LLM Studies
 
-- CLAIM checklist is mandatory for studies involving AI/ML in medical imaging.
 - Emphasis on reproducibility: pipeline code, prompt templates, and evaluation criteria should be described in detail or provided as supplements.
 - For LLM/MLLM studies: model version, API date, temperature settings, prompt text (or reference to supplement) must be reported in Methods.
 

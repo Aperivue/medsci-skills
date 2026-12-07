@@ -48,6 +48,7 @@ Required after abstract.
 ## Citation Style
 
 - AMA (American Medical Association) style, 11th edition
+- In-text references are numbers in square brackets, e.g. [1,2]; this is the journal's override of AMA superscript citation (editorial-office message) [TODO: verify at journal site]
 - No bare URLs in body text; all URLs cited as references
 - Use JMIR/AMA journal style in reference managers
 
@@ -86,3 +87,16 @@ Follows ICMJE statistical reporting recommendations:
 - **10% content overlap** may be flagged as duplicative.
 - **Preprints accepted**: disclose in cover letter.
 - Standard review time: less than 2 months.
+- **Revision upload**: the tracked-changes manuscript is uploaded as a supplementary file, alongside the clean revised manuscript (editorial-office message) [TODO: verify at journal site].
+
+---
+
+## AI Writing Disclosure Policy
+- **Requirement level:** Required: AI use is disclosed, following ICMJE [TODO: verify at journal site]
+- **Permitted scope:** Not specified [TODO: verify at journal site]
+- **Disclosure location:** Methods [TODO: verify at journal site]
+- **AI-generated images:** Not specified [TODO: verify at journal site]
+- **Policy URL:** https://www.jmir.org/author-instructions (no dedicated AI policy page recorded) [TODO: verify at journal site]
+
+- **AI-use disclosure placement**: Methods
+  <!-- machine-read by /self-review check_classical_style.py --profile; source: this profile set's own AI line, "follows ICMJE — disclose AI use in Methods" -->

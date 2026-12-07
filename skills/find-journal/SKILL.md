@@ -92,9 +92,12 @@ ${CLAUDE_SKILL_DIR}/references/journal_profiles/*.md
 $HOME/.claude/private-journal-profiles/find-journal/*.md
 ```
 
-On a filename collision the private copy wins (user override). If either directory is missing or
-empty, continue with the other and say which tier was unavailable. Count the profiles actually
-loaded after the merge and state the total in the output — never hard-code the count.
+On a filename collision the private copy wins (user override). The override is matched by file
+name, so a private copy must carry the public profile's current name; when a public profile is
+renamed, rename the private override to match or it silently stops overriding. If either
+directory is missing or empty, continue with the other and say which tier was unavailable. Count
+the profiles actually loaded after the merge and state the total in the output — never hard-code
+the count.
 
 From each profile parse Scope, Scope Keywords, Article Types Accepted, Classification (Tier, OA,
 Field), Special Notes (includes a 1-line AI policy summary), and the optional **Acceptance

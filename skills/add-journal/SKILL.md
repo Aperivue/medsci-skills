@@ -54,6 +54,10 @@ If the user does not state the target tier, ASK before proceeding.
   4. The user has completed or will complete the promotion checklist in
      `../find-journal/POLICY.md` before commit.
 
+  The optional Portal Mechanics section is the one carve-out: its lines come from an actual
+  submission, each with its source class and month, and a line not yet traced to the journal's
+  own pages stays private or carries `[TODO: verify at journal site]`.
+
 If the target is `public` but the user cannot attest to (2) and (3), switch the target to
 `private` and say that promotion can happen later once the checklist is cleared.
 
@@ -137,8 +141,9 @@ The detailed profile `/write-paper` loads when drafting for this journal. Read
 `${CLAUDE_SKILL_DIR}/references/write_paper_profile_template.md` when writing it and fill the
 literal template.
 
-**Follow the canonical 11-section order exactly.** `/write-paper` Phase 7 and `/find-journal` read
-these profiles positionally — a reordered, renamed, or omitted section silently degrades both:
+**Follow the canonical 12-section order exactly; only the twelfth is optional.** `/write-paper`
+Phase 7 and `/find-journal` read these profiles positionally — a reordered, renamed, or omitted
+section silently degrades both:
 
 1. **Journal Identity** — full name, abbreviation, publisher, ISSN, frequency, impact factor, OA
    model, acceptance rate, peer-review type
@@ -157,6 +162,15 @@ these profiles positionally — a reordered, renamed, or omitted section silentl
 10. **Author Guidelines URL**
 11. **Positioning** — when to submit here, when *not* to, and a comparison table against 2-3
     similar journals (society, scope emphasis, impact factor range, distinguishing features)
+12. **Portal Mechanics** (optional, last; heading text exactly `## Portal Mechanics`, which
+    `check_portal_mirror.py` reads together with a `Fields that REPLACE the manuscript:` line).
+    Record what the submission system does that the guidelines do not say (fields that replace
+    manuscript text, accepted file formats, size or pixel limits, archives refused). Under
+    `### Technical-check returns`, list each item the editorial office returned before review:
+    one line per item with the round, the source class (journal page or editorial-office
+    message) and the month. A line not yet traced to the journal's own pages stays in the
+    private profile or carries `[TODO: verify at journal site]`. When two returns contradict
+    each other, record both and say which is later.
 
 **Fill rules.** Never guess a value. NEVER invent an Impact Factor, acceptance rate, APC, ISSN,
 peer-review timeline, word limit or abstract structure, because an invented value propagates
@@ -221,6 +235,12 @@ Do NOT write files until the user approves both profiles.
 Spaces to underscores, special characters removed: "Journal of Clinical Oncology" ->
 `Journal_of_Clinical_Oncology.md`; "JACC" -> `JACC.md`; "JAMA Network Open" ->
 `JAMA_Network_Open.md`.
+
+Journal profile files are named so that one stem identifies one journal in every skill that ships
+profiles (find-journal, write-paper and the peer-review reviewer profiles). Where two journals
+share an abbreviation, the abbreviation stays with the journal that already holds it and the other
+file takes the full title; a stem is never reused for a different journal in another skill. Before
+writing, list the existing stems in all three profile directories and check for a collision.
 
 ### 4.2 Write Profile Files
 

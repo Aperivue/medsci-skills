@@ -1,8 +1,9 @@
 # Write-paper journal profile — canonical template
 
-Load-on-demand companion to `/add-journal` Step 3.2, which keeps the canonical 11-section order
-and the fill rules. Copy this template and keep its section order exactly — `/write-paper` Phase 7
-and `/find-journal` both read these files positionally.
+Load-on-demand companion to `/add-journal` Step 3.2, which keeps the canonical 12-section order
+(the twelfth, Portal Mechanics, is optional) and the fill rules. Copy this template and keep its
+section order exactly — `/write-paper` Phase 7 and `/find-journal` both read these files
+positionally.
 
 ```markdown
 # Journal Profile: {Full Name}
@@ -117,4 +118,23 @@ Should include:
 | Scope | ... | ... | ... |
 | Impact factor | ... | ... | ... |
 | Emphasis | ... | ... | ... |
+
+## Portal Mechanics
+
+<!-- OPTIONAL, last section. Keep the heading text exactly as written: check_portal_mirror.py
+     reads this block and its "Fields that REPLACE the manuscript" line below. Record what
+     the submission system does that the guidelines do not say. A line not yet traced to the
+     journal's own pages stays in the private profile or carries [TODO: verify at journal site]. -->
+
+- **Submission system**: {name}
+- **Fields that REPLACE the manuscript**: {Field A · Field B, or "None observed"}
+- **Accepted file formats, size or pixel limits, archives refused**: {...}
+
+### Technical-check returns
+
+<!-- One line per item the editorial office returned before review: the item, the round, the
+     source class (journal page or editorial-office message) and the month. When two returns
+     contradict each other, record both and say which is later. -->
+
+- {Item} ({round}; {journal page | editorial-office message}, {Month YYYY})
 ```

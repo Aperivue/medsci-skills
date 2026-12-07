@@ -29,6 +29,12 @@ marker (item 3 below).
    either left out or marked `[TODO: verify at journal site]`, including the
    statistical-reporting defaults `/add-journal` supplies, so it is never read as a
    journal requirement.
+4. Carve-out for the optional `## Portal Mechanics` section of a write-paper profile and its
+   `### Technical-check returns` list: these lines record what the submission system or the
+   editorial office actually did, so they come from an actual submission, each with its
+   source class (journal page or editorial-office message) and month. A line not yet traced
+   to the journal's own pages stays in the private profile or carries
+   `[TODO: verify at journal site]`.
 
 ### Field-level checks
 

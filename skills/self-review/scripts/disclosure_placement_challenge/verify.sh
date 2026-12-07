@@ -52,7 +52,7 @@ for j in npj_Digital_Medicine Investigative_Radiology JNIS Journal_of_Stroke Liv
          PLOS_Medicine RYAI The_Lancet The_Lancet_Digital_Health World_Journal_of_Hepatology \
          Korean_Journal_of_Internal_Medicine Korean_Circulation_Journal KJR \
          Hepatology_Communications Lancet_Gastroenterology_and_Hepatology \
-         Journal_of_Clinical_Endocrinology_and_Metabolism; do
+         Journal_of_Clinical_Endocrinology_and_Metabolism JMIR; do
   ck "body-legitimate: $j" 0 "$(fires --profile "$PROF/$j.md")"
 done
 for j in Academic_Radiology JKMS British_Journal_of_Radiology Diabetes_Metabolism_Journal; do
