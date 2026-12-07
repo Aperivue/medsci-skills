@@ -20,7 +20,8 @@ not at all for this manuscript type.
 | Input-text contamination | For NLP/LLM extraction tasks, does any supplied report text (clinical history, indication, impression, prior diagnosis, referral text) already contain the target label? If yes, mark as Major unless the input was masked or a no-leaky-field sensitivity analysis is reported. |
 | Temporal independence | Random split within same institution = no temporal independence. Acknowledged? |
 | Analysis unit clarity | Patient vs exam vs lesion vs image -- is the unit consistent throughout? |
-| Sample size per class | For the test set specifically -- are there enough cases per class for stable metrics? |
+| Arm parity | For every comparison that carries the main claim, list how the arms differ besides the named factor (data, labels, prompt content, model capacity, training or tuning budget, output limits, reader workload, prior exposure, reading order). Any additional difference means the effect cannot be attributed to the named factor: add a matched comparison or narrow the claim. |
+| Sample size per class | For the test set specifically -- are there enough cases per class for stable metrics? Is the sample size justified: an a-priori power or precision calculation, or, for a fixed, public or convenience dataset or a pilot, a plain statement that it is one together with the 95% CI of the primary metric this N gives? For model studies severity follows `model_development.md` MD5. For a null primary result or an interval too wide to support the conclusion, see the Power-aware null interpretation row in section C. |
 
 ## B. Reference Standard & Ground Truth
 
@@ -29,7 +30,7 @@ not at all for this manuscript type.
 | Definition specificity | Is the reference standard precisely defined? (e.g., "pathological T stage" vs vague "staging") |
 | Label vs code | When the manuscript states a reference-standard category, outcome or tier label (e.g., "stable", "progressed") without its operational rule or measurement time point, record that omission as a finding, and check the label against the source that assigns it in the analysis (code, configuration or adjudication record), recording a mismatch as a finding or, if that source is not accessible, the match as unverified. A format check confirms that a label is defined somewhere, not that the analysis applies it as defined. |
 | Timing | Interval between index test and reference standard reported? |
-| Independence | Were ground truth annotators independent from the comparator readers? |
+| Independence | Were ground truth annotators independent from the comparator readers and from the developers of the index method, and were labels created, corrected and adjudicated without the index output visible? |
 | Annotation protocol | Number of readers, consensus method, blinding, inter-reader agreement reported? |
 
 ## C. Validation & Statistical Reporting
@@ -93,7 +94,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/check_scope_coherence.py" \
 | Follow-up duration | For survival/prognosis: median follow-up with IQR reported? |
 | Ethics | All participating institutions' IRB approval documented? Patient consent described? |
 | Missing data | Handling of incomplete cases described? |
-| CONSORT/STARD/TRIPOD flow | Appropriate flow diagram present with patient counts at each step? |
+| CONSORT/STARD/TRIPOD flow | Appropriate flow diagram present with patient counts at each step, and exclusions consistent with the Methods list (see `diagnostic_accuracy.md` D8)? For a cohort assembled from imaging examinations, are the indication for the index examination and the clinical setting (screening, emergency, inpatient, referral) stated, since they define the spectrum the results apply to? |
 | Body word count vs journal cap | Is the body within the target journal's word limit? A revise loop monotonically adds words and silently breaches the cap. Run `python3 "${CLAUDE_SKILL_DIR}/../sync-submission/scripts/check_wordcount_cap.py"` (`--journal-profile` or `--limit`; the binding number is the rendered DOCX count). Over cap → Major; within 0.95× → Minor (a further pass will likely breach). |
 | Funding & COI | Funding sources and competing interests disclosed? |
 
