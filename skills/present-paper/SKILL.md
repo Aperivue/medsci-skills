@@ -613,12 +613,17 @@ in children") is still taken for the backup divider and stops the clock there; c
 `clock: stops at slide N` line and pass `--backup-from N` when it is wrong.
 `TYPE_TOO_SMALL` covers body text only. A small credit, source or attribution block is listed as
 information (`SMALL_TYPE_CREDIT`, JSON key `information`) and never changes the exit code. A
-block is credit only when every line of it starts with a label and a colon (Image, Photo,
-Picture, Illustration, Source, Data source, Credit, Image credit), starts with Adapted from,
-Modified from, Reproduced from, Reprinted from or Courtesy of, starts with ©, "(c)" or Copyright,
-is only a URL or a DOI, or, in a box whose top is in the lowest fifth of the slide, reads as a
-reference (a year with "et al" or "2020;45:123"). Anything else, including "source" mid-sentence
-and a "Figure 2." caption, stays body text.
+block is credit only when every line of it: starts with Source(s), Data source(s), Credit(s),
+Image credit(s) or Photo credit(s) and a colon (write "Image credit:", not "Image:"); starts with
+Adapted, Modified, Reproduced or Reprinted (with permission) from, Redrawn from, Courtesy of or
+Image courtesy of; starts with ©, "(c)" and a year, or Copyright and a year, © or "(c)"; is the
+source line taught in `references/presentation_design_guidelines.md` (`Fig. 2b · Author, Journal
+2024`, optionally after Redrawn from or Adapted from); is only a URL or a DOI; or, in a box whose
+top is in the lowest fifth of the slide, holds `2020;295(2):123`, a DOI or a PMID and does not
+open as a caption or panel label. Anything else, including "source" mid-sentence and
+`Fig. 2b. Recurrence fell`, stays body text. **Known limit:** a source line in the template's
+source slot sits in the bottom chrome band, is never measured against the floor, and so is not
+listed as information either.
 
 Six slide-tell verdicts, each one a mark reviewers spot instantly. **Every one must be cleared or
 consciously overruled**, with the reason written down:

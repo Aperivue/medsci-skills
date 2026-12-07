@@ -5,7 +5,8 @@ Every text run under the type floor used to be one TYPE_TOO_SMALL finding, so a 
 small text was image credits got the same finding as a deck with unreadable body text, and the
 finding was waived whole. Credit, source and attribution lines are now listed as information
 (SMALL_TYPE_CREDIT) and do not reach TYPE_TOO_SMALL or the exit code. The rule is conservative:
-a line that only mentions "source" mid-sentence is still body text.
+text an audience has to read must never be listed as information, so every line in BODY below
+stays a finding.
 
 Each case runs the CLI under --strict and checks the exit code and the normal output line, so a
 case that asserts something is absent cannot pass on a run that stopped early.
@@ -29,12 +30,15 @@ except ImportError:
 
 DET = Path(__file__).resolve().parents[1] / "scripts" / "check_deck_budget.py"
 TMP = Path(tempfile.mkdtemp())
+MID, FOOTER = 4.5, 6.1   # top edge in inches on a 7.5 in slide; the footer starts at 6.0
 fails = []
+n_runs = [0]
 
 
-def build(name, small_boxes):
+def build(small_boxes):
     """One slide: a 32 pt headline, a 24 pt body line, and the given small boxes (text, top in
-    inches), each set at 12 pt."""
+    inches), each set at 12 pt. A "\\n" in the text starts a new paragraph and a "\\v" a manual
+    line break inside one."""
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
     s = prs.slides.add_slide(prs.slide_layouts[6])
@@ -46,91 +50,127 @@ def build(name, small_boxes):
     for txt, y in small_boxes:
         tb = s.shapes.add_textbox(Inches(0.7), Inches(y), Inches(11), Inches(0.4))
         tb.text_frame.text = txt
-        tb.text_frame.paragraphs[0].runs[0].font.size = Pt(12)
-    p = TMP / f"{name}.pptx"
+        for para in tb.text_frame.paragraphs:
+            for run in para.runs:
+                run.font.size = Pt(12)
+    n_runs[0] += 1
+    p = TMP / f"deck{n_runs[0]}.pptx"
     prs.save(str(p))
     return p
 
 
-def run(path):
-    out = TMP / (path.stem + ".json")
-    r = subprocess.run([sys.executable, str(DET), str(path), "--archetype", "conference_oral",
+def run(small_boxes):
+    p = build(small_boxes)
+    out = p.with_suffix(".json")
+    r = subprocess.run([sys.executable, str(DET), str(p), "--archetype", "conference_oral",
                         "--minutes", "10", "--strict", "--json", str(out)],
                        capture_output=True, text=True)
     data = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else {}
     return r, data
 
 
-def texts(entries):
-    return " | ".join(entries)
+def evidence(entries):
+    return " | ".join(e for f in entries for e in f["evidence"])
 
 
-# --- 1. only credit lines are small: no TYPE_TOO_SMALL, the information lists them ----------------
-p = build("credits_only", [("Image: Wikimedia Commons, CC BY-SA 4.0", 4.5),
-                           ("Adapted from Smith et al. Radiology 2020;295:1-9", 5.0),
-                           ("https://doi.org/10.1148/radiol.2020123456", 5.5)])
-r, d = run(p)
-if r.returncode != 0 or "OK: the deck fits" not in r.stdout:
-    fails.append(f"credits only: want exit 0 and the OK line, got {r.returncode}: {r.stdout!r}")
-verdicts = [f["verdict"] for f in d.get("findings", [])]
-if "TYPE_TOO_SMALL" in verdicts:
-    fails.append(f"credits only: TYPE_TOO_SMALL fired on credit lines: {d['findings']}")
-info = [f for f in d.get("information", []) if f["verdict"] == "SMALL_TYPE_CREDIT"]
-if len(info) != 1 or len(info[0]["evidence"]) != 3:
-    fails.append(f"credits only: want one SMALL_TYPE_CREDIT listing 3 lines, got {d.get('information')}")
-if "info SMALL_TYPE_CREDIT" not in r.stdout:
-    fails.append(f"credits only: the information was not printed: {r.stdout!r}")
+def expect_body(label, boxes, text):
+    """The run reports TYPE_TOO_SMALL naming `text`, exits 1 under --strict, lists nothing."""
+    r, d = run(boxes)
+    if r.returncode != 1 or "finding(s)" not in r.stdout:
+        fails.append(f"{label}: want exit 1 and a findings line, got {r.returncode}: {r.stdout!r}")
+    found = d.get("findings", [])
+    if [f["verdict"] for f in found] != ["TYPE_TOO_SMALL"] or text[:30] not in evidence(found):
+        fails.append(f"{label}: want TYPE_TOO_SMALL naming {text[:30]!r}, got {found}")
+    if d.get("information") != []:
+        fails.append(f"{label}: want no information, got {d.get('information')}")
 
-# --- 2. small body text and a credit line on one slide: the finding names the body only ----------
-p = build("body_and_credit", [("Recurrence was lower in every subgroup we examined", 3.5),
-                              ("Source: hospital registry, 2015 to 2022", 5.0)])
-r, d = run(p)
+
+def expect_credit(label, boxes, text, n_blocks=1):
+    """The run is clean (exit 0, OK line, no findings) and the information names `text`."""
+    r, d = run(boxes)
+    if r.returncode != 0 or "OK: the deck fits" not in r.stdout:
+        fails.append(f"{label}: want exit 0 and the OK line, got {r.returncode}: {r.stdout!r}")
+    if d.get("findings") != []:
+        fails.append(f"{label}: want an empty findings list, got {d.get('findings')}")
+    info = d.get("information", [])
+    if ([f["verdict"] for f in info] != ["SMALL_TYPE_CREDIT"]
+            or not info[0]["summary"].startswith(f"{n_blocks} credit or source text block(s)")
+            or text[:30] not in evidence(info)):
+        fails.append(f"{label}: want one SMALL_TYPE_CREDIT of {n_blocks} block(s) naming "
+                     f"{text[:30]!r}, got {info}")
+    if "info SMALL_TYPE_CREDIT" not in r.stdout:
+        fails.append(f"{label}: the information was not printed: {r.stdout!r}")
+
+
+# --- lines an audience has to read: body text, wherever they sit ----------------------------------
+BODY = [
+    ("Image: axial CT shows a 3 cm enhancing mass in segment 6", MID),
+    ("Images: before and after treatment", MID),
+    ("Copyright matters when you reuse a figure", MID),
+    ("(C) Delayed enhancement marks the lesion", MID),
+    ("Kim et al. showed a 12% drop in 2021", FOOTER),
+    ("Mortality fell from 12% in 2019: 8 deaths per 100", FOOTER),
+    ("Patients enrolled in 2020: 42", FOOTER),
+    ("Figure 2. Recurrence fell after treatment (Smith et al., 2020).", FOOTER),
+    ("Fig. 2b. Recurrence fell after treatment", FOOTER),
+    # a caption or panel label that cites its source is still a caption
+    ("Figure 3. Survival by arm (Smith A, Radiology 2020;295:123-130)", FOOTER),
+    ("(B) Follow-up CT at 6 months, doi:10.1148/radiol.2020123456", FOOTER),
+    ("The source of bleeding was found in nine patients", MID),
+    ("Author A, et al. Journal 2020;295:123-130.", MID),   # a reference, but not in the footer
+]
+for line, y in BODY:
+    expect_body(f"body {line!r}", [(line, y)], line)
+
+# --- credit, source and attribution lines: information ---------------------------------------------
+CREDIT = [
+    ("Source: Wikimedia Commons", MID),
+    ("Image credit: Wikimedia Commons, CC BY-SA 4.0", MID),
+    ("© 2020 Radiological Society of North America", MID),
+    ("(c) 2020 Radiological Society of North America", MID),
+    ("Copyright 2020 Radiological Society of North America", MID),
+    ("Fig. 2b · Author, Journal 2024", MID),
+    ("Redrawn from Fig. 2b · Author, Journal 2024", MID),
+    ("Redrawn from Smith et al., Radiology 2020", MID),
+    ("Author A, et al. Journal 2020;295:123-130.", FOOTER),
+    ("Author A. Radiology 2020;295(2):e123", FOOTER),
+    ("Author A, et al. Radiology. PMID 31234567", FOOTER),
+    ("10.1148/radiol.2020123456", MID),          # a bare DOI, away from the footer
+    ("doi: 10.1148/radiol.2020123456", MID),
+]
+for line, y in CREDIT:
+    expect_credit(f"credit {line!r}", [(line, y)], line)
+
+# --- several credit boxes, no body text: no finding at all ------------------------------------------
+expect_credit("three credit boxes",
+              [("Source: hospital registry, 2015 to 2022", MID),
+               ("Adapted from Smith et al. Radiology 2020;295:1-9", 5.0),
+               ("https://doi.org/10.1148/radiol.2020123456", 5.5)],
+              "Source: hospital registry", n_blocks=3)
+
+# --- body and credit in separate boxes on one slide: the finding names the body only ---------------
+r, d = run([("Recurrence was lower in every subgroup we examined", 3.5),
+            ("Source: hospital registry, 2015 to 2022", 5.0)])
 if r.returncode != 1 or "finding(s)" not in r.stdout:
-    fails.append(f"body + credit: want exit 1 under --strict and a findings line, got "
-                 f"{r.returncode}: {r.stdout!r}")
-small = [f for f in d.get("findings", []) if f["verdict"] == "TYPE_TOO_SMALL"]
-if len(small) != 1:
-    fails.append(f"body + credit: want one TYPE_TOO_SMALL, got {d.get('findings')}")
-else:
-    ev = texts(small[0]["evidence"])
-    if "Recurrence was lower" not in ev or "Source:" in ev:
-        fails.append(f"body + credit: TYPE_TOO_SMALL must name the body text only, got {ev!r}")
-    if not small[0]["summary"].startswith("1 text block"):
-        fails.append(f"body + credit: want 1 block counted, got {small[0]['summary']!r}")
-info = [f for f in d.get("information", []) if f["verdict"] == "SMALL_TYPE_CREDIT"]
-if len(info) != 1 or "Source:" not in texts(info[0]["evidence"]):
-    fails.append(f"body + credit: the credit line is not in the information: {d.get('information')}")
+    fails.append(f"two boxes: want exit 1 and a findings line, got {r.returncode}: {r.stdout!r}")
+found = d.get("findings", [])
+if [f["verdict"] for f in found] != ["TYPE_TOO_SMALL"]:
+    fails.append(f"two boxes: want exactly [TYPE_TOO_SMALL], got {found}")
+elif "Recurrence was lower" not in evidence(found) or "Source:" in evidence(found):
+    fails.append(f"two boxes: TYPE_TOO_SMALL must name the body only, got {evidence(found)!r}")
+if "Source:" not in evidence(d.get("information", [])):
+    fails.append(f"two boxes: the credit box is not in the information: {d.get('information')}")
 
-# --- 3. "source" mid-sentence is body text --------------------------------------------------------
-p = build("source_mid_sentence", [("The source of bleeding was found in nine patients", 5.0)])
-r, d = run(p)
-if r.returncode != 1 or "finding(s)" not in r.stdout:
-    fails.append(f"source mid-sentence: want exit 1 under --strict and a findings line, got "
-                 f"{r.returncode}: {r.stdout!r}")
-small = [f for f in d.get("findings", []) if f["verdict"] == "TYPE_TOO_SMALL"]
-if len(small) != 1 or "source of bleeding" not in texts(small[0]["evidence"]):
-    fails.append(f"source mid-sentence: want it under TYPE_TOO_SMALL, got {d.get('findings')}")
-if d.get("information"):
-    fails.append(f"source mid-sentence: listed as a credit line: {d['information']}")
-
-# --- 4. a reference-style line counts as credit only in the footer --------------------------------
-p = build("reference_high", [("Smith et al. Radiology 2020;295:1-9", 3.5)])
-r, d = run(p)
-if r.returncode != 1 or not [f for f in d.get("findings", []) if f["verdict"] == "TYPE_TOO_SMALL"]:
-    fails.append(f"a reference line mid-slide is body text: want TYPE_TOO_SMALL and exit 1, got "
-                 f"{r.returncode}: {d.get('findings')}")
-p = build("reference_footer", [("Smith et al. Radiology 2020;295:1-9", 6.1)])
-r, d = run(p)
-if r.returncode != 0 or "OK: the deck fits" not in r.stdout:
-    fails.append(f"a reference line in the footer: want exit 0 and the OK line, got "
-                 f"{r.returncode}: {r.stdout!r}")
-if [f for f in d.get("findings", []) if f["verdict"] == "TYPE_TOO_SMALL"] or not d.get("information"):
-    fails.append(f"a reference line in the footer is a credit line: got findings "
-                 f"{d.get('findings')}, information {d.get('information')}")
+# --- body and credit in ONE box: the box is body text -----------------------------------------------
+for sep, how in (("\n", "a paragraph break"), ("\v", "a manual line break")):
+    expect_body(f"one box, {how}",
+                [(f"Recurrence was lower in every subgroup{sep}Source: hospital registry", MID)],
+                "Recurrence was lower")
 
 if fails:
-    print("FAIL: small type: body text vs credit lines")
+    print("FAIL: small type, body text vs credit lines")
     for f in fails:
         print("  ·", f)
     sys.exit(1)
-print("PASS: small credit lines are information, small body text is TYPE_TOO_SMALL (5 cases)")
+print(f"PASS: small credit lines are information, small body text is TYPE_TOO_SMALL "
+      f"({n_runs[0]} decks: {len(BODY)} body lines, {len(CREDIT)} credit lines, mixed boxes)")

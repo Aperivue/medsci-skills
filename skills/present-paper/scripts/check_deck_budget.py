@@ -28,18 +28,25 @@ Information, not a finding:
 
 A text block counts as credit only when every one of its lines is a credit line. A line is a
 credit line when it:
-  - starts with a label and a colon: Image, Images, Photo, Photograph, Picture, Illustration,
-    Source, Sources, Data source, Credit, Credits, Image credit, Photo credit;
-  - starts with Adapted from, Adapted with permission from, Modified from, Reproduced from,
-    Reproduced with permission from, Reprinted from, Reprinted with permission from, Courtesy of
-    or Image courtesy of;
-  - starts with a copyright sign, "(c)" or the word Copyright;
+  - starts with Source, Sources, Data source, Data sources, Credit, Credits, Image credit,
+    Image credits, Photo credit or Photo credits, followed by a colon (write "Image credit:" or
+    "Source:", not "Image:", which opens captions as often as credits);
+  - starts with Adapted from, Modified from, Reproduced from or Reprinted from (each also with
+    "with permission" before "from"), Redrawn from, Courtesy of or Image courtesy of;
+  - starts with a copyright sign, with "(c)" and a year, or with the word Copyright and a year,
+    a copyright sign or "(c)";
+  - is the source line references/presentation_design_guidelines.md teaches: an optional
+    "Redrawn from" or "Adapted from", then Fig. or Figure, a number with an optional letter, then
+    a middle dot ("Fig. 2b · Author, Journal 2024");
   - is only a URL or only a DOI;
-  - or, in a text block whose top edge sits in the lowest fifth of the slide, contains a year
-    (1900 to 2099) and either "et al" or a year followed by ";" or ":" and a number (the
-    "2020;45:123" of a reference).
-Anything else is body text, including a line that mentions "source" mid-sentence or a figure
-caption that starts with "Figure 2." When the rule is unsure, the text stays a finding.
+  - or, in a text block whose top edge sits in the lowest fifth of the slide, holds a
+    bibliographic tail (year;volume:pages, with an optional (issue), as in "2020;295(2):e123"),
+    a DOI or a PMID, and does not open as a caption or panel label (Figure 2, Fig. 2, Table 1,
+    "(c)" without a year).
+Anything else is body text, including a line that mentions "source" mid-sentence and a caption
+such as "Fig. 2b. Recurrence fell" (no middle dot). When the rule is unsure, the text stays a
+finding. Known limit: a source line in the template's source slot sits in the bottom chrome band,
+is not measured against the floor at all, and so is not listed as information either.
 
 The clock stops at the backup section. Nearly every conference deck carries one — the slides you
 do not present, and open only if someone asks. Counting them against the clock told people to
@@ -277,16 +284,26 @@ def find_closing_start(slides, end: int, h: int) -> Optional[int]:
 
 # Credit lines (see the module docstring). Each pattern is matched against one stripped line.
 _CREDIT_LEAD_RE = re.compile(
-    r"^(?:(?:image|photo)\s+credits?|data\s+sources?|images?|photo(?:graph)?s?|pictures?"
-    r"|illustrations?|sources?|credits?)\s*:"
+    r"^(?:(?:image|photo)\s+credits?|data\s+sources?|sources?|credits?)\s*:"
     r"|^(?:adapted|modified|reproduced|reprinted)(?:\s+with\s+permission)?\s+from\b"
+    r"|^redrawn\s+from\b"
     r"|^(?:image\s+)?courtesy\s+of\b"
-    r"|^(?:©|\(c\)|copyright\b)",
+    r"|^©"
+    r"|^\(c\)\s*(?:19|20)\d{2}\b"
+    r"|^copyright\s*(?:©|\(c\)|(?:19|20)\d{2}\b)",
     re.I)
+# The source line references/presentation_design_guidelines.md teaches:
+# "Fig. 2b · Author, Journal 2024" or "Redrawn from Fig. 2b · ...". The middle dot is required.
+_TAUGHT_SOURCE_RE = re.compile(
+    r"^(?:(?:redrawn|adapted)\s+from\s+)?(?:fig\.|figure)\s*\d+[a-z]?\s*\u00b7", re.I)
 _URL_ONLY_RE = re.compile(r"^(?:https?://|www\.)\S+$", re.I)
 _DOI_ONLY_RE = re.compile(r"^(?:doi:\s*|https?://(?:dx\.)?doi\.org/)?10\.\d{4,9}/\S+$", re.I)
-_YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")
-_REF_MARK_RE = re.compile(r"\bet\s+al\b|\b(?:19|20)\d{2}\s*[;:]\s*\d", re.I)
+# A line that opens as a caption or a panel label is body text before any reference test.
+_CAPTION_OPEN_RE = re.compile(r"^(?:fig(?:ure)?\.?\s*\d+|table\s+\d+|\([a-z]\))", re.I)
+# A bibliographic tail (year;volume(issue):pages), a DOI or a PMID.
+_REF_TAIL_RE = re.compile(
+    r"\b(?:19|20)\d{2}\s*;\s*\d+\s*(?:\(\s*[\w-]+\s*\))?\s*:\s*[a-z]?\d+"
+    r"|\b10\.\d{4,9}/\S+|\bpmid\s*:?\s*\d+", re.I)
 FOOTER_TOP = 0.8  # a text block whose top edge is at or below this fraction of the slide height
 
 
@@ -294,9 +311,12 @@ def is_credit_line(line: str, in_footer: bool) -> bool:
     ln = line.strip()
     if not ln:
         return False
-    if _CREDIT_LEAD_RE.match(ln) or _URL_ONLY_RE.match(ln) or _DOI_ONLY_RE.match(ln):
+    if (_CREDIT_LEAD_RE.match(ln) or _TAUGHT_SOURCE_RE.match(ln) or _URL_ONLY_RE.match(ln)
+            or _DOI_ONLY_RE.match(ln)):
         return True
-    return in_footer and bool(_YEAR_RE.search(ln)) and bool(_REF_MARK_RE.search(ln))
+    if _CAPTION_OPEN_RE.match(ln):
+        return False
+    return in_footer and bool(_REF_TAIL_RE.search(ln))
 
 
 def is_credit_block(s, h: int) -> bool:
@@ -426,7 +446,7 @@ def audit(deck: Path, archetype: str, minutes: float,
     if credits:
         LAST_INFO.append(Finding(
             DETECTOR, "SMALL_TYPE_CREDIT", None,
-            f"{len(credits)} credit or source line(s) fall below the {b.min_pt} pt floor. They "
+            f"{len(credits)} credit or source text block(s) fall below the {b.min_pt} pt floor. They "
             "are listed for information and are not part of TYPE_TOO_SMALL.",
             credits[:6] + ([f"and {len(credits) - 6} more"] if len(credits) > 6 else []),
         ))
