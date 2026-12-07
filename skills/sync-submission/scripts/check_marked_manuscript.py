@@ -51,10 +51,10 @@ highlighted text. The check reads word/document.xml and word/styles.xml only, so
 headers, footers, footnotes and comments are out of scope. It resolves each run's
 colour, highlight and shading in Word's order (direct formatting, then the
 character style chain, then the paragraph style chain, following basedOn). It does
-not flag text inside a hyperlink or in a hyperlink character style, paragraphs in
-a heading or title style (Word colours its built-in headings), shading set on a
-table cell, or colour values that mean automatic or black. Any other run with text
-counts as body text.
+not flag text inside a hyperlink (an element, a HYPERLINK field result, or a
+hyperlink character style), colour that comes from a heading or title style (Word
+colours its built-in headings), shading set on a table cell, or colour values that
+mean automatic or black. Any other run with text counts as body text.
 
 Usage:
     check_marked_manuscript.py --marked marked.docx \\
@@ -177,6 +177,7 @@ def n_tables(root: ET.Element) -> int:
 COLOR, HIGHLIGHT, SHD = W + "color", W + "highlight", W + "shd"
 P, R, PPR, RPR = W + "p", W + "r", W + "pPr", W + "rPr"
 PSTYLE, RSTYLE, HYPERLINK, FLD_SIMPLE = W + "pStyle", W + "rStyle", W + "hyperlink", W + "fldSimple"
+FLD_CHAR, INSTR_TEXT = W + "fldChar", W + "instrText"
 BLACK = {"auto", "000000"}
 BLACK_THEME = {"text1", "dark1"}
 NO_FILL = {"auto", "ffffff", "none"}
@@ -241,7 +242,7 @@ def _marks(props: ET.Element | None) -> dict[str, bool | None]:
         out["colour"] = not (val in BLACK or theme in BLACK_THEME)
     h = props.find(HIGHLIGHT)
     if h is not None:
-        out["highlight"] = (h.get(W + "val") or "none").lower() != "none"
+        out["highlight"] = (h.get(W + "val") or "none").lower() not in ("none", "white")
     s = props.find(SHD)
     if s is not None:
         val = (s.get(W + "val") or "clear").lower()
@@ -277,21 +278,23 @@ def coloured_paragraphs(doc: ET.Element, styles_root: ET.Element | None) -> list
         ppr = para.find(PPR)
         ps = ppr.find(PSTYLE) if ppr is not None else None
         p_chain = _chain(styles, ps.get(W + "val") if ps is not None else p_default)
-        if _is_heading(p_chain):
-            continue
+        # A heading keeps only marks set by hand: Word's built-in heading styles are coloured.
+        heading = _is_heading(p_chain)
         text = "".join(t.text or "" for t in para.iter(TEXT))
         if not text.strip():
             continue
         kinds: list[str] = []
         # Paragraph shading: direct pPr, then the paragraph style chain.
         p_levels = [(ppr, False)] + [(st.find(PPR), True) for st in p_chain]
-        for k in _resolve(p_levels):
+        for k in _resolve([lv for lv in p_levels if not (heading and lv[1])]):
             if k not in kinds:
                 kinds.append(k)
+        fields: list[dict] = []  # complex fields open in this paragraph, innermost last
         for run in para.iter(R):
+            linked = _step_fields(run, fields)
             if not any((t.text or "").strip() for t in run.iter(TEXT)):
                 continue
-            if _in_hyperlink(run, para, parents):
+            if linked or _in_hyperlink(run, para, parents):
                 continue
             rpr = run.find(RPR)
             rs = rpr.find(RSTYLE) if rpr is not None else None
@@ -303,12 +306,38 @@ def coloured_paragraphs(doc: ET.Element, styles_root: ET.Element | None) -> list
                 + [(st.find(RPR), True) for st in r_chain]
                 + [(st.find(RPR), True) for st in p_chain]
             )
-            for k in _resolve(levels):
+            for k in _resolve([lv for lv in levels if not (heading and lv[1])]):
                 if k not in kinds:
                     kinds.append(k)
         if kinds:
             found.append({"paragraph": index, "kinds": kinds, "first_words": " ".join(text.split()[:8])})
     return found
+
+
+def _step_fields(run: ET.Element, fields: list[dict]) -> bool:
+    """Advance the complex-field state through one run, in document order, and say
+    whether its text is the result of a HYPERLINK field (at any nesting depth).
+
+    A field is fldChar begin, instrText, fldChar separate, result runs, fldChar end.
+    The caller starts a new list for each paragraph, so a field left open at the end
+    of a paragraph does not reach the next one."""
+    linked = False
+    for el in run:
+        if el.tag == FLD_CHAR:
+            kind = el.get(W + "fldCharType")
+            if kind == "begin":
+                fields.append({"instr": "", "result": False})
+            elif kind == "separate" and fields:
+                fields[-1]["result"] = True
+            elif kind == "end" and fields:
+                fields.pop()
+        elif el.tag == INSTR_TEXT and fields and not fields[-1]["result"]:
+            fields[-1]["instr"] += el.text or ""
+        elif el.tag == TEXT and not linked:
+            linked = any(
+                f["result"] and f["instr"].strip().upper().startswith("HYPERLINK") for f in fields
+            )
+    return linked
 
 
 def _in_hyperlink(run: ET.Element, para: ET.Element, parents: dict) -> bool:
@@ -453,7 +482,7 @@ def check(
                 "detail": (
                     f"the revised (clean) manuscript shows revision colour in {len(coloured)} "
                     f"body paragraph(s): {where}{more}. Remove the colour, highlight and "
-                    "shading in Word (including any set by a style) before upload."
+                    "shading in Word (including any set by a style), save the clean file, and rebuild the marked file from it."
                 ),
                 "paragraphs": coloured,
             }

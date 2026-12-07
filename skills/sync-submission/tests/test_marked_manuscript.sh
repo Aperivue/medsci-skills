@@ -282,6 +282,29 @@ RED_PART = (f'<?xml version="1.0" encoding="UTF-8"?><w:{{0}} {NS}>'
 docx("nc_other_parts.docx", *body(p(run(B2))), extra={
     "word/header1.xml": RED_PART.format("hdr"), "word/footer1.xml": RED_PART.format("ftr"),
     "word/footnotes.xml": RED_PART.format("footnotes"), "word/comments.xml": RED_PART.format("comments")})
+# complex fields: fldChar begin, instrText, fldChar separate, result runs, fldChar end
+def fld(kind):     return f'<w:r><w:fldChar w:fldCharType="{kind}"/></w:r>'
+def instr(t):      return f'<w:r><w:instrText xml:space="preserve">{t}</w:instrText></w:r>'
+def field(code, *result, end=True):
+    return fld("begin") + instr(code) + fld("separate") + "".join(result) + (fld("end") if end else "")
+BLUE = '<w:color w:val="0563C1"/>'
+# a linked citation written as a HYPERLINK field, blue result, no Hyperlink style
+docx("nc_field_hyperlink.docx", *body(p(field(' HYPERLINK \\l "_ENREF_1" ', run(B2, BLUE)))))
+# a citation field (plain result) whose result holds a nested HYPERLINK field (blue result)
+docx("nc_field_nested.docx", *body(p(field(" ADDIN CITATION ", run("Bravo "),
+     field(' HYPERLINK \\l "_ENREF_2" ', run("revised. ", BLUE))))))
+# a REF cross-reference is not a hyperlink: its red result is body text
+docx("col_field_ref.docx", *body(p(field(" REF _Ref1 \\h ", run(B2, RED)))))
+# a HYPERLINK field left open in paragraph 1 does not cover paragraph 2
+docx("col_field_open.docx", p(run(A), field(' HYPERLINK "https://example.org" ', end=False)),
+     p(run(B2, RED)), p(run(C)))
+# headings: style colour is ignored, a mark set by hand is not
+docx("col_heading_hl.docx", *body(p(run(B2, '<w:highlight w:val="yellow"/>'), ppr=pstyle("Heading1"))))
+docx("col_heading_colour.docx", *body(p(run(B2, RED), ppr=pstyle("Title"))))
+docx("col_heading_shd.docx", *body(p(run(B2), ppr=pstyle("Heading1")
+     + '<w:shd w:val="clear" w:color="auto" w:fill="FFFF00"/>')))
+# a white highlight is not a visible mark
+docx("nc_white_hl.docx", *body(p(run(B2, '<w:highlight w:val="white"/>'))))
 docx("nc_black.docx", p(run(A, '<w:color w:val="auto"/>')), p(run(B2, '<w:color w:val="000000"/>')),
      p(run(C, '<w:color w:val="000000" w:themeColor="text1"/><w:highlight w:val="none"/>')))
 PY
@@ -302,7 +325,9 @@ colour() {  # $1 = revised file; prints the gate output, sets RC to the --strict
 }
 for case in "col_font.docx:colour" "col_highlight.docx:highlight" "col_run_shd.docx:shading" \
             "col_para_shd.docx:shading" "col_pstyle.docx:style" "col_rstyle.docx:style" \
-            "col_in_table.docx:colour"; do
+            "col_in_table.docx:colour" "col_field_ref.docx:colour" "col_field_open.docx:colour" \
+            "col_heading_hl.docx:highlight" "col_heading_colour.docx:colour" \
+            "col_heading_shd.docx:shading"; do
   f="${case%%:*}"; kind="${case##*:}"
   colour "$f"
   echo "$OUT" | grep -q "MARKED_BASE_COLOURED: .* 1 body paragraph(s): paragraph 2 ($kind): 'Bravo revised.'"
@@ -323,7 +348,8 @@ assert f["severity"] == "major" and len(f["paragraphs"]) == 6, f
 PY
 ck "JSON carries the count and every paragraph" 0 "$?"
 
-for f in nc_hyperlink_el.docx nc_hyperlink_style.docx nc_heading.docx nc_other_parts.docx nc_black.docx; do
+for f in nc_hyperlink_el.docx nc_hyperlink_style.docx nc_heading.docx nc_other_parts.docx nc_black.docx \
+         nc_field_hyperlink.docx nc_field_nested.docx nc_white_hl.docx; do
   colour "$f"
   echo "$OUT" | grep -q MARKED_BASE_COLOURED
   ck "$f does not report MARKED_BASE_COLOURED" 1 "$?"

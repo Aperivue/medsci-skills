@@ -6428,8 +6428,8 @@
     },
     {
       "path": "skills/sync-submission/SKILL.md",
-      "size": 35746,
-      "sha256": "e97e3ab4a880f943425a8111fb450ff5e0232a8a6bb1fa313f7e379aab051217"
+      "size": 35769,
+      "sha256": "4f0ae180f03af8122772b0d7267e8df29402dadafbc70284e384989cd550b2eb"
     },
     {
       "path": "skills/sync-submission/examples/build_synthetic_bundle.py",
@@ -6513,8 +6513,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_marked_manuscript.py",
-      "size": 20658,
-      "sha256": "b51680b204d164817114b6650f5d93b66f499ff7eacb775de542c10d44b18b38"
+      "size": 22274,
+      "sha256": "b40a4fc29dfc473452fd66aea7cf157ea6fd841bd0dfcdab3b888b651f12100e"
     },
     {
       "path": "skills/sync-submission/scripts/check_portal_field_residue.py",
