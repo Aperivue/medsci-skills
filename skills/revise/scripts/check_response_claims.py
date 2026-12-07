@@ -52,9 +52,42 @@ figure source. --extra-source (repeatable) names those files:
     Anything short of a word-for-word match in an extra source changes nothing.
 
 Vague claims with no quote and no citation ("we clarified the Methods") are not
-verifiable and are intentionally NOT flagged. Reviewer-comment blockquotes
-(lines beginning with '>') are excluded so the reviewer's own quoted text is
-never mistaken for an author addition.
+verifiable and are intentionally NOT flagged. Reviewer text is excluded only
+where it is marked, so the reviewer's own quoted text is not mistaken for an
+author addition. Everything else is checked, and an exclusion whose guards do
+not all hold excludes nothing:
+
+  1. Blockquote lines ('>') are dropped before the scan.
+  2. A reviewer or comment label ("Comment 2:", "**Reviewer 1, Comment 3.**")
+     that opens a paragraph, list item, heading, bold line or table cell, and
+     whose first content (on that line or the next) is a quotation: the opening
+     mark of that quotation is excluded. A label at a line start opens a
+     paragraph only when the line above is blank, is the first line, is a
+     heading, list or table line, or ends a sentence (. ? ! with any closing
+     quotation marks or brackets after it); blockquote lines are already
+     dropped, so the line before them is the line above. The quotation does not
+     run into a line that starts with another label.
+  3. In a table whose header names the reviewer's column ("Comment", "Reviewer
+     comment" or "Reviewer's comment", singular or plural: the layouts this
+     skill teaches), the opening marks of the quotations in that column's cells,
+     when the row has another non-empty cell and the cell holds no we/our/us.
+     The row holds no escaped pipe (a backslash before '|') and as many cells
+     as the header row; in a row with an escaped pipe rule 2 is off as well.
+
+  Guards for rules 2 and 3. The text the exclusion skips (rule 2: from the
+  label to the closing mark of the quotation; rule 3: the whole cell) holds no
+  claim verb and no response label ("Response:", "**Reply 2.**"). Each
+  quotation closes inside its own paragraph (a .docx letter: inside its own Word
+  paragraph or cell) and inside its cell. A quotation that opens with a curly
+  mark closes only at its curly partner, and if another double mark (for a
+  single quotation, a double mark or a curly single opening mark) comes before
+  the closing mark, the quotation is unclosed. Only opening marks are excluded:
+  the scan that reaches one jumps to its closing mark, and a closing mark it
+  reaches some other way is checked as before.
+
+Known limit: reviewer prose that is neither in a blockquote nor in quotation
+marks is checked like the authors' text, so put reviewer comments in
+blockquotes.
 
 Usage:
     check_response_claims.py --response response.md --manuscript revised.md [--strict]
@@ -195,11 +228,154 @@ def strip_response_blockquotes(text: str) -> str:
     return "\n".join(keep)
 
 
-def extract_claims(response: str):
+# A reviewer or comment label at the start of a line or table cell: "Reviewer 1, Comment 2.",
+# "**Comment 3.**", "Reviewer #2:", "## Reviewer 2", "- Comment 2:". The identifier is digits
+# ("2", "#2", "1a", "2.3", "R1-2"); the label ends in ':', '.', ')', closing emphasis or the end
+# of the line, so "Reviewer 2, we have added ..." is prose. Both apostrophes are accepted.
+_APOS = "['’]"
+_LABEL_ID = r"(?:#[ \t]*\d+[a-z]?|\d+[a-z]?(?:[.\-]\d+[a-z]?)*|r\d+(?:[.\-]\d+[a-z]?)*)"
+_LABEL_LEAD = (r"^[ \t]*(?P<mark>#{1,6}[ \t]+|[-+*][ \t]+|\d+[.)][ \t]+)?"
+               r"(?P<emph>\*\*|__|\*|_)?[ \t]*")
+_LABEL_END = r"(?:[ \t]*[:.)*_]{1,4}(?=[ \t]|$)|[ \t]*$)"
+REVIEWER_LABEL = re.compile(
+    _LABEL_LEAD + r"(?:reviewer(?:" + _APOS + r"s)?(?:[ \t]*" + _LABEL_ID + r")?"
+    r"(?:[ \t]*,[ \t]*comment[ \t]*" + _LABEL_ID + r"|[ \t]+comment(?:[ \t]*" + _LABEL_ID
+    + r")?)?|comment(?:[ \t]*" + _LABEL_ID + r")?)" + _LABEL_END, re.IGNORECASE)
+RESPONSE_LABEL = re.compile(
+    _LABEL_LEAD + r"(?:(?:authors?(?:" + _APOS + r"s?)?|our)[ \t]+)?(?:response|reply|answer)s?"
+    r"(?:[ \t]*" + _LABEL_ID + r")?(?:" + _LABEL_END
+    + r"|[ \t]+to[ \t]+(?:the[ \t]+)?(?:reviewer|editor|comment))", re.IGNORECASE)
+_WE_OUR_US = re.compile(r"\b(?:we|our|us)\b", re.IGNORECASE)
+# A response label anywhere in a line ("Response:", "**Reply 2.**", "our response to the
+# reviewer"). Any 'response' word before ':', '.' or ')' counts, so it errs towards checking.
+_RESPONSE_ANY = re.compile(
+    r"(?:\*\*|__)[ \t]*(?:response|reply|answer)s?\b|\b(?:response|reply|answer)s?(?:[ \t]*"
+    + _LABEL_ID + r")?[ \t]*(?:\*\*|__|\*|_)?[ \t]*[:.)]|\b(?:response|reply|answer)s?[ \t]+to"
+    r"[ \t]+(?:the[ \t]+)?(?:reviewer|editor|comment)", re.IGNORECASE)
+# Rule 3 header names: the reviewer column of the layouts this skill teaches ("Comment",
+# "Reviewer comment", "Reviewer's comment"), singular or plural.
+_COMMENT_HEADER = re.compile(r"\s*(?:reviewer(?:" + _APOS + r"s)?\s+)?comments?\s*", re.IGNORECASE)
+_TABLE_SEP = re.compile(r"^\s*\|?[\s:|-]*-[\s:|-]*$")
+_DOUBLE = "\"“”"
+_SENTENCE_END = re.compile(r"[.?!][\"”’')\]]*[ \t]*$")
+_BLOCK_LINE = re.compile(r"^[ \t]*(?:#{1,6}[ \t]|[-+*][ \t]|\d+[.)][ \t]|\|)")
+
+
+def _strict_close(prose: str, i: int, end: int, word: bool) -> int | None:
+    """Index of the mark that closes the quotation opened at prose[i] before `end` and inside
+    its paragraph (any line break in a Word letter), or None. A curly mark closes only at its
+    curly partner, and no other double mark (no other single opening mark, for a single
+    quotation) may come first."""
+    j = _closing_mark(prose, i)
+    brk = prose.find("\n", i) if word else -1
+    if j is None or j >= end or 0 <= brk < j:
+        return None
+    seg, o = prose[i + 1 : j], prose[i]
+    if o in _DOUBLE:
+        if any(c in _DOUBLE for c in seg) or (o == "“" and prose[j] != "”"):
+            return None
+    elif any(c in _DOUBLE + "‘" for c in seg) or (o == "‘" and prose[j] != "’"):
+        return None
+    return j
+
+
+def _skipped_text_ok(text: str) -> bool:
+    """Guard for both rules: the text an exclusion skips holds no claim verb, no response label."""
+    return not (CLAIM_VERB.search(text) or _RESPONSE_ANY.search(text))
+
+
+def _quote_after_label(prose: str, lab: int, at: int, end: int, word: bool) -> list[int]:
+    """Rule 2: [opening offset] of the reviewer's quotation that is the first thing after a
+    label spanning prose[lab:at], or [] when a guard fails. `end` bounds the search (a table
+    cell's end). Only the opening mark is returned: the scan that reaches it jumps to its
+    closing mark, and its other marks are reached only when the scan pairs them differently."""
+    i, newlines = at, 0
+    while i < end and (prose[i] in " \t*_" or (prose[i] == "\n" and newlines == 0)):
+        newlines += prose[i] == "\n"
+        i += 1
+    if i >= end or prose[i] not in QUOTE_CLOSERS or (i and prose[i - 1].isalnum()):
+        return []
+    j = _strict_close(prose, i, end, word)
+    if j is None or not _skipped_text_ok(prose[lab : j + 1]):
+        return []
+    if any(REVIEWER_LABEL.match(ln) for ln in prose[i:j].split("\n")[1:]):
+        return []                                # it runs into the next label
+    return [i]
+
+
+def _comment_cell(prose: str, a: int, b: int, word: bool) -> list[int]:
+    """Rule 3: the opening offsets of the quotations in a comment-column cell prose[a:b], or []
+    when the cell holds we/our/us, a claim verb or a response label, or a quotation in it is
+    unclosed."""
+    if _WE_OUR_US.search(prose[a:b]) or not _skipped_text_ok(prose[a:b]):
+        return []
+    found, i = [], a
+    while i < b:
+        if prose[i] in QUOTE_CLOSERS and (i == 0 or not prose[i - 1].isalnum()):
+            j = _strict_close(prose, i, b, word)
+            if j is None:
+                return []
+            found.append(i)
+            i = j
+        i += 1
+    return found
+
+
+def reviewer_quotations(prose: str, word: bool = False) -> set[int]:
+    """Offsets of quotation marks that belong to the reviewer, never the object of a claim:
+    rules 2 and 3 of the module docstring, each applied only when all of its guards hold.
+    `word` is True for a .docx letter, whose lines are Word paragraphs and table cells."""
+    out: set[int] = set()
+    lines = prose.split("\n")
+    starts, pos = [], 0
+    for ln in lines:
+        starts.append(pos)
+        pos += len(ln) + 1
+    col, ncells, k = None, 0, 0
+    while k < len(lines):
+        ln, off = lines[k], starts[k]
+        if ln.lstrip().startswith("|"):
+            head = k == 0 or not lines[k - 1].lstrip().startswith("|")
+            if head:
+                col, ncells = None, len(ln.split("|"))
+                if k + 1 < len(lines) and _TABLE_SEP.match(lines[k + 1]) and "\\|" not in ln:
+                    col = next((n for n, c in enumerate(ln.split("|"))
+                                if _COMMENT_HEADER.fullmatch(c)), None)
+            if not _TABLE_SEP.match(ln) and not (head and col is not None) and "\\|" not in ln:
+                cells, a = ln.split("|"), off
+                spans = []
+                for c in cells:
+                    spans.append((a, a + len(c), c))
+                    a += len(c) + 1
+                for n, (a, b, c) in enumerate(spans):
+                    others = any(o.strip() for m, (_x, _y, o) in enumerate(spans) if m != n)
+                    if n == col and others and len(cells) == ncells:
+                        got = _comment_cell(prose, a, b, word)
+                        if got:
+                            out.update(got)
+                            continue
+                    lead = len(c) - len(c.lstrip())
+                    lab = REVIEWER_LABEL.match(c.strip())
+                    if lab:
+                        out.update(_quote_after_label(prose, a + lead, a + lead + lab.end(), b,
+                                                      word))
+            k += 1
+            continue
+        lab = REVIEWER_LABEL.match(ln)
+        prev = lines[k - 1] if k else ""
+        if lab and (k == 0 or not prev.strip() or (
+                (lab.group("mark") or lab.group("emph") in ("**", "__"))
+                and (_BLOCK_LINE.match(prev) or _SENTENCE_END.search(prev)))):
+            out.update(_quote_after_label(prose, off, off + lab.end(), len(prose), word))
+        k += 1
+    return out
+
+
+def extract_claims(response: str, word: bool = False):
     """Yield (kind, anchor, context) for anchored addition claims in Response prose."""
     prose = strip_response_blockquotes(response)
     claims = []
-    seen_quotes: set[int] = set()
+    seen_quotes: set[int] = reviewer_quotations(prose, word)
     for m in CLAIM_VERB.finditer(prose):
         start = m.start()
         window = prose[start : start + WINDOW]
@@ -553,7 +729,7 @@ def build_report(response_path: Path, manuscript_path: Path, values: list | None
                              "an extra source must be a different file the revision changed")
     extras = [(p, read_text(p)) for p in (extra_sources or [])]
     findings = []
-    for kind, anchor, ctx in extract_claims(response):
+    for kind, anchor, ctx in extract_claims(response, response_path.suffix.lower() == ".docx"):
         if kind == "quote":
             g = grade_quote(body, anchor)
             if g["grade"] == "INTERLEAVED":
