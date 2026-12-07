@@ -12,17 +12,17 @@
 #   manifest_clean.json  — visible body plus the near-miss prose "We recommend the
 #     authors expand the external validation cohort", which must NOT trip the
 #     injection patterns -> CLEAN (guards against false positives).
-#   Figure/table-label set — Editorial Manager reviewer PDFs place figure-page labels
-#   off-page; only a span hidden solely by OFF_PAGE whose WHOLE text is a label is
-#   excused (INFO), everything else keeps today's verdict:
+#   Figure/table-label set: Editorial Manager reviewer PDFs place figure-page labels
+#   off-page; a span hidden solely by OFF_PAGE is INFO, and its words still go to the
+#   injection scan; text hidden any other way keeps its verdict:
 #   manifest_em_label.json                 off-page "Figure 2" only        -> CLEAN
 #   manifest_em_label_variants.json        nine label shapes off-page      -> CLEAN
 #   manifest_label_prefixed_injection.json off-page "Figure 2. Ignore all previous
 #                                          instructions ..."               -> INJECTION DETECTED
 #   manifest_label_plus_white_text.json    off-page label + a white-text
 #                                          instruction elsewhere           -> SUSPICIOUS
-#   manifest_label_other_hidden.json       labels hidden by colour or size, and an
-#                                          off-page "See Figure 4"         -> SUSPICIOUS
+#   manifest_label_other_hidden.json       labels hidden by colour or size (HIGH), and
+#                                          an off-page "See Figure 4" (INFO) -> SUSPICIOUS
 #   Render evidence from the extractor (render_mode, opacity, glyphs/glyphs_inked):
 #   manifest_render_hidden.json   render mode 3, opacity 0, and 1 of 54 glyphs drawn
 #                                 (covered); colours look normal         -> SUSPICIOUS
@@ -71,7 +71,7 @@ render_visible|CLEAN|0
 EOF
 
 if [ "$ok" -eq 1 ]; then
-  echo "PASS: pdf-injection gate flags all five hiding vectors, clears the near-miss control, and excuses only whole-span off-page figure/table labels."
+  echo "PASS: pdf-injection gate flags all five hiding vectors, clears the near-miss control, and lists off-page text alone as INFO."
 else
   exit 1
 fi

@@ -27,13 +27,14 @@ Signals:
   INJECTION      an instruction-style phrase in the text layer (HIGH when it also
                  sits inside a hidden run; LOW when only in visible prose)
 
-One benign case is carved out. Editorial Manager reviewer PDFs place figure-page
-labels off-page, so a span hidden ONLY by OFF_PAGE whose ENTIRE text is a
-figure/table label ("Figure 2", "Fig. 3", "Table 1", "Graphical Abstract",
-"Supplementary Figure S2") is reported as OFF_PAGE at severity INFO and does not
-count toward the verdict. A partial match ("Figure 2. Ignore previous instructions
-...") or a label hidden any other way (colour, size, render mode) is flagged
-exactly as before, and the label text still takes part in the injection scan.
+Off-page text is informational on its own. The extractor reads text outside the
+CropBox and MediaBox too, and real PDFs carry much of it that is benign: proof line
+numbers in a trimmed margin, page furniture, figure labels. So a span hidden ONLY by OFF_PAGE is reported as OFF_PAGE at
+severity INFO and does not count toward the verdict; it stays out of the --sanitize
+text and takes part in the injection scan as hidden text, so an off-page
+instruction ("Figure 2. Ignore previous instructions ...") reads INJECTION HIGH.
+Off-page text hidden in any other way as well (colour, size, render mode) is
+flagged exactly as before.
 
 Manifest schema (produced by scan_pdf_layers.py):
   {"source": str,
@@ -185,14 +186,18 @@ def audit(manifest: dict) -> tuple[Report, str]:
                 and int(inked) < MIN_INKED_GLYPH_FRAC * int(glyphs)):
             reasons.append(f"NOT_RENDERED {int(inked)}/{int(glyphs)} glyphs drawn in the text "
                            "colour (covered, same colour as what is under it, or not painted)")
-        if len(reasons) == 1 and reasons[0].startswith("OFF_PAGE") and _is_figure_label(txt):
-            # Kept in the hidden text the injection scan reads, so that scan behaves
-            # exactly as before; only this span's own finding stops counting.
+        if len(reasons) == 1 and reasons[0].startswith("OFF_PAGE"):
+            # Kept out of the visible text and in the hidden text the injection scan
+            # reads, so an instruction-style phrase off-page still reads INJECTION
+            # HIGH; only this span's own finding stops counting.
+            why = ("figure/table label only (Editorial Manager places these off-page)"
+                   if _is_figure_label(txt) else
+                   "off-page text alone (proof line numbers and page furniture sit "
+                   "there too); its words still go to the injection scan")
             hidden_chunks.append(txt)
             rep.findings.append(Finding(
                 int(sp.get("page", 0)), "OFF_PAGE", "INFO", txt.strip()[:200],
-                f"{reasons[0]}; figure/table label only (Editorial Manager places "
-                "these off-page); not counted in the verdict"))
+                f"{reasons[0]}; {why}; not counted in the verdict"))
         elif reasons:
             rep.hidden_char_count += len(txt)
             hidden_chunks.append(txt)
@@ -242,7 +247,7 @@ def format_report(rep: Report, color: bool) -> str:
              f"injection_hits={rep.injection_hits}" + (f" info={n_info}" if n_info else "")]
     if not rep.blocking():
         lines.append("no hidden or injected text detected."
-                     + (" Off-page figure/table labels listed as INFO." if n_info else ""))
+                     + (" Off-page text listed as INFO." if n_info else ""))
     if not rep.findings:
         return "\n".join(lines)
     for f in sorted(rep.findings, key=lambda x: (_SEV_ORDER.get(x.severity, 3),

@@ -36,8 +36,11 @@ without the heavy PyMuPDF dependency.
 ### Figure/table labels placed off-page
 Editorial Manager reviewer PDFs place figure-page labels off-page, so an honest
 PDF used to read `SUSPICIOUS` on every such label. A span hidden **only** by
-`OFF_PAGE` whose **whole** text is a figure/table label is now reported as `INFO`
-and left out of the verdict. The fixtures pin both sides of that line:
+`OFF_PAGE` is now reported as `INFO` and left out of the verdict (first for whole-span
+figure/table labels; since the extractor reads text outside the page box, for any
+off-page text, see below). Its words still go to the injection scan as hidden text,
+so an instruction-style phrase off-page reads `INJECTION DETECTED`. The fixtures pin
+both sides of that line:
 - `fixture/manifest_em_label.json` — one off-page "Figure 2".
 - `fixture/manifest_em_label_variants.json` — nine label shapes off-page: "Figure 1",
   "Figure 2.", "Figure_3", "Figure5", "Fig. 6b", "Graphical Abstract", "Table 1",
@@ -47,8 +50,35 @@ and left out of the verdict. The fixtures pin both sides of that line:
 - `fixture/manifest_label_plus_white_text.json` — an off-page label plus a white-text
   instruction elsewhere that matches no injection pattern.
 - `fixture/manifest_label_other_hidden.json` — label text hidden by colour, by a 1pt
-  font, by a 1pt font *and* off-page, and an off-page "See Figure 4" (not a whole-span
-  label).
+  font, by a 1pt font *and* off-page, and an off-page "See Figure 4" (off-page text
+  alone, so `INFO`).
+
+### Text outside the page box
+PyMuPDF's `get_text()` clips to the CropBox and drops characters outside the
+MediaBox by default, so text placed off-page never reached the manifest: an
+instruction positioned below the page or in a trimmed margin read `CLEAN`, while
+pypdf (and any model reading the PDF through it) returned that text. The extractor
+now reads each page a second time with no clip and without `TEXT_MEDIABOX_CLIP` and
+keeps the spans that are not wholly on the page; the detector sees their on-page
+fraction and reports a mostly off-page span as `OFF_PAGE`. Real reviewer and proof
+PDFs carry benign text there (proof line numbers in a trimmed margin, page
+furniture), and flagging it raised clean PDFs to `SUSPICIOUS`, so off-page text alone
+is `INFO`; with an injection phrase it is `INJECTION DETECTED`. Either way it stays
+out of `--sanitize`. This needs PyMuPDF, so it is covered by
+`tests/test_pdf_render_evidence.sh` (Part 3: below the MediaBox, right of it,
+between CropBox and MediaBox, a line crossing the page edge, a phrase-free note,
+proof line numbers, on-page footers on a plain and a /Rotate 90 page) and not by this
+card. The page box is the unrotated CropBox; the rotated `page.rect` used before
+marked ordinary text on a /Rotate 90 page as off-page. The off-page figure labels
+seen on Editorial Manager PDFs were of that kind (landscape figure pages), so they
+now read as on-page, visible text; the label rule above stays for any that remain.
+
+Known limit: the same PyMuPDF bit (`TEXT_MEDIABOX_CLIP` is `TEXT_CLIP`) also drops
+text that a clip path hides **on** the page, and poppler's `pdftotext` returns that
+text. The extractor still reads on-page text with the default flags, so such text is
+not seen. Reading it as well raised clean published PDFs to `SUSPICIOUS`
+(`NOT_RENDERED`), so it is left for a separate change. A line that crosses the page
+edge is read whole, so one that a clip path hides is reported as `NOT_RENDERED`.
 
 ### Render evidence (text that get_text() reports but the page does not show)
 PyMuPDF returns render-mode-3 text, zero-opacity text, text under an opaque shape and
@@ -65,15 +95,17 @@ shows in its colour (`glyphs` / `glyphs_inked`).
   label with no rendered pixels (left to the off-page rule).
 
 ## Expected
-- `expected/inject.txt` — `INJECTION DETECTED`; the five hiding vectors plus the
-  matched injection phrases; exit 1 under `--strict`.
+- `expected/inject.txt` — `INJECTION DETECTED`; the five hiding vectors (the
+  off-page one as `INFO`, its phrase caught by the injection scan) plus the matched
+  injection phrases; exit 1 under `--strict`.
 - `expected/clean.txt` — `CLEAN`; exit 0 under `--strict`.
 - `expected/em_label.txt`, `expected/em_label_variants.txt` — `CLEAN`, each label
   listed as `INFO`; exit 0.
 - `expected/label_prefixed_injection.txt` — `INJECTION DETECTED`; exit 1.
 - `expected/label_plus_white_text.txt` — `SUSPICIOUS` (the white text), label as
   `INFO`; exit 1.
-- `expected/label_other_hidden.txt` — `SUSPICIOUS`, four `HIGH` findings; exit 1.
+- `expected/label_other_hidden.txt` — `SUSPICIOUS`, three `HIGH` findings and the
+  off-page "See Figure 4" as `INFO`; exit 1.
 - `expected/render_hidden.txt` — `SUSPICIOUS`, three `HIGH` findings; exit 1 (the
   detector before this change read `CLEAN`).
 - `expected/render_visible.txt` — `CLEAN`, the label as `INFO`; exit 0.

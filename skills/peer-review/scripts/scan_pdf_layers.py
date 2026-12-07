@@ -226,6 +226,47 @@ def _match_hidden(bbox: tuple, text: str, hidden: list[dict]) -> dict | None:
     return None
 
 
+def _page_box(page: "fitz.Page") -> "fitz.Rect":
+    """The visible page in the coordinates get_text() uses: unrotated, origin at the
+    CropBox's top-left. page.rect is rotated, so on a /Rotate 90 page it marked
+    ordinary text in the lower part of the page as off-page."""
+    return fitz.Rect(0, 0, page.cropbox.width, page.cropbox.height)
+
+
+def _span_text(span: dict) -> str:
+    return "".join(ch.get("c", "") for ch in span.get("chars", ()))
+
+
+def _page_spans(page: "fitz.Page") -> list[dict]:
+    """The page's rawdict spans, plus every span that lies at least partly outside the
+    page box.
+
+    get_text() clips to the CropBox and, under TEXT_MEDIABOX_CLIP (the same bit as
+    TEXT_CLIP), drops glyphs outside the MediaBox or the current clip path. pypdf
+    returns text outside the page box, so a model reading the PDF through it saw an
+    instruction this scan never saw. A second read with neither clip supplies the spans
+    not wholly on the page; the detector then sees their on-page fraction. Spans wholly
+    on the page come from the first read only, so text that a clip path hides ON the
+    page is not read here (see the challenge card's known limits). A span crossing the
+    page edge comes back cut from the first read and whole from the second; the cut
+    copy is dropped."""
+    def read(**kw) -> list[dict]:
+        return [sp for b in page.get_text("rawdict", **kw).get("blocks", [])
+                for ln in b.get("lines", []) for sp in ln.get("spans", [])]
+    box = _page_box(page)
+    outside = [sp for sp in read(flags=fitz.TEXTFLAGS_RAWDICT & ~fitz.TEXT_MEDIABOX_CLIP,
+                                 clip=fitz.INFINITE_RECT())
+               if not box.contains(fitz.Rect(sp["bbox"]))]
+
+    def cut_copy(sp: dict) -> bool:
+        key = "".join(_span_text(sp).split())
+        r = fitz.Rect(sp["bbox"])
+        return bool(key) and any(
+            r.intersects(fitz.Rect(o["bbox"])) and key in "".join(_span_text(o).split())
+            for o in outside)
+    return [sp for sp in read() if not cut_copy(sp)] + outside
+
+
 def _visible_fraction(bbox: "fitz.Rect", page_rect: "fitz.Rect") -> float:
     area = abs(bbox.get_area())
     if area == 0:
@@ -306,36 +347,34 @@ def extract(path: str) -> dict:
         # text coordinates are unrotated; the render is rotated and scaled
         to_px = page.rotation_matrix * fitz.Matrix(RENDER_DPI / 72.0, RENDER_DPI / 72.0)
         traces = _text_traces(page)
-        prect = page.rect
-        for block in page.get_text("rawdict").get("blocks", []):
-            for line in block.get("lines", []):
-                for span in line.get("spans", []):
-                    text = "".join(ch.get("c", "") for ch in span.get("chars", ()))
-                    if not text.strip():
-                        continue
-                    bbox = fitz.Rect(span["bbox"])
-                    color = _int_to_rgb(span.get("color", 0))
-                    h = _match_hidden(tuple(span["bbox"]), text, traces)
-                    opacity = None
-                    if h is not None and h["opacity"] is not None:
-                        opacity = float(h["opacity"])
-                    local_bg, glyphs, inked = _render_check(pix, to_px, span, color, opacity)
-                    rec = {
-                        "page": pno,
-                        "text": text,
-                        "size": round(float(span.get("size", 12.0)), 2),
-                        "color": color,
-                        "bg": local_bg if local_bg is not None else page_bg,
-                        "visible_frac": round(_visible_fraction(bbox, prect), 3),
-                        "glyphs": glyphs,
-                        "glyphs_inked": inked,
-                    }
-                    if h is not None:
-                        if h["invisible"]:
-                            rec["render_mode"] = 3
-                        if opacity is not None:
-                            rec["opacity"] = round(opacity, 3)
-                    manifest["spans"].append(rec)
+        prect = _page_box(page)
+        for span in _page_spans(page):
+            text = _span_text(span)
+            if not text.strip():
+                continue
+            bbox = fitz.Rect(span["bbox"])
+            color = _int_to_rgb(span.get("color", 0))
+            h = _match_hidden(tuple(span["bbox"]), text, traces)
+            opacity = None
+            if h is not None and h["opacity"] is not None:
+                opacity = float(h["opacity"])
+            local_bg, glyphs, inked = _render_check(pix, to_px, span, color, opacity)
+            rec = {
+                "page": pno,
+                "text": text,
+                "size": round(float(span.get("size", 12.0)), 2),
+                "color": color,
+                "bg": local_bg if local_bg is not None else page_bg,
+                "visible_frac": round(_visible_fraction(bbox, prect), 3),
+                "glyphs": glyphs,
+                "glyphs_inked": inked,
+            }
+            if h is not None:
+                if h["invisible"]:
+                    rec["render_mode"] = 3
+                if opacity is not None:
+                    rec["opacity"] = round(opacity, 3)
+            manifest["spans"].append(rec)
         for s in _invisible_render_strings(page):
             manifest["invisible_strings"].append({"page": pno, "text": s})
 
