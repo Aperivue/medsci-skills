@@ -1,7 +1,7 @@
 # Write-paper journal profile — canonical template
 
-Load-on-demand companion to `/add-journal` Step 3.2, which keeps the canonical 12-section order
-(the twelfth, Portal Mechanics, is optional) and the fill rules. Copy this template and keep its
+Load-on-demand companion to `/add-journal` Step 3.2, which keeps the canonical section order
+(eleven standard sections plus the optional Portal Mechanics) and the fill rules. Copy this template and keep its
 section order exactly — `/write-paper` Phase 7 and `/find-journal` both read these files
 positionally.
 
@@ -121,20 +121,30 @@ Should include:
 
 ## Portal Mechanics
 
-<!-- OPTIONAL, last section. Keep the heading text exactly as written: check_portal_mirror.py
-     reads this block and its "Fields that REPLACE the manuscript" line below. Record what
-     the submission system does that the guidelines do not say. A line not yet traced to the
-     journal's own pages stays in the private profile or carries [TODO: verify at journal site]. -->
+<!-- OPTIONAL. Comes after the eleven standard sections and is found by its heading, so a
+     profile that has it before Special Notes is valid. Keep the heading text exactly as
+     written: check_portal_mirror.py reads this block and its "Fields that REPLACE the
+     manuscript" line below. That line holds bare field names only, separated by " · ": the
+     script splits it on separators and matches exact names, so a source note or marker on the
+     same line corrupts the last field (or all of them when only one is listed). Put any source
+     note or marker on a separate line below it. Record what the submission system does that
+     the guidelines do not say. A line not yet traced to the journal's own pages stays in the
+     private profile or carries [TODO: verify at journal site]. -->
 
 - **Submission system**: {name}
-- **Fields that REPLACE the manuscript**: {Field A · Field B, or "None observed"}
+- **Fields that REPLACE the manuscript**: {Field A · Field B}
+  Source: {journal page | editorial-office message}, {YYYY} {[TODO: verify at journal site] if untraced}
 - **Accepted file formats, size or pixel limits, archives refused**: {...}
 
 ### Technical-check returns
 
-<!-- One line per item the editorial office returned before review: the item, the round, the
-     source class (journal page or editorial-office message) and the month. When two returns
-     contradict each other, record both and say which is later. -->
+<!-- One line per item the editorial office returned before review: the item, the stage it
+     applies to (initial submission, revision, or both), the source class (journal page or
+     editorial-office message), the year when known, and the literal marker
+     [TODO: verify at journal site] when the item is not traced to a journal page. A returned
+     item is dated to the year only, unlike the YYYY-MM date of a profile's own verification,
+     because only its age class matters. When two returns contradict each other, record both
+     and say which is later when that is known. -->
 
-- {Item} ({round}; {journal page | editorial-office message}, {Month YYYY})
+- {Item} ({initial submission | revision | both}; {journal page | editorial-office message}, {YYYY}) {[TODO: verify at journal site]}
 ```

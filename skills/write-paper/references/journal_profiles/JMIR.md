@@ -47,10 +47,10 @@ Required after abstract.
 
 ## Citation Style
 
-- AMA (American Medical Association) style, 11th edition
-- In-text references are numbers in square brackets, e.g. [1,2]; this is the journal's override of AMA superscript citation (editorial-office message) [TODO: verify at journal site]
+- AMA (American Medical Association) style, 11th edition (Instructions for Authors on https://www.jmir.org/ojs/index.php/jmir/about/editorialPolicies, checked 2026-12)
 - No bare URLs in body text; all URLs cited as references
-- Use JMIR/AMA journal style in reference managers
+- Reference manager style: render with `journal-of-medical-internet-research.csl` from `/manage-refs` (`skills/manage-refs/citation_styles/`). `skills/manage-refs/references/REFERENCE_STYLE_SPECS.md` records the JMIR in-text form and its known pitfalls: the CSL collapses a run of citations to a range with an en dash where JMIR asks for a hyphen, so fix ranges by hand after rendering.
+- In-text citation form at the technical check: see Technical-check returns.
 
 ## Reporting Guidelines
 
@@ -87,16 +87,28 @@ Follows ICMJE statistical reporting recommendations:
 - **10% content overlap** may be flagged as duplicative.
 - **Preprints accepted**: disclose in cover letter.
 - Standard review time: less than 2 months.
-- **Revision upload**: the tracked-changes manuscript is uploaded as a supplementary file, alongside the clean revised manuscript (editorial-office message) [TODO: verify at journal site].
 
 ---
 
 ## AI Writing Disclosure Policy
-- **Requirement level:** Required: AI use is disclosed, following ICMJE [TODO: verify at journal site]
+- **Requirement level:** Required. The Instructions for Authors, under Disclosures, read: "If generative artificial intelligence (AI) was used during manuscript preparation, this must be disclosed" (https://www.jmir.org/ojs/index.php/jmir/about/editorialPolicies, checked 2026-12). That page refers to the separate JMIR Publications generative AI policy for details.
 - **Permitted scope:** Not specified [TODO: verify at journal site]
-- **Disclosure location:** Methods [TODO: verify at journal site]
+- **Disclosure location:** Not recorded. The generative AI policy page on support.jmir.org refused automated access (2026-12), so where the statement goes is unverified [TODO: verify at journal site]
 - **AI-generated images:** Not specified [TODO: verify at journal site]
-- **Policy URL:** https://www.jmir.org/author-instructions (no dedicated AI policy page recorded) [TODO: verify at journal site]
+- **Policy URL:** JMIR Publications generative AI policy on support.jmir.org [TODO: verify at journal site]
 
-- **AI-use disclosure placement**: Methods
-  <!-- machine-read by /self-review check_classical_style.py --profile; source: this profile set's own AI line, "follows ICMJE — disclose AI use in Methods" -->
+<!-- No machine-read disclosure placement is set for this journal: the location is unverified, so
+     /self-review check_classical_style.py reports an in-body disclosure as an open question
+     (Minor) rather than silencing it. Add the placement line only from the policy page. -->
+
+---
+
+## Portal Mechanics
+
+### Technical-check returns
+
+Items returned at the technical check, seen in editorial-office messages and not yet traced to
+the journal's own pages. The year of each return is not recorded.
+
+- In-text references are numbers in square brackets, e.g. [1,2], which overrides the superscript form of AMA style (both; editorial-office message) [TODO: verify at journal site]
+- Revision upload: the tracked-changes manuscript is uploaded as a supplementary file, alongside the clean revised manuscript (revision; editorial-office message) [TODO: verify at journal site]

@@ -16,7 +16,7 @@ the shared library.
 
 Every public profile must meet **all** of the following. No exceptions. A default appears
 only where the journal states nothing, and only under a `[TODO: verify at journal site]`
-marker (item 3 below).
+marker (item 3 below). Item 4 is the one carve-out, for Portal Mechanics lines.
 
 ### Source discipline
 
@@ -32,9 +32,13 @@ marker (item 3 below).
 4. Carve-out for the optional `## Portal Mechanics` section of a write-paper profile and its
    `### Technical-check returns` list: these lines record what the submission system or the
    editorial office actually did, so they come from an actual submission, each with its
-   source class (journal page or editorial-office message) and month. A line not yet traced
-   to the journal's own pages stays in the private profile or carries
-   `[TODO: verify at journal site]`.
+   source class (journal page or editorial-office message). A Technical-check return also
+   names the stage it applies to (initial submission, revision, or both) and the year when
+   known; it is dated to the year, not to the `YYYY-MM` used for a profile's verification date
+   below, because only its age class matters. A line not yet traced to the journal's own
+   pages stays in the private profile or carries the literal marker
+   `[TODO: verify at journal site]`. The `Fields that REPLACE the manuscript:` line holds bare
+   field names only (a script parses it); its source note goes on a separate line.
 
 ### Field-level checks
 
@@ -111,7 +115,8 @@ repo) into `skills/*/references/journal_profiles/`, confirm each item:
       pages do not state (for example an Impact Factor, or a statistical-reporting rule).
       A value the pages do state is transcribed, not left as a TODO. Defaults that
       `/add-journal` supplies where the journal is silent stay marked, so they are never
-      read as journal requirements.
+      read as journal requirements. An untraced Portal Mechanics or Technical-check line
+      that carries its source class may keep the marker (item 4).
 - [ ] Commit message records which pages were opened and on what date.
 
 Only after all items pass does `git mv` from private to public become appropriate.

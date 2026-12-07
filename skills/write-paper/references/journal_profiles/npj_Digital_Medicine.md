@@ -90,7 +90,9 @@ submission form. Read by `/sync-submission` `check_portal_mirror.py`.
   Author Contributions box. A † footnote on the title page does not reach the published record.
 - **Code Availability has no dedicated field**: append it to the Data Availability text, so that
   the portal answer matches the separate Data Availability and Code Availability statements in
-  the manuscript (see Technical-check returns).
+  the manuscript (see Technical-check returns). `check_portal_mirror.py` compares only the
+  fields declared on the line above, so it passes when the portal Data Availability box lacks
+  the code statement; confirm by hand that the code statement is in that portal field.
 - **Research funding is structured** (funder + grant ID) with nowhere for a role disclaimer, so
   "The funder had no role in study design…" must live in the Acknowledgements box.
 - **Accepted figure formats**: `.jpeg`, `.tiff`, `.eps` — **`.png` is not offered**. Line art and
@@ -106,29 +108,31 @@ submission form. Read by `/sync-submission` `check_portal_mirror.py`.
 
 ### Technical-check returns
 
-Items the editorial office returned at the technical check before review. Each line was seen in
-an editorial-office message and is not yet traced to the journal's own pages, so each carries
-`[TODO: verify at journal site]` until it is.
+Items the editorial office returned at the technical check before review. Each line names the
+stage it applies to: an item marked revision (the response letter, the marked-up file) is not
+asked of an initial submission. Each line was seen in an editorial-office message and is not yet
+traced to the journal's own pages, so each carries `[TODO: verify at journal site]` until it is.
+The year of each return is not recorded.
 
-- Response letter: holds the point-by-point replies to the reviewers and nothing else (editorial-office message) [TODO: verify at journal site]
-- Revised files: a clean manuscript with no coloured or highlighted text, plus a separate marked-up file (editorial-office message) [TODO: verify at journal site]
-- Affiliations: numbered in author order, each with city and country; no job titles or degrees (editorial-office message) [TODO: verify at journal site]
-- Title: within the journal's title length limit, without punctuation, and identical to the title entered in the submission system (editorial-office message) [TODO: verify at journal site]
-- Headings: only primary-level headings; secondary subheadings become bold run-in labels at the start of the paragraph (editorial-office message) [TODO: verify at journal site]
-- Statements: the journal's standard competing-interests wording and a statement that all authors approved the manuscript (editorial-office message) [TODO: verify at journal site]
-- Ethics: the ethics approval number stated in Methods (editorial-office message) [TODO: verify at journal site]
-- No "Title page" heading in the manuscript file (editorial-office message) [TODO: verify at journal site]
-- Figure files: no embedded figure titles or panel captions; legends stay in the manuscript after References (editorial-office message) [TODO: verify at journal site]
-- Figures: originality, or permission for reused material, stated in the cover letter (editorial-office message) [TODO: verify at journal site]
-- Boxes: up to 300 words, each with a short title (editorial-office message) [TODO: verify at journal site]
-- Availability: Data Availability and Code Availability as separate statements whose content matches the answer given in the portal (editorial-office message) [TODO: verify at journal site]
-- Raster figure files must open at the resolution stated for them (editorial-office message) [TODO: verify at journal site]
-- Generated images that are the study material: name the generator and its version. This does not lift the Springer Nature ban on AI-generated images as illustrations (editorial-office message) [TODO: verify at journal site]
-- Funding: two returns gave opposite instructions on whether funding goes in a separate Funding section or in Acknowledgements; confirm with the editorial office for the current round (editorial-office messages) [TODO: verify at journal site]
+- Response letter: holds the point-by-point replies to the reviewers and nothing else (revision; editorial-office message) [TODO: verify at journal site]
+- Revised files: a clean manuscript with no coloured or highlighted text, plus a separate marked-up file (revision; editorial-office message) [TODO: verify at journal site]
+- Affiliations: numbered in author order, each with city and country; no job titles or degrees (both; editorial-office message) [TODO: verify at journal site]
+- Title: within the journal's title length limit, without punctuation, and identical to the title entered in the submission system (both; editorial-office message) [TODO: verify at journal site]
+- Headings: only primary-level headings; secondary subheadings become bold run-in labels at the start of the paragraph (both; editorial-office message) [TODO: verify at journal site]
+- Statements: the journal's standard competing-interests wording and a statement that all authors approved the manuscript (both; editorial-office message) [TODO: verify at journal site]
+- Ethics: the ethics approval number stated in Methods (both; editorial-office message) [TODO: verify at journal site]
+- No "Title page" heading in the manuscript file (both; editorial-office message) [TODO: verify at journal site]
+- Figure files: no embedded figure titles or panel captions; legends stay in the manuscript after References (both; editorial-office message) [TODO: verify at journal site]
+- Figures: originality, or permission for reused material, stated in the cover letter (both; editorial-office message) [TODO: verify at journal site]
+- Boxes: up to 300 words, each with a short title (both; editorial-office message) [TODO: verify at journal site]
+- Availability: Data Availability and Code Availability as separate statements whose content matches the answer given in the portal (both; editorial-office message) [TODO: verify at journal site]
+- Raster figure files must open at the resolution stated for them (both; editorial-office message) [TODO: verify at journal site]
+- Generated images that are the study material: name the generator and its version. This does not lift the Springer Nature ban on AI-generated images as illustrations (both; editorial-office message) [TODO: verify at journal site]
+- Funding: two returns gave opposite instructions on whether funding goes in a separate Funding section or in Acknowledgements; which of the two is later is not recorded; confirm with the editorial office for the current round (both; editorial-office messages) [TODO: verify at journal site]
 
 ## Special Notes
 
-- **Initial submission formatting is relaxed** in the guidelines, but the technical check before review still returns the items listed under Technical-check returns; meet those before upload.
+- **Initial submission formatting is relaxed** in the guidelines, but the technical check before review still returns the items listed under Technical-check returns; before each upload, meet the items whose stage covers it (an initial submission needs only the items marked both).
 - **Methods section after Discussion** (Nature family convention, not standard IMRAD).
 - **No Supplementary Methods allowed**: all methods must be in main manuscript.
 - **Single-blind peer review**; typical first decision ~4-6 weeks; desk reject rate ~50%+.

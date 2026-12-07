@@ -49,11 +49,7 @@ Maximum 250 words. Must be self-contained.
 
 ### For All Manuscripts
 - **Title page**: title, short title (50 chars), authors with affiliations, corresponding author, word count, number of figures/tables/references.
-- **Key Points**: No AJR-style Key Points list, but a summary statement is still required (next line).
-- **Summary statement**: one sentence summarizing the study (editorial-office message) [TODO: verify at journal site].
-- **Title**: within the journal's title length limit (editorial-office message) [TODO: verify at journal site for the limit].
-- **Industry support and data control**: when industry supported the work, a statement of that support and of which authors had control of the data, placed at the start of Methods (editorial-office message) [TODO: verify at journal site].
-- **Acknowledgments**: written permission from every person named (editorial-office message) [TODO: verify at journal site].
+- **Key Points**: No AJR-style Key Points list, but a one-sentence summary statement has been required at the technical check (see Portal Mechanics, Technical-check returns).
 - **Data Availability Statement**: Required. Must specify whether data and code are available and under what conditions.
 - **Author Contributions**: CRediT taxonomy required.
 - **Conflict of Interest Disclosures**: Required for all authors.
@@ -65,10 +61,6 @@ Maximum 250 words. Must be self-contained.
 - **AI Disclosure in Acknowledgments**: Must acknowledge AI writing assistance if used, specifying the tool and its role.
 - **Code Availability**: Strongly encouraged. GitHub repository or equivalent.
 - **Model Card**: Encouraged for studies introducing new AI models.
-
-### Revision
-- **Scope of changes**: change only what the reviewers requested; mark any unavoidable extra edit as an author change (editorial-office message) [TODO: verify at journal site].
-- **Upload limits**: the portal refuses very large figure files and archive (.zip) files; upload each file individually within the portal's size limit (editorial-office message) [TODO: verify at journal site for the exact limits].
 
 ## Reporting Guidelines
 
@@ -108,7 +100,6 @@ Multiple checklists may apply (e.g., CLAIM + STARD-AI for a diagnostic AI study)
 - Subgroup performance metrics required for fairness assessment (CLAIM requirement).
 - Effect sizes with units; avoid "significant" without accompanying statistics.
 - Statistical software and version must be named in Methods.
-- Every percentage in text, tables and figures carries its numerator and denominator, e.g. 45% (18 of 40) (editorial-office message) [TODO: verify at journal site].
 - Statistical review for all accepted manuscripts.
 
 ## Review Process
@@ -133,3 +124,21 @@ Multiple checklists may apply (e.g., CLAIM + STARD-AI for a diagnostic AI study)
 
 - **AI-use disclosure placement**: Methods
   <!-- machine-read by /self-review check_classical_style.py --profile; source: this profile's own "AI Disclosure in Methods: Must describe any use of AI tools in the research process" -->
+
+---
+
+## Portal Mechanics
+
+### Technical-check returns
+
+Items returned at the technical check, seen in editorial-office messages and not yet traced to
+the journal's own pages (the RSNA instructions page refused automated access in 2026-12). The
+year of each return is not recorded.
+
+- Summary statement: one sentence summarizing the study (both; editorial-office message) [TODO: verify at journal site]
+- Title: within the journal's title length limit; the limit itself is not recorded here (both; editorial-office message) [TODO: verify at journal site]
+- Industry support and data control: when industry supported the work, a statement of that support and of which authors had control of the data, at the start of Methods (both; editorial-office message) [TODO: verify at journal site]
+- Acknowledgments: written permission from every person named (both; editorial-office message) [TODO: verify at journal site]
+- Percentages: every percentage that reports an observed proportion, in text, tables and figures, carries its numerator and denominator, e.g. 45% (18 of 40); this does not apply to a confidence level such as 95% CI (both; editorial-office message) [TODO: verify at journal site]
+- Revision scope: change only what the reviewers requested; mark any unavoidable extra edit as an author change (revision; editorial-office message) [TODO: verify at journal site]
+- Upload limits: the portal refuses very large figure files and archive (.zip) files; upload each file individually within the portal's size limit, which is not recorded here (both; editorial-office message) [TODO: verify at journal site]
