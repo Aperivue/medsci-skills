@@ -91,7 +91,8 @@ def _page_background(page: "fitz.Page") -> list[int]:
     """Most common pixel colour on a low-res render = the page background.
 
     The fallback for a span whose own box has no single background colour (an
-    image, a gradient) or covers no pixel of the render."""
+    image, a gradient). A span that covers no pixel of the render gets no
+    background at all (null in the manifest)."""
     pix = page.get_pixmap(dpi=36, colorspace=fitz.csRGB, alpha=False)
     counts: dict[tuple[int, int, int], int] = {}
     n = pix.width * pix.height
@@ -195,7 +196,7 @@ def _render_check(pix, to_px, span: dict, text_rgb: list[int], opacity=None):
         return None, 0, 0
     ink = _ink_colour(text_rgb, test_bg, opacity)
     glyphs = inked = 0
-    for ch in span.get("chars", ()):
+    for ch in span.get("chars") or ():
         if not ch.get("c", "").strip():
             continue
         ch_hist = _box_histogram(samples, w, h, tuple(fitz.Rect(ch["bbox"]) * to_px))
@@ -272,7 +273,12 @@ def _page_box(page: "fitz.Page") -> "fitz.Rect":
 
 
 def _span_text(span: dict) -> str:
-    return "".join(ch.get("c", "") for ch in span.get("chars", ()))
+    """The span's text from its glyphs; from its "text" field when it has no glyph
+    list (absent, null or empty)."""
+    chars = span.get("chars")
+    if chars:
+        return "".join(ch.get("c", "") for ch in chars)
+    return span.get("text", "")
 
 
 def _char_key(ch: dict) -> tuple:
@@ -321,7 +327,7 @@ def _page_spans(page: "fitz.Page") -> list[dict]:
     clipped = read()
     where: dict[tuple, list[int]] = {}       # glyph key -> clipped span of each occurrence
     for i, sp in enumerate(clipped):
-        for ch in sp.get("chars", ()):
+        for ch in sp.get("chars") or ():
             where.setdefault(_char_key(ch), []).append(i)
     used: dict[tuple, int] = {}
     before: dict[int, list[dict]] = {}
@@ -445,8 +451,13 @@ def extract(path: str) -> dict:
         prect, to_px = _page_frame(page)
         traces = _text_traces(page)
         for span in _page_spans(page):
-            text = _span_text(span) if "chars" in span else span.get("text", "")
-            if not text.strip():
+            text = _span_text(span)
+            if not text:
+                continue
+            if not text.strip() and not span.get("off_page"):
+                # On-page blanks carry nothing. Off-page ones are kept: they are the
+                # spaces of an instruction drawn one glyph per span, and the detector
+                # keeps them out of findings, counts and the sanitized text.
                 continue
             bbox = fitz.Rect(span["bbox"])
             color = _int_to_rgb(span.get("color", 0))

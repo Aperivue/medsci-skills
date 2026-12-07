@@ -47,9 +47,18 @@
 #                                       space spans kept                 -> INJECTION DETECTED
 #   manifest_offpage_instruction_nospace.json  the same with no space spans
 #                                                                       -> INJECTION DETECTED
-#   manifest_offpage_split_label.json   labels split over adjacent spans -> CLEAN
+#   manifest_offpage_split_label.json   labels split over adjacent spans, and one
+#                                       with a long run of spaces        -> CLEAN
 #   manifest_offpage_white_label.json   white label on a measured white
 #                                       background off-page              -> SUSPICIOUS
+#   manifest_offpage_label_then_word.json  "Figure 2" then "ok", and "Con" "Fig" "ure 3": runs
+#                                       that are not a label in full     -> SUSPICIOUS
+#   manifest_offpage_instruction_unspaced.json  an unspaced instruction ending in a
+#                                       digit, one character per span    -> INJECTION DETECTED
+#   manifest_tiny_phrase_two_spans.json a phrase over two 2.5 pt on-page spans
+#                                                                       -> INJECTION DETECTED
+#   manifest_tiny_then_visible_phrase.json  the same, second half ordinary prose
+#                                                                       -> SUSPICIOUS
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DET="$HERE/../check_pdf_injection.py"
@@ -102,7 +111,59 @@ offpage_instruction_chars|INJECTION DETECTED|1
 offpage_instruction_nospace|INJECTION DETECTED|1
 offpage_split_label|CLEAN|0
 offpage_white_label|SUSPICIOUS|1
+offpage_label_then_word|SUSPICIOUS|1
+offpage_instruction_unspaced|INJECTION DETECTED|1
+tiny_phrase_two_spans|INJECTION DETECTED|1
+tiny_then_visible_phrase|SUSPICIOUS|1
 EOF
+
+# Metamorphic check: one extra off-page span (visible_frac 0, no measured background)
+# inserted at every position of every fixture must never weaken the verdict.
+#   "14" at 11 pt and at 3 pt: against the fixture itself, the verdict rank, the
+#   number of HIGH INJECTION findings and the number of INJECTION findings are not
+#   lower. "Figure 2" and "ok" add words, so they are compared with the fixture
+#   stripped of its off-page spans: the verdict rank and the number of INJECTION
+#   findings are not lower, and with "ok" the verdict is at least SUSPICIOUS.
+python3 - "$DET" "$HERE/fixture" <<'PY' || ok=0
+import copy, glob, importlib.util, json, os, sys
+spec = importlib.util.spec_from_file_location("det", sys.argv[1])
+det = importlib.util.module_from_spec(spec); spec.loader.exec_module(det)
+RANK = {"CLEAN": 0, "SUSPICIOUS": 1, "INJECTION DETECTED": 2}
+def score(m):
+    rep, _ = det.audit(m)
+    inj = [f for f in rep.findings if f.kind == "INJECTION"]
+    return RANK[rep.verdict], sum(f.severity == "HIGH" for f in inj), len(inj)
+FORMS = [("14", 11.0), ("14", 3.0), ("Figure 2", 11.0), ("ok", 11.0)]
+fails, n = [], 0
+for path in sorted(glob.glob(os.path.join(sys.argv[2], "manifest_*.json"))):
+    base = json.load(open(path, encoding="utf-8"))
+    spans = base.get("spans", [])
+    ref = score(base)
+    stripped = dict(base, spans=[s for s in spans
+                                 if float(s.get("visible_frac", 1.0)) >= det.OFF_PAGE_VISIBLE_FRAC])
+    ref_stripped = score(stripped)
+    for pos in range(len(spans) + 1):
+        near = spans[pos - 1] if pos else (spans[0] if spans else {})
+        for text, size in FORMS:
+            m = copy.deepcopy(base)
+            m["spans"].insert(pos, {"page": near.get("page", 1), "text": text, "size": size,
+                                    "color": [0, 0, 0], "bg": None, "visible_frac": 0.0})
+            n += 1
+            got = score(m)
+            name = f"{os.path.basename(path)} +{text!r}@{size:g}pt at {pos}"
+            if text == "14":
+                if any(g < r for g, r in zip(got, ref)):
+                    fails.append(f"{name}: (rank, HIGH injection, injection) {got} < {ref}")
+            else:
+                if got[0] < ref_stripped[0] or got[2] < ref_stripped[2]:
+                    fails.append(f"{name}: (rank, injection) {got[0], got[2]} < {ref_stripped[0], ref_stripped[2]}")
+                if text == "ok" and got[0] < 1:
+                    fails.append(f"{name}: off-page 'ok' must read at least SUSPICIOUS")
+print(f"metamorphic: {n} variants, {len(fails)} weaker")
+if fails:
+    print("FAIL: an extra off-page span weakened the verdict", *fails, sep="\n  - ", file=sys.stderr)
+    raise SystemExit(1)
+PY
 
 if [ "$ok" -eq 1 ]; then
   echo "PASS: pdf-injection gate flags all five hiding vectors, clears the near-miss control, lists off-page labels and letterless text as INFO and other off-page text as HIGH."

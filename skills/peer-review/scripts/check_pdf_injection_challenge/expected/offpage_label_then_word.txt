@@ -1,0 +1,12 @@
+== SUSPICIOUS ==  synthetic_offpage_label_then_word.pdf
+findings=3 hidden_chars=10 injection_hits=0 info=2
+[HIGH  ] OFF_PAGE        p2  OFF_PAGE 0% of box on-page; off-page text with letters on this page
+       > 'ok'
+[HIGH  ] OFF_PAGE        p3  OFF_PAGE 0% of box on-page; off-page text with letters on this page
+       > 'Con'
+[HIGH  ] OFF_PAGE        p3  OFF_PAGE 0% of box on-page; off-page text with letters on this page
+       > 'ure 3'
+[INFO  ] OFF_PAGE        p2  OFF_PAGE 0% of box on-page; figure/table label only; not counted in the verdict
+       > 'Figure 2'
+[INFO  ] OFF_PAGE        p3  OFF_PAGE 0% of box on-page; figure/table label only; not counted in the verdict
+       > 'Fig'

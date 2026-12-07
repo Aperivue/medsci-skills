@@ -44,11 +44,11 @@ set -euo pipefail   # step 1 must not fail quietly into step 2's "no such file"
 S="${CLAUDE_SKILL_DIR}/scripts"
 # 1) extract the span manifest (needs PyMuPDF: pip install pymupdf)
 python3 "$S/scan_pdf_layers.py" manuscript.pdf -o review/{manuscript_id}/{manuscript_id}.manifest.json
-# 2) audit it (stdlib only) — non-zero exit on hidden or injected text
-python3 "$S/check_pdf_injection.py" review/{manuscript_id}/{manuscript_id}.manifest.json --strict
-# 3) write the visible-only text that is safe to hand to an LLM
+# 2) write the visible-only text that is safe to hand to an LLM (first: step 3 stops set -e)
 python3 "$S/check_pdf_injection.py" review/{manuscript_id}/{manuscript_id}.manifest.json \
   --sanitize review/{manuscript_id}/{manuscript_id}.sanitized.txt
+# 3) audit it (stdlib only) — non-zero exit on hidden or injected text
+python3 "$S/check_pdf_injection.py" review/{manuscript_id}/{manuscript_id}.manifest.json --strict
 # or in one pipe: scan_pdf_layers.py manuscript.pdf | check_pdf_injection.py - --strict
 ```
 

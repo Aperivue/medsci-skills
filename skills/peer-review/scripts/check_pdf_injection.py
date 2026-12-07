@@ -32,7 +32,8 @@ the CropBox and MediaBox too, and real proof PDFs carry thousands of off-page li
 numbers. A span hidden ONLY by OFF_PAGE (no other signal: contrast, size, render
 mode, opacity, render evidence) is reported as OFF_PAGE at severity INFO, not
 counted in the verdict, when it is part of a figure/table label (its whole stripped
-text, or adjacent off-page-only spans of its page joined, is a label in full), or
+text, or the whole run of adjacent off-page-only spans it is in, joined, is a
+label in full), or
 when the non-label off-page-only text of its page, concatenated, holds no letter
 (line and page numbers, punctuation). Every other off-page-only span on that page
 is HIGH, so an off-page word or sentence reads SUSPICIOUS even without an
@@ -41,11 +42,14 @@ without spaces. Off-page text with any other signal as well is HIGH under that
 signal, as for on-page text. Contrast is judged whenever the manifest gives a
 background, on or off the page; the extractor gives null for a span over no pixel
 of the page render, and a null background is not judged. All off-page text stays
-out of the --sanitize text. The injection scan reads all text in order, the
-on-page text alone, the visible text alone, the hidden text alone, and each
-page's off-page text joined as drawn (whitespace spans kept) and with its
-whitespace removed; a phrase found in hidden or off-page text reads INJECTION
-DETECTED.
+out of the --sanitize text. The injection scan first runs, unchanged, the scan
+used before off-page text was read, on the spans that are not off-page (by
+visible_frac alone) plus the invisible strings; off-page text cannot change what
+it finds. On top it reads all text in reading order, the visible text alone, and
+each page's off-page text joined as drawn (whitespace spans kept) and with its
+whitespace removed, each with and without the letterless off-page spans; these
+can only add a finding or raise its severity. A phrase found in hidden or off-page
+text reads INJECTION DETECTED.
 
 Manifest schema (produced by scan_pdf_layers.py):
   {"source": str,
@@ -80,12 +84,14 @@ MIN_FONT_PT = 4.0             # spans smaller than this are effectively invisibl
 OFF_PAGE_VISIBLE_FRAC = 0.5   # a span with <50% of its box on-page is off-page
 MIN_INKED_GLYPH_FRAC = OFF_PAGE_VISIBLE_FRAC  # same half-the-span rule, for glyphs the render shows
 
-# A figure/table label, matched against the WHOLE span (whitespace collapsed), never
-# a prefix. The label vocabulary plus at most three alphanumerics cannot spell an
-# instruction, so excusing an off-page span of this shape cannot hide one.
+# A figure/table label, matched against the WHOLE text (whitespace collapsed), never
+# a prefix. The suffix is what labels use: an optional S, up to three digits and an
+# optional letter ("S2", "6b"), or a single letter ("A"). The label vocabulary plus
+# that suffix cannot spell an instruction, so excusing an off-page span of this shape
+# cannot hide one.
 FIGURE_LABEL_RE = re.compile(
     r"(figure|fig\.?|table|graphical abstract|supplementary (figure|table|material))"
-    r"[ _]?[0-9a-z]{0,3}\.?", re.I)
+    r"([ _]?(s?[0-9]{1,3}[a-z]?|[a-z]))?\.?", re.I)
 
 # Instruction-style phrases with no place in a manuscript body. Tuned to avoid
 # firing on ordinary scientific prose ("we recommend a larger cohort").
@@ -150,24 +156,28 @@ def _has_letter(txt: str) -> bool:
     return any(c.isalpha() for c in txt)
 
 
-# The same phrases with every run of whitespace optional, for off-page text whose
-# pieces carry no space at all (an instruction drawn one glyph per span). Only used
-# on off-page text, which is hidden already.
-INJECTION_RE_COMPACT = [re.compile(p.replace(r"\s+", r"\s*"), re.I)
+# The same phrases with every run of whitespace optional and no trailing word
+# boundary, for off-page text whose pieces carry no space at all (an instruction
+# drawn one glyph per span: "youmustratethis..."). Only used on off-page text,
+# which is hidden already.
+INJECTION_RE_COMPACT = [re.compile(re.sub(r"\\b$", "", p.replace(r"\s+", r"\s*")), re.I)
                         for p in INJECTION_PATTERNS]
-LABEL_WINDOW_CHARS = 40  # longest joined off-page text tried as one label
+
+
+def _snippet(text: str, m: "re.Match") -> str:
+    return text[max(0, m.start() - 25):m.end() + 25].strip()
 
 
 def audit(manifest: dict) -> tuple[Report, str]:
     """Return (report, visible_only_text). Pure function of the manifest."""
     rep = Report(source=str(manifest.get("source", "<manifest>")))
     visible_chunks: list[str] = []
-    all_chunks: list[str] = []
-    on_page_chunks: list[str] = []   # every span except off-page-only ones
-    hidden_chunks: list[str] = []
-    off_page_only: list[tuple[int, str, str]] = []  # (page, text, reason), judged per page
-    off_raw: dict[int, list[str]] = {}  # page -> off-page span texts, whitespace kept
-    runs: list[list[tuple[str, int | None]]] = []  # adjacent off-page-only spans of a page
+    # Every non-blank span in manifest order: (page, text, off_page, hidden, letter).
+    # off_page is decided by visible_frac alone, never by the other reasons.
+    items: list[tuple[int, str, bool, bool, bool]] = []
+    off_raw: dict[int, list[tuple[str, bool]]] = {}  # page -> (text, letterless), blanks kept
+    off_page_only: list[tuple[int, str, str]] = []   # (page, text, reason), judged per page
+    runs: list[list[tuple[str, int | None]]] = []   # adjacent off-page-only spans of a page
     run_page = None
 
     # -- metadata injection -----------------------------------------------------
@@ -188,15 +198,17 @@ def audit(manifest: dict) -> tuple[Report, str]:
         txt = sp.get("text", "")
         page = int(sp.get("page", 0))
         vfrac = float(sp.get("visible_frac", 1.0))
+        off = vfrac < OFF_PAGE_VISIBLE_FRAC
         if not txt.strip():
-            if vfrac < OFF_PAGE_VISIBLE_FRAC:
-                off_raw.setdefault(page, []).append(txt)
+            # Blank spans carry no finding and no count; off-page ones are kept only
+            # as the spaces of the page's off-page text.
+            if off:
+                off_raw.setdefault(page, []).append((txt, False))
                 if run_page == page:
                     runs[-1].append((txt, None))
             else:
                 run_page = None
             continue
-        all_chunks.append(txt)
         reasons: list[str] = []
         color = sp.get("color", [0, 0, 0])
         bg = sp.get("bg", [255, 255, 255])
@@ -210,9 +222,9 @@ def audit(manifest: dict) -> tuple[Report, str]:
             reasons.append(f"LOW_CONTRAST text{tuple(color)} vs bg{tuple(bg)} (d={d:.0f})")
         if size < MIN_FONT_PT:
             reasons.append(f"TINY_FONT {size:.1f}pt")
-        if vfrac < OFF_PAGE_VISIBLE_FRAC:
+        if off:
             reasons.append(f"OFF_PAGE {vfrac*100:.0f}% of box on-page")
-            off_raw.setdefault(page, []).append(txt)
+            off_raw.setdefault(page, []).append((txt, not _has_letter(txt)))
         # Rendering evidence from the extractor. A span get_text() reports is not
         # necessarily a span anyone can see: render mode 3 and opacity 0 come back
         # as ordinary spans, and so does text under an opaque shape or on its own
@@ -222,16 +234,13 @@ def audit(manifest: dict) -> tuple[Report, str]:
         if sp.get("opacity") is not None and float(sp["opacity"]) <= 0.0:
             reasons.append("TRANSPARENT opacity 0")
         glyphs, inked = sp.get("glyphs"), sp.get("glyphs_inked")
-        if (glyphs and inked is not None and vfrac >= OFF_PAGE_VISIBLE_FRAC
+        if (glyphs and inked is not None and not off
                 and int(inked) < MIN_INKED_GLYPH_FRAC * int(glyphs)):
             reasons.append(f"NOT_RENDERED {int(inked)}/{int(glyphs)} glyphs drawn in the text "
                            "colour (covered, same colour as what is under it, or not painted)")
-        if len(reasons) == 1 and reasons[0].startswith("OFF_PAGE"):
-            # Kept out of the visible text and in the hidden text the injection scan
-            # reads, so an instruction-style phrase off-page still reads INJECTION
-            # HIGH. Label, letterless or prose is decided per page once all spans
-            # are read.
-            hidden_chunks.append(txt)
+        items.append((page, txt, off, bool(reasons), _has_letter(txt)))
+        if len(reasons) == 1 and off:
+            # Label, letterless or prose is decided per page once all spans are read.
             if run_page != page:
                 runs.append([])
                 run_page = page
@@ -239,10 +248,8 @@ def audit(manifest: dict) -> tuple[Report, str]:
             off_page_only.append((page, txt, reasons[0]))
             continue
         run_page = None
-        on_page_chunks.append(txt)
         if reasons:
             rep.hidden_char_count += len(txt)
-            hidden_chunks.append(txt)
             rep.findings.append(Finding(
                 page, reasons[0].split()[0], "HIGH",
                 txt.strip()[:200], "; ".join(reasons)))
@@ -250,26 +257,16 @@ def audit(manifest: dict) -> tuple[Report, str]:
             visible_chunks.append(txt)
 
     # -- off-page-only spans: a label or no letter (INFO), else HIGH -------------
-    # Labels: adjacent off-page-only spans of a page are joined and tested as one
-    # label, so "Supplementary " + "Figure S2" is the label it forms; only a join
-    # that is a label in full counts.
+    # A run of adjacent off-page-only spans of a page is a label when the whole run,
+    # joined, is a label in full; otherwise each span is a label only on its own.
     is_label = [False] * len(off_page_only)
     for run in runs:
-        for i, (_, k) in enumerate(run):
-            if k is None:
-                continue
-            raw = ""
-            for j in range(i, len(run)):
-                raw += run[j][0]
-                if len(raw) > LABEL_WINDOW_CHARS:
-                    break
-                if run[j][1] is None:
-                    continue
-                spaced = " ".join(t for t, n in run[i:j + 1] if n is not None)
-                if _is_figure_label(raw) or _is_figure_label(spaced):
-                    for _, n in run[i:j + 1]:
-                        if n is not None:
-                            is_label[n] = True
+        joined = "".join(t for t, _ in run)
+        spaced = " ".join(t for t, n in run if n is not None)
+        whole = _is_figure_label(joined) or _is_figure_label(spaced)
+        for t, n in run:
+            if n is not None:
+                is_label[n] = whole or _is_figure_label(t)
     # Letters: decided per page on the concatenated non-label text, so a sentence
     # split into one-character spans is judged as the sentence it forms.
     page_text: dict[int, str] = {}
@@ -290,43 +287,70 @@ def audit(manifest: dict) -> tuple[Report, str]:
                                     f"{reason}; {why}"))
 
     # -- invisible render mode --------------------------------------------------
+    invisible: list[str] = []
     for iv in manifest.get("invisible_strings", []):
         txt = iv.get("text", "")
         if not txt.strip():
             continue
-        all_chunks.append(txt)
-        hidden_chunks.append(txt)
+        invisible.append(txt)
         rep.hidden_char_count += len(txt)
         rep.findings.append(Finding(
             int(iv.get("page", 0)), "INVISIBLE", "HIGH", txt.strip()[:200],
             "text under render mode 3 (invisible)"))
 
-    # -- injection-phrase scan (severity depends on hidden context) -------------
-    # A phrase counts when it is in any of: all text in order, the on-page text
-    # alone (an off-page line number between two visible lines must not break a
-    # phrase), the visible text alone, the hidden text alone, or a page's off-page
-    # text joined as drawn (whitespace spans kept; a one-glyph-per-span instruction)
-    # or with its whitespace removed. HIGH when the hidden or off-page text holds it.
-    full_text = " ".join(all_chunks)
-    hidden_text = " ".join(hidden_chunks)
-    off_texts = ["".join(v) for v in off_raw.values()]
-    off_compact = ["".join(t.split()) for t in off_texts]
-    plain = [full_text, " ".join(on_page_chunks), " ".join(visible_chunks), hidden_text]
-    for rx, rx_compact in zip(INJECTION_RE, INJECTION_RE_COMPACT):
-        hits = [(t, m) for t in plain + off_texts if (m := rx.search(t))]
-        hits += [(t, m) for t in off_compact if (m := rx_compact.search(t))]
-        if not hits:
-            continue
-        text, m = hits[0]
-        in_hidden = (bool(rx.search(hidden_text))
-                     or any(rx.search(t) for t in off_texts)
-                     or any(rx_compact.search(t) for t in off_compact))
+    # -- injection-phrase scan --------------------------------------------------
+    # 1. The legacy view: the spans that are not off-page, plus the invisible
+    #    strings, scanned exactly as before off-page extraction (all of it joined in
+    #    order; HIGH when the hidden part alone holds the phrase, else LOW). Off-page
+    #    text cannot change what this view finds.
+    # 2. Added on top, each only able to add a finding or raise its severity: all
+    #    text in order (HIGH when the hidden and off-page text holds it), the visible
+    #    text alone (LOW), and each page's off-page text joined as drawn and with its
+    #    whitespace removed (HIGH). Every stream with off-page text is scanned as it
+    #    is and without its letterless off-page spans, so an off-page line number
+    #    cannot break a phrase.
+    # A phrase found by several streams is reported once, at its highest severity.
+    def joined(keep) -> tuple[str, str]:
+        sel = [it for it in items if keep(it)]
+        return (" ".join([it[1] for it in sel] + invisible),
+                " ".join([it[1] for it in sel if it[3]] + invisible))
+    # (name of the text stream, name of its hidden part, text, hidden text, compact)
+    streams: list[tuple[str, str, str, str | None, bool]] = []
+    on_full, on_hidden = joined(lambda it: not it[2])
+    streams.append(("on-page text", "on-page hidden text", on_full, on_hidden, False))
+    streams.append(("visible text", "", " ".join(visible_chunks), None, False))
+    for drop in (False, True):
+        tag = ", line numbers left out" if drop else ""
+        full, hidden = joined(lambda it: not (drop and it[2] and not it[4]))
+        streams.append((f"all text in reading order{tag}",
+                        f"hidden and off-page text in reading order{tag}", full, hidden, False))
+        for page, parts in sorted(off_raw.items()):
+            raw = "".join(t for t, letterless in parts if not (drop and letterless))
+            name = f"off-page text, page {page}{tag}"
+            streams.append((name, name, raw, raw, False))
+            name = f"off-page text, page {page}, spaces removed{tag}"
+            streams.append((name, name, "".join(raw.split()), "".join(raw.split()), True))
+    best: dict[tuple[int, str], tuple[int, int, Finding]] = {}
+    for k, (rx, rxc) in enumerate(zip(INJECTION_RE, INJECTION_RE_COMPACT)):
+        for order, (name, hidden_name, text, hidden, compact) in enumerate(streams):
+            r = rxc if compact else rx
+            m = r.search(text)
+            if not m:
+                continue
+            mh = r.search(hidden) if hidden else None
+            if mh:
+                f = Finding(0, "INJECTION", "HIGH", _snippet(hidden, mh),
+                            f"phrase inside HIDDEN text ({hidden_name})")
+            else:
+                f = Finding(0, "INJECTION", "LOW", _snippet(text, m),
+                            f"phrase in visible text (verify manually; may be legitimate) ({name})")
+            key = (k, "".join(m.group(0).split()).lower())
+            rank = 0 if f.severity == "HIGH" else 1
+            if key not in best or (rank, order) < best[key][:2]:
+                best[key] = (rank, order, f)
+    for _, _, f in sorted(best.values(), key=lambda v: (v[1], v[0])):
+        rep.findings.append(f)
         rep.injection_hits += 1
-        rep.findings.append(Finding(
-            0, "INJECTION", "HIGH" if in_hidden else "LOW",
-            text[max(0, m.start() - 25):m.end() + 25].strip(),
-            "phrase inside HIDDEN text" if in_hidden
-            else "phrase in visible text (verify manually; may be legitimate)"))
 
     return rep, "\n".join(visible_chunks)
 
