@@ -51,13 +51,18 @@ highlighted text. The check reads word/document.xml and word/styles.xml only, so
 headers, footers, footnotes and comments are out of scope. It resolves each run's
 colour, highlight and shading in Word's order (direct formatting, then the
 character style chain, then the paragraph style chain, following basedOn). It does
-not flag text inside a hyperlink (an element, a HYPERLINK field result, or a
-hyperlink character style), colour that comes from a heading or title style (Word
-colours its built-in headings), shading set on a table cell, or colour values that
-mean automatic or black. A dark grey counts as black (every channel at most 0x60,
-channels within 0x20 of each other), and a clear shading whose fill has every
-channel at or above 0xF0 counts as no shading: text pasted from a browser carries
-both and prints as black on white. Any other run with text counts as body text.
+not flag text inside a hyperlink (an element, the result of a field whose first
+token is HYPERLINK, or a hyperlink character style matched by ID or name), colour
+that comes from a heading, title or outline-level style (Word colours its built-in
+headings), shading set on a table cell, or colour values that mean automatic or
+black. A dark grey counts as black (every channel at most 0x60, channels within
+0x20 of each other), and a clear shading whose fill has every channel at or above
+0xF0 counts as no shading: text pasted from a browser carries both and prints as
+black on white. A stored hex value is judged as it is; a theme name decides only
+when no hex value is stored. A run that holds only spaces counts for highlight and
+shading, not for font colour; a symbol counts as a character. Each paragraph owns
+only the runs whose nearest paragraph it is, and the Fallback copy of a text box is
+not counted. Any other run with visible text counts as body text.
 
 Usage:
     check_marked_manuscript.py --marked marked.docx \\
@@ -180,9 +185,12 @@ def n_tables(root: ET.Element) -> int:
 COLOR, HIGHLIGHT, SHD = W + "color", W + "highlight", W + "shd"
 P, R, PPR, RPR = W + "p", W + "r", W + "pPr", W + "rPr"
 PSTYLE, RSTYLE, HYPERLINK, FLD_SIMPLE = W + "pStyle", W + "rStyle", W + "hyperlink", W + "fldSimple"
-FLD_CHAR, INSTR_TEXT = W + "fldChar", W + "instrText"
+FLD_CHAR, INSTR_TEXT, SYM = W + "fldChar", W + "instrText", W + "sym"
+MC_FALLBACK = "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"
 BLACK = {"auto", "000000"}
-BLACK_THEME = {"text1", "dark1"}
+# Theme names, used only when no hex value is stored beside them.
+BLACK_THEME = {"text1", "text2", "dark1", "dark2"}  # black unless tinted or shaded
+LIGHT_THEME = {"background1", "background2", "light1", "light2"}  # a fill that is no fill
 NO_FILL = {"auto", "ffffff", "none"}
 NO_SHADE = {"clear", "nil"}
 # Text pasted from a browser or another editor carries near-black greys and
@@ -210,6 +218,8 @@ def _is_no_fill(fill: str) -> bool:
         return True
     rgb = _rgb(fill)
     return rgb is not None and min(rgb) >= LIGHT_MIN
+
+
 HEADING_NAME = re.compile(r"^(heading\s*\d*|title|subtitle)$", re.I)
 SHOWN = 5  # paragraphs listed in the finding
 
@@ -244,17 +254,38 @@ def _chain(styles: dict[str, ET.Element], sid: str | None) -> list[ET.Element]:
     return out
 
 
-def _style_label(st: ET.Element) -> str:
+def _style_labels(st: ET.Element) -> list[str]:
+    """A style's display name and its ID (the ID stays English in a localised Word)."""
     name = st.find(W + "name")
-    return (name.get(W + "val") if name is not None else None) or st.get(W + "styleId") or ""
+    return [(name.get(W + "val") if name is not None else None) or "", st.get(W + "styleId") or ""]
+
+
+def _outline_level(st: ET.Element) -> bool:
+    lvl = st.find(PPR + "/" + W + "outlineLvl")
+    return lvl is not None and (lvl.get(W + "val") or "") in {str(i) for i in range(9)}
 
 
 def _is_heading(chain: list[ET.Element]) -> bool:
-    return any(HEADING_NAME.match(_style_label(st).strip()) for st in chain)
+    """A heading, title or subtitle style, or a style (or one it is based on) that
+    declares an outline level 0 to 8."""
+    return any(
+        _outline_level(st) or any(HEADING_NAME.match(lb.strip()) for lb in _style_labels(st))
+        for st in chain
+    )
 
 
 def _is_hyperlink_style(chain: list[ET.Element]) -> bool:
-    return any(_style_label(st).replace(" ", "").lower() in ("hyperlink", "followedhyperlink") for st in chain)
+    return any(
+        lb.replace(" ", "").lower() in ("hyperlink", "followedhyperlink")
+        for st in chain
+        for lb in _style_labels(st)
+    )
+
+
+def _is_hyperlink_instr(instr: str) -> bool:
+    """A field is a hyperlink only when the first token of its instruction is HYPERLINK."""
+    tokens = instr.split()
+    return bool(tokens) and tokens[0].upper() == "HYPERLINK"
 
 
 def _marks(props: ET.Element | None) -> dict[str, bool | None]:
@@ -263,66 +294,101 @@ def _marks(props: ET.Element | None) -> dict[str, bool | None]:
     out: dict[str, bool | None] = {"colour": None, "highlight": None, "shading": None}
     if props is None:
         return out
+    # A stored hex value is judged as it is; the theme name decides only without one.
     c = props.find(COLOR)
     if c is not None:
-        val = (c.get(W + "val") or "auto").lower()
+        val = (c.get(W + "val") or "").lower()
         theme = (c.get(W + "themeColor") or "").lower()
-        out["colour"] = not (_is_black(val) or theme in BLACK_THEME)
+        if _rgb(val) is not None:
+            out["colour"] = not _is_black(val)
+        elif theme:
+            plain = c.get(W + "themeTint") is None and c.get(W + "themeShade") is None
+            out["colour"] = not (theme in BLACK_THEME and plain)
+        else:
+            out["colour"] = not _is_black(val or "auto")
     h = props.find(HIGHLIGHT)
     if h is not None:
         out["highlight"] = (h.get(W + "val") or "none").lower() not in ("none", "white")
     s = props.find(SHD)
     if s is not None:
         val = (s.get(W + "val") or "clear").lower()
-        fill = (s.get(W + "fill") or "auto").lower()
-        out["shading"] = val not in NO_SHADE or not _is_no_fill(fill)
+        fill = (s.get(W + "fill") or "").lower()
+        theme = (s.get(W + "themeFill") or "").lower()
+        if _rgb(fill) is not None:
+            filled = not _is_no_fill(fill)
+        elif theme:
+            filled = theme not in LIGHT_THEME
+        else:
+            filled = not _is_no_fill(fill or "auto")
+        out["shading"] = val not in NO_SHADE or filled
     return out
 
 
-def _resolve(levels: list[tuple[ET.Element | None, bool]]) -> list[str]:
-    """Visible marks of a run. `levels` runs from direct formatting outward; the
-    flag says whether that level is a style. A mark set by a style reports as
-    'style'."""
-    kinds: list[str] = []
+def _resolve(levels: list[tuple[ET.Element | None, bool]]) -> list[tuple[str, bool]]:
+    """Visible marks of a run as (mark, set by a style). `levels` runs from direct
+    formatting outward; the flag says whether that level is a style."""
+    marks: list[tuple[str, bool]] = []
     for key in ("colour", "highlight", "shading"):
         for props, is_style in levels:
             v = _marks(props)[key]
             if v is None:
                 continue
             if v:
-                kind = "style" if is_style else key
-                if kind not in kinds:
-                    kinds.append(kind)
+                marks.append((key, is_style))
             break
-    return kinds
+    return marks
+
+
+def _add(kinds: list[str], marks: list[tuple[str, bool]]) -> None:
+    """Record marks as kinds; a mark set by a style reports as 'style'."""
+    for key, is_style in marks:
+        kind = "style" if is_style else key
+        if kind not in kinds:
+            kinds.append(kind)
 
 
 def coloured_paragraphs(doc: ET.Element, styles_root: ET.Element | None) -> list[dict]:
     """Body paragraphs of a clean file that still show revision colour."""
     styles, p_default, r_default = _style_table(styles_root)
     parents = {c: p for p in doc.iter() for c in p}
+
+    def owner(el: ET.Element) -> ET.Element | None:
+        """The nearest enclosing paragraph: a text box's runs belong to its own paragraphs."""
+        cur = parents.get(el)
+        while cur is not None and cur.tag != P:
+            cur = parents.get(cur)
+        return cur
+
+    def in_fallback(el: ET.Element) -> bool:
+        """Word stores a text box twice; the mc:Fallback copy is not counted."""
+        cur = parents.get(el)
+        while cur is not None:
+            if cur.tag == MC_FALLBACK:
+                return True
+            cur = parents.get(cur)
+        return False
+
     found: list[dict] = []
-    for index, para in enumerate(doc.iter(P), start=1):
+    paras = [p for p in doc.iter(P) if not in_fallback(p)]
+    for index, para in enumerate(paras, start=1):
+        runs = [r for r in para.iter(R) if owner(r) is para]
+        text = "".join(t.text or "" for r in runs for t in r if t.tag == TEXT)
+        if not text.strip() and not any(el.tag == SYM for r in runs for el in r):
+            continue
         ppr = para.find(PPR)
         ps = ppr.find(PSTYLE) if ppr is not None else None
         p_chain = _chain(styles, ps.get(W + "val") if ps is not None else p_default)
         # A heading keeps only marks set by hand: Word's built-in heading styles are coloured.
         heading = _is_heading(p_chain)
-        text = "".join(t.text or "" for t in para.iter(TEXT))
-        if not text.strip():
-            continue
         kinds: list[str] = []
         # Paragraph shading: direct pPr, then the paragraph style chain.
         p_levels = [(ppr, False)] + [(st.find(PPR), True) for st in p_chain]
-        for k in _resolve([lv for lv in p_levels if not (heading and lv[1])]):
-            if k not in kinds:
-                kinds.append(k)
+        _add(kinds, _resolve([lv for lv in p_levels if not (heading and lv[1])]))
         fields: list[dict] = []  # complex fields open in this paragraph, innermost last
-        for run in para.iter(R):
-            linked = _step_fields(run, fields)
-            if not any((t.text or "").strip() for t in run.iter(TEXT)):
-                continue
-            if linked or _in_hyperlink(run, para, parents):
+        for run in runs:
+            # (is a glyph, is link text) for each visible element, at its own position
+            seen = _step_fields(run, fields)
+            if not seen or all(linked for _, linked in seen) or _in_hyperlink(run, para, parents):
                 continue
             rpr = run.find(RPR)
             rs = rpr.find(RSTYLE) if rpr is not None else None
@@ -334,22 +400,27 @@ def coloured_paragraphs(doc: ET.Element, styles_root: ET.Element | None) -> list
                 + [(st.find(RPR), True) for st in r_chain]
                 + [(st.find(RPR), True) for st in p_chain]
             )
-            for k in _resolve([lv for lv in levels if not (heading and lv[1])]):
-                if k not in kinds:
-                    kinds.append(k)
+            marks = _resolve([lv for lv in levels if not (heading and lv[1])])
+            # A highlight or shading shows on a space; a font colour does not.
+            if not any(glyph for glyph, linked in seen if not linked):
+                marks = [m for m in marks if m[0] != "colour"]
+            _add(kinds, marks)
         if kinds:
             found.append({"paragraph": index, "kinds": kinds, "first_words": " ".join(text.split()[:8])})
     return found
 
 
-def _step_fields(run: ET.Element, fields: list[dict]) -> bool:
-    """Advance the complex-field state through one run, in document order, and say
-    whether its text is the result of a HYPERLINK field (at any nesting depth).
+def _step_fields(run: ET.Element, fields: list[dict]) -> list[tuple[bool, bool]]:
+    """Advance the complex-field state through one run, in document order, and return
+    (is a glyph, is link text) for each visible element of the run: a text element
+    with any characters (a glyph unless it is only whitespace) or a symbol. Link text
+    is the result of a HYPERLINK field at any nesting depth, judged at the element's
+    own position, so a field that ends inside the run covers only what precedes it.
 
     A field is fldChar begin, instrText, fldChar separate, result runs, fldChar end.
     The caller starts a new list for each paragraph, so a field left open at the end
     of a paragraph does not reach the next one."""
-    linked = False
+    seen: list[tuple[bool, bool]] = []
     for el in run:
         if el.tag == FLD_CHAR:
             kind = el.get(W + "fldCharType")
@@ -361,11 +432,10 @@ def _step_fields(run: ET.Element, fields: list[dict]) -> bool:
                 fields.pop()
         elif el.tag == INSTR_TEXT and fields and not fields[-1]["result"]:
             fields[-1]["instr"] += el.text or ""
-        elif el.tag == TEXT and not linked:
-            linked = any(
-                f["result"] and f["instr"].strip().upper().startswith("HYPERLINK") for f in fields
-            )
-    return linked
+        elif (el.tag == TEXT and el.text) or el.tag == SYM:
+            linked = any(f["result"] and _is_hyperlink_instr(f["instr"]) for f in fields)
+            seen.append((el.tag == SYM or bool(el.text.strip()), linked))
+    return seen
 
 
 def _in_hyperlink(run: ET.Element, para: ET.Element, parents: dict) -> bool:
@@ -374,7 +444,7 @@ def _in_hyperlink(run: ET.Element, para: ET.Element, parents: dict) -> bool:
         cur = parents[cur]
         if cur.tag == HYPERLINK:
             return True
-        if cur.tag == FLD_SIMPLE and "HYPERLINK" in (cur.get(W + "instr") or "").upper():
+        if cur.tag == FLD_SIMPLE and _is_hyperlink_instr(cur.get(W + "instr") or ""):
             return True
     return False
 

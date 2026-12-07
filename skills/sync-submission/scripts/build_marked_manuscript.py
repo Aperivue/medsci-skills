@@ -212,10 +212,9 @@ def main() -> int:
     )
     ap.add_argument("--line-numbers", action="store_true", help="inject continuous line numbering")
     # 180 was the old default and it is not enough. A major revision is measured in whole
-    # sections moved, not sentences edited, and Word's Compare on one (149 paragraphs and no
-    # tables against 193 paragraphs and two) ran past 180s and failed; the same pair completed
-    # in well under 600. Waiting is cheap here — the cost of the low default was a failed run
-    # and a file that looked like a result.
+    # sections moved, not sentences edited, and Word's Compare on a large rewrite ran past 180s
+    # and failed; the same pair completed well inside 600. Waiting is cheap here — the cost of
+    # the low default was a failed run and a file that looked like a result.
     ap.add_argument(
         "--timeout",
         type=int,
