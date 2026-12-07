@@ -120,8 +120,7 @@ For any time-to-event or incident/transition design, check before drafting:
 
 #### C. Reference standard
 
-Check who established ground truth, when, whether blinding was possible, and whether only a subset
-had gold-standard verification. Then:
+Check who established ground truth, when, whether it was produced without the index output and by people other than the index readers, the comparator readers and the method developers, whether blinding was possible, and whether only a subset had gold-standard verification; where independence is impossible, state the expected direction of bias and, where an independently verified subset exists, plan a sensitivity analysis on it (otherwise narrow the claim). Then:
 - **Construct ↔ nominal-definition match.** Restate each construct's nominal definition and confirm
   every included case satisfies it. An "incidentaloma" defined as an *indeterminate* finding must not
   include frank malignancy reads; a label that overshoots its definition inflates the cohort and
