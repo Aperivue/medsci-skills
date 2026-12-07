@@ -250,6 +250,71 @@ if not all(t in r.stdout for t in ("Exit codes: 0", "1 under --strict", "2 on an
     fails.append(f"--help does not name the exit contract: {r.stdout[-300:]}")
 
 
+# A title placeholder is the headline wherever it sits and however small its type, and a title
+# split over two lines (Enter, or the vertical-tab line break PowerPoint writes) reads as one.
+def titled_deck(last, top=0.5, pt=None, extra=None):
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
+    for h in TWELVE + [last]:
+        sl = prs.slides.add_slide(prs.slide_layouts[5])           # Title Only
+        t = sl.shapes.title
+        t.text_frame.text = h
+        if h is last:
+            t.left, t.top, t.width, t.height = Inches(0.7), Inches(top), Inches(11), Inches(0.4)
+            if pt:
+                for para in t.text_frame.paragraphs:
+                    for run in para.runs:
+                        run.font.size = Pt(pt)
+            if extra:
+                tb = sl.shapes.add_textbox(Inches(0.7), Inches(1.5), Inches(11), Inches(1.2))
+                tb.text_frame.text = extra
+                tb.text_frame.paragraphs[0].runs[0].font.size = Pt(36)
+    p = Path(tempfile.mkdtemp()) / "titled.pptx"
+    prs.save(str(p))
+    return p
+
+
+for name, last in (("title 'Thank' / 'you' in two paragraphs", "Thank\nyou"),
+                   ("title 'Thank' + line break + 'you'", "Thank\vyou")):
+    n, _v = clock(titled_deck(last))
+    if n != 12:
+        fails.append(f"{name}: want 12 presented slides, got {n}")
+n, _v = clock(titled_deck("Thank you", top=0.0, pt=10, extra="Contact: first.last@example.org"))
+if n != 12:
+    fails.append(f"small 'Thank you' title at the top edge: want 12 presented slides, got {n}")
+
+# References just before a 'Q&A' divider is part of the close: 12 content, References, Q&A.
+n, _v = clock(deck(TWELVE + ["References", "Q&A"]))
+if n != 12:
+    fails.append(f"References before a Q&A divider: want 12 presented slides, got {n}")
+
+# --backup-from N = number of slides + 1 means nothing is backup or closing.
+p_ty = deck(TWELVE + ["Thank you"])
+found = budget.audit(p_ty, "conference_oral", 10, backup_from=14)
+if budget.LAST_BOUNDARY[0] is not None or budget.LAST_BACKUP[0] is not None:
+    fails.append("--backup-from 14 on 13 slides must leave every slide on the clock")
+r = subprocess.run([sys.executable, str(SCRIPT), str(p_ty), "--archetype", "conference_oral",
+                    "--minutes", "10", "--backup-from", "14"], capture_output=True, text=True)
+if r.returncode != 0 or "nothing is backup or closing" not in r.stdout:
+    fails.append(f"--backup-from 14 on 13 slides: want exit 0 and 'nothing is backup or "
+                 f"closing', got {r.returncode}: {r.stdout}{r.stderr}")
+r = subprocess.run([sys.executable, str(SCRIPT), str(p_ty), "--archetype", "conference_oral",
+                    "--minutes", "10", "--backup-from", "15"], capture_output=True, text=True)
+if r.returncode != 2:
+    fails.append(f"--backup-from 15 on 13 slides must exit 2, got {r.returncode}")
+
+# A deck that cannot be opened (no read permission) exits 2, like any unreadable deck.
+import os  # noqa: E402
+if hasattr(os, "geteuid") and os.geteuid() != 0:
+    locked = deck(TWELVE)
+    locked.chmod(0)
+    r = subprocess.run([sys.executable, str(SCRIPT), str(locked), "--archetype",
+                        "conference_oral", "--minutes", "10"], capture_output=True, text=True)
+    locked.chmod(0o600)
+    if r.returncode != 2:
+        fails.append(f"an unopenable deck must exit 2, got {r.returncode}: {r.stderr[-200:]}")
+
+
 # --- legibility does NOT stop there -------------------------------------------------
 # A dense, tiny backup slide is shown under questioning. It still has to be readable.
 dense = deck(TALK + ["Backup"] + ["Answer"], body_words=0)

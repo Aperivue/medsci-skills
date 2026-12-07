@@ -410,9 +410,12 @@ def parse_shape(el: ET.Element, kind: str, inh: Optional[Inherited] = None) -> O
     # there. Paragraphs do NOT: they are separate lines. Joining the whole shape with "" fused
     # them, so a title slide's meta rows came out as the single token "PresenterAugust 2026" —
     # one word where there were three, and no line for a headline to be the first of.
+    # A line break inside a paragraph (<a:br/>, what PowerPoint writes for a vertical tab or
+    # Shift+Enter) is a line too: dropping it fused "Thank" and "you" into one word.
     paras = []
     for p_el in el.iter(f"{A}p"):
-        paras.append("".join(t.text or "" for t in p_el.iter(f"{A}t")))
+        paras.append("".join(t.text or "" if t.tag == f"{A}t" else "\n"
+                             for t in p_el.iter() if t.tag in (f"{A}t", f"{A}br")))
     if not paras:  # a shape with runs but no <a:p> ancestor we walked
         paras = ["".join(t.text or "" for t in el.iter(f"{A}t"))]
     text = "\n".join(paras).strip()

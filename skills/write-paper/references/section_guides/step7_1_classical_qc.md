@@ -35,9 +35,17 @@ grep -inE "grant\s*(id|number)?\s*[:#]\s*(TBD|TODO|XXX|\[insert\]|\[grant)" "$MD
 grep -inE "prospero.*(amendment|chronology|lodged|registered on \d{4}-\d{2}-\d{2}.*amended)" "$MD" \
     && echo "FAIL: PROSPERO chronology / amendment lodging present in the body — move it to the supplementary"
 
-# 7. Em-dash overuse (more than 25 per manuscript, the limit check_classical_style.py uses)
-N=$(grep -o "—" "$MD" | wc -l | tr -d ' ')
-[ "$N" -le 25 ] || echo "WARN: ${N} em-dashes (>25) — an AI-generation signal; redistribute with commas/colons"
+# 7. Em-dash overuse: the script counts prose dashes only (table cells and ORCID or
+# affiliation lines excluded), so its EM_DASH_OVERUSE result is the one to use.
+CS="${CLAUDE_SKILL_DIR}/../self-review/scripts/check_classical_style.py"
+if [ -f "$CS" ]; then
+  CSJ="$(mktemp)"; python3 "$CS" --manuscript "$MD" --out "$CSJ" --quiet
+  grep -q EM_DASH_OVERUSE "$CSJ" && echo "WARN: EM_DASH_OVERUSE (see $CSJ); use commas or colons"
+else
+  # Fallback: grep also counts table cells, so this number is an upper bound.
+  N=$(grep -o "—" "$MD" | wc -l | tr -d ' ')
+  [ "$N" -le 25 ] || echo "WARN: up to ${N} em-dashes (>25, table cells included); check prose dashes"
+fi
 
 # 8. 0 hand-typed reference-list entries
 # In-text citations may only be [@bibkey] or [N].

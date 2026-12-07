@@ -356,7 +356,7 @@ _PROSPECTIVE_RE = re.compile(r"\bprospectiv\w*\b", re.I)
 # lengths are recognised here. Judging the format against the year is the prose rule's job.
 _REGISTRY_RE = re.compile(r"\b(?:PROSPERO|CRD42\d{9,10}|OSF|ClinicalTrials|NCT\d{6,})\b", re.I)
 _REG_DATE_RE = re.compile(
-    rf"(?:registered|registration|PROSPERO|CRD42\d{{9,10}}|OSF)[^.]*?\bon\b\s+({_DATE})"
+    rf"(?:registered|registration|PROSPERO|\bCRD42\d{{9,10}}\b|OSF)[^.]*?\bon\b\s+({_DATE})"
     rf"|(?:registered|registration)[^.]{{0,60}}?({_DATE})", re.I)
 _SEARCH_END_RE = re.compile(
     rf"search\w*[^.]*?\b(?:to|through|up to|until|inception to)\b\s+({_DATE})"

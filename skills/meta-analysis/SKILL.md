@@ -68,7 +68,7 @@ target journals are English-language.
      submission; the formal search, screening and extraction, AI first-pass drafts included, are not.
    - **Registration-ID format gate.** A PROSPERO ID's length follows its year (the digits after
      `CRD4`): 14 characters up to 2024 (`CRD42024500001`), 15 from 2026, either in 2025. Validate
-     any ID in the manuscript or registration doc with `grep -oE 'CRD42[0-9A-Za-z]+'` (whole token) and test it with `grep -E` against
+     any ID in the manuscript or registration doc with `grep -oE 'CRD42[0-9A-Za-z_]+'` (whole token) and test it with `grep -E` against
      `^CRD42(0(1[0-9]|2[0-4])[0-9]{6}|025[0-9]{6,7}|0(2[6-9]|[3-9][0-9])[0-9]{7})$`; a length that does not fit the year
      (a stray or missing digit) is a transcription error a reviewer will check against the live record.
    - **Review-type selection.** Pick the *least-wrong* portal review type for the actual design and

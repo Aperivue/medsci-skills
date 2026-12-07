@@ -47,7 +47,9 @@ listed in the template README's starter table. They share three choices:
   phrase, not a whole line (`presentation_design_guidelines.md` §4).
 
 Not every talk needs every one. Agenda belongs in a talk of more than three parts; Comparison only
-when a contrast carries the claim; References · QR goes after the last slide, off the clock.
+when a contrast carries the claim; References · QR goes after the last slide, off the clock once
+its slide number is passed to `check_deck_budget.py --backup-from` (after a closing slide that is
+not a Thank you, the check keeps References on the clock).
 
 ## Three choices that are easy to get wrong
 

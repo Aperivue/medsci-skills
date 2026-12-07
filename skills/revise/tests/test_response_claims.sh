@@ -62,7 +62,7 @@ MD
 # --- response whose ONLY unverifiable quote is inside a reviewer blockquote ---
 cat > "$TMP/response_reviewerquote.md" <<'MD'
 **Comment 1.**
-> The authors claim "a mortality reduction of ninety percent" without support.
+> The authors have added "a mortality reduction of ninety percent" without support.
 
 **Response 1.** We have tempered this statement and now report the observed range only.
 MD
@@ -126,12 +126,15 @@ for lab in '**Reviewer 1, Comment 2.**' 'Comment 2:' 'Reviewer #2:' '## Reviewer
 done
 
 # The one-line format taught in references/r2r_voice.md: label, the reviewer's quoted comment
-# and the author's answer share a line with no response label. Only the label and the quoted
-# comment are the reviewer's; the answer is checked (here its added sentence is absent).
+# and the author's answer share a line with no response label. The quoted comment is the
+# reviewer's even when the answer continues the same sentence; the answer is checked (here
+# its added sentence is absent). The quoted comment carries its own unverifiable claim, so
+# the "...not on the reviewer's quoted comment" assertion fails if the quotation is kept.
 cat > "$TMP/resp_r2r.md" <<'MD'
 **Comment 1.** *'The introduction is too long.'* We have cut the introduction by roughly a
 third. …
-**Comment 2.** *'The cohort definition is unclear.'* We have added to the Methods: 'Eligible
+**Comment 2.** *'The authors added the sentence "Patients were enrolled at three sites." without
+saying where.'* and we have now added to the Methods: 'Eligible
 patients were adults with a first contrast-enhanced scan at either centre.' …
 **Comment 3.** *'Figure 2 is hard to read.'* We have remade Figure 2 with larger labels. …
 MD
@@ -139,6 +142,8 @@ OUT="$(python3 "$V" --response "$TMP/resp_r2r.md" --manuscript "$TMP/body_ext.md
 ck "r2r one-line format: absent added sentence fails (--strict)" 1 "$?"
 echo "$OUT" | tr '\n' ' ' | grep -q "RESPONSE_QUOTE_UNVERIFIED.*Eligible patients were adults"
 ck "  ...on the author's added sentence" 0 "$?"
+echo "$OUT" | grep -q "enrolled at three sites"
+ck "  ...not on the reviewer's quoted comment" 1 "$?"
 
 # Comment and reply run together in one paragraph with no response label: the reviewer's
 # unquoted text is dropped only up to the first sentence in the authors' voice.
@@ -171,21 +176,100 @@ echo "$OUT" | grep -q "RESPONSE_QUOTE_UNVERIFIED.*consensus reading" \
   && ! echo "$OUT" | grep -q "RESPONSE_QUOTE_UNVERIFIED.*older than 30 days"
 ck "  ...on the second reply only" 0 "$?"
 
+# Below, the authors' sentence is written "As they requested, the Methods now read ...": it
+# names "they", so the sentence rules would give it to the reviewer. Only the guard under test
+# keeps it checked, so breaking that guard flips the exit code.
+X='Eligible patients were adults with a first contrast-enhanced scan at either centre.'
+AUTH="As they requested, the Methods now read \"$X\""
+
 # A label word in author prose is not a label: a paragraph that opens with "Reviewer input,"
 # and a wrapped line that opens with "Reviewer 2," stay author text and are checked.
-printf '**Response 1.** Thank you.\n\nReviewer input, especially on outcomes, was helpful. We have added the sentence "Eligible patients were adults with a first contrast-enhanced scan at either centre." to the Methods.\n' > "$TMP/resp_prose_rev.md"
+printf '**Response 1.** Thank you.\n\nReviewer input, especially on outcomes, was helpful, and the Methods now read "%s", as they requested.\n' "$X" > "$TMP/resp_prose_rev.md"
 python3 "$V" --response "$TMP/resp_prose_rev.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
 ck "'Reviewer input,' paragraph is author text (absent sentence fails)" 1 "$?"
-printf '**Response 1.** Following the suggestion of\nReviewer 2, we have added the sentence "Eligible patients were adults with a first contrast-enhanced scan at either centre." to the Methods.\n' > "$TMP/resp_wrap_rev.md"
+printf '**Response 1.** Following the suggestion of\nReviewer 2, the Methods now read "%s", as they requested.\n' "$X" > "$TMP/resp_wrap_rev.md"
 python3 "$V" --response "$TMP/resp_wrap_rev.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
 ck "wrapped 'Reviewer 2,' line is author text (absent sentence fails)" 1 "$?"
 
-# Curly apostrophes close reviewer mode like straight ones.
+# Response labels with either apostrophe end the comment on the very next line (no blank line).
 for rl in "Author’s response:" "Authors’ reply:" "Author's response:"; do
-  printf 'Comment 1. The cohort is unclear.\n\n%s We have added the sentence "Eligible patients were adults with a first contrast-enhanced scan at either centre." to the Methods.\n' "$rl" > "$TMP/resp_apos.md"
+  printf 'Comment 1. The authors leave the cohort undefined.\n%s %s.\n' "$rl" "$AUTH" > "$TMP/resp_apos.md"
   python3 "$V" --response "$TMP/resp_apos.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
   ck "'$rl' is a response label (absent sentence fails)" 1 "$?"
 done
+
+# A blockquote line is the reviewer's even with a claim verb and a quotation in it; a plain
+# "Response 1." on the next line (no colon, no emphasis, no blank line) ends a comment.
+printf '> The authors have added the sentence "Patients were enrolled at three sites." but I cannot find it.\n\n**Response 1.** We have added the sentence "External validation used 120 patients from a second centre." to the Methods.\n' > "$TMP/resp_bq.md"
+python3 "$V" --response "$TMP/resp_bq.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "blockquoted reviewer claim not flagged" 0 "$?"
+printf 'Comment 1. The authors leave the cohort undefined.\nResponse 1. %s.\n' "$AUTH" > "$TMP/resp_plainlabel.md"
+python3 "$V" --response "$TMP/resp_plainlabel.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "'Response 1.' on the next line ends the comment" 1 "$?"
+
+# Sentence rules after a reviewer label (quotations masked): first person wins; naming the
+# authors makes it the reviewer's; "their" is not a reviewer marker; first person "I" is not
+# an authors' marker (reviewers write "I cannot find it").
+printf 'Comment: Please clarify. To protect their privacy, we added the sentence "%s"\n' "$X" > "$TMP/resp_s1.md"
+python3 "$V" --response "$TMP/resp_s1.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "'their' + first person: authors' sentence is checked" 1 "$?"
+printf 'Comment: The sentence the authors have added, "%s", is misleading.\n' "$X" > "$TMP/resp_s2.md"
+python3 "$V" --response "$TMP/resp_s2.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "'The sentence the authors have added' stays the reviewer's" 0 "$?"
+printf 'Comment 1. The text states that the authors have added "%s" in Methods, which I cannot find.\n' "$X" > "$TMP/resp_s3.md"
+python3 "$V" --response "$TMP/resp_s3.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "reviewer sentence with 'I' and 'the authors' stays the reviewer's" 0 "$?"
+
+# A line start is a sentence start; a full stop before a lower-case word is not a sentence end.
+printf 'Comment 2: The authors do not explain the eligibility rule\nAs suggested, the Methods now read "%s"\n' "$X" > "$TMP/resp_line.md"
+python3 "$V" --response "$TMP/resp_line.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "authors' line after an unpunctuated comment line is checked" 1 "$?"
+printf 'Comment 3: The authors cite Smith et al. and now state "%s"\n' "$X" > "$TMP/resp_etal.md"
+python3 "$V" --response "$TMP/resp_etal.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "'et al. and now state' stays one reviewer sentence" 0 "$?"
+
+printf 'Comment 4. The authors refer to Fig. 2 where the text now reads "%s", which I cannot find.\n' "$X" > "$TMP/resp_fig.md"
+python3 "$V" --response "$TMP/resp_fig.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "'Fig. 2' does not end the reviewer's sentence" 0 "$?"
+
+# One rule each: first person beats naming the authors; "their" alone is not the reviewer's;
+# an opener starts the authors' answer even when the next sentence names "the authors";
+# a quotation right after the label is the reviewer's and the text after it is checked.
+printf 'Comment 3: Is the cohort defined? As they noted, we have now added "%s" to the Methods.\n' "$X" > "$TMP/resp_fp.md"
+python3 "$V" --response "$TMP/resp_fp.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "first person wins over 'they'" 1 "$?"
+printf 'Comment 2: Please describe consent. Their consent statement was amended in Methods to read "%s".\n' "$X" > "$TMP/resp_their.md"
+python3 "$V" --response "$TMP/resp_their.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "'their' without first person is still checked" 1 "$?"
+printf 'Comment 1. Define the cohort. Thank you. The authors have added the sentence "%s" to the Methods.\n' "$X" > "$TMP/resp_open.md"
+python3 "$V" --response "$TMP/resp_open.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "opener starts the authors' answer before a third-person reply" 1 "$?"
+printf 'Reviewer 2: "Please define the cohort."\nThe authors have added the sentence "%s" to the Methods.\n' "$X" > "$TMP/resp_lq.md"
+python3 "$V" --response "$TMP/resp_lq.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "text after the label's quotation is checked" 1 "$?"
+# A citation in the next reply is not the object of a claim verb in this one.
+printf 'Response 1. We now cite the guideline.\n\nResponse 2. This point is discussed in earlier work [99].\n' > "$TMP/resp_wcit.md"
+python3 "$V" --response "$TMP/resp_wcit.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "citation window does not cross into the next response" 0 "$?"
+
+printf 'Comment 5: The authors cite the cohort (approx. three sites) and now state "%s"\n' "$X" > "$TMP/resp_abbr.md"
+python3 "$V" --response "$TMP/resp_abbr.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "'approx. three' stays one reviewer sentence" 0 "$?"
+
+# Labels: a response label mid-line in emphasis ends the comment; a numbered or colon comment
+# label at a line start opens a comment without a blank line before it.
+printf 'Comment: Please explain their eligibility **Response:** %s.\n' "$AUTH" > "$TMP/resp_mid.md"
+python3 "$V" --response "$TMP/resp_mid.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "mid-line '**Response:**' ends the comment" 1 "$?"
+printf 'Response 1: Agreed.\nComment 2: The authors have added the sentence "%s"\n' "$X" > "$TMP/resp_noblank.md"
+python3 "$V" --response "$TMP/resp_noblank.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "'Comment 2:' on the next line opens a comment" 0 "$?"
+
+# The quotation after a label may start on the next line; when it does not close before the
+# next label, the author's quotation in the following response is still checked.
+printf '**Comment 4.**\n"The cohort definition is unclear\n**Response 4.** %s.\n' "$AUTH" > "$TMP/resp_openq.md"
+python3 "$V" --response "$TMP/resp_openq.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "unclosed comment quotation does not swallow the response" 1 "$?"
 
 # A claim's window stops at the next response: the verb in Response 1 is not tied to the
 # quotation the author declines in Response 2.
@@ -199,7 +283,8 @@ MD
 python3 "$V" --response "$TMP/resp_window.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
 ck "claim window does not cross into the next response" 0 "$?"
 
-# Two-column table: the reviewer cell is dropped, the response cell is checked.
+# Tables: a cell that opens with a reviewer label goes through the same rules (it is not dropped
+# whole), and a column whose header names the comments is the reviewer's in every row.
 cat > "$TMP/resp_table.md" <<'MD'
 | Comment | Response |
 |---|---|
@@ -210,6 +295,41 @@ ck "table: reviewer cell quote not flagged" 0 "$?"
 sed 's/External validation used 120 patients from a second centre./The cohort excluded every patient under eighteen./' "$TMP/resp_table.md" > "$TMP/resp_table_bad.md"
 python3 "$V" --response "$TMP/resp_table_bad.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
 ck "table: absent sentence in the response cell fails" 1 "$?"
+printf '| Comment: Please clarify. We added the sentence "%s" | |\n' "$X" > "$TMP/resp_cell1.md"
+python3 "$V" --response "$TMP/resp_cell1.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "table: authors' answer inside a labelled comment cell is checked" 1 "$?"
+printf '| 1 | **Reviewer 1** asked us to clarify the cohort. We have added the sentence "%s" to the Methods. |\n' "$X" > "$TMP/resp_cell2.md"
+python3 "$V" --response "$TMP/resp_cell2.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "table: '**Reviewer 1** asked us ...' cell is checked" 1 "$?"
+cat > "$TMP/resp_cols.md" <<'MD'
+| Comment | Response |
+|---|---|
+| The authors added the sentence "Patients were enrolled at three sites." but I cannot find it. | As requested, the Methods now read "External validation used 120 patients from a second centre." |
+MD
+python3 "$V" --response "$TMP/resp_cols.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "table: the 'Comment' column is the reviewer's in every row" 0 "$?"
+
+# A .docx letter keeps its Word paragraphs: the same letter as Markdown and as .docx yields the
+# same claims. Joined with one newline, the authors' paragraph would fall inside the comment.
+printf 'Comment 1. The authors leave the cohort undefined.\n\n%s.\n' "$AUTH" > "$TMP/resp_para.md"
+python3 - "$TMP/resp_para.docx" "$AUTH" <<'PY'
+import sys
+from docx import Document
+d = Document()
+d.add_paragraph("Comment 1. The authors leave the cohort undefined.")
+d.add_paragraph(sys.argv[2] + ".")
+d.save(sys.argv[1])
+PY
+python3 "$V" --response "$TMP/resp_para.md" --manuscript "$TMP/body_ext.md" --out "$TMP/para_md.json" > /dev/null 2>&1
+python3 "$V" --response "$TMP/resp_para.docx" --manuscript "$TMP/body_ext.md" --strict --out "$TMP/para_docx.json" > /dev/null 2>&1
+ck ".docx letter: authors' paragraph is checked (absent sentence fails)" 1 "$?"
+python3 - "$TMP/para_md.json" "$TMP/para_docx.json" <<'PY'
+import json, sys
+a, b = (json.load(open(p)) for p in sys.argv[1:3])
+key = lambda d: sorted((f["verdict"], f.get("claimed_text")) for f in d["findings"])
+assert key(a) == key(b) and key(a), (key(a), key(b))
+PY
+ck "  ...and finds the same claims as the Markdown form" 0 "$?"
 
 # --- extraction tolerance: a CORRECT quote must survive a dirty extraction ---------------
 # Each manuscript below really does contain the claimed sentence; the variants are what an

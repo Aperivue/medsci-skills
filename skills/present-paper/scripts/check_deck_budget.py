@@ -28,9 +28,13 @@ children"); --backup-from N sets the boundary explicitly when the detected one i
 
 Closing slides are off the clock too: the run of slides headed Thank you, Questions, References or
 Acknowledgements that ends the talk (immediately before the backup section, or at the end of the
-deck), when that run contains a Thank you or Questions slide. A References heading earlier in the
-deck is not a boundary, and a deck that ends with References alone keeps it on the clock. For any
-other layout use --backup-from N, which sets the boundary exactly and skips this walk.
+deck), when that run contains a Thank you or Questions slide. A backup divider headed Q&A or
+Questions is part of that run, so References just before it comes off the clock too. The headline
+is the title placeholder wherever it sits and in any type size (lines joined by spaces), else the
+largest type in the upper half. A References heading earlier in the deck is not a boundary, and a
+deck that ends with References alone keeps it on the clock. For any other layout use
+--backup-from N, which sets the boundary exactly and skips this walk; N = number of slides + 1
+means nothing is backup or closing.
 
 Density and type size still apply to those backup or closing slides. Anything you might put on a screen has to be
 readable when it gets there; a backup slide is shown under questioning, which is the worst possible
@@ -196,23 +200,32 @@ _CLOSING_RE = re.compile(
     re.I)
 
 
-def _headline(shapes, h: int) -> str:
-    """First line of the slide's headline, picked as check_slide_tells.check_topic_titles does:
-    the title placeholder when it has text, otherwise the largest type in the upper half of the
-    slide (topmost on a tie). With nothing in the upper half, the topmost text. Chrome and page
-    numbers are skipped."""
-    texts = [s for s in shapes if s.text and s.text.strip() and not s.is_chrome
-             and not is_page_number(s.text)]
-    if not texts:
-        return ""
+def _headlines(shapes, h: int) -> List[str]:
+    """The slide's headline, picked as check_slide_tells.check_topic_titles does: the title
+    placeholder when it has text, wherever it sits and in whatever size; otherwise the largest
+    type in the upper half of the slide (topmost on a tie), or with nothing there the topmost
+    text. Chrome and page numbers are skipped in that fallback only.
+
+    A title split over lines ("Thank" / "you", from Enter or a vertical-tab line break) is read
+    with its lines joined by spaces, and also by its first line alone; either may match.
+    """
+    texts = [s for s in shapes if s.text and s.text.strip()]
     titled = [s for s in texts if s.ph_type in ("title", "ctrTitle")]
     if titled:
-        head = titled[0]
-    else:
-        upper = [s for s in texts if s.cym < h * 0.5]
-        head = (max(upper, key=lambda s: (s.max_pt, -s.y)) if upper
-                else min(texts, key=lambda s: s.y))
-    return next((ln.strip() for ln in head.text.splitlines() if ln.strip()), "")
+        lines = [ln.strip() for ln in titled[0].text.splitlines() if ln.strip()]
+        return [" ".join(" ".join(lines).split()), lines[0]] if lines else [""]
+    texts = [s for s in texts if not s.is_chrome and not is_page_number(s.text)]
+    if not texts:
+        return [""]
+    upper = [s for s in texts if s.cym < h * 0.5]
+    head = (max(upper, key=lambda s: (s.max_pt, -s.y)) if upper
+            else min(texts, key=lambda s: s.y))
+    return [next((ln.strip() for ln in head.text.splitlines() if ln.strip()), "")]
+
+
+def _closing_match(shapes, h: int):
+    """The _CLOSING_RE match for the slide's headline, or None."""
+    return next((m for m in (_CLOSING_RE.match(t) for t in _headlines(shapes, h)) if m), None)
 
 
 def find_closing_start(slides, end: int, h: int) -> Optional[int]:
@@ -224,7 +237,7 @@ def find_closing_start(slides, end: int, h: int) -> Optional[int]:
     """
     j, closes = end, False
     while j > 0:
-        m = _CLOSING_RE.match(_headline(slides[j - 1], h))
+        m = _closing_match(slides[j - 1], h)
         if not m:
             break
         closes = closes or bool(m.group(1))
@@ -263,16 +276,23 @@ def audit(deck: Path, archetype: str, minutes: float,
     # Backup and closing slides are not part of the talk, so they are not part of its clock.
     LAST_CLOSING[0] = False
     if backup_from is not None:
-        if not 1 <= backup_from <= len(slides):
-            raise ValueError(f"--backup-from {backup_from} is outside the deck's "
-                             f"{len(slides)} slide(s)")
-        backup_at: Optional[int] = backup_from - 1
+        # N = number of slides + 1 says "nothing is backup or closing": every slide counts.
+        if not 1 <= backup_from <= len(slides) + 1:
+            raise ValueError(f"--backup-from {backup_from} is outside 1..{len(slides) + 1} "
+                             f"for the deck's {len(slides)} slide(s)")
+        backup_at: Optional[int] = backup_from - 1 if backup_from <= len(slides) else None
     else:
         backup_at = find_backup_boundary(slides)
     LAST_BACKUP[0] = backup_at
     if backup_from is None:
-        closing = find_closing_start(slides, len(slides) if backup_at is None else backup_at, h)
-        if closing is not None:
+        end = len(slides) if backup_at is None else backup_at
+        # A divider that is itself a closing headline (Q&A, Questions) belongs to the closing
+        # run, so the References or Acknowledgements just before it come off the clock too.
+        divider = _closing_match(slides[backup_at], h) if backup_at is not None else None
+        if divider is not None and divider.group(1):
+            end = backup_at + 1
+        closing = find_closing_start(slides, end, h)
+        if closing is not None and (backup_at is None or closing < backup_at):
             backup_at, LAST_CLOSING[0] = closing, True
     LAST_BOUNDARY[0] = backup_at
     n = backup_at if backup_at is not None else len(slides)
@@ -356,7 +376,8 @@ def main() -> int:
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("--backup-from", type=int, metavar="N",
                     help="slide N (1-based, presentation order) opens the backup or closing "
-                         "section; overrides the detected divider and closing slides")
+                         "section; overrides the detected divider and closing slides. N = number "
+                         "of slides + 1 means nothing is backup or closing")
     a = ap.parse_args()
 
     if a.list:
@@ -375,7 +396,7 @@ def main() -> int:
 
     try:
         findings = audit(a.deck, a.archetype, a.minutes, a.backup_from)
-    except (zipfile.BadZipFile, ET.ParseError, KeyError) as exc:
+    except (zipfile.BadZipFile, ET.ParseError, KeyError, OSError) as exc:
         print(f"{a.deck} is not a readable .pptx ({exc})", file=sys.stderr)
         return 2
     except ValueError as exc:
@@ -393,7 +414,10 @@ def main() -> int:
             indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     b = BUDGETS[a.archetype]
-    if LAST_BOUNDARY[0] is None:
+    if LAST_BOUNDARY[0] is None and a.backup_from is not None:
+        print(f"clock: every slide counts (--backup-from {a.backup_from}: nothing is backup "
+              "or closing)")
+    elif LAST_BOUNDARY[0] is None:
         print("clock: every slide counts (no backup divider or closing slides found; "
               "--backup-from N sets one)")
     else:

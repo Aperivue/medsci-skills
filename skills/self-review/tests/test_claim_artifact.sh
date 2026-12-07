@@ -108,10 +108,25 @@ RB="$HERE/fixtures/claim_registration_bad.md"
 python3 "$SCRIPT" --manuscript "$RB" --out "$OUT" --strict >/dev/null 2>&1
 check "exit 1 on retrospective registration under a prospective claim" test "$?" -eq 1
 check "REGISTRATION_CHRONOLOGY detected" has_verdict REGISTRATION_CHRONOLOGY
-# Silent when registration precedes search-end, and when no "prospective" claim is made.
+# Silent when registration precedes search-end, and when no "prospective" claim is made. The
+# second input is also run with the claim added, so it stays silent only for want of the claim.
 RC="$HERE/fixtures/claim_registration_clean.md"
 python3 "$SCRIPT" --manuscript "$RC" --strict >/dev/null 2>&1
-check "exit 0 on genuinely-prospective + no-prospective-claim registrations" test "$?" -eq 0
+check "exit 0 when registration precedes the search end" test "$?" -eq 0
+RNC="$HERE/fixtures/claim_registration_no_claim.md"
+python3 "$SCRIPT" --manuscript "$RNC" --strict >/dev/null 2>&1
+check "exit 0 on a late registration that is not called prospective" test "$?" -eq 0
+RNCP="$(mktemp -t ca_regclaim_XXXX)"
+sed 's/was registered/was prospectively registered/' "$RNC" > "$RNCP"
+python3 "$SCRIPT" --manuscript "$RNCP" --strict >/dev/null 2>&1
+check "...and exit 1 once the same text calls it prospective" test "$?" -eq 1
+# The date is taken after a whole registry number only: a mistyped 16-character token and its
+# correction date are not the registration.
+RMT="$(mktemp -t ca_regtypo_XXXX)"
+printf 'We searched the databases from inception to 31 March 2026.\nAn earlier draft listed CRD4202612345678, which was corrected on 16 April 2026.\nThe review was prospectively recorded as CRD420261234567 on 1 February 2026.\n' > "$RMT"
+python3 "$SCRIPT" --manuscript "$RMT" --strict >/dev/null 2>&1
+check "exit 0 when only a mistyped registry token precedes a late date" test "$?" -eq 0
+rm -f "$RNCP" "$RMT"
 # The registry number alone anchors the claim, at both lengths: 14 characters (a 2024 record)
 # and 15 (a 2026 record), each with dates in its own year. Neither text names PROSPERO or says
 # "registered". Each case writes a fresh JSON, and the assertions read that file's fields.
