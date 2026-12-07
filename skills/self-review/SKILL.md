@@ -77,7 +77,7 @@ manuscript and know its type.
 | **B** | Reference Standard & Ground Truth | definition specificity, timing, annotator independence |
 | **C** | Validation & Statistical Reporting | CIs, **calibration**, comparator, effect size, power-aware nulls, equivalence margins, interaction anchoring |
 | **D** | Clinical Framing & Importance | intended use, overclaiming, novelty, **endpoint↔conclusion scope** |
-| **E** | Reproducibility | preprocessing, model detail, hardware/software, data & code availability |
+| **E** | Reproducibility | preprocessing and analysis parameters, reader measurements, model detail, hardware/software, data & code availability |
 | **F** | Reporting Completeness | abstract↔body consistency, flow diagram, ethics, missing data, word cap |
 | **G** | Reporting Guideline Compliance | match the type to its checklist; `/check-reporting` does the item-level audit |
 | **H** | Circularity | label–feature overlap, tautological prediction, circular validation |
