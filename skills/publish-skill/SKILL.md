@@ -195,6 +195,29 @@ with the attribution header or license notice it requires; convert non-compatibl
 matrix's URL Reference Pattern; mark GPL/LGPL tools as optional external dependencies; treat an
 unknown license as incompatible (remove, or get permission).
 
+### Detectability and Distribution Checklist
+
+Compatibility is not enough: the licence must also be detectable and must travel with every
+artifact. Run these three checks by hand (no script). Phase 4 runs before the package is copied,
+pushed or built, so check the local parts now and run the remote and built-artifact parts once
+the repository is pushed and the artifact is built (Phase 6).
+
+- **(a) Detectability.** Now: `LICENSE` is the unmodified canonical text of one licence. Keep
+  third-party notices in a separate file (for example `THIRD_PARTY_NOTICES`); text appended to
+  `LICENSE` can stop GitHub's detector from recognising the licence. After push: run
+  `gh api repos/{owner}/{repo} --jq .license.spdx_id` and confirm the id is the licence chosen
+  for the package in Phase 0, not `NOASSERTION`, null or any other id.
+- **(b) Notices travel.** Now: if an extraction step uses an allowlist, it names both the
+  licence file and any third-party notices file. After the build: every distribution artifact
+  the package declares (ZIP, plugin bundle, installer payload) contains both files. List the
+  built artifact itself (for example `unzip -l <artifact>`), not the repository.
+- **(c) Entry point.** Applies to content the compatibility review above allows to be bundled
+  (for example a package that is not MIT, or a target package that already ships separately
+  licensed third-party files). It does not override the URL-reference-only rule for
+  incompatible material. If that bundled content carries a use-restricting licence
+  (non-commercial or share-alike), the file a non-programmer opens first (for example the
+  artifact's README) must name that restriction.
+
 ### Output
 
 Present license audit table:
@@ -202,6 +225,18 @@ Present license audit table:
 ```
 | File | Source | License | Compatible? | Action |
 |------|--------|---------|------------|--------|
+```
+
+Then record the checklist result. Allowed values: PASS or FAIL (with the evidence, such as the
+SPDX id or the artifact listing); N/A (with the reason, for example no use-restricting bundled
+content, or a git-only package with no archive); DEFERRED (with the command still to run):
+
+```
+| Check | Result | Evidence |
+|-------|--------|----------|
+| (a) Detectability | | |
+| (b) Notices travel | | |
+| (c) Entry point | | |
 ```
 
 ---
@@ -292,3 +327,4 @@ Remind the user to:
 - Add the skill to any marketplace listings if applicable
 - Test installation from a clean clone: `git clone <repo> && cp -r <repo>/skills/<skill-name> ~/.claude/skills/`
 - For classroom distribution, finish the release steps in `references/classroom-distribution.md`.
+- Run any DEFERRED licence check from Phase 4 now that the repository is pushed and the artifact is built.

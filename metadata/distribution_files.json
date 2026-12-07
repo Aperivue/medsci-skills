@@ -8,8 +8,8 @@
     },
     {
       "path": "README_FIRST.md",
-      "size": 1469,
-      "sha256": "554069749a7096dd8bfd11d9bf62ba0717910e8cc602268515dee5771845fbd1"
+      "size": 1644,
+      "sha256": "bda54b6a2223da46edc964f51b8aa4334d41c5479378231f123972b11a3e18ab"
     },
     {
       "path": "THIRD-PARTY-NOTICES.md",
@@ -4793,13 +4793,13 @@
     },
     {
       "path": "skills/publish-skill/SKILL.md",
-      "size": 13480,
-      "sha256": "603bf1489475b0d54b469a30da0061187d034c8763291c8d736ceff7eeed1688"
+      "size": 15699,
+      "sha256": "2d2dd4f712474752d6dcfd63f658aaae283a99e273d6a627aafeea55cd199393"
     },
     {
       "path": "skills/publish-skill/references/classroom-distribution.md",
-      "size": 1045,
-      "sha256": "e0366777bf4aece05e3d4a65297c8db3cd09b054f177dd14ba82462d533e9483"
+      "size": 1144,
+      "sha256": "75f5322b3235abde070e3418aed967830ccd16908c3003c4e696519f5b8e565e"
     },
     {
       "path": "skills/publish-skill/references/license-compatibility-matrix.md",
