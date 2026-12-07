@@ -270,6 +270,8 @@ analysis excluding one of the pair.
 
 **Goal**: Guide structured RoB assessment with the appropriate tool.
 
+If an AI or LLM tool assisted any appraisal (risk-of-bias judgements, quality or reporting-checklist ratings), record it now and describe it in the Methods (for risk-of-bias assessment, PRISMA 2020 item 11 asks for the automation tools used): the tool, its version, how and when it was accessed and by whom, the items it rated, the instructions it received, and how the independent reviewers verified or overrode each of its outputs. Its outputs are suggestions; it is not one of the reviewers and is never entered in a reviewer or rater field.
+
 **DTA**: this phase runs QUADAS-3 **phases 3–6** (flow diagram, identify the estimates to
 assess, assess, overall judgement). Phases 1–2 — the synthesis question and the ideal test
 accuracy trial — were written in Phase 1 above. If they were not, stop and write them before

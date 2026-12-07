@@ -397,7 +397,7 @@ When the study type is known (from `/write-paper` Phase 0 or user specification)
 | Study Type (Guideline) | Required Figures |
 |---|---|
 | Diagnostic accuracy (STARD) | STARD flow diagram, ROC curve, confusion matrix, calibration plot |
-| AI validation (TRIPOD+AI / CLAIM) | Flow diagram, ROC curve, confusion matrix, calibration plot, feature importance or SHAP, Grad-CAM (if imaging) |
+| AI validation (TRIPOD+AI / CLAIM) | Flow diagram, ROC curve, confusion matrix, calibration plot, feature importance or SHAP, Grad-CAM (if imaging), representative examples (if imaging: for classification or detection, correct, false-positive and false-negative cases; for segmentation or a continuous measurement, a correct case and the failure types actually observed, as in the segmentation failure panel; in the main text or the supplement) |
 | Meta-analysis (PRISMA) | PRISMA flow diagram, forest plot, funnel plot |
 | DTA meta-analysis (PRISMA-DTA) | PRISMA flow diagram, paired forest plot (Se + Sp), SROC curve, Deeks funnel plot |
 | Observational cohort (STROBE) | Flow diagram, Kaplan-Meier curves (if survival endpoint) |

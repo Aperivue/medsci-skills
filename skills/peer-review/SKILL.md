@@ -133,7 +133,7 @@ not installed.
    - Task formulation (carry forward from step 3 if a candidate was found)
    - Data splitting / leakage (patient-level vs image-level)
    - Reference standard validity
-   - Validation strategy / confidence intervals / calibration
+   - Validation strategy / confidence intervals / calibration / error analysis (when errors drive the clinical claim or the pipeline has several stages: are errors characterised by type and plausible cause, unusable outputs counted, errors attributed to their stage, and a clinically important failure mode reported in Results, not only in the supplement?)
    - Clinical comparator / incremental value
    - Reproducibility (preprocessing, hyperparameters, segmentation; for a reader-dependent measurement that carries a result, check number of readers, blinding, the reading criteria (the ROI definition where one is used) and, where the conclusion depends on reproducibility across readers, agreement: ask for agreement data the authors have or the limitation the matching probe requires, which also sets severity: D14, O4, O9, MD8)
    - Protocol heterogeneity; for imaging, acquisition parameters *missing* from the Methods, supplement and tables (vendor, field strength, kernel, slice thickness) and, where the data allow, whether the result varies with them (`references/arithmetic_and_completeness.md` §2)
