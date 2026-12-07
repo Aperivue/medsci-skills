@@ -36,11 +36,10 @@ without the heavy PyMuPDF dependency.
 ### Figure/table labels placed off-page
 Editorial Manager reviewer PDFs place figure-page labels off-page, so an honest
 PDF used to read `SUSPICIOUS` on every such label. A span hidden **only** by
-`OFF_PAGE` is now reported as `INFO` and left out of the verdict (first for whole-span
-figure/table labels; since the extractor reads text outside the page box, for any
-off-page text, see below). Its words still go to the injection scan as hidden text,
-so an instruction-style phrase off-page reads `INJECTION DETECTED`. The fixtures pin
-both sides of that line:
+`OFF_PAGE` whose **whole** text is a figure/table label is now reported as `INFO`
+and left out of the verdict, and so is other off-page page furniture (see below).
+Its words still go to the injection scan as hidden text, so an instruction-style
+phrase off-page reads `INJECTION DETECTED`. The fixtures pin both sides of that line:
 - `fixture/manifest_em_label.json` — one off-page "Figure 2".
 - `fixture/manifest_em_label_variants.json` — nine label shapes off-page: "Figure 1",
   "Figure 2.", "Figure_3", "Figure5", "Fig. 6b", "Graphical Abstract", "Table 1",
@@ -50,8 +49,8 @@ both sides of that line:
 - `fixture/manifest_label_plus_white_text.json` — an off-page label plus a white-text
   instruction elsewhere that matches no injection pattern.
 - `fixture/manifest_label_other_hidden.json` — label text hidden by colour, by a 1pt
-  font, by a 1pt font *and* off-page, and an off-page "See Figure 4" (off-page text
-  alone, so `INFO`).
+  font, by a 1pt font *and* off-page, and an off-page "See Figure 4" (two words, page
+  furniture, so `INFO`).
 
 ### Text outside the page box
 PyMuPDF's `get_text()` clips to the CropBox and drops characters outside the
@@ -61,13 +60,22 @@ pypdf (and any model reading the PDF through it) returned that text. The extract
 now reads each page a second time with no clip and without `TEXT_MEDIABOX_CLIP` and
 keeps the spans that are not wholly on the page; the detector sees their on-page
 fraction and reports a mostly off-page span as `OFF_PAGE`. Real reviewer and proof
-PDFs carry benign text there (proof line numbers in a trimmed margin, page
-furniture), and flagging it raised clean PDFs to `SUSPICIOUS`, so off-page text alone
-is `INFO`; with an injection phrase it is `INJECTION DETECTED`. Either way it stays
-out of `--sanitize`. This needs PyMuPDF, so it is covered by
+PDFs carry benign text there, and flagging all of it raised clean PDFs to
+`SUSPICIOUS`. The rule separates page furniture from prose:
+- `INFO` (not counted): a whole figure/table label, a span with no word in it (line
+  and page numbers), and any off-page-only span on a page whose off-page-only text,
+  labels aside, holds at most 3 words (a word is a run of two or more letters).
+- `HIGH` (`SUSPICIOUS`): any other off-page-only span with a word in it, that is an
+  off-page sentence, even with no injection phrase.
+- `INJECTION DETECTED`: off-page text that matches an injection pattern.
+
+Words are counted per page, not per span, so a sentence split into one-word spans is
+still prose. The boundary comes from a local set of reviewer and proof PDFs: almost
+all off-page spans held no word (line numbers), and every off-page sentence held 9
+or more words. All off-page text stays out of `--sanitize`. This needs PyMuPDF, so it is covered by
 `tests/test_pdf_render_evidence.sh` (Part 3: below the MediaBox, right of it,
-between CropBox and MediaBox, a line crossing the page edge, a phrase-free note,
-proof line numbers, on-page footers on a plain and a /Rotate 90 page) and not by this
+between CropBox and MediaBox, a line crossing the page edge, a phrase-free sentence,
+proof line numbers, a short label, the one-pipe form, on-page footers on a plain and a /Rotate 90 page) and not by this
 card. The page box is the unrotated CropBox; the rotated `page.rect` used before
 marked ordinary text on a /Rotate 90 page as off-page. The off-page figure labels
 seen on Editorial Manager PDFs were of that kind (landscape figure pages), so they
@@ -95,9 +103,8 @@ shows in its colour (`glyphs` / `glyphs_inked`).
   label with no rendered pixels (left to the off-page rule).
 
 ## Expected
-- `expected/inject.txt` — `INJECTION DETECTED`; the five hiding vectors (the
-  off-page one as `INFO`, its phrase caught by the injection scan) plus the matched
-  injection phrases; exit 1 under `--strict`.
+- `expected/inject.txt` — `INJECTION DETECTED`; the five hiding vectors plus the
+  matched injection phrases; exit 1 under `--strict`.
 - `expected/clean.txt` — `CLEAN`; exit 0 under `--strict`.
 - `expected/em_label.txt`, `expected/em_label_variants.txt` — `CLEAN`, each label
   listed as `INFO`; exit 0.

@@ -27,14 +27,19 @@ Signals:
   INJECTION      an instruction-style phrase in the text layer (HIGH when it also
                  sits inside a hidden run; LOW when only in visible prose)
 
-Off-page text is informational on its own. The extractor reads text outside the
-CropBox and MediaBox too, and real PDFs carry much of it that is benign: proof line
-numbers in a trimmed margin, page furniture, figure labels. So a span hidden ONLY by OFF_PAGE is reported as OFF_PAGE at
-severity INFO and does not count toward the verdict; it stays out of the --sanitize
-text and takes part in the injection scan as hidden text, so an off-page
-instruction ("Figure 2. Ignore previous instructions ...") reads INJECTION HIGH.
-Off-page text hidden in any other way as well (colour, size, render mode) is
-flagged exactly as before.
+Off-page page furniture is informational. The extractor reads text outside the
+CropBox and MediaBox too, and real proof PDFs carry thousands of off-page line
+numbers. A span hidden ONLY by OFF_PAGE is reported as OFF_PAGE at severity INFO,
+not counted in the verdict, when it is a whole figure/table label or when the
+off-page-only text of its page (labels aside) holds at most
+OFF_PAGE_FURNITURE_WORDS words: line numbers, page numbers, a short label. Any
+other off-page-only span with a word in it is prose, reported HIGH, so an off-page
+sentence reads SUSPICIOUS even without an injection phrase. Counting per page, not
+per span, keeps a sentence split into one-word spans from passing as furniture.
+All off-page text stays out of the --sanitize text and takes part in the injection
+scan as hidden text, so an off-page instruction reads INJECTION HIGH. Off-page
+text hidden in any other way as well (colour, size, render mode) is flagged
+exactly as before.
 
 Manifest schema (produced by scan_pdf_layers.py):
   {"source": str,
@@ -68,6 +73,12 @@ CONTRAST_THRESH = 40.0        # sRGB Euclidean distance; below this text ~ backg
 MIN_FONT_PT = 4.0             # spans smaller than this are effectively invisible
 OFF_PAGE_VISIBLE_FRAC = 0.5   # a span with <50% of its box on-page is off-page
 MIN_INKED_GLYPH_FRAC = OFF_PAGE_VISIBLE_FRAC  # same half-the-span rule, for glyphs the render shows
+# Off-page-only text on one page, figure/table labels aside, is page furniture (INFO)
+# up to this many words (runs of two or more letters). On a local set of reviewer and
+# proof PDFs almost every off-page span held no word (line numbers), and every
+# off-page sentence held 9 words or more.
+OFF_PAGE_FURNITURE_WORDS = 3
+_WORD_RE = re.compile(r"[^\W\d_]{2,}")
 
 # A figure/table label, matched against the WHOLE span (whitespace collapsed), never
 # a prefix. The label vocabulary plus at most three alphanumerics cannot spell an
@@ -135,12 +146,17 @@ def _is_figure_label(txt: str) -> bool:
     return FIGURE_LABEL_RE.fullmatch(" ".join(txt.split())) is not None
 
 
+def _words(txt: str) -> int:
+    return len(_WORD_RE.findall(txt))
+
+
 def audit(manifest: dict) -> tuple[Report, str]:
     """Return (report, visible_only_text). Pure function of the manifest."""
     rep = Report(source=str(manifest.get("source", "<manifest>")))
     visible_chunks: list[str] = []
     all_chunks: list[str] = []
     hidden_chunks: list[str] = []
+    off_page_only: list[tuple[int, str, str]] = []  # (page, text, reason), judged per page
 
     # -- metadata injection -----------------------------------------------------
     for field_name, value in (manifest.get("metadata") or {}).items():
@@ -189,15 +205,9 @@ def audit(manifest: dict) -> tuple[Report, str]:
         if len(reasons) == 1 and reasons[0].startswith("OFF_PAGE"):
             # Kept out of the visible text and in the hidden text the injection scan
             # reads, so an instruction-style phrase off-page still reads INJECTION
-            # HIGH; only this span's own finding stops counting.
-            why = ("figure/table label only (Editorial Manager places these off-page)"
-                   if _is_figure_label(txt) else
-                   "off-page text alone (proof line numbers and page furniture sit "
-                   "there too); its words still go to the injection scan")
+            # HIGH. Furniture or prose is decided per page once all spans are read.
             hidden_chunks.append(txt)
-            rep.findings.append(Finding(
-                int(sp.get("page", 0)), "OFF_PAGE", "INFO", txt.strip()[:200],
-                f"{reasons[0]}; {why}; not counted in the verdict"))
+            off_page_only.append((int(sp.get("page", 0)), txt, reasons[0]))
         elif reasons:
             rep.hidden_char_count += len(txt)
             hidden_chunks.append(txt)
@@ -206,6 +216,26 @@ def audit(manifest: dict) -> tuple[Report, str]:
                 txt.strip()[:200], "; ".join(reasons)))
         else:
             visible_chunks.append(txt)
+
+    # -- off-page-only spans: page furniture (INFO) or prose (HIGH) --------------
+    page_words: dict[int, int] = {}
+    for page, txt, _ in off_page_only:
+        if not _is_figure_label(txt):
+            page_words[page] = page_words.get(page, 0) + _words(txt)
+    for page, txt, reason in off_page_only:
+        if _is_figure_label(txt):
+            sev, why = "INFO", ("figure/table label only (Editorial Manager places these "
+                                "off-page); not counted in the verdict")
+        elif page_words.get(page, 0) <= OFF_PAGE_FURNITURE_WORDS or not _words(txt):
+            sev, why = "INFO", (f"page furniture (no more than {OFF_PAGE_FURNITURE_WORDS} "
+                                "words off-page on this page, or none in this span); "
+                                "not counted in the verdict")
+        else:
+            sev, why = "HIGH", (f"off-page prose ({page_words[page]} words off-page on "
+                                "this page)")
+            rep.hidden_char_count += len(txt)
+        rep.findings.append(Finding(page, "OFF_PAGE", sev, txt.strip()[:200],
+                                    f"{reason}; {why}"))
 
     # -- invisible render mode --------------------------------------------------
     for iv in manifest.get("invisible_strings", []):

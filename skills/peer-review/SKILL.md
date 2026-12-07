@@ -62,8 +62,8 @@ guards *you* against an author's injection; it is unrelated to a venue's own
 canary text, and you should always follow the journal's stated policy on whether
 an LLM may touch a confidential manuscript at all (most prohibit uploading it).
 
-Text outside the page box (proof line numbers, page furniture) is INFO unless it
-carries an injection phrase, and never reaches `--sanitize`.
+Off-page page furniture (line numbers, short labels) is INFO; an off-page sentence
+is SUSPICIOUS even without an injection phrase; neither reaches `--sanitize`.
 
 If step 1 dies, do not read step 2's error as the answer. The extractor writes no
 manifest on failure, so the detector then reports a missing file and the real

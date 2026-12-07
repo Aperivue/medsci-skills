@@ -33,10 +33,16 @@ import math
 import re
 import sys
 
+# PyMuPDF. New releases print a deprecation warning to STDOUT on `import fitz`, which
+# corrupted the manifest in `scan_pdf_layers.py x.pdf | check_pdf_injection.py -`;
+# the `pymupdf` name has no such warning. Releases without it still have `fitz`.
 try:
-    import fitz  # PyMuPDF
-except ImportError:  # keep the module importable so the pure helpers stay testable
-    fitz = None     # main() re-raises this as a clean CLI error
+    import pymupdf as fitz
+except ImportError:
+    try:
+        import fitz
+    except ImportError:  # keep the module importable so the pure helpers stay testable
+        fitz = None     # main() re-raises this as a clean CLI error
 
 
 def _int_to_rgb(c: int) -> list[int]:

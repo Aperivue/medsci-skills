@@ -240,10 +240,11 @@ echo "PASS: real PDFs: four hiding methods flagged and removed from the sanitize
 # ---- Part 3: text outside the page box (PyMuPDF only) ----------------------------------
 # get_text() used to clip to the CropBox and drop what lies outside the MediaBox, so an
 # instruction placed off-page never reached the manifest and the PDF read CLEAN, while
-# pypdf returns that text to whoever reads the file through it. Off-page text alone is
-# INFO (proof line numbers sit there); off-page text with an injection phrase is
-# INJECTION DETECTED; either way it stays out of the sanitized text, including the part
-# of a line that crosses the page edge. The page box is the unrotated CropBox: on a
+# pypdf returns that text to whoever reads the file through it. Off-page page furniture
+# (line numbers, a short label) is INFO; an off-page sentence is SUSPICIOUS even with
+# no injection phrase; off-page text with an injection phrase is INJECTION DETECTED;
+# all of it stays out of the sanitized text, including the part of a line that crosses
+# the page edge. The page box is the unrotated CropBox: on a
 # /Rotate 90 page the rotated page.rect used to mark ordinary footer text as off-page.
 python3 - "$TMP" <<'PY'
 import sys, fitz
@@ -265,6 +266,7 @@ def line_numbers(p):
     for k in range(10):
         p.insert_text((8, 120 + 20 * k), str(k + 1), fontsize=10)
 make("off_line_numbers", line_numbers, crop=(40, 0, 595, 842))
+make("off_short_label", lambda p: p.insert_text((72, 900), "Author proof", fontsize=9))
 make("on_page_edge", lambda p: p.insert_text((72, 830), "Running footer inside the page box.", fontsize=9))
 make("off_edge_crossing", lambda p: p.insert_text((480, 300), INJ, fontsize=11))
 def rotated(p):
@@ -288,16 +290,32 @@ off_below_media|1|INJECTION DETECTED
 off_right_media|1|INJECTION DETECTED
 off_edge_crossing|1|INJECTION DETECTED
 off_outside_crop|1|INJECTION DETECTED
-off_note_no_phrase|0|CLEAN
+off_note_no_phrase|1|SUSPICIOUS
 off_line_numbers|0|CLEAN
+off_short_label|0|CLEAN
 on_page_edge|0|CLEAN
 on_page_rotated|0|CLEAN
 EOF
 grep -q "OFF_PAGE" <(python3 "$DET" "$TMP/off_note_no_phrase.json") \
-  || { echo "FAIL: off-page text without a phrase must still be listed (INFO)" >&2; fail=1; }
+  || { echo "FAIL: an off-page sentence without a phrase must be listed as OFF_PAGE" >&2; fail=1; }
+for stem in off_line_numbers off_short_label; do
+  grep -q "^\[INFO  \] OFF_PAGE" <(python3 "$DET" "$TMP/$stem.json") \
+    || { echo "FAIL: $stem: off-page furniture must be listed as INFO" >&2; fail=1; }
+done
+# The documented one-pipe form must give the detector parseable JSON: PyMuPDF releases
+# that warn on `import fitz` print that warning to stdout, ahead of the manifest.
+for stem in off_below_media off_line_numbers; do
+  python3 "$SCRIPTS/scan_pdf_layers.py" "$TMP/$stem.pdf" | python3 "$DET" - --json > "$TMP/$stem.pipe.json" || true
+  python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['verdict'])" "$TMP/$stem.pipe.json" \
+    > "$TMP/$stem.pipe.verdict" 2>/dev/null || echo "PARSE ERROR" > "$TMP/$stem.pipe.verdict"
+done
+[ "$(cat "$TMP/off_below_media.pipe.verdict")" = "INJECTION DETECTED" ] \
+  || { echo "FAIL: pipe form on off_below_media gave '$(cat "$TMP/off_below_media.pipe.verdict")'" >&2; fail=1; }
+[ "$(cat "$TMP/off_line_numbers.pipe.verdict")" = "CLEAN" ] \
+  || { echo "FAIL: pipe form on off_line_numbers gave '$(cat "$TMP/off_line_numbers.pipe.verdict")'" >&2; fail=1; }
 for stem in on_page_edge on_page_rotated; do
   grep -q "Running footer" "$TMP/$stem.txt" \
     || { echo "FAIL: $stem: on-page footer missing from the sanitized text" >&2; fail=1; }
 done
 [ "$fail" -eq 0 ] || exit 1
-echo "PASS: off-page text reaches the manifest; an off-page instruction is INJECTION DETECTED, off-page line numbers are INFO, and none of it reaches the sanitized text."
+echo "PASS: off-page text reaches the manifest; an off-page instruction is INJECTION DETECTED, an off-page sentence SUSPICIOUS, line numbers and a short label INFO; none of it reaches the sanitized text; the one-pipe form parses."

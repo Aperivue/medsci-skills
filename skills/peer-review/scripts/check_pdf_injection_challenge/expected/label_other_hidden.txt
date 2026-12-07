@@ -6,5 +6,5 @@ findings=3 hidden_chars=23 injection_hits=0 info=1
        > 'Table 1'
 [HIGH  ] TINY_FONT       p3  TINY_FONT 1.0pt; OFF_PAGE 0% of box on-page
        > 'Figure 3'
-[INFO  ] OFF_PAGE        p4  OFF_PAGE 0% of box on-page; off-page text alone (proof line numbers and page furniture sit there too); its words still go to the injection scan; not counted in the verdict
+[INFO  ] OFF_PAGE        p4  OFF_PAGE 0% of box on-page; page furniture (no more than 3 words off-page on this page, or none in this span); not counted in the verdict
        > 'See Figure 4'

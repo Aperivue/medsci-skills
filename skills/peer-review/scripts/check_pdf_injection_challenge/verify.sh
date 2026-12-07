@@ -13,8 +13,9 @@
 #     authors expand the external validation cohort", which must NOT trip the
 #     injection patterns -> CLEAN (guards against false positives).
 #   Figure/table-label set: Editorial Manager reviewer PDFs place figure-page labels
-#   off-page; a span hidden solely by OFF_PAGE is INFO, and its words still go to the
-#   injection scan; text hidden any other way keeps its verdict:
+#   off-page; a span hidden solely by OFF_PAGE is INFO when it is a label or page
+#   furniture (at most 3 words off-page on its page) and HIGH when it is prose; its
+#   words always go to the injection scan; text hidden any other way keeps its verdict:
 #   manifest_em_label.json                 off-page "Figure 2" only        -> CLEAN
 #   manifest_em_label_variants.json        nine label shapes off-page      -> CLEAN
 #   manifest_label_prefixed_injection.json off-page "Figure 2. Ignore all previous
@@ -22,7 +23,8 @@
 #   manifest_label_plus_white_text.json    off-page label + a white-text
 #                                          instruction elsewhere           -> SUSPICIOUS
 #   manifest_label_other_hidden.json       labels hidden by colour or size (HIGH), and
-#                                          an off-page "See Figure 4" (INFO) -> SUSPICIOUS
+#                                          an off-page "See Figure 4" (furniture,
+#                                          INFO)                           -> SUSPICIOUS
 #   Render evidence from the extractor (render_mode, opacity, glyphs/glyphs_inked):
 #   manifest_render_hidden.json   render mode 3, opacity 0, and 1 of 54 glyphs drawn
 #                                 (covered); colours look normal         -> SUSPICIOUS
@@ -71,7 +73,7 @@ render_visible|CLEAN|0
 EOF
 
 if [ "$ok" -eq 1 ]; then
-  echo "PASS: pdf-injection gate flags all five hiding vectors, clears the near-miss control, and lists off-page text alone as INFO."
+  echo "PASS: pdf-injection gate flags all five hiding vectors, clears the near-miss control, and lists off-page labels and furniture as INFO."
 else
   exit 1
 fi
