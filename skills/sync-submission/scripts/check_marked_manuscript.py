@@ -54,7 +54,10 @@ character style chain, then the paragraph style chain, following basedOn). It do
 not flag text inside a hyperlink (an element, a HYPERLINK field result, or a
 hyperlink character style), colour that comes from a heading or title style (Word
 colours its built-in headings), shading set on a table cell, or colour values that
-mean automatic or black. Any other run with text counts as body text.
+mean automatic or black. A dark grey counts as black (every channel at most 0x60,
+channels within 0x20 of each other), and a clear shading whose fill has every
+channel at or above 0xF0 counts as no shading: text pasted from a browser carries
+both and prints as black on white. Any other run with text counts as body text.
 
 Usage:
     check_marked_manuscript.py --marked marked.docx \\
@@ -182,6 +185,31 @@ BLACK = {"auto", "000000"}
 BLACK_THEME = {"text1", "dark1"}
 NO_FILL = {"auto", "ffffff", "none"}
 NO_SHADE = {"clear", "nil"}
+# Text pasted from a browser or another editor carries near-black greys and
+# near-white fills. They print as plain black on white, so they are not marks.
+DARK_MAX, DARK_SPREAD = 0x60, 0x20  # every channel <= 0x60 and max - min <= 0x20
+LIGHT_MIN = 0xF0  # every fill channel >= 0xF0
+
+
+def _rgb(val: str) -> tuple[int, int, int] | None:
+    """Channels of a six-hex-digit colour value, or None for anything else."""
+    if not re.fullmatch(r"[0-9a-f]{6}", val):
+        return None
+    return int(val[0:2], 16), int(val[2:4], 16), int(val[4:6], 16)
+
+
+def _is_black(val: str) -> bool:
+    if val in BLACK:
+        return True
+    rgb = _rgb(val)
+    return rgb is not None and max(rgb) <= DARK_MAX and max(rgb) - min(rgb) <= DARK_SPREAD
+
+
+def _is_no_fill(fill: str) -> bool:
+    if fill in NO_FILL:
+        return True
+    rgb = _rgb(fill)
+    return rgb is not None and min(rgb) >= LIGHT_MIN
 HEADING_NAME = re.compile(r"^(heading\s*\d*|title|subtitle)$", re.I)
 SHOWN = 5  # paragraphs listed in the finding
 
@@ -239,7 +267,7 @@ def _marks(props: ET.Element | None) -> dict[str, bool | None]:
     if c is not None:
         val = (c.get(W + "val") or "auto").lower()
         theme = (c.get(W + "themeColor") or "").lower()
-        out["colour"] = not (val in BLACK or theme in BLACK_THEME)
+        out["colour"] = not (_is_black(val) or theme in BLACK_THEME)
     h = props.find(HIGHLIGHT)
     if h is not None:
         out["highlight"] = (h.get(W + "val") or "none").lower() not in ("none", "white")
@@ -247,7 +275,7 @@ def _marks(props: ET.Element | None) -> dict[str, bool | None]:
     if s is not None:
         val = (s.get(W + "val") or "clear").lower()
         fill = (s.get(W + "fill") or "auto").lower()
-        out["shading"] = val not in NO_SHADE or fill not in NO_FILL
+        out["shading"] = val not in NO_SHADE or not _is_no_fill(fill)
     return out
 
 

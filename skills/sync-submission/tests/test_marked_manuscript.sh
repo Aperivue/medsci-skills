@@ -305,6 +305,17 @@ docx("col_heading_shd.docx", *body(p(run(B2), ppr=pstyle("Heading1")
      + '<w:shd w:val="clear" w:color="auto" w:fill="FFFF00"/>')))
 # a white highlight is not a visible mark
 docx("nc_white_hl.docx", *body(p(run(B2, '<w:highlight w:val="white"/>'))))
+# near-black greys (text pasted from a browser) and near-white fills read as plain text
+def colour_run(v): return run(B2, f'<w:color w:val="{v}"/>')
+def shd(val, fill): return f'<w:shd w:val="{val}" w:color="auto" w:fill="{fill}"/>'
+for v in ("222222", "111111", "3C4043"):
+    docx(f"nc_grey_{v}.docx", *body(p(colour_run(v))))
+docx("nc_fill_FCFCFC.docx", *body(p(run(B2, shd("clear", "FCFCFC")))))
+# just past the thresholds: a channel above 0x60, a spread above 0x20, a fill channel below 0xF0
+for v in ("002060", "7F7F7F", "C00000"):
+    docx(f"col_colour_{v}.docx", *body(p(colour_run(v))))
+docx("col_shd_pct15.docx", *body(p(run(B2, shd("pct15", "FFFFFF")))))
+docx("col_fill_F2F2EF.docx", *body(p(run(B2, shd("clear", "F2F2EF")))))
 docx("nc_black.docx", p(run(A, '<w:color w:val="auto"/>')), p(run(B2, '<w:color w:val="000000"/>')),
      p(run(C, '<w:color w:val="000000" w:themeColor="text1"/><w:highlight w:val="none"/>')))
 PY
@@ -327,7 +338,9 @@ for case in "col_font.docx:colour" "col_highlight.docx:highlight" "col_run_shd.d
             "col_para_shd.docx:shading" "col_pstyle.docx:style" "col_rstyle.docx:style" \
             "col_in_table.docx:colour" "col_field_ref.docx:colour" "col_field_open.docx:colour" \
             "col_heading_hl.docx:highlight" "col_heading_colour.docx:colour" \
-            "col_heading_shd.docx:shading"; do
+            "col_heading_shd.docx:shading" "col_colour_002060.docx:colour" \
+            "col_colour_7F7F7F.docx:colour" "col_colour_C00000.docx:colour" \
+            "col_shd_pct15.docx:shading" "col_fill_F2F2EF.docx:shading"; do
   f="${case%%:*}"; kind="${case##*:}"
   colour "$f"
   echo "$OUT" | grep -q "MARKED_BASE_COLOURED: .* 1 body paragraph(s): paragraph 2 ($kind): 'Bravo revised.'"
@@ -349,7 +362,8 @@ PY
 ck "JSON carries the count and every paragraph" 0 "$?"
 
 for f in nc_hyperlink_el.docx nc_hyperlink_style.docx nc_heading.docx nc_other_parts.docx nc_black.docx \
-         nc_field_hyperlink.docx nc_field_nested.docx nc_white_hl.docx; do
+         nc_field_hyperlink.docx nc_field_nested.docx nc_white_hl.docx \
+         nc_grey_222222.docx nc_grey_111111.docx nc_grey_3C4043.docx nc_fill_FCFCFC.docx; do
   colour "$f"
   echo "$OUT" | grep -q MARKED_BASE_COLOURED
   ck "$f does not report MARKED_BASE_COLOURED" 1 "$?"
