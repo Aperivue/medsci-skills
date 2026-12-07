@@ -228,7 +228,9 @@ say so and recommend biostatistician review before the results are reported.
    report p < 0.001.
 2. **Confidence intervals**: always report 95% CIs for primary endpoints.
 3. **Effect sizes**: report one alongside every p-value (Cohen's d, eta-squared, odds ratio,
-   risk ratio, etc., as appropriate).
+   risk ratio, etc., as appropriate). State in the Methods which effect-size statistic was
+   computed and how: for a paired comparison whether it is d_z (mean difference over the SD of
+   the differences), a pooled-SD d or a rank-based r, and which direction is positive.
 4. **Multiple comparisons**: for 3+ tests on the same dataset, apply Bonferroni or
    Benjamini-Hochberg correction, state the method, and report both uncorrected and corrected
    p-values.

@@ -198,8 +198,8 @@
     },
     {
       "path": "skills/analyze-stats/SKILL.md",
-      "size": 28993,
-      "sha256": "ccd69682f4f1b3f67d3cce0f16d416f9a73bde3d970dc53c89f942228d530aca"
+      "size": 29228,
+      "sha256": "8e13f18b12b646378dd222d24341f31aa93ee27bd8a613529519633307214695"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/agreement_reliability.md",
@@ -3963,8 +3963,8 @@
     },
     {
       "path": "skills/peer-review/SKILL.md",
-      "size": 60657,
-      "sha256": "7d18694ca0334d6801ca01e93faeb5ed668163c398054c079c1ee114b1cc1b93"
+      "size": 61329,
+      "sha256": "0011d09b51dc6fa8dcfc06f1d704f8c76a2f65c5a90197d629bd5af76d8671a5"
     },
     {
       "path": "skills/peer-review/references/aczel_2021_reviewer2_patterns.md",
@@ -3978,8 +3978,8 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/ai_overclaiming.md",
-      "size": 18193,
-      "sha256": "d5bead6b9c80ac40206facd401d07110ffe8a7aca0e49a1c260915ce6a2b40d2"
+      "size": 19011,
+      "sha256": "8c70cb628ed25c1c8c42fd41130eb7c076f3119e67226242a9be01454dc4ef27"
     },
     {
       "path": "skills/peer-review/references/domain-probes/case_report.md",
@@ -5203,8 +5203,8 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/ai_overclaiming.md",
-      "size": 18193,
-      "sha256": "d5bead6b9c80ac40206facd401d07110ffe8a7aca0e49a1c260915ce6a2b40d2"
+      "size": 19011,
+      "sha256": "8c70cb628ed25c1c8c42fd41130eb7c076f3119e67226242a9be01454dc4ef27"
     },
     {
       "path": "skills/self-review/references/domain-probes/case_report.md",
@@ -5413,8 +5413,8 @@
     },
     {
       "path": "skills/self-review/references/phases/phase2_systematic_check.md",
-      "size": 22654,
-      "sha256": "9c54ba846694b2826f91fd932d2918e90181a45fc19b6a528595df59786ebe6d"
+      "size": 24205,
+      "sha256": "3eb2532b28016cb062068c406b63be40cb756071cfe9c7c4bc42f3a8cb3ae6c6"
     },
     {
       "path": "skills/self-review/references/phases/phase3c_json_output.md",
