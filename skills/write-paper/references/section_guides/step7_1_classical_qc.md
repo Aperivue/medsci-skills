@@ -35,9 +35,23 @@ grep -inE "grant\s*(id|number)?\s*[:#]\s*(TBD|TODO|XXX|\[insert\]|\[grant)" "$MD
 grep -inE "prospero.*(amendment|chronology|lodged|registered on \d{4}-\d{2}-\d{2}.*amended)" "$MD" \
     && echo "FAIL: PROSPERO chronology / amendment lodging present in the body — move it to the supplementary"
 
-# 7. Em-dash overuse (< 25 per manuscript recommended)
-N=$(grep -o "—" "$MD" | wc -l | tr -d ' ')
-[ "$N" -lt 25 ] || echo "WARN: ${N} em-dashes (>=25) — an AI-generation signal; redistribute with commas/colons"
+# 7. Em-dash overuse: the script counts prose dashes only (table cells and ORCID or
+# affiliation lines excluded), so its EM_DASH_OVERUSE result is the one to use.
+CS="${CLAUDE_SKILL_DIR}/../self-review/scripts/check_classical_style.py"
+if [ -f "$CS" ]; then
+  CSJ="$(mktemp)"
+  if ! python3 "$CS" --manuscript "$MD" --out "$CSJ" --quiet || [ ! -s "$CSJ" ]; then
+    echo "FAIL: check_classical_style.py did not run; em-dashes not counted"
+  elif python3 -c 'import json, sys; sys.exit(0 if any(c.get("verdict") == "EM_DASH_OVERUSE" for c in json.load(open(sys.argv[1])).get("claims", [])) else 1)' "$CSJ"; then
+    echo "WARN: EM_DASH_OVERUSE (see $CSJ); use commas or colons"
+  fi
+elif [ ! -r "$MD" ]; then
+  echo "FAIL: cannot read $MD; em-dashes not counted"
+else
+  # Fallback: grep also counts table cells, so this number is an upper bound.
+  N=$(grep -o "—" "$MD" | wc -l | tr -d ' ')
+  [ "$N" -le 25 ] || echo "WARN: up to ${N} em-dashes (>25, table cells included); check prose dashes"
+fi
 
 # 8. 0 hand-typed reference-list entries
 # In-text citations may only be [@bibkey] or [N].
@@ -52,7 +66,7 @@ N=$(grep -o "—" "$MD" | wc -l | tr -d ' ')
 
 ## Responsibility boundary
 
-This step performs **automated grep only**. The following are separate steps:
+This step runs **automated checks only** (the greps above and, for em-dashes, `check_classical_style.py`); it rewrites nothing. The following are separate steps:
 - Body rewrite for Patterns 19–21 (§, self-reference, AI Disclosure boilerplate) → `/humanize`
 - Hand-typed reference verification → Step 7.6a `check_xref.py` (after the DOCX build)
 - PRISMA arithmetic consistency → `/check-reporting prisma` Step 4d

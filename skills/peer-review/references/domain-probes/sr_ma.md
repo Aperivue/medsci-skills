@@ -53,8 +53,13 @@ Internal-consistency-first gate (P0) plus a 21-probe checklist (P1–P21). These
 - If supplementary contains only figure captions or is missing 3+ of these → MAJOR.
 
 **P6 — PROSPERO ID format + live URL request**:
-- Standard PROSPERO format: `CRD42` + 9 digits = 14 chars total (e.g. `CRD42024500001`).
-- IDs that are not 14 chars or have a non-numeric tail → FORMAT_ANOMALY (MAJOR).
+- PROSPERO format is year-aware: the digits after `CRD4` begin with the registration year. Up to
+  2024: `CRD42` + 9 digits = 14 chars (e.g. `CRD42024500001`). From 2026: `CRD42` + 10 digits =
+  15 chars (e.g. `CRD420261234567`). 2025: 14 or 15 chars (the registry moved to the longer
+  number during 2025). Extract the whole token (`grep -oE '[0-9A-Za-z_]*CRD42[0-9A-Za-z_]*'`) and test it
+  with `grep -E`: `^CRD42(0(1[0-9]|2[0-4])[0-9]{6}|025[0-9]{6,7}|0(2[6-9]|[3-9][0-9])[0-9]{7})$`.
+- IDs whose length does not fit their year (15 chars with 2024, 14 with 2026, any 16) or that have
+  a non-numeric tail → FORMAT_ANOMALY (MAJOR); a stray or missing digit is the usual cause.
 - Always request authors provide live registration URL in cover letter for protocol cross-check.
 
 **P7 — Reference duplicate detection** (extends `/verify-refs`):

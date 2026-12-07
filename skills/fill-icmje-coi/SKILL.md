@@ -114,7 +114,7 @@ Give the user this copy to send with each personalized form, written in the co-a
 > - If a change is needed, edit/check the relevant item, sign, and reply.
 > - If there are no changes at all, reply "no changes" and return the signed PDF separately.
 
-All authors can be emailed in one draft batch (e.g., `gws gmail draft`). **Gate 3 — the user
+All authors can be emailed in one draft batch, using whatever mail client or drafting tool the user works with. **Gate 3 — the user
 approves the batch** before anything is sent.
 
 ## Custom Seeds and Seed Provenance

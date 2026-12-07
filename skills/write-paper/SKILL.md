@@ -215,7 +215,7 @@ begins.** Every HALT stops the pipeline; none is advisory.
 `manuscript/manuscript.md` in place. Then run the deterministic classical-style lint:
 `python3 "${CLAUDE_SKILL_DIR}/../self-review/scripts/check_classical_style.py" --manuscript manuscript/manuscript.md --strict`.
 For an MA / systematic review, or when a senior co-author review is expected, also work the
-7-grep checklist in `references/section_guides/step7_1_classical_qc.md`. Pattern 19–21 body
+seven-check list in `references/section_guides/step7_1_classical_qc.md`. Pattern 19–21 body
 rewrites (§, self-reference, AI-disclosure boilerplate) go to `/humanize`.
 
 > **HALT — AI-disclosure meta-applicability.** An AI/LLM-use disclosure must itself satisfy the

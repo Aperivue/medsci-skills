@@ -269,9 +269,10 @@ the fix is a Methods-text insertion of a date already disclosed elsewhere. Part 
 `registration_timing` object (registry, id, initial_registration_date, amendments[],
 timing_consistency, findings[]).
 
-**Registration-ID format gate:** a PROSPERO ID is `CRD42` + 9 digits = 14 characters
-(`^CRD42\d{9}$`, e.g. `CRD42024500001`). Run `grep -oE 'CRD42[0-9]+' manuscript.md` and
-assert each match is 14 characters long; a 15-character ID (a stray inserted digit) is a
+**Registration-ID format gate:** a PROSPERO ID's length depends on its registration year, which
+begins the digits after `CRD4`: 14 characters up to 2024 (`CRD42024500001`), 15 from 2026
+(`CRD420261234567`), either in 2025. Run `grep -oE '[0-9A-Za-z_]*CRD42[0-9A-Za-z_]*' manuscript.md` (the whole token, so a prefix,
+a tail or a bare CRD42 is kept) and test each match with `grep -E` against `^CRD42(0(1[0-9]|2[0-4])[0-9]{6}|025[0-9]{6,7}|0(2[6-9]|[3-9][0-9])[0-9]{7})$`; a length that does not fit the year (a stray or missing digit) is a
 transcription error logged as `[REGISTRATION-TIMING]` (`fixable_by_ai: false` — verify against
 the live PROSPERO record, do not guess the correct digit).
 
