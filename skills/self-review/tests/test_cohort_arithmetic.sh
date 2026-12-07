@@ -3,7 +3,8 @@
 # Synthetic, PII-free fixtures reproduce: (a) an incidence rate that does not
 # recompute from its events/person-years, (b) a complete-case footnote that does
 # not balance (total - missing != complete), (c) an ordinal tier partition whose
-# stratum denominators and events sum above the stated total.
+# stratum denominators and events sum above the stated total, (d) a reported
+# rate over zero or negative events that is not events/person-years*scale.
 # Stdlib-only (python3).
 set -u
 
@@ -140,6 +141,66 @@ import json
 d=json.load(open('$OUT'))
 raise SystemExit(0 if not any(c['verdict']=='NESTED_MODEL_NO_BASELINE' for c in d['claims']) else 1)
 "
+
+# (12) Zero events still have a rate. expected = 0/PY*scale is 0, not a reason
+#      to drop the sentence or the CSV row before comparing it with the reported
+#      rate. 0 events reported as 5.0 per 1,000 is RATE_BACKCALC (Major; --strict
+#      exits 1) on both the manuscript path and the --data path. 0 events with a
+#      reported rate of 0 stays silent. A negative event count that does not
+#      match its rate is the same Major claim and must not crash.
+ZMD="$(mktemp -t coh_zmd_XXXX).md"
+ZOK="$(mktemp -t coh_zok_XXXX).md"
+ZCSV="$(mktemp -t coh_zcsv_XXXX).csv"
+Z0CSV="$(mktemp -t coh_z0csv_XXXX).csv"
+ZNEG="$(mktemp -t coh_zneg_XXXX).csv"
+trap 'rm -f "$OUT" "$ZMD" "$ZOK" "$ZCSV" "$Z0CSV" "$ZNEG"' EXIT
+printf '%s\n' \
+  '# Results' '' '## Incidence' '' \
+  'During follow-up there were 0 events over 10,000 person-years, an incidence' \
+  'rate of 5.0 per 1,000 person-years.' \
+  > "$ZMD"
+printf '%s\n' \
+  '# Results' '' '## Incidence' '' \
+  'During follow-up there were 0 events over 10,000 person-years, an incidence' \
+  'rate of 0 per 1,000 person-years.' \
+  > "$ZOK"
+printf '%s\n' 'events,person_years,rate,scale' '0,10000,5,1000' > "$ZCSV"
+printf '%s\n' 'events,person_years,rate,scale' '0,10000,0,1000' > "$Z0CSV"
+printf '%s\n' 'events,person_years,rate,scale' '-3,1000,5,1000' > "$ZNEG"
+
+python3 "$SCRIPT" --manuscript "$ZMD" --out "$OUT" --strict --quiet >/dev/null 2>&1
+check "exit 1 under --strict (0 events, rate 5.0 per 1,000)" test "$?" -eq 1
+check "RATE_BACKCALC on 0 events with a non-zero rate" has_verdict RATE_BACKCALC
+check "0-event RATE_BACKCALC is Major" python3 -c "
+import json
+d=json.load(open('$OUT'))
+c=next(c for c in d['claims'] if c['verdict']=='RATE_BACKCALC')
+assert c['severity']=='Major', c['severity']
+"
+
+python3 "$SCRIPT" --manuscript "$CLEAN" --data "$ZCSV" --out "$OUT" --strict --quiet >/dev/null 2>&1
+check "exit 1 under --strict (CSV 0 events, rate 5)" test "$?" -eq 1
+check "RATE_BACKCALC from CSV 0 events with a non-zero rate" has_verdict RATE_BACKCALC
+
+python3 "$SCRIPT" --manuscript "$ZOK" --out "$OUT" --strict --quiet >/dev/null 2>&1
+check "exit 0 when 0 events and the reported rate is 0" test "$?" -eq 0
+check "no claim when 0 events and the reported rate is 0" python3 -c "
+import json
+d=json.load(open('$OUT'))
+assert d['claims']==[], d['claims']
+"
+
+python3 "$SCRIPT" --manuscript "$CLEAN" --data "$Z0CSV" --out "$OUT" --strict --quiet >/dev/null 2>&1
+check "exit 0 on CSV 0 events with rate 0" test "$?" -eq 0
+check "no RATE_BACKCALC on CSV 0 events with rate 0" python3 -c "
+import json
+d=json.load(open('$OUT'))
+assert not any(c['verdict']=='RATE_BACKCALC' for c in d['claims']), d['claims']
+"
+
+python3 "$SCRIPT" --manuscript "$CLEAN" --data "$ZNEG" --out "$OUT" --strict --quiet >/dev/null 2>&1
+check "exit 1 under --strict (CSV negative events vs rate 5; no crash)" test "$?" -eq 1
+check "RATE_BACKCALC from a negative event count that does not match" has_verdict RATE_BACKCALC
 
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"

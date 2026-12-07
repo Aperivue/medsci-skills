@@ -213,9 +213,12 @@ def check_rate_text(text: str) -> list[dict]:
         if events is None or py <= 0:
             continue
         expected = events / py * scale
-        if expected <= 0:
-            continue
-        if abs(rate - expected) / max(expected, 1e-9) > RATE_REL_TOL:
+        # Compare expected <= 0 too. Dropping it let a non-zero rate over zero
+        # events (and a negative event count) pass with no claim. |expected|
+        # keeps the relative tolerance, so a zero recomputation flags any
+        # non-zero rate and never divides by zero. Person-years <= 0 is the
+        # only skip, and it is already applied above.
+        if abs(rate - expected) / max(abs(expected), 1e-9) > RATE_REL_TOL:
             claims.append({
                 "verdict": "RATE_BACKCALC",
                 "severity": "Major",
@@ -247,9 +250,12 @@ def check_rate_csv(rows: list[dict]) -> list[dict]:
         if None in (events, py, rate) or not scale or py <= 0:
             continue
         expected = events / py * scale
-        if expected <= 0:
-            continue
-        if abs(rate - expected) / max(expected, 1e-9) > RATE_REL_TOL:
+        # Compare expected <= 0 too. Dropping it let a non-zero rate over zero
+        # events (and a negative event count) pass with no claim. |expected|
+        # keeps the relative tolerance, so a zero recomputation flags any
+        # non-zero rate and never divides by zero. Person-years <= 0 is the
+        # only skip, and it is already applied above.
+        if abs(rate - expected) / max(abs(expected), 1e-9) > RATE_REL_TOL:
             claims.append({
                 "verdict": "RATE_BACKCALC",
                 "severity": "Major",

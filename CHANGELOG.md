@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **`/self-review` rate back-calculation now flags a non-zero rate over zero events.**
+  `check_cohort_arithmetic.py` dropped a sentence, and a `--data` row, when
+  events / person-years × scale was 0 or negative, before comparing that figure
+  with the reported rate. Zero events over 10,000 person-years reported as 5.0
+  per 1,000 therefore exited 0 with no `RATE_BACKCALC`, and so did a CSV row of
+  0 or −3 events against a rate of 5. Both paths compare the reported rate.
+  Zero events with a reported rate of 0 stays silent. A row is still skipped
+  only when person-years is missing or 0. A negative event count that does not
+  match its rate is a Major `RATE_BACKCALC` and does not abort the run.
+
 ## [6.6.0] - 2026-12-07
 
 **Re-check if you used `/lit-sync` for Obsidian notes:** it no longer writes them. Notes now come
