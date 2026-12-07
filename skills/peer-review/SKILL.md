@@ -62,8 +62,9 @@ guards *you* against an author's injection; it is unrelated to a venue's own
 canary text, and you should always follow the journal's stated policy on whether
 an LLM may touch a confidential manuscript at all (most prohibit uploading it).
 
-Off-page text is INFO when it is a figure label or, per page, has no letter (line
-numbers); any other off-page text is SUSPICIOUS; none reaches `--sanitize`.
+Off-page text with no other hidden signal is INFO when it is a figure/table label or,
+per page, has no letter (line numbers); other off-page text is SUSPICIOUS, and an
+instruction phrase in it is INJECTION DETECTED; none reaches `--sanitize`.
 
 If step 1 dies, do not read step 2's error as the answer. The extractor writes no
 manifest on failure, so the detector then reports a missing file and the real

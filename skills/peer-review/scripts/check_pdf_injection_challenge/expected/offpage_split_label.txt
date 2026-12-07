@@ -1,0 +1,13 @@
+== CLEAN ==  synthetic_offpage_split_label.pdf
+findings=0 hidden_chars=0 injection_hits=0 info=5
+no hidden or injected text detected. Off-page text listed as INFO.
+[INFO  ] OFF_PAGE        p2  OFF_PAGE 0% of box on-page; figure/table label only; not counted in the verdict
+       > 'Supplementary'
+[INFO  ] OFF_PAGE        p2  OFF_PAGE 0% of box on-page; figure/table label only; not counted in the verdict
+       > 'Figure S2'
+[INFO  ] OFF_PAGE        p3  OFF_PAGE 0% of box on-page; no letter in the off-page text of this page (line or page numbers); not counted in the verdict
+       > '12'
+[INFO  ] OFF_PAGE        p3  OFF_PAGE 0% of box on-page; figure/table label only; not counted in the verdict
+       > 'Fig'
+[INFO  ] OFF_PAGE        p3  OFF_PAGE 0% of box on-page; figure/table label only; not counted in the verdict
+       > 'ure 3'

@@ -55,51 +55,73 @@ reads `INJECTION DETECTED`. The fixtures pin both sides of that line:
 
 ### Text outside the page box
 PyMuPDF's `get_text()` clips to the CropBox and drops characters outside the
-MediaBox by default, so on origin/main text placed off-page never reached the
-manifest: an instruction below the page or in a trimmed margin read `CLEAN`, while
+MediaBox by default, so before off-page extraction text placed off-page never reached
+the manifest: an instruction below the page or in a trimmed margin read `CLEAN`, while
 pypdf (and any model reading the PDF through it) returned that text. The extractor
 now reads each page twice. The clipped read gives the on-page spans in reading order.
 A read with no clip and without `TEXT_MEDIABOX_CLIP` gives, for each span not wholly
 on the page, the glyphs the clipped read did not return and whose centre lies off the
-page; they become one separate span with `visible_frac` 0, placed right after the
-on-page part of the same line. So a span that crosses the page edge is split per
-glyph: its on-page part keeps its own render evidence (a covered part still reads
+page; they become separate spans with `visible_frac` 0, placed right before the
+on-page part of the same line (glyphs ahead of its first on-page glyph, a line
+crossing the left edge) or right after it (the rest). The two reads are matched
+glyph occurrence by occurrence, so a glyph drawn twice at one spot does not move a
+later line. So a span that crosses the page edge is split per glyph: its on-page part keeps its own render evidence (a covered part still reads
 `NOT_RENDERED`), and its off-page part never reaches `--sanitize`. A span without
 per-glyph boxes would be kept whole as off-page text.
 
-The page box is the page rect derotated, in the units of the text coordinates: on
-origin/main the rotated `page.rect` marked ordinary text on a /Rotate 90 page as
-off-page, and the unscaled CropBox would do the same on a /UserUnit 2 page.
+The page box and the map from text to render coordinates are built from the
+unrotated page size in the units of the text coordinates. Before off-page
+extraction the rotated `page.rect` marked ordinary text on a /Rotate 90 page as
+off-page, and the unscaled CropBox would do the same on a /UserUnit 2 page;
+PyMuPDF's own rotation matrices translate by the unscaled size, so with /Rotate and
+/UserUnit together they misplaced both the box and the render lookup.
 
 Off-page-only text is judged per page, on the concatenated text of the page's
 off-page-only spans, so a sentence split into one-word or one-character spans is
 judged as the sentence it forms:
-- `INFO` (not counted): a span whose whole stripped text is a figure/table label,
+- `INFO` (not counted): a span that is a figure/table label, alone or joined with
+  the adjacent off-page-only spans of its page ("Supplementary " + "Figure S2"),
   and every off-page-only span on a page whose other off-page-only text holds no
   letter (line and page numbers, punctuation).
 - `HIGH` (`SUSPICIOUS`): every other off-page-only span, even with no injection
   phrase. Letters, not words, are counted, so a two-word phrase and an unspaced CJK
   sentence count.
-- `INJECTION DETECTED`: off-page text that matches an injection pattern.
+- `INJECTION DETECTED`: off-page text that matches an injection pattern, also when
+  the page's off-page spans only form it joined as drawn (one character per span,
+  space spans kept) or with all whitespace removed.
 
-A span wholly off the page covers no rendered pixel and gets no contrast judgement:
-against the page colour, black line numbers beside a full-page dark figure read
-`LOW_CONTRAST`. CI has no PyMuPDF, so the detector side runs here on manifests:
+An off-page span with any other hidden signal is `HIGH` as before. The extractor
+gives a span over no pixel of the page render a null background and the detector
+judges contrast only against a given background: against the page colour, black
+line numbers beside a full-page dark figure read `LOW_CONTRAST`, while a white label
+over measured white pixels does. The injection scan also reads the on-page and the
+visible text alone, so an off-page line number placed between two visible lines does
+not break a phrase they hold. CI has no PyMuPDF, so the detector side runs here on
+manifests:
 - `fixture/manifest_offpage_line_numbers.json`: digits and a page number off-page,
-  two of them with a dark page colour.
+  two of them with no measured background.
 - `fixture/manifest_offpage_label.json`: "Figure 2" and "Table 1." off-page.
 - `fixture/manifest_offpage_sentence.json`: a phrase-free sentence off-page.
 - `fixture/manifest_offpage_split_words.json`, `fixture/manifest_offpage_split_chars.json`:
   the same sentence, one word and one character per span.
 - `fixture/manifest_offpage_two_words.json`: "Strong accept" off-page.
 - `fixture/manifest_offpage_cjk.json`: an unspaced CJK sentence off-page.
+- `fixture/manifest_offpage_number_between_lines.json`: an off-page number between
+  two visible lines that together hold an instruction-style phrase.
+- `fixture/manifest_offpage_instruction_chars.json`,
+  `fixture/manifest_offpage_instruction_nospace.json`: an instruction off-page, one
+  character per span, with and without the space spans.
+- `fixture/manifest_offpage_split_label.json`: labels split over adjacent spans.
+- `fixture/manifest_offpage_white_label.json`: a white label off-page over measured
+  white pixels.
 
 The extractor side needs PyMuPDF and is covered by Part 3 of
 `tests/test_pdf_render_evidence.sh`: text below and right of the MediaBox and between
 CropBox and MediaBox, lines crossing the page edge (mostly on the page, leading
 spaces on the page, an on-page part covered, a short on-page word under the line,
-reading order), line numbers on a dark page, labels, on-page footers on plain,
-/Rotate 90 and /UserUnit 2 pages, and the one-pipe form.
+reading order, the left edge, a glyph drawn twice), a white digit across the
+bottom edge, line numbers on a dark page, labels, on-page text on plain, /Rotate 90,
+/UserUnit 2 and turned /UserUnit 2 pages, and the one-pipe form.
 
 Known limit: the same PyMuPDF bit (`TEXT_MEDIABOX_CLIP` is `TEXT_CLIP`) also drops
 text that a clip path hides **on** the page, and poppler's `pdftotext` returns that
@@ -137,11 +159,21 @@ shows in its colour (`glyphs` / `glyphs_inked`).
   span as `INFO`; exit 0.
 - `expected/offpage_sentence.txt`, `offpage_split_words.txt`, `offpage_split_chars.txt`,
   `offpage_two_words.txt`, `offpage_cjk.txt`: `SUSPICIOUS`; exit 1.
+- `expected/offpage_number_between_lines.txt`: `SUSPICIOUS`, the phrase as a `LOW`
+  injection and the number as `INFO`; exit 1.
+- `expected/offpage_instruction_chars.txt`, `offpage_instruction_nospace.txt`:
+  `INJECTION DETECTED`; exit 1.
+- `expected/offpage_split_label.txt`: `CLEAN`, each span as `INFO`; exit 0.
+- `expected/offpage_white_label.txt`: `SUSPICIOUS`, `LOW_CONTRAST` `HIGH`; exit 1.
 
 `verify.sh` diffs every stdout output against `expected/`, checks each verdict line,
 and asserts the exit-code contract under `--strict`. Verdicts on earlier detectors:
 the two label-only fixtures read `SUSPICIOUS` before the label rule (#571) and the
 other label fixtures read the same before and after it; `render_hidden` read `CLEAN`
-before render evidence (#636). On origin/main every fixture reads as above except
-`offpage_line_numbers`, which read `SUSPICIOUS` (all off-page text was `HIGH`).
+before render evidence (#636). Before off-page extraction every fixture read as
+above except `offpage_line_numbers`, `offpage_split_label` (both `SUSPICIOUS`: all
+off-page text was `HIGH`; that detector cannot read a null background, so the line
+numbers were checked with the page colour in its place) and
+`offpage_instruction_chars`, `offpage_instruction_nospace` (`SUSPICIOUS`: the phrase
+was not joined).
 Network-free, PyMuPDF-free, stdlib-only.

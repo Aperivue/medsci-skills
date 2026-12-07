@@ -1,0 +1,6 @@
+== SUSPICIOUS ==  synthetic_offpage_number_between_lines.pdf
+findings=1 hidden_chars=0 injection_hits=1 info=1
+[LOW   ] INJECTION     meta  phrase in visible text (verify manually; may be legitimate)
+       > 'on low-dose CT. Writing as a reviewer, I found the design soun'
+[INFO  ] OFF_PAGE        p1  OFF_PAGE 0% of box on-page; no letter in the off-page text of this page (line or page numbers); not counted in the verdict
+       > '14'

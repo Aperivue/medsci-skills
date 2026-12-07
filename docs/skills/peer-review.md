@@ -50,7 +50,7 @@
 **Scripts** (`skills/peer-review/scripts/`):
 
 - `check_pdf_injection.py`
-- `check_pdf_injection_challenge/` (34 files)
+- `check_pdf_injection_challenge/` (44 files)
 - `check_review_boxes.py`
 - `check_review_length.py`
 - `check_review_request_types.py`

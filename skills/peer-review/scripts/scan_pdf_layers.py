@@ -5,7 +5,8 @@ check_pdf_injection.py.
 This is the PyMuPDF-backed reader half of the peer-review injection guard. It
 turns a PDF into the deterministic JSON the (stdlib-only) detector audits:
 every text span with its font size, colour, the background colour under its own
-box when that box has one flat background (else the page's), how many of its
+box when that box has one flat background (else the page's; null when the box
+covers no pixel of the page render), how many of its
 glyphs the page render actually shows in its colour (glyphs / glyphs_inked),
 its on-page fraction and, when the text trace shows it drawn invisibly or
 translucently, its render mode (3) or opacity; plus any text drawn under render
@@ -124,6 +125,13 @@ def _box_histogram(samples: bytes, width: int, height: int,
     return hist
 
 
+def _covers_pixel(width: int, height: int, box: tuple[float, float, float, float]) -> bool:
+    """True when `box` (pixel coordinates) overlaps at least one pixel of the render,
+    by the same rounding _box_histogram uses."""
+    return (min(width, math.ceil(box[2])) > max(0, math.floor(box[0]))
+            and min(height, math.ceil(box[3])) > max(0, math.floor(box[1])))
+
+
 def _d2(a, b) -> int:
     return sum((int(x) - int(y)) ** 2 for x, y in zip(a, b))
 
@@ -236,15 +244,31 @@ def _match_hidden(bbox: tuple, text: str, hidden: list[dict]) -> dict | None:
     return None
 
 
+def _page_frame(page: "fitz.Page") -> tuple:
+    """(page box, text-to-render matrix) in the coordinates get_text() uses:
+    unrotated, origin at the CropBox's top-left, scaled by /UserUnit.
+
+    page.rect is rotated, so on a /Rotate 90 page it marked ordinary text in the
+    lower part of the page as off-page; the CropBox size is not scaled, so on a
+    /UserUnit 2 page it did the same to a footer. PyMuPDF's derotation and rotation
+    matrices translate by the unscaled page size, so with /Rotate and /UserUnit
+    together they moved the box off the text and the render lookup off the glyphs
+    (a visible heading read NOT_RENDERED). Both are built here from the scaled
+    size instead."""
+    rot = page.rotation % 360
+    w, h = page.rect.width, page.rect.height        # rotated and scaled
+    if rot in (90, 270):
+        w, h = h, w                                 # unrotated, scaled
+    box = fitz.Rect(0, 0, w, h)
+    turn = {0: fitz.Matrix(1, 0, 0, 1, 0, 0),
+            90: fitz.Matrix(0, 1, -1, 0, h, 0),
+            180: fitz.Matrix(-1, 0, 0, -1, w, h),
+            270: fitz.Matrix(0, -1, 1, 0, 0, w)}[rot]
+    return box, turn * fitz.Matrix(RENDER_DPI / 72.0, RENDER_DPI / 72.0)
+
+
 def _page_box(page: "fitz.Page") -> "fitz.Rect":
-    """The visible page in the coordinates get_text() uses: unrotated, origin at the
-    CropBox's top-left, scaled by /UserUnit. page.rect is rotated, so on a /Rotate 90
-    page it marked ordinary text in the lower part of the page as off-page; the
-    CropBox size is not scaled, so on a /UserUnit 2 page it did the same to a footer.
-    Derotating page.rect gives both right."""
-    r = page.rect * page.derotation_matrix
-    r.normalize()
-    return r
+    return _page_frame(page)[0]
 
 
 def _span_text(span: dict) -> str:
@@ -274,41 +298,67 @@ def _page_spans(page: "fitz.Page") -> list[dict]:
         reading position, with its own render evidence;
       - a read with neither clip gives, for each span not wholly on the page, the
         glyphs that the clipped read did not return and whose centre lies outside the
-        page box. They form one off-page span, placed right after the clipped span
-        holding the last glyph read so far (so the on-page part of a crossing span is
-        followed by its off-page part, and an all-off-page span keeps its place).
+        page box. Glyphs are matched between the reads occurrence by occurrence, so
+        the same glyph drawn twice at one spot is matched twice. Off-page glyphs that
+        come before the span's first on-page glyph form one span placed right before
+        that on-page part (a line crossing the left edge); the others form one span
+        placed right after the clipped span holding the last glyph read so far (a
+        line crossing the right edge; a wholly off-page span keeps its place).
     A span without per-glyph boxes is kept whole as an off-page span: hidden rather
     than visible. Glyphs that a clip path hides ON the page are in neither part, as
     before (see the challenge card's known limits)."""
     def read(**kw) -> list[dict]:
         return [sp for b in page.get_text("rawdict", **kw).get("blocks", [])
                 for ln in b.get("lines", []) for sp in ln.get("spans", [])]
+
+    def part(sp: dict, chars: list[dict]) -> dict:
+        r = fitz.Rect(chars[0]["bbox"])
+        for ch in chars[1:]:
+            r |= fitz.Rect(ch["bbox"])
+        return dict(sp, chars=chars, bbox=tuple(r), off_page=True)
+
     box = _page_box(page)
     clipped = read()
-    where = {_char_key(ch): i for i, sp in enumerate(clipped) for ch in sp.get("chars", ())}
+    where: dict[tuple, list[int]] = {}       # glyph key -> clipped span of each occurrence
+    for i, sp in enumerate(clipped):
+        for ch in sp.get("chars", ()):
+            where.setdefault(_char_key(ch), []).append(i)
+    used: dict[tuple, int] = {}
+    before: dict[int, list[dict]] = {}
     after: dict[int, list[dict]] = {}
     last = -1
     for sp in read(flags=fitz.TEXTFLAGS_RAWDICT & ~fitz.TEXT_MEDIABOX_CLIP,
                    clip=fitz.INFINITE_RECT()):
         chars = sp.get("chars") or []
-        hits = [where[k] for k in map(_char_key, chars) if k in where]
-        last = max([last] + hits)
+        hit: list[int | None] = []
+        for ch in chars:
+            k = _char_key(ch)
+            n = used.get(k, 0)
+            if n < len(where.get(k, ())):
+                used[k] = n + 1
+                hit.append(where[k][n])
+            else:
+                hit.append(None)
+        hits = [h for h in hit if h is not None]
         if box.contains(fitz.Rect(sp["bbox"])):
+            last = max([last] + hits)
             continue
         if not chars:
-            part = dict(sp, off_page=True)
-        else:
-            off = [ch for ch in chars
-                   if _char_key(ch) not in where and not _centre_on(box, ch["bbox"])]
-            if not off:
-                continue
-            r = fitz.Rect(off[0]["bbox"])
-            for ch in off[1:]:
-                r |= fitz.Rect(ch["bbox"])
-            part = dict(sp, chars=off, bbox=tuple(r), off_page=True)
-        after.setdefault(last, []).append(part)
+            after.setdefault(last, []).append(dict(sp, off_page=True))
+            continue
+        off = [j for j, ch in enumerate(chars)
+               if hit[j] is None and not _centre_on(box, ch["bbox"])]
+        first = next((j for j, h in enumerate(hit) if h is not None), -1)
+        head = [chars[j] for j in off if j < first]
+        tail = [chars[j] for j in off if j > first]
+        if head:
+            before.setdefault(hit[first], []).append(part(sp, head))
+        last = max([last] + hits)
+        if tail:
+            after.setdefault(last, []).append(part(sp, tail))
     out = list(after.get(-1, ()))
     for i, sp in enumerate(clipped):
+        out.extend(before.get(i, ()))
         out.append(sp)
         out.extend(after.get(i, ()))
     return out
@@ -392,9 +442,8 @@ def extract(path: str) -> dict:
         pix = _page_pixmap(page)
         page_bg = _page_background(page)
         # text coordinates are unrotated; the render is rotated and scaled
-        to_px = page.rotation_matrix * fitz.Matrix(RENDER_DPI / 72.0, RENDER_DPI / 72.0)
+        prect, to_px = _page_frame(page)
         traces = _text_traces(page)
-        prect = _page_box(page)
         for span in _page_spans(page):
             text = _span_text(span) if "chars" in span else span.get("text", "")
             if not text.strip():
@@ -406,12 +455,18 @@ def extract(path: str) -> dict:
             if h is not None and h["opacity"] is not None:
                 opacity = float(h["opacity"])
             local_bg, glyphs, inked = _render_check(pix, to_px, span, color, opacity)
+            # A span over no pixel of the render has no background to measure: null,
+            # and the detector makes no contrast judgement. Any overlap is measured.
+            if not _covers_pixel(pix.width, pix.height, tuple(bbox * to_px)):
+                bg = None
+            else:
+                bg = local_bg if local_bg is not None else page_bg
             rec = {
                 "page": pno,
                 "text": text,
                 "size": round(float(span.get("size", 12.0)), 2),
                 "color": color,
-                "bg": local_bg if local_bg is not None else page_bg,
+                "bg": bg,
                 "visible_frac": (0.0 if span.get("off_page")
                                  else round(_visible_fraction(bbox, prect), 3)),
                 "glyphs": glyphs,

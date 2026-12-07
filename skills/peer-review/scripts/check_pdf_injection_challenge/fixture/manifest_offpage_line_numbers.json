@@ -10,8 +10,8 @@
     {"page": 2, "text": "6", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0},
     {"page": 2, "text": "7", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0},
     {"page": 2, "text": "8", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0},
-    {"page": 2, "text": "9", "size": 10.0, "color": [0, 0, 0], "bg": [5, 5, 5], "visible_frac": 0.0},
-    {"page": 2, "text": "10", "size": 10.0, "color": [0, 0, 0], "bg": [5, 5, 5], "visible_frac": 0.0},
+    {"page": 2, "text": "9", "size": 10.0, "color": [0, 0, 0], "bg": null, "visible_frac": 0.0},
+    {"page": 2, "text": "10", "size": 10.0, "color": [0, 0, 0], "bg": null, "visible_frac": 0.0},
     {"page": 2, "text": "- 2 -", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0}
   ],
   "invisible_strings": [],

@@ -33,7 +33,7 @@
 #                                 "1", an off-page label with no pixels  -> CLEAN
 #   Off-page text (the extractor now reads text outside the page box):
 #   manifest_offpage_line_numbers.json  digits and a page number off-page, two of
-#                                       them on a dark page colour      -> CLEAN
+#                                       them with no measured background -> CLEAN
 #   manifest_offpage_label.json         "Figure 2", "Table 1." off-page  -> CLEAN
 #   manifest_offpage_sentence.json      a phrase-free sentence off-page  -> SUSPICIOUS
 #   manifest_offpage_split_words.json   the same sentence, one word per span -> SUSPICIOUS
@@ -41,6 +41,15 @@
 #                                                                       -> SUSPICIOUS
 #   manifest_offpage_two_words.json     "Strong accept" off-page         -> SUSPICIOUS
 #   manifest_offpage_cjk.json           an unspaced CJK sentence off-page -> SUSPICIOUS
+#   manifest_offpage_number_between_lines.json  an off-page number between two
+#                                       visible lines holding one phrase -> SUSPICIOUS
+#   manifest_offpage_instruction_chars.json  an instruction, one character per span,
+#                                       space spans kept                 -> INJECTION DETECTED
+#   manifest_offpage_instruction_nospace.json  the same with no space spans
+#                                                                       -> INJECTION DETECTED
+#   manifest_offpage_split_label.json   labels split over adjacent spans -> CLEAN
+#   manifest_offpage_white_label.json   white label on a measured white
+#                                       background off-page              -> SUSPICIOUS
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DET="$HERE/../check_pdf_injection.py"
@@ -88,6 +97,11 @@ offpage_split_words|SUSPICIOUS|1
 offpage_split_chars|SUSPICIOUS|1
 offpage_two_words|SUSPICIOUS|1
 offpage_cjk|SUSPICIOUS|1
+offpage_number_between_lines|SUSPICIOUS|1
+offpage_instruction_chars|INJECTION DETECTED|1
+offpage_instruction_nospace|INJECTION DETECTED|1
+offpage_split_label|CLEAN|0
+offpage_white_label|SUSPICIOUS|1
 EOF
 
 if [ "$ok" -eq 1 ]; then
