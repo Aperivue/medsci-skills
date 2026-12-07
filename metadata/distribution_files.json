@@ -3963,8 +3963,8 @@
     },
     {
       "path": "skills/peer-review/SKILL.md",
-      "size": 61436,
-      "sha256": "21a58813801e657e3ea37203e7f6230ea86a30cb9aaea1bb706ec0e68d230165"
+      "size": 61509,
+      "sha256": "ae3a0b02c401e5d65c80b6e2891b8cc65565b066c22531ec179c3f4b2d9a05f8"
     },
     {
       "path": "skills/peer-review/references/aczel_2021_reviewer2_patterns.md",
@@ -3978,8 +3978,8 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/ai_overclaiming.md",
-      "size": 19933,
-      "sha256": "424418ba3bfd2a0fccdd7addebb10650f2c51b9ba204c810aa563c4d86e5a289"
+      "size": 20078,
+      "sha256": "59337ae3f16e1b53abc0186d4f8872d9ffd991934048c90c2745dc3d72700b96"
     },
     {
       "path": "skills/peer-review/references/domain-probes/case_report.md",
@@ -4018,18 +4018,18 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/mllm_evaluation.md",
-      "size": 8722,
-      "sha256": "40057ab62e53588fc2871521a2dfb65d8b126cb93541a38467406ab3550ff6f0"
+      "size": 8876,
+      "sha256": "4e317e4529baac1f230cdac58384fd7e20dcb348515669dcb83d9b8fb5d159d4"
     },
     {
       "path": "skills/peer-review/references/domain-probes/model_development.md",
-      "size": 16672,
-      "sha256": "e9e686c550fbbf4ad132b32c88e29f71f615746c7f74eafa284dec6f13805aa7"
+      "size": 16984,
+      "sha256": "2474dcd6d784655dfa65104c5b03e4d29672c64e410eed66504626440bbf1b24"
     },
     {
       "path": "skills/peer-review/references/domain-probes/narrative_review.md",
-      "size": 13743,
-      "sha256": "4fa1392553e3ef1986cb3566e953ac92670da38033d4ccab52e9d3a25af019d0"
+      "size": 14106,
+      "sha256": "a399179dcd03d807fdfe68764a817eb3ff8da52aa91dd188752657e880752a60"
     },
     {
       "path": "skills/peer-review/references/domain-probes/network_meta_analysis.md",
@@ -5203,8 +5203,8 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/ai_overclaiming.md",
-      "size": 19933,
-      "sha256": "424418ba3bfd2a0fccdd7addebb10650f2c51b9ba204c810aa563c4d86e5a289"
+      "size": 20078,
+      "sha256": "59337ae3f16e1b53abc0186d4f8872d9ffd991934048c90c2745dc3d72700b96"
     },
     {
       "path": "skills/self-review/references/domain-probes/case_report.md",
@@ -5243,18 +5243,18 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/mllm_evaluation.md",
-      "size": 8722,
-      "sha256": "40057ab62e53588fc2871521a2dfb65d8b126cb93541a38467406ab3550ff6f0"
+      "size": 8876,
+      "sha256": "4e317e4529baac1f230cdac58384fd7e20dcb348515669dcb83d9b8fb5d159d4"
     },
     {
       "path": "skills/self-review/references/domain-probes/model_development.md",
-      "size": 16672,
-      "sha256": "e9e686c550fbbf4ad132b32c88e29f71f615746c7f74eafa284dec6f13805aa7"
+      "size": 16984,
+      "sha256": "2474dcd6d784655dfa65104c5b03e4d29672c64e410eed66504626440bbf1b24"
     },
     {
       "path": "skills/self-review/references/domain-probes/narrative_review.md",
-      "size": 13743,
-      "sha256": "4fa1392553e3ef1986cb3566e953ac92670da38033d4ccab52e9d3a25af019d0"
+      "size": 14106,
+      "sha256": "a399179dcd03d807fdfe68764a817eb3ff8da52aa91dd188752657e880752a60"
     },
     {
       "path": "skills/self-review/references/domain-probes/network_meta_analysis.md",
@@ -5413,8 +5413,8 @@
     },
     {
       "path": "skills/self-review/references/phases/phase2_systematic_check.md",
-      "size": 26323,
-      "sha256": "1d7afd5dfb4bd1043dc21776f9136e45fd0de74266bb71c7733efc560b40fb74"
+      "size": 26754,
+      "sha256": "33e39547c39140f2371ef076452fcf4b07146216570cb28d6679175e26017deb"
     },
     {
       "path": "skills/self-review/references/phases/phase3c_json_output.md",
@@ -7338,8 +7338,8 @@
     },
     {
       "path": "skills/write-paper/references/section_guides/discussion.md",
-      "size": 8046,
-      "sha256": "b0e90874e0a699ee806149bde4ad42307e7db9aa54038634731381f9490a4ee7"
+      "size": 8284,
+      "sha256": "3c0bd16dbf5a059248d3babf15335274985fec9894d885126d4822696afeba63"
     },
     {
       "path": "skills/write-paper/references/section_guides/introduction.md",
