@@ -188,6 +188,15 @@ CLOSING_CASES = [
     ("mid-deck References heading is not a boundary",
      TWELVE[:6] + ["References"] + TWELVE[6:], 13, True),
     ("References alone at the end stays on the clock", TWELVE + ["References"], 13, True),
+    # the whole headline must be a closing phrase, not merely start with one of its words
+    ("content headline 'Questions remain about generalizability' stays on the clock",
+     TWELVE + ["Questions remain about generalizability"], 13, True),
+    ("'Reference standard' before Thank you stays on the clock",
+     TWELVE[:11] + ["Reference standard", "Thank you"], 12, False),
+    ("'Question 3: Which patients benefit?' stays on the clock",
+     TWELVE + ["Question 3: Which patients benefit?"], 13, True),
+    ("a seven-word 'Thank you for your time and attention' is a close",
+     TWELVE + ["Thank you for your time and attention"], 12, False),
 ]
 for name, heads, want_n, want_over in CLOSING_CASES:
     n, v = clock(deck(heads))
@@ -201,6 +210,44 @@ r = subprocess.run([sys.executable, str(SCRIPT), str(deck(TWELVE + ["References"
                    capture_output=True, text=True)
 if "clock: stops at slide 13 (closing slides)" not in r.stdout:
     fails.append(f"the closing boundary must be printed: {r.stdout}{r.stderr}")
+
+
+# With no title placeholder the headline is the largest type in the upper half, as the
+# topic-title check reads it: "Thank you" at 26 pt above contact details at 36 pt is a close.
+prs = Presentation()
+prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
+for h in TWELVE:
+    sl = prs.slides.add_slide(prs.slide_layouts[6])
+    tb = sl.shapes.add_textbox(Inches(0.7), Inches(0.5), Inches(11), Inches(1.2))
+    tb.text_frame.text = h
+sl = prs.slides.add_slide(prs.slide_layouts[6])
+for txt, y, pt in (("Thank you", 0.8, 26), ("Contact: first.last@example.org", 4.5, 36)):
+    tb = sl.shapes.add_textbox(Inches(0.7), Inches(y), Inches(11), Inches(1.2))
+    tb.text_frame.text = txt
+    tb.text_frame.paragraphs[0].runs[0].font.size = Pt(pt)
+p_contact = Path(tempfile.mkdtemp()) / "contact.pptx"
+prs.save(str(p_contact))
+n, _v = clock(p_contact)
+if n != 12:
+    fails.append(f"Thank you above larger contact text: want 12 presented slides, got {n}")
+
+# The JSON keeps backup_from as the start of the backup section and records the first slide
+# off the clock separately: References 13, Thank you 14, Backup 15.
+j_out = Path(tempfile.mkdtemp()) / "o.json"
+r = subprocess.run([sys.executable, str(SCRIPT),
+                    str(deck(TWELVE + ["References", "Thank you", "Backup", "Answer 1"])),
+                    "--archetype", "conference_oral", "--minutes", "10", "--json", str(j_out)],
+                   capture_output=True, text=True)
+import json  # noqa: E402
+d = json.loads(j_out.read_text()) if j_out.is_file() else {}
+if d.get("backup_from") != 15 or d.get("clock_stops_at") != 13:
+    fails.append(f"JSON: want backup_from 15 and clock_stops_at 13, got "
+                 f"{d.get('backup_from')} and {d.get('clock_stops_at')} ({r.stderr})")
+
+# --help names the exit contract.
+r = subprocess.run([sys.executable, str(SCRIPT), "--help"], capture_output=True, text=True)
+if not all(t in r.stdout for t in ("Exit codes: 0", "1 under --strict", "2 on an unreadable")):
+    fails.append(f"--help does not name the exit contract: {r.stdout[-300:]}")
 
 
 # --- legibility does NOT stop there -------------------------------------------------

@@ -176,11 +176,14 @@ test does not show that a gate gates: put the defect back and watch the gate fai
 - **A summary that reports coverage the loop did not perform.** A gate that looks each item up in a
   curated map and moves on when there is no entry checks less every time the document gains an
   item, and running it on a package the map already covers never shows this. Print the items no
-  rule covered, by name; under `--strict` report a non-empty skipped set as `NOT_ASSESSED` (exit 2
-  in the table above) rather than as a pass; and build the summary line from the loop's own counters, not from a separate count of what
-  the document contains. Where a gate depends on a fact about the environment, assert that fact
-  directly, and gate the artifact the producer wrote rather than the source it should have used. A
-  failure path never takes the gate's pass value.
+  rule covered, by name, and never report a skipped item as a pass: each one is its own
+  `<CHECK>_NOT_ASSESSED` claim, while a Major from the items that were checked keeps exit 1, and a
+  run that assessed nothing reports `NOT_ASSESSED` (exit 2 under `--strict`; see the exit-code table
+  in [`docs/detector-conventions.md`](docs/detector-conventions.md)). Build the summary line from
+  the loop's own counters, not from a separate count of what the document contains. Where a gate
+  depends on a fact about the environment, assert that fact directly, and gate the artifact the
+  producer wrote rather than the source it should have used. A failure path never takes the gate's
+  pass value.
 
 A green run of `.github/workflows/validate.yml` is required before any release is
 cut.

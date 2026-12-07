@@ -109,17 +109,76 @@ ck "plain-text reviewer quote not flagged (--strict)" 0 "$?"
 echo "$OUT" | grep -q RESPONSE_QUOTE_UNVERIFIED
 ck "plain-text reviewer quote: no RESPONSE_QUOTE_UNVERIFIED" 1 "$?"
 
-# negative control: the author's own added sentence is absent, under the usual label forms
-# (bold, combined, '#' number, colon, heading); each must still fail on its named verdict.
-for lab in '**Reviewer 1, Comment 2.**' 'Comment 2:' 'Reviewer #2:' '## Reviewer 2' '- **Comment 2.**'; do
-  printf '%s The authors should report where external validation was done. They state "the cohort was recruited at two hospitals" without detail.\n\n**Response 2.** We have added the sentence "The external cohort came from a tertiary referral centre in a different region." to the Methods.\n' \
-    "$lab" > "$TMP/resp_rev_neg.md"
+# negative control: the author's own added sentence is absent, under the usual label forms.
+# The reviewer's text carries a claim verb and a quotation absent from the body, so each
+# "...on the author's sentence only" assertion fails if the reviewer-text filter is removed.
+# Heading labels stand on their own line, as headings do.
+REVTXT='The authors say they have added the sentence "the cohort was recruited at two hospitals in total" but I cannot see it.'
+for lab in '**Reviewer 1, Comment 2.**' 'Comment 2:' 'Reviewer #2:' '## Reviewer 2' '- **Comment 2.**' "Reviewer’s comment:"; do
+  case "$lab" in '#'*) sep=$'\n' ;; *) sep=' ' ;; esac
+  printf '%s%s%s\n\n**Response 2.** We have added the sentence "The external cohort came from a tertiary referral centre in a different region." to the Methods.\n' \
+    "$lab" "$sep" "$REVTXT" > "$TMP/resp_rev_neg.md"
   OUT="$(python3 "$V" --response "$TMP/resp_rev_neg.md" --manuscript "$TMP/body_ext.md" --strict 2>&1)"
   ck "absent author sentence after '$lab' fails" 1 "$?"
   echo "$OUT" | grep -q "RESPONSE_QUOTE_UNVERIFIED.*tertiary referral centre" \
     && ! echo "$OUT" | grep -q "recruited at two hospitals"
   ck "  ...on the author's sentence only" 0 "$?"
 done
+
+# The one-line format taught in references/r2r_voice.md: label, the reviewer's quoted comment
+# and the author's answer share a line with no response label. Only the label and the quoted
+# comment are the reviewer's; the answer is checked (here its added sentence is absent).
+cat > "$TMP/resp_r2r.md" <<'MD'
+**Comment 1.** *'The introduction is too long.'* We have cut the introduction by roughly a
+third. …
+**Comment 2.** *'The cohort definition is unclear.'* We have added to the Methods: 'Eligible
+patients were adults with a first contrast-enhanced scan at either centre.' …
+**Comment 3.** *'Figure 2 is hard to read.'* We have remade Figure 2 with larger labels. …
+MD
+OUT="$(python3 "$V" --response "$TMP/resp_r2r.md" --manuscript "$TMP/body_ext.md" --strict 2>&1)"
+ck "r2r one-line format: absent added sentence fails (--strict)" 1 "$?"
+echo "$OUT" | tr '\n' ' ' | grep -q "RESPONSE_QUOTE_UNVERIFIED.*Eligible patients were adults"
+ck "  ...on the author's added sentence" 0 "$?"
+
+# A label word in author prose is not a label: a paragraph that opens with "Reviewer input,"
+# and a wrapped line that opens with "Reviewer 2," stay author text and are checked.
+printf '**Response 1.** Thank you.\n\nReviewer input, especially on outcomes, was helpful. We have added the sentence "Eligible patients were adults with a first contrast-enhanced scan at either centre." to the Methods.\n' > "$TMP/resp_prose_rev.md"
+python3 "$V" --response "$TMP/resp_prose_rev.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "'Reviewer input,' paragraph is author text (absent sentence fails)" 1 "$?"
+printf '**Response 1.** Following the suggestion of\nReviewer 2, we have added the sentence "Eligible patients were adults with a first contrast-enhanced scan at either centre." to the Methods.\n' > "$TMP/resp_wrap_rev.md"
+python3 "$V" --response "$TMP/resp_wrap_rev.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "wrapped 'Reviewer 2,' line is author text (absent sentence fails)" 1 "$?"
+
+# Curly apostrophes close reviewer mode like straight ones.
+for rl in "Author’s response:" "Authors’ reply:" "Author's response:"; do
+  printf 'Comment 1. The cohort is unclear.\n\n%s We have added the sentence "Eligible patients were adults with a first contrast-enhanced scan at either centre." to the Methods.\n' "$rl" > "$TMP/resp_apos.md"
+  python3 "$V" --response "$TMP/resp_apos.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+  ck "'$rl' is a response label (absent sentence fails)" 1 "$?"
+done
+
+# A claim's window stops at the next response: the verb in Response 1 is not tied to the
+# quotation the author declines in Response 2.
+cat > "$TMP/resp_window.md" <<'MD'
+Response 1. We have added a limitation paragraph.
+
+Comment 2. Please add a statement on children.
+
+Response 2. We respectfully decline: "The model will not generalise to paediatric patients in any setting" is not supported by our data.
+MD
+python3 "$V" --response "$TMP/resp_window.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "claim window does not cross into the next response" 0 "$?"
+
+# Two-column table: the reviewer cell is dropped, the response cell is checked.
+cat > "$TMP/resp_table.md" <<'MD'
+| Comment | Response |
+|---|---|
+| Comment 1: The authors state they added the sentence "Patients under eighteen were excluded from every analysis." but I cannot find it. | Response 1: We have added the sentence "External validation used 120 patients from a second centre." to the Methods. |
+MD
+python3 "$V" --response "$TMP/resp_table.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "table: reviewer cell quote not flagged" 0 "$?"
+sed 's/External validation used 120 patients from a second centre./The cohort excluded every patient under eighteen./' "$TMP/resp_table.md" > "$TMP/resp_table_bad.md"
+python3 "$V" --response "$TMP/resp_table_bad.md" --manuscript "$TMP/body_ext.md" --strict > /dev/null 2>&1
+ck "table: absent sentence in the response cell fails" 1 "$?"
 
 # --- extraction tolerance: a CORRECT quote must survive a dirty extraction ---------------
 # Each manuscript below really does contain the claimed sentence; the variants are what an

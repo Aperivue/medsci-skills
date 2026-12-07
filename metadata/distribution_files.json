@@ -618,8 +618,8 @@
     },
     {
       "path": "skills/check-reporting/SKILL.md",
-      "size": 33565,
-      "sha256": "78122558a7945830cf2dd401dd6770de35f422be18623739153b173ca533e3b0"
+      "size": 33647,
+      "sha256": "543a4b183ed990bdadc80456ecdeb91ec58753b9a9c3983cdb624905198f06c6"
     },
     {
       "path": "skills/check-reporting/references/LICENSES.md",
@@ -1993,13 +1993,13 @@
     },
     {
       "path": "skills/humanize/SKILL.md",
-      "size": 11957,
-      "sha256": "031717dd55849b352a90e8738646af28173978cc5595f4c0705f330723a649e7"
+      "size": 11907,
+      "sha256": "6b2d8f7aec9e3e28aade07e766443593795506505a6d1bcb8f2669349c62bc5f"
     },
     {
       "path": "skills/humanize/references/ai_patterns.md",
-      "size": 42412,
-      "sha256": "e9c8ba50d590837fd287c5ad129e92e960dc6e7de87dc980afefc4d7e1ffcad9"
+      "size": 42362,
+      "sha256": "6ac92fd0bb841747b095486f5d2e772e6e2b8ccae1038d8bfda04179cbccd7e1"
     },
     {
       "path": "skills/humanize/scripts/check_rewrite_fidelity.py",
@@ -3068,8 +3068,8 @@
     },
     {
       "path": "skills/meta-analysis/SKILL.md",
-      "size": 38335,
-      "sha256": "7bc68232eb5f147f932d07a42529cd9587761ae53db89b22511da6e1bf0dc203"
+      "size": 38397,
+      "sha256": "5fdd4c0d59442cd44d62b16d035e24f4aefb91c076af9271999fba5893ed9dd0"
     },
     {
       "path": "skills/meta-analysis/references/LICENSES.md",
@@ -3133,8 +3133,8 @@
     },
     {
       "path": "skills/meta-analysis/references/empirical_lessons.md",
-      "size": 7957,
-      "sha256": "a58526ff7eb942d5cfa4459fae767df50d62f51cc88ff37eea71502ff52b2d91"
+      "size": 8040,
+      "sha256": "eeb21a2496b23a3b6be625e389579a363a481ae20e54578cff80b9e8b1a8a0c1"
     },
     {
       "path": "skills/meta-analysis/references/icmje_coi_guide.md",
@@ -4078,8 +4078,8 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/sr_ma.md",
-      "size": 29322,
-      "sha256": "131350612f38134e6ed92c0d477900b40ed37982e4ddc6a5837fe9ccd14b8070"
+      "size": 29417,
+      "sha256": "40316230f28eca225bc2fd8ec65c8ba2bec17e8408c30dd2481d145de944e059"
     },
     {
       "path": "skills/peer-review/references/domain-probes/survey_research.md",
@@ -4643,8 +4643,8 @@
     },
     {
       "path": "skills/present-paper/scripts/check_deck_budget.py",
-      "size": 19028,
-      "sha256": "701356c9be012497df030bcc722ac86d0875e8ea7088bb1515ea9cc1652b7f93"
+      "size": 20401,
+      "sha256": "70b2be29613de793cb46a230fed2f9b0522ffc738d3abfeaf726d2bd8ee01c2a"
     },
     {
       "path": "skills/present-paper/scripts/check_deck_budget_challenge/make_fixtures.py",
@@ -5003,8 +5003,8 @@
     },
     {
       "path": "skills/revise/SKILL.md",
-      "size": 28285,
-      "sha256": "2bf6cd5bb07d11b203174b157f11a6d31df5562410449048e35258a4d65da716"
+      "size": 28297,
+      "sha256": "4c3dbc6a1357ddbf04dd7f623adff476578de1fe8c02e8a3e59a28766e351bb2"
     },
     {
       "path": "skills/revise/references/r2r_voice.md",
@@ -5028,8 +5028,8 @@
     },
     {
       "path": "skills/revise/scripts/check_response_claims.py",
-      "size": 38570,
-      "sha256": "b06da9eb293fc38766805452bfdeebe1126a07118b2570142738a44b92051a64"
+      "size": 42507,
+      "sha256": "12fc70672de5539f8c8d70cbeccd2457bafcb45a90fd1576e5cb6ee9a585e4d8"
     },
     {
       "path": "skills/revise/scripts/density_complaint_challenge/fixture/decision_letter.md",
@@ -5303,8 +5303,8 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/sr_ma.md",
-      "size": 29322,
-      "sha256": "131350612f38134e6ed92c0d477900b40ed37982e4ddc6a5837fe9ccd14b8070"
+      "size": 29417,
+      "sha256": "40316230f28eca225bc2fd8ec65c8ba2bec17e8408c30dd2481d145de944e059"
     },
     {
       "path": "skills/self-review/references/domain-probes/survey_research.md",
@@ -7358,8 +7358,8 @@
     },
     {
       "path": "skills/write-paper/references/section_guides/step7_1_classical_qc.md",
-      "size": 3364,
-      "sha256": "2f8e7928f6c3bb67d440babdd05e91c8a4747875b71f0d27207cbf103750d2f3"
+      "size": 3400,
+      "sha256": "f4054b143304efd5e68731489c362e6ec2396d69bc705314813da923b6e554e5"
     },
     {
       "path": "skills/write-paper/references/section_guides/step7_4a_audit_recovery.md",

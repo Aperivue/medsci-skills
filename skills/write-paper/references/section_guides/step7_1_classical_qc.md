@@ -35,9 +35,9 @@ grep -inE "grant\s*(id|number)?\s*[:#]\s*(TBD|TODO|XXX|\[insert\]|\[grant)" "$MD
 grep -inE "prospero.*(amendment|chronology|lodged|registered on \d{4}-\d{2}-\d{2}.*amended)" "$MD" \
     && echo "FAIL: PROSPERO chronology / amendment lodging present in the body — move it to the supplementary"
 
-# 7. Em-dash overuse (< 25 per manuscript recommended)
+# 7. Em-dash overuse (more than 25 per manuscript, the limit check_classical_style.py uses)
 N=$(grep -o "—" "$MD" | wc -l | tr -d ' ')
-[ "$N" -lt 25 ] || echo "WARN: ${N} em-dashes (>=25) — an AI-generation signal; redistribute with commas/colons"
+[ "$N" -le 25 ] || echo "WARN: ${N} em-dashes (>25) — an AI-generation signal; redistribute with commas/colons"
 
 # 8. 0 hand-typed reference-list entries
 # In-text citations may only be [@bibkey] or [N].

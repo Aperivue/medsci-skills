@@ -55,10 +55,13 @@ Vague claims with no quote and no citation ("we clarified the Methods") are not
 verifiable and are intentionally NOT flagged. Reviewer-comment text is excluded
 so the reviewer's own quoted text is never mistaken for an author addition:
 blockquote lines (beginning with '>'), and, whether or not the letter marks it as
-a blockquote, a paragraph introduced by a reviewer or comment label ("Reviewer 1,
-Comment 2.", "**Comment 3.**", "Reviewer #2:") together with what follows it up to
-the next response label ("Response 3.", "Reply:", "## Response to Reviewer 2").
-Author text outside any label is still checked.
+a blockquote, the text a reviewer or comment label introduces ("Reviewer 1,
+Comment 2.", "**Comment 3.**", "Reviewer #2:"): a quotation right after the label
+("**Comment 2.** *'...'* We have added ...": the answer after it is checked), or
+else unquoted text up to the next response label ("Response 3.", "Reply:",
+"## Response to Reviewer 2") or the end of the paragraph, whichever comes first.
+When it is unclear whose text a line is, it is checked. A claim's search window
+stops at the next response label and at removed text.
 
 Usage:
     check_response_claims.py --response response.md --manuscript revised.md [--strict]
@@ -135,6 +138,9 @@ def _closing_mark(prose: str, i: int) -> int | None:
     single = prose[i] in "‘'"
     brk = PARA_BREAK.search(prose, i)
     limit = brk.start() if brk else len(prose)
+    sep = prose.find(BOUNDARY, i)
+    if sep != -1:
+        limit = min(limit, sep)
     for j in range(i + 1, limit):
         if prose[j] in closers:
             if single and j + 1 < len(prose) and prose[j + 1].isalnum():
@@ -146,6 +152,9 @@ def _closing_mark(prose: str, i: int) -> int | None:
 def quotes_opening_near(prose: str, start: int, window: int = WINDOW):
     """Yield (open_index, text) for each quotation that opens within `window` of `start`."""
     i, end = start, min(len(prose), start + window)
+    sep = prose.find(BOUNDARY, start)
+    if sep != -1:
+        end = min(end, sep)
     while i < end:
         if prose[i] in QUOTE_CLOSERS and (i == 0 or not prose[i - 1].isalnum()):
             j = _closing_mark(prose, i)
@@ -193,47 +202,126 @@ def normalize(s: str) -> str:
     return s.casefold().strip()
 
 
-# Labels that open a reviewer comment or an author response at the start of a line. A label
-# ends in punctuation or at the end of the line, so author prose that merely begins with the
-# word ("Reviewer 2 is right that ...") is not a label. Markdown heading, list and emphasis
-# markers before the label are allowed.
-_LABEL_LEAD = r"^[ \t]*(?:#{1,6}[ \t]*)?(?:[-+][ \t]+)?(?:\*\*|__|\*|_)?[ \t]*"
-_LABEL_NUM = r"(?:[ \t]*#?[ \t]*[\w.\-]{1,6})?"
-_LABEL_END = r"[ \t]*(?:\*\*|__|\*|_)?[ \t]*(?:[:.,)\]]|$)"
+# Labels that open a reviewer comment or an author response. A label is a fixed word plus an
+# optional identifier made of digits ("2", "#2", "1a", "2.3", "R1-2"), and it ends in ':', '.',
+# ')', closing emphasis, or the end of the line. "Reviewer N, Comment M." is spelled out; a bare
+# comma never ends a label, so author prose such as "Reviewer input, especially ..." or a
+# wrapped line "Reviewer 2, we have added ..." is not one. Both apostrophes are accepted.
+_APOS = "['’]"
+_LABEL_ID = r"(?:#[ \t]*\d+[a-z]?|\d+[a-z]?(?:[.\-]\d+[a-z]?)*|r\d+(?:[.\-]\d+[a-z]?)*)"
+_LABEL_LEAD = (r"^[ \t]*(?P<mark>#{1,6}[ \t]+|[-+*][ \t]+|\d+[.)][ \t]+)?"
+               r"(?P<emph>\*\*|__|\*|_)?[ \t]*")
+_LABEL_END = r"(?:[ \t]*[:.)*_]{1,4}(?=[ \t]|$)|[ \t]*$)"
 REVIEWER_LABEL = re.compile(
     _LABEL_LEAD
-    + r"(?:reviewer(?:'s)?" + _LABEL_NUM
-    + r"(?:[ \t]*,?[ \t]*comment" + _LABEL_NUM + r")?"
-    + r"|comment" + _LABEL_NUM + r")"
+    + r"(?:reviewer(?:" + _APOS + r"s)?(?:[ \t]*" + _LABEL_ID + r")?"
+    + r"(?:[ \t]*,[ \t]*comment[ \t]*" + _LABEL_ID + r"|[ \t]+comment(?:[ \t]*" + _LABEL_ID + r")?)?"
+    + r"|comment(?:[ \t]*" + _LABEL_ID + r")?)"
     + _LABEL_END,
     re.IGNORECASE,
 )
 RESPONSE_LABEL = re.compile(
     _LABEL_LEAD
-    + r"(?:(?:author(?:s|'s|s')?|our)[ \t]+)?(?:response|reply|answer)s?" + _LABEL_NUM
+    + r"(?:(?:authors?(?:" + _APOS + r"s?)?|our)[ \t]+)?(?:response|reply|answer)s?"
+    + r"(?:[ \t]*" + _LABEL_ID + r")?"
     + r"(?:" + _LABEL_END + r"|[ \t]+to[ \t]+(?:the[ \t]+)?(?:reviewer|editor|comment))",
     re.IGNORECASE,
 )
+# Put where reviewer text was removed and before every response label. A claim's search
+# window stops here, so a verb in one response is never tied to a quotation in the next.
+BOUNDARY = "\x1e"
+
+
+def _reviewer_label_at(lines: list[str], k: int):
+    """Reviewer label at the start of lines[k], if it may open a comment there.
+
+    Only at the start of a paragraph, a list item or a heading, or when the label is set in
+    emphasis ("**Comment 2.**"); a label word on a wrapped continuation line is author text.
+    """
+    m = REVIEWER_LABEL.match(lines[k])
+    if not m:
+        return None
+    if k == 0 or not lines[k - 1].strip() or m.group("mark") or m.group("emph") in ("**", "__"):
+        return m
+    return None
+
+
+def _drop_label_quote(par: str, after: int) -> int | None:
+    """End of a quotation that opens right after a label (emphasis around it allowed)."""
+    i = after
+    while i < len(par) and par[i] in " \t*_":
+        i += 1
+    if i >= len(par) or par[i] not in QUOTE_CLOSERS:
+        return None
+    j = _closing_mark(par, i)
+    if j is None:
+        return None
+    j += 1
+    while j < len(par) and par[j] in "*_":
+        j += 1
+    return j
+
+
+def _strip_paragraph(par: str) -> str:
+    lines = par.split("\n")
+    out: list[str] = []
+    in_reviewer = False
+    k = 0
+    while k < len(lines):
+        ln = lines[k]
+        if ln.lstrip().startswith(">"):  # a blockquote line is the reviewer's
+            out.append(BOUNDARY)
+            k += 1
+            continue
+        if ln.lstrip().startswith("|"):  # table row: drop only the cells a reviewer label opens
+            cells = ln.split("|")
+            out.append("|".join(BOUNDARY if REVIEWER_LABEL.match(c.strip()) else
+                                (BOUNDARY + c if RESPONSE_LABEL.match(c.strip()) else c)
+                                for c in cells))
+            in_reviewer = False
+            k += 1
+            continue
+        if RESPONSE_LABEL.match(ln):
+            in_reviewer = False
+            out.append(BOUNDARY + ln)
+            k += 1
+            continue
+        m = _reviewer_label_at(lines, k)
+        if m:
+            # A quotation right after the label is the reviewer's comment; what follows it is
+            # the author's answer. The quotation may wrap onto the next lines of the paragraph.
+            rest = "\n".join(lines[k:])
+            q_end = _drop_label_quote(rest, m.end())
+            if q_end is not None:
+                tail = rest[q_end:]
+                lines = lines[:k] + [BOUNDARY + tail.split("\n")[0]] + tail.split("\n")[1:]
+                in_reviewer = False
+                out.append(lines[k])
+                k += 1
+                continue
+            in_reviewer = True  # unquoted reviewer prose: to the next response label or paragraph end
+            out.append(BOUNDARY)
+            k += 1
+            continue
+        if not in_reviewer:
+            out.append(ln)
+        k += 1
+    return "\n".join(out)
 
 
 def strip_response_blockquotes(text: str) -> str:
-    """Drop reviewer-comment text so the reviewer's own quotes aren't scanned.
+    """Drop the reviewer's own text so its quotes aren't read as author claims.
 
-    Drops blockquote lines ('>') and, blockquoted or not, every line from a reviewer or
-    comment label up to (not including) the next response label. Lines outside any label
-    are kept, so an unlabelled author paragraph is still checked.
+    Dropped: blockquote lines ('>'); a reviewer or comment label and the quotation that
+    directly follows it ("**Comment 2.** *'...'* We have added ..." keeps the author's
+    answer); unquoted text after such a label up to the next response label or the end of
+    the paragraph, whichever comes first; table cells that open with a reviewer label.
+    Everything else is kept and checked: when it is unclear whose text a line is, it is
+    checked. Known limit: a lazy blockquote continuation (a line without '>' right after a
+    '>' line) is read as author text, because letters often put the answer on that line.
     """
-    keep: list[str] = []
-    in_reviewer = False
-    for ln in text.splitlines():
-        if RESPONSE_LABEL.match(ln):
-            in_reviewer = False
-        elif REVIEWER_LABEL.match(ln):
-            in_reviewer = True
-        if in_reviewer or ln.lstrip().startswith(">"):
-            continue
-        keep.append(ln)
-    return "\n".join(keep)
+    pars = re.split(r"(\n[ \t]*\n)", text)
+    return "".join(p if i % 2 else _strip_paragraph(p) for i, p in enumerate(pars))
 
 
 def extract_claims(response: str):
@@ -243,8 +331,8 @@ def extract_claims(response: str):
     seen_quotes: set[int] = set()
     for m in CLAIM_VERB.finditer(prose):
         start = m.start()
-        window = prose[start : start + WINDOW]
-        ctx = re.sub(r"\s+", " ", prose[max(0, start - 20) : start + 120]).strip()
+        window = prose[start : start + WINDOW].split(BOUNDARY)[0]
+        ctx = re.sub(r"\s+", " ", prose[max(0, start - 20) : start + 120].replace(BOUNDARY, " ")).strip()
         # quoted additions, each read to its own closing mark
         for at, raw in quotes_opening_near(prose, start):
             text = raw.strip()

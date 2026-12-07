@@ -285,7 +285,7 @@ AI uses "from X to Y" where X and Y are not on a meaningful continuum.
 
 AI uses em dashes far more frequently than human academic writers.
 
-**Threshold:** More than 2 em dashes per 1000 words. Two scales: this pattern uses a density (more than 2 em dashes per 1,000 words), and the `/self-review` classical-style check uses a whole-manuscript count (more than 25 prose em dashes), which it reports as a Minor finding without failing the run. The two agree at about 12,500 words; a shorter manuscript reaches the density limit first.
+**Threshold:** More than 2 em dashes per 1000 words. This density is one of two scales: the `/self-review` classical-style check uses a whole-manuscript count (more than 25 prose em dashes), which it reports as a Minor finding without failing the run. The two agree at about 12,500 words; a shorter manuscript reaches the density limit first.
 
 | # | BAD | GOOD |
 |---|-----|------|

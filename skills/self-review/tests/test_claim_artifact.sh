@@ -113,15 +113,25 @@ RC="$HERE/fixtures/claim_registration_clean.md"
 python3 "$SCRIPT" --manuscript "$RC" --strict >/dev/null 2>&1
 check "exit 0 on genuinely-prospective + no-prospective-claim registrations" test "$?" -eq 0
 # The registry number alone anchors the claim, at both lengths: 14 characters (a 2024 record)
-# and 15 (a 2026 record). Neither text names PROSPERO or says "registered".
-for rid in CRD42024123456 CRD420261234567; do
-    RN="$(mktemp -t ca_regid_XXXX).md"
-    printf 'We searched the databases from inception to 31 March 2026.\nThe review protocol was prospectively lodged as %s on 16 April 2026.\n' "$rid" > "$RN"
-    python3 "$SCRIPT" --manuscript "$RN" --out "$OUT" --strict >/dev/null 2>&1
+# and 15 (a 2026 record), each with dates in its own year. Neither text names PROSPERO or says
+# "registered". Each case writes a fresh JSON, and the assertions read that file's fields.
+REGDIR="$(mktemp -d -t ca_regid_XXXX)"
+for case in CRD42024123456:2024 CRD420261234567:2026; do
+    rid="${case%%:*}"; yr="${case##*:}"
+    RN="$REGDIR/$rid.md"; RJ="$REGDIR/$rid.json"
+    printf 'We searched the databases from inception to 31 March %s.\nThe review protocol was prospectively lodged as %s on 16 April %s.\n' "$yr" "$rid" "$yr" > "$RN"
+    python3 "$SCRIPT" --manuscript "$RN" --out "$RJ" --strict >/dev/null 2>&1
     check "exit 1 when only the registry number $rid anchors a late registration" test "$?" -eq 1
-    check "REGISTRATION_CHRONOLOGY detected for $rid" has_verdict REGISTRATION_CHRONOLOGY
-    rm -f "$RN"
+    check "REGISTRATION_CHRONOLOGY for $rid, with its own dates" python3 -c "
+import json, sys
+d = json.load(open(sys.argv[1]))
+c = [c for c in d['claims'] if c['verdict'] == 'REGISTRATION_CHRONOLOGY']
+assert len(c) == 1, d['claims']
+assert c[0]['prose_value'] == 'registered 16 April ' + sys.argv[2], c[0]
+assert c[0]['artifact_source'].startswith('search completed 31 March ' + sys.argv[2]), c[0]
+" "$RJ" "$yr"
 done
+rm -rf "$REGDIR"
 
 # YAML front matter is not body prose. A project that honestly records "the primary
 # endpoint was changed ..." in a `changelog:` block was handed PRIMARY_REASSIGNED — a P0 —

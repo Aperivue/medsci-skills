@@ -112,6 +112,9 @@ LAST_BOUNDARY: List[Optional[int]] = [None]
 # Whether that boundary is the start of a closing run (Thank you, Questions, References) rather
 # than a backup divider or --backup-from.
 LAST_CLOSING: List[bool] = [False]
+# Where the backup section starts (detected divider or --backup-from), 0-based, or None. It can
+# differ from LAST_BOUNDARY, which also counts the closing slides before it.
+LAST_BACKUP: List[Optional[int]] = [None]
 
 
 @dataclass
@@ -176,36 +179,52 @@ def find_backup_boundary(slides) -> Optional[int]:
     return None
 
 
-# A closing slide: its headline (first line) is short and starts with one of these words. Only a
-# Thank you or Questions slide makes a trailing run of them a close; References and
-# Acknowledgements ride along when they sit in that run.
+# A closing slide: its whole headline (first line) is one of these phrases, with optional
+# trailing punctuation. A content headline that merely starts with one of the words
+# ("Questions remain about generalizability", "Reference standard") is not a closing slide.
+# Only a Thank you or Questions slide (group 1) makes a trailing run of them a close;
+# References and Acknowledgements ride along when they sit in that run.
 _CLOSING_RE = re.compile(
-    r"^\W*(?:(thank(?:s|\s+you)|(?:any\s+)?questions?)|references?|acknowledge?ments?)(?![A-Za-z])",
+    r"^\W*(?:("
+    r"thank\s+you(?:\s+(?:very\s+much|all|"
+    r"for\s+(?:your|the)\s+(?:kind\s+)?(?:time|attention|listening)"
+    r"(?:\s+and\s+(?:your\s+)?(?:time|attention))?|for\s+listening))?"
+    r"|thanks(?:\s+(?:a\s+lot|for\s+listening))?"
+    r"|(?:any\s+)?questions(?:\s*(?:and|&)\s*(?:discussion|answers|comments))?"
+    r"|q\s*&\s*a|q\s+and\s+a"
+    r")|references|acknowledge?ments)[\s.!?:]*$",
     re.I)
 
 
-def _headline(shapes) -> str:
-    """First line of the slide's headline: the title placeholder when it has text, otherwise the
-    text shape set in the largest type (topmost on a tie). Chrome and page numbers are skipped."""
+def _headline(shapes, h: int) -> str:
+    """First line of the slide's headline, picked as check_slide_tells.check_topic_titles does:
+    the title placeholder when it has text, otherwise the largest type in the upper half of the
+    slide (topmost on a tie). With nothing in the upper half, the topmost text. Chrome and page
+    numbers are skipped."""
     texts = [s for s in shapes if s.text and s.text.strip() and not s.is_chrome
              and not is_page_number(s.text)]
     if not texts:
         return ""
     titled = [s for s in texts if s.ph_type in ("title", "ctrTitle")]
-    head = titled[0] if titled else max(texts, key=lambda s: (s.max_pt, -s.y))
+    if titled:
+        head = titled[0]
+    else:
+        upper = [s for s in texts if s.cym < h * 0.5]
+        head = (max(upper, key=lambda s: (s.max_pt, -s.y)) if upper
+                else min(texts, key=lambda s: s.y))
     return next((ln.strip() for ln in head.text.splitlines() if ln.strip()), "")
 
 
-def find_closing_start(slides, end: int) -> Optional[int]:
+def find_closing_start(slides, end: int, h: int) -> Optional[int]:
     """Index where the closing run before `end` starts, or None when there is no close.
 
-    Walk back from slide end-1 while the headline is a short Thank you / Questions / References /
-    Acknowledgements heading. The run is a close only if it holds a Thank you or Questions slide.
+    Walk back from slide end-1 while the whole headline is a closing phrase (Thank you,
+    Questions, Q&A, References, Acknowledgements). The run is a close only if it holds a Thank
+    you or Questions slide.
     """
     j, closes = end, False
     while j > 0:
-        head = _headline(slides[j - 1])
-        m = _CLOSING_RE.match(head) if head and len(head.split()) <= 6 else None
+        m = _CLOSING_RE.match(_headline(slides[j - 1], h))
         if not m:
             break
         closes = closes or bool(m.group(1))
@@ -250,7 +269,9 @@ def audit(deck: Path, archetype: str, minutes: float,
         backup_at: Optional[int] = backup_from - 1
     else:
         backup_at = find_backup_boundary(slides)
-        closing = find_closing_start(slides, len(slides) if backup_at is None else backup_at)
+    LAST_BACKUP[0] = backup_at
+    if backup_from is None:
+        closing = find_closing_start(slides, len(slides) if backup_at is None else backup_at, h)
         if closing is not None:
             backup_at, LAST_CLOSING[0] = closing, True
     LAST_BOUNDARY[0] = backup_at
@@ -322,7 +343,11 @@ def audit(deck: Path, archetype: str, minutes: float,
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n")[0],
+        epilog="Exit codes: 0 when the run completes (report-only, or --strict with no finding); "
+               "1 under --strict when any finding is reported; 2 on an unreadable deck or an "
+               "invalid option (including --backup-from outside the deck).")
     ap.add_argument("deck", nargs="?", type=Path)
     ap.add_argument("--archetype", choices=sorted(BUDGETS))
     ap.add_argument("--minutes", type=float)
@@ -362,7 +387,8 @@ def main() -> int:
         a.json.write_text(json.dumps(
             {"detector": DETECTOR, "deck": str(a.deck), "archetype": a.archetype,
              "minutes": a.minutes,
-             "backup_from": None if LAST_BOUNDARY[0] is None else LAST_BOUNDARY[0] + 1,
+             "backup_from": None if LAST_BACKUP[0] is None else LAST_BACKUP[0] + 1,
+             "clock_stops_at": None if LAST_BOUNDARY[0] is None else LAST_BOUNDARY[0] + 1,
              "findings": [f.__dict__ for f in findings]},
             indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
