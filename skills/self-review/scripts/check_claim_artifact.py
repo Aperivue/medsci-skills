@@ -352,11 +352,13 @@ _MONTH_NUM = {m.lower(): i + 1 for i, m in enumerate(_MONTHS.split("|"))}
 _DATE = (rf"\d{{4}}-\d{{2}}-\d{{2}}|\d{{1,2}}\s+(?:{_MONTHS})\s+\d{{4}}|"
          rf"(?:{_MONTHS})\s+\d{{1,2}},?\s+\d{{4}}")
 _PROSPECTIVE_RE = re.compile(r"\bprospectiv\w*\b", re.I)
-# A PROSPERO number has 14 characters up to 2024 and 15 from 2026 (either in 2025), so both
-# lengths are recognised here. Judging the format against the year is the prose rule's job.
-_REGISTRY_RE = re.compile(r"\b(?:PROSPERO|CRD42\d{9,10}|OSF|ClinicalTrials|NCT\d{6,})\b", re.I)
+# A PROSPERO number has 14 characters up to 2024 and 15 from 2026 (either in 2025): the
+# digits after CRD42 start with the year. Only a number whose length fits its year anchors a
+# registration date, so a mistyped number and the date of its correction are passed over.
+_CRD = r"\bCRD42(?:0(?:1[0-9]|2[0-4])[0-9]{6}|025[0-9]{6,7}|0(?:2[6-9]|[3-9][0-9])[0-9]{7})\b"
+_REGISTRY_RE = re.compile(rf"\b(?:PROSPERO|OSF|ClinicalTrials|NCT\d{{6,}})\b|{_CRD}", re.I)
 _REG_DATE_RE = re.compile(
-    rf"(?:registered|registration|PROSPERO|\bCRD42\d{{9,10}}\b|OSF)[^.]*?\bon\b\s+({_DATE})"
+    rf"(?:registered|registration|PROSPERO|{_CRD}|OSF)[^.]*?\bon\b\s+({_DATE})"
     rf"|(?:registered|registration)[^.]{{0,60}}?({_DATE})", re.I)
 _SEARCH_END_RE = re.compile(
     rf"search\w*[^.]*?\b(?:to|through|up to|until|inception to)\b\s+({_DATE})"

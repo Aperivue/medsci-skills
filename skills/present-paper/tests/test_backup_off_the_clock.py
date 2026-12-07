@@ -183,6 +183,7 @@ TWELVE = [f"Finding {i} changed what we do" for i in range(12)]
 CLOSING_CASES = [
     ("References then Thank you", TWELVE + ["References", "Thank you"], 12, False),
     ("Thank you then References", TWELVE + ["Thank you", "References"], 12, False),
+    ("Questions then References", TWELVE + ["Questions", "References"], 12, False),
     ("closing run before a Backup section",
      TWELVE + ["Thank you", "References", "Backup"] + [f"Answer {i}" for i in range(4)], 12, False),
     ("mid-deck References heading is not a boundary",
@@ -245,8 +246,10 @@ if d.get("backup_from") != 15 or d.get("clock_stops_at") != 13:
                  f"{d.get('backup_from')} and {d.get('clock_stops_at')} ({r.stderr})")
 
 # --help names the exit contract.
-r = subprocess.run([sys.executable, str(SCRIPT), "--help"], capture_output=True, text=True)
-if not all(t in r.stdout for t in ("Exit codes: 0", "1 under --strict", "2 on an unreadable")):
+r = subprocess.run([sys.executable, str(SCRIPT), "--help"], capture_output=True, text=True,
+                   env={**__import__("os").environ, "COLUMNS": "40"})
+flat = " ".join(r.stdout.split())        # argparse wraps to the terminal width
+if not all(t in flat for t in ("Exit codes: 0", "1 under --strict", "2 on an unreadable")):
     fails.append(f"--help does not name the exit contract: {r.stdout[-300:]}")
 
 
@@ -289,10 +292,15 @@ if n != 12:
     fails.append(f"References before a Q&A divider: want 12 presented slides, got {n}")
 
 # --backup-from N = number of slides + 1 means nothing is backup or closing.
-p_ty = deck(TWELVE + ["Thank you"])
-found = budget.audit(p_ty, "conference_oral", 10, backup_from=14)
+p_ty = deck([f"Finding {i} changed what we do" for i in range(16)] + ["Thank you"])
+found = budget.audit(p_ty, "conference_oral", 10, backup_from=18)
+over = [f for f in found if f.verdict == "DECK_OVER_BUDGET"]
 if budget.LAST_BOUNDARY[0] is not None or budget.LAST_BACKUP[0] is not None:
-    fails.append("--backup-from 14 on 13 slides must leave every slide on the clock")
+    fails.append("--backup-from 18 on 17 slides must leave every slide on the clock")
+if not over or not over[0].summary.startswith("17 presented slides"):
+    fails.append(f"--backup-from 18 on 17 slides: want DECK_OVER_BUDGET for 17 presented slides, "
+                 f"got {[f.summary for f in over]}")
+p_ty = deck(TWELVE + ["Thank you"])
 r = subprocess.run([sys.executable, str(SCRIPT), str(p_ty), "--archetype", "conference_oral",
                     "--minutes", "10", "--backup-from", "14"], capture_output=True, text=True)
 if r.returncode != 0 or "nothing is backup or closing" not in r.stdout:
@@ -313,6 +321,55 @@ if hasattr(os, "geteuid") and os.geteuid() != 0:
     locked.chmod(0o600)
     if r.returncode != 2:
         fails.append(f"an unopenable deck must exit 2, got {r.returncode}: {r.stderr[-200:]}")
+
+
+# With no title placeholder the headline shape is read the same way: "Thank" / "you" on two
+# lines in the largest text box is a close.
+# The first line alone also counts: "Thank you" above a contact line in the same box.
+for name, txt in (("two paragraphs", "Thank\nyou"), ("a line break", "Thank\vyou"),
+                  ("a contact line under it", "Thank you\nfirst.last@example.org")):
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
+    for hd in TWELVE + [txt]:
+        sl = prs.slides.add_slide(prs.slide_layouts[6])
+        tb = sl.shapes.add_textbox(Inches(0.7), Inches(0.8), Inches(11), Inches(2))
+        tb.text_frame.text = hd
+        for para in tb.text_frame.paragraphs:
+            for run in para.runs:
+                run.font.size = Pt(40)
+    p_tb = Path(tempfile.mkdtemp()) / "tb.pptx"
+    prs.save(str(p_tb))
+    n, _v = clock(p_tb)
+    if n != 12:
+        fails.append(f"text-box 'Thank'/'you' over {name}: want 12 presented slides, got {n}")
+
+# Backup detection keeps its own reading of a line break (the break is dropped): a finding
+# titled "Appendix" + line break + "perforation ..." is not a divider, and "Q&" + break + "A" is.
+for txt, want in (("Appendix\vperforation was confirmed in surgery", None), ("Q&\vA", 0)):
+    prs = Presentation()
+    s0 = prs.slides.add_slide(prs.slide_layouts[6])
+    s0.shapes.add_textbox(Inches(0.7), Inches(0.5), Inches(8), Inches(1)).text_frame.text = txt
+    p_b = Path(tempfile.mkdtemp()) / "br.pptx"
+    prs.save(str(p_b))
+    got = budget.find_backup_boundary(budget.read_deck(p_b)[0])
+    if got != want:
+        fails.append(f"backup boundary for {txt!r}: want {want}, got {got}")
+
+# A damaged deck whose slide-size element lacks an attribute exits 2, not with a traceback.
+import re as _re  # noqa: E402
+import zipfile as _zf  # noqa: E402
+good = deck(TWELVE)
+bad = good.with_name("bad_size.pptx")
+with _zf.ZipFile(good) as zi, _zf.ZipFile(bad, "w") as zo:
+    for it in zi.infolist():
+        data = zi.read(it.filename)
+        if it.filename == "ppt/presentation.xml":
+            data = _re.sub(rb'(<p:sldSz) cx="\d+"', rb"\1", data)
+        zo.writestr(it, data)
+r = subprocess.run([sys.executable, str(SCRIPT), str(bad), "--archetype", "conference_oral",
+                    "--minutes", "10"], capture_output=True, text=True)
+if r.returncode != 2 or "Traceback" in r.stderr:
+    fails.append(f"slide size without cx: want exit 2 and no traceback, got {r.returncode}")
 
 
 # --- legibility does NOT stop there -------------------------------------------------

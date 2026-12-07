@@ -126,6 +126,10 @@ RMT="$(mktemp -t ca_regtypo_XXXX)"
 printf 'We searched the databases from inception to 31 March 2026.\nAn earlier draft listed CRD4202612345678, which was corrected on 16 April 2026.\nThe review was prospectively recorded as CRD420261234567 on 1 February 2026.\n' > "$RMT"
 python3 "$SCRIPT" --manuscript "$RMT" --strict >/dev/null 2>&1
 check "exit 0 when only a mistyped registry token precedes a late date" test "$?" -eq 0
+# The same with a length that only fits another year: 15 characters for a 2024 record.
+printf 'We searched the databases from inception to 31 March 2024.\nAn earlier draft listed CRD420241234567, which was corrected on 16 April 2024.\nThe review was prospectively recorded as CRD42024123456 on 1 February 2024.\n' > "$RMT"
+python3 "$SCRIPT" --manuscript "$RMT" --strict >/dev/null 2>&1
+check "exit 0 when a 2024 number has the 2026 length before a late date" test "$?" -eq 0
 rm -f "$RNCP" "$RMT"
 # The registry number alone anchors the claim, at both lengths: 14 characters (a 2024 record)
 # and 15 (a 2026 record), each with dates in its own year. Neither text names PROSPERO or says

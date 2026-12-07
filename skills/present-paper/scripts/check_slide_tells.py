@@ -136,6 +136,9 @@ class Shape:
     is_textbox: bool = False  # <p:cNvSpPr txBox="1"/> — text, not a drawn shape
     is_chrome: bool = False   # small type hugging the top or bottom edge
     ph_type: str = ""         # placeholder type after the layout is consulted; "" = not a placeholder
+    # `text` with each in-paragraph line break (<a:br/>, a vertical tab or Shift+Enter) read
+    # as a new line. `text` drops those breaks, and the checks that read it keep that reading.
+    broken_text: str = ""
 
     @property
     def cxm(self) -> float:
@@ -410,15 +413,16 @@ def parse_shape(el: ET.Element, kind: str, inh: Optional[Inherited] = None) -> O
     # there. Paragraphs do NOT: they are separate lines. Joining the whole shape with "" fused
     # them, so a title slide's meta rows came out as the single token "PresenterAugust 2026" —
     # one word where there were three, and no line for a headline to be the first of.
-    # A line break inside a paragraph (<a:br/>, what PowerPoint writes for a vertical tab or
-    # Shift+Enter) is a line too: dropping it fused "Thank" and "you" into one word.
     paras = []
     for p_el in el.iter(f"{A}p"):
-        paras.append("".join(t.text or "" if t.tag == f"{A}t" else "\n"
-                             for t in p_el.iter() if t.tag in (f"{A}t", f"{A}br")))
+        paras.append("".join(t.text or "" for t in p_el.iter(f"{A}t")))
     if not paras:  # a shape with runs but no <a:p> ancestor we walked
         paras = ["".join(t.text or "" for t in el.iter(f"{A}t"))]
     text = "\n".join(paras).strip()
+    broken_text = "\n".join(
+        "".join(t.text or "" if t.tag == f"{A}t" else "\n"
+                for t in p_el.iter() if t.tag in (f"{A}t", f"{A}br"))
+        for p_el in el.iter(f"{A}p")).strip() or text
 
     # A placeholder nobody filled does not show in a slide show or a PDF. Without this, reading
     # inherited geometry would turn every empty slot of a template into a shape on the slide.
@@ -457,7 +461,8 @@ def parse_shape(el: ET.Element, kind: str, inh: Optional[Inherited] = None) -> O
     is_textbox = cnv is not None and cnv.get("txBox") == "1"
 
     return Shape(kind=kind, text=text, x=x, y=y, cx=cx, cy=cy, prst=prst, max_pt=max_pt,
-                 min_pt=min_pt, has_arrow=has_arrow, is_textbox=is_textbox, ph_type=ph_type)
+                 min_pt=min_pt, has_arrow=has_arrow, is_textbox=is_textbox, ph_type=ph_type,
+                 broken_text=broken_text)
 
 
 def _rels(z: zipfile.ZipFile, part: str) -> List[ET.Element]:

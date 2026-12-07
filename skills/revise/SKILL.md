@@ -252,9 +252,9 @@ word in one of those files is reported as `RESPONSE_QUOTE_IN_EXTRA_SOURCE` or
 the file it was found in. The gate cannot tell whether that file is where the letter says the edit
 went, so read each one. A near match in an extra source changes nothing.
 
-Reviewer text is dropped in order: `>` lines; after a comment label, a quotation right after it, else
-sentences until one has we/our/us, or (not naming "the authors"/"they") opens "As suggested" or claims a
-change. All else is checked; "I" is not an authors' marker (known limit; rules in the script).
+Only marked reviewer text is skipped: `>` lines, a quotation directly after a comment label, and a
+table's Comment column. Known limit: unquoted reviewer prose after a label is checked as the authors'
+text, so put reviewer comments in `>` blockquotes. Rules and guards are in the script.
 
 `RESPONSE_QUOTE_UNVERIFIED` (a quoted added sentence absent from the body) and
 `RESPONSE_CITATION_UNVERIFIED` (an added citation whose token is nowhere in the body) are real

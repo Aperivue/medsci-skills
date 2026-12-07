@@ -606,8 +606,8 @@ own and is not. The clock stops at the first short headline that starts with "Ba
 Closing slides are off the clock too: the run of slides headed Thank you, Questions, References or
 Acknowledgements that ends the talk (immediately before the backup section, or at the end of the
 deck), when that run contains a Thank you or Questions slide. A References heading earlier in the
-deck is not a boundary. For any other layout pass `--backup-from N` (the default template's
-References · QR slide: pass its number; N = number of slides + 1 means nothing is backup).
+deck is not a boundary. Otherwise pass `--backup-from N` (References · QR after the template's end
+slide: its number; Questions then References needs nothing; N = slides + 1: nothing is backup).
 **Known limits:** a short finding that opens with one of those backup words ("Appendix perforation
 in children") is still taken for the backup divider and stops the clock there; check the printed
 `clock: stops at slide N` line and pass `--backup-from N` when it is wrong.

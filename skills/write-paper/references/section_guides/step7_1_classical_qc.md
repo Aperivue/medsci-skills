@@ -39,8 +39,12 @@ grep -inE "prospero.*(amendment|chronology|lodged|registered on \d{4}-\d{2}-\d{2
 # affiliation lines excluded), so its EM_DASH_OVERUSE result is the one to use.
 CS="${CLAUDE_SKILL_DIR}/../self-review/scripts/check_classical_style.py"
 if [ -f "$CS" ]; then
-  CSJ="$(mktemp)"; python3 "$CS" --manuscript "$MD" --out "$CSJ" --quiet
-  grep -q EM_DASH_OVERUSE "$CSJ" && echo "WARN: EM_DASH_OVERUSE (see $CSJ); use commas or colons"
+  CSJ="$(mktemp)"
+  if ! python3 "$CS" --manuscript "$MD" --out "$CSJ" --quiet || [ ! -s "$CSJ" ]; then
+    echo "FAIL: check_classical_style.py did not run; em-dashes not counted"
+  elif grep -q EM_DASH_OVERUSE "$CSJ"; then
+    echo "WARN: EM_DASH_OVERUSE (see $CSJ); use commas or colons"
+  fi
 else
   # Fallback: grep also counts table cells, so this number is an upper bound.
   N=$(grep -o "—" "$MD" | wc -l | tr -d ' ')
@@ -60,7 +64,7 @@ fi
 
 ## Responsibility boundary
 
-This step performs **automated grep only**. The following are separate steps:
+This step runs **automated checks only** (the greps above and, for em-dashes, `check_classical_style.py`); it rewrites nothing. The following are separate steps:
 - Body rewrite for Patterns 19–21 (§, self-reference, AI Disclosure boilerplate) → `/humanize`
 - Hand-typed reference verification → Step 7.6a `check_xref.py` (after the DOCX build)
 - PRISMA arithmetic consistency → `/check-reporting prisma` Step 4d

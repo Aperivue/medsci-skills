@@ -28,10 +28,11 @@ children"); --backup-from N sets the boundary explicitly when the detected one i
 
 Closing slides are off the clock too: the run of slides headed Thank you, Questions, References or
 Acknowledgements that ends the talk (immediately before the backup section, or at the end of the
-deck), when that run contains a Thank you or Questions slide. A backup divider headed Q&A or
-Questions is part of that run, so References just before it comes off the clock too. The headline
-is the title placeholder wherever it sits and in any type size (lines joined by spaces), else the
-largest type in the upper half. A References heading earlier in the deck is not a boundary, and a
+deck), when that run contains a Thank you or Questions slide. A backup divider headed Q&A (the
+backup words include Q&A, not Questions) is part of that run, so References just before it comes
+off the clock too. The headline is the title placeholder wherever it sits and in any type size,
+else the largest type in the upper half; its lines joined by spaces and its first line are both
+tried. A References heading earlier in the deck is not a boundary, and a
 deck that ends with References alone keeps it on the clock. For any other layout use
 --backup-from N, which sets the boundary exactly and skips this walk; N = number of slides + 1
 means nothing is backup or closing.
@@ -206,21 +207,24 @@ def _headlines(shapes, h: int) -> List[str]:
     type in the upper half of the slide (topmost on a tie), or with nothing there the topmost
     text. Chrome and page numbers are skipped in that fallback only.
 
-    A title split over lines ("Thank" / "you", from Enter or a vertical-tab line break) is read
-    with its lines joined by spaces, and also by its first line alone; either may match.
+    Whichever shape is chosen, its text is read with line breaks inside a paragraph as new
+    lines (Shape.broken_text), and both its lines joined by spaces and its first line alone
+    are returned: "Thank" / "you" on two lines may match either way. Backup detection does not
+    use this and reads the text as before.
     """
     texts = [s for s in shapes if s.text and s.text.strip()]
     titled = [s for s in texts if s.ph_type in ("title", "ctrTitle")]
     if titled:
-        lines = [ln.strip() for ln in titled[0].text.splitlines() if ln.strip()]
-        return [" ".join(" ".join(lines).split()), lines[0]] if lines else [""]
-    texts = [s for s in texts if not s.is_chrome and not is_page_number(s.text)]
-    if not texts:
-        return [""]
-    upper = [s for s in texts if s.cym < h * 0.5]
-    head = (max(upper, key=lambda s: (s.max_pt, -s.y)) if upper
-            else min(texts, key=lambda s: s.y))
-    return [next((ln.strip() for ln in head.text.splitlines() if ln.strip()), "")]
+        head = titled[0]
+    else:
+        texts = [s for s in texts if not s.is_chrome and not is_page_number(s.text)]
+        if not texts:
+            return [""]
+        upper = [s for s in texts if s.cym < h * 0.5]
+        head = (max(upper, key=lambda s: (s.max_pt, -s.y)) if upper
+                else min(texts, key=lambda s: s.y))
+    lines = [ln.strip() for ln in (head.broken_text or head.text).splitlines() if ln.strip()]
+    return [" ".join(" ".join(lines).split()), lines[0]] if lines else [""]
 
 
 def _closing_match(shapes, h: int):
@@ -286,8 +290,9 @@ def audit(deck: Path, archetype: str, minutes: float,
     LAST_BACKUP[0] = backup_at
     if backup_from is None:
         end = len(slides) if backup_at is None else backup_at
-        # A divider that is itself a closing headline (Q&A, Questions) belongs to the closing
-        # run, so the References or Acknowledgements just before it come off the clock too.
+        # A backup divider that is also a closing headline (Q&A: the backup words do not include
+        # Questions) belongs to the closing run, so References or Acknowledgements just before it
+        # come off the clock too.
         divider = _closing_match(slides[backup_at], h) if backup_at is not None else None
         if divider is not None and divider.group(1):
             end = backup_at + 1
@@ -396,7 +401,7 @@ def main() -> int:
 
     try:
         findings = audit(a.deck, a.archetype, a.minutes, a.backup_from)
-    except (zipfile.BadZipFile, ET.ParseError, KeyError, OSError) as exc:
+    except (zipfile.BadZipFile, ET.ParseError, KeyError, OSError, TypeError) as exc:
         print(f"{a.deck} is not a readable .pptx ({exc})", file=sys.stderr)
         return 2
     except ValueError as exc:
