@@ -461,10 +461,23 @@ in_order("cross_left_edge", ["Line A", "QWE", "OP", "Line C"])
 sp = spans("cross_left_edge")
 if not any(s["text"].startswith("QWE") and s["visible_frac"] == 0.0 for s in sp):
     fails.append("cross_left_edge: the off-page head is not a separate span with visible_frac 0")
+# Turned UserUnit pages: the heading and the footer are both there, each fully on
+# the page with every glyph drawn (glyphs == glyphs_inked == 0 would also be "equal",
+# which is what a wrong coordinate transform gives).
 for rot in (90, 180, 270):
-    for s in spans(f"on_page_rot{rot}_userunit"):
-        if s["visible_frac"] < 1.0 or s.get("glyphs_inked") != s.get("glyphs"):
-            fails.append(f"on_page_rot{rot}_userunit: on-page text read as off-page or not drawn: {s}")
+    stem = f"on_page_rot{rot}_userunit"
+    sp = spans(stem)
+    for want in ("Visible heading on a turned page.", "Running footer on a turned UserUnit page."):
+        hit = [s for s in sp if s["text"].strip() == want]
+        if len(hit) != 1:
+            fails.append(f"{stem}: expected one span {want!r}: {[s['text'] for s in sp]}")
+            continue
+        s = hit[0]
+        if s["visible_frac"] < 1.0 or not s.get("glyphs") or s.get("glyphs_inked") != s["glyphs"]:
+            fails.append(f"{stem}: {want!r} read as off-page or not drawn: {s}")
+    for s in sp:
+        if s["visible_frac"] < 1.0:
+            fails.append(f"{stem}: on-page text read as off-page: {s}")
 if fails:
     print("FAIL: off-page split", *fails, sep="\n  - ", file=sys.stderr)
     raise SystemExit(1)

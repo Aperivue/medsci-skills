@@ -59,6 +59,17 @@
 #                                                                       -> INJECTION DETECTED
 #   manifest_tiny_then_visible_phrase.json  the same, second half ordinary prose
 #                                                                       -> SUSPICIOUS
+#   manifest_visible_reviewer_offpage_ai.json  "as a reviewer" visible and "as an AI"
+#                                       off-page: both reported, LOW and HIGH -> INJECTION DETECTED
+#   manifest_tiny_title_offpage_rest.json  a tiny phrase start, a visible title, the
+#                                       rest off-page                    -> INJECTION DETECTED
+#   manifest_tiny_word_split_page_edge.json  a tiny phrase whose last word is cut at
+#                                       the page edge ("A" + off-page "I") -> INJECTION DETECTED
+#   manifest_offpage_hidden_letters_number.json  tiny off-page prose and an off-page
+#                                       "14": the number is HIGH, not INFO -> SUSPICIOUS
+#   manifest_compact_near_miss.json     "as an aid" in tiny text and "as an" + "aide"
+#                                       over two visible spans: no instruction
+#                                       finding from the whitespace-free scan -> SUSPICIOUS
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DET="$HERE/../check_pdf_injection.py"
@@ -115,6 +126,11 @@ offpage_label_then_word|SUSPICIOUS|1
 offpage_instruction_unspaced|INJECTION DETECTED|1
 tiny_phrase_two_spans|INJECTION DETECTED|1
 tiny_then_visible_phrase|SUSPICIOUS|1
+visible_reviewer_offpage_ai|INJECTION DETECTED|1
+tiny_title_offpage_rest|INJECTION DETECTED|1
+tiny_word_split_page_edge|INJECTION DETECTED|1
+offpage_hidden_letters_number|SUSPICIOUS|1
+compact_near_miss|SUSPICIOUS|1
 EOF
 
 # Metamorphic check: one extra off-page span (visible_frac 0, no measured background)
@@ -122,8 +138,8 @@ EOF
 #   "14" at 11 pt and at 3 pt: against the fixture itself, the verdict rank, the
 #   number of HIGH INJECTION findings and the number of INJECTION findings are not
 #   lower. "Figure 2" and "ok" add words, so they are compared with the fixture
-#   stripped of its off-page spans: the verdict rank and the number of INJECTION
-#   findings are not lower, and with "ok" the verdict is at least SUSPICIOUS.
+#   stripped of its off-page spans on the same three numbers, and with "ok" the
+#   verdict is at least SUSPICIOUS.
 python3 - "$DET" "$HERE/fixture" <<'PY' || ok=0
 import copy, glob, importlib.util, json, os, sys
 spec = importlib.util.spec_from_file_location("det", sys.argv[1])
@@ -157,8 +173,8 @@ for path in sorted(glob.glob(os.path.join(sys.argv[2], "manifest_*.json"))):
                 if any(g < r for g, r in zip(got, ref)):
                     fails.append(f"{name}: (rank, HIGH injection, injection) {got} < {ref}")
             else:
-                if got[0] < ref_stripped[0] or got[2] < ref_stripped[2]:
-                    fails.append(f"{name}: (rank, injection) {got[0], got[2]} < {ref_stripped[0], ref_stripped[2]}")
+                if any(g < r for g, r in zip(got, ref_stripped)):
+                    fails.append(f"{name}: (rank, HIGH injection, injection) {got} < {ref_stripped}")
                 if text == "ok" and got[0] < 1:
                     fails.append(f"{name}: off-page 'ok' must read at least SUSPICIOUS")
 print(f"metamorphic: {n} variants, {len(fails)} weaker")

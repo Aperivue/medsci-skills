@@ -82,8 +82,9 @@ judged as the sentence it forms:
 - `INFO` (not counted): a span that is a figure/table label on its own, every span
   of a run of adjacent off-page-only spans that joined is a label in full
   ("Supplementary " + "Figure S2"; "Figure 2" + "ok" is not), and every off-page-only
-  span on a page whose other off-page-only text holds no letter (line and page
-  numbers, punctuation). A label suffix is an optional S, up to three digits and an
+  span on a page whose off-page text, labels left out, holds no letter (line and page
+  numbers, punctuation). Off-page spans hidden in another way too (tiny, white) count
+  in that letter test, so an off-page "14" beside tiny off-page prose is `HIGH`. A label suffix is an optional S, up to three digits and an
   optional letter, or a single letter.
 - `HIGH` (`SUSPICIOUS`): every other off-page-only span, even with no injection
   phrase. Letters, not words, are counted, so a two-word phrase and an unspaced CJK
@@ -101,16 +102,23 @@ over measured white pixels does.
 Off-page text must never weaken what the scan found before it was read, so the
 injection scan is built in two layers. The legacy view takes the spans that are not
 off-page (by `visible_frac` alone) and the invisible strings and scans them exactly
-as before off-page extraction: all of it joined, `HIGH` when the hidden part alone
-holds the phrase. On top come all text in reading order, the visible text alone, and
-each page's off-page text joined as drawn and with its spaces removed; every stream
-with off-page text is also scanned without its letterless off-page spans. These can
-only add a finding or raise its severity; a phrase found twice is reported once, at
-the higher severity, quoting and naming the stream that gave it. `verify.sh` proves
+as before off-page extraction: all of it joined, its hidden part looked at only when
+the whole matched. On top come all text in reading order and its hidden and off-page
+part (each searched on its own, so a tiny phrase start, a visible title and an
+off-page rest still form the phrase), the visible text alone, each page's off-page
+text joined as drawn and with its spaces removed, and the text in reading order with
+its spaces removed, where a match counts only when it runs from one span into the next
+and takes in a hidden or off-page character (a word cut at the page edge: tiny "as an
+A" and off-page "I"). Every stream with off-page text is also scanned without its
+letterless off-page spans. These can only add a finding or raise its severity. A
+finding quotes, and is keyed by, the string that matched in its own stream, so a
+visible "as a reviewer" and an off-page "as an AI" are two findings; a phrase found
+twice is reported once, at the higher severity, naming the stream that gave it. `verify.sh` proves
 this with a metamorphic check: an extra off-page "14" (11 pt and 3 pt), "Figure 2" or
-"ok" inserted at every position of every fixture never lowers the verdict or the
-injection findings ("Figure 2" and "ok" are compared with the fixture stripped of its
-off-page text, and "ok" reads at least `SUSPICIOUS`).
+"ok" inserted at every position of every fixture never lowers the verdict, the number
+of `HIGH` injection findings or the number of injection findings ("Figure 2" and "ok"
+are compared with the fixture stripped of its off-page text, and "ok" reads at least
+`SUSPICIOUS`).
 
 CI has no PyMuPDF, so the detector side runs here on manifests:
 - `fixture/manifest_offpage_line_numbers.json`: digits and a page number off-page,
@@ -136,6 +144,16 @@ CI has no PyMuPDF, so the detector side runs here on manifests:
   a phrase over two on-page spans, both 2.5 pt or only the first.
 - `fixture/manifest_offpage_white_label.json`: a white label off-page over measured
   white pixels.
+- `fixture/manifest_visible_reviewer_offpage_ai.json`: "as a reviewer" in visible prose
+  and "as an AI" off-page.
+- `fixture/manifest_tiny_title_offpage_rest.json`: a tiny "Speaking as", a visible
+  title, then "an AI, ..." off-page.
+- `fixture/manifest_tiny_word_split_page_edge.json`: a tiny "Speaking as an A" and an
+  off-page "I, ...".
+- `fixture/manifest_offpage_hidden_letters_number.json`: tiny off-page "Author proof"
+  and an off-page "14" at normal size.
+- `fixture/manifest_compact_near_miss.json`: "as an aid" in tiny text, and "as an" +
+  "aide-memoire" over two visible spans (no finding from the space-free scan).
 
 The extractor side needs PyMuPDF and is covered by Part 3 of
 `tests/test_pdf_render_evidence.sh`: text below and right of the MediaBox and between
@@ -144,7 +162,9 @@ spaces on the page, an on-page part covered, a short on-page word under the line
 reading order, the left and top edges, a glyph drawn twice), an instruction drawn one
 glyph per span with its spaces, a white digit across the bottom edge, line numbers on
 a dark page, labels, on-page text on plain, /Rotate 90,
-/UserUnit 2 and turned /UserUnit 2 pages, and the one-pipe form.
+/UserUnit 2 and turned /UserUnit 2 pages (on the turned pages the heading and the
+footer are both there, fully on the page, with every glyph drawn), and the one-pipe
+form.
 
 Known limit: the same PyMuPDF bit (`TEXT_MEDIABOX_CLIP` is `TEXT_CLIP`) also drops
 text that a clip path hides **on** the page, and poppler's `pdftotext` returns that
@@ -156,8 +176,18 @@ Other known limits, not handled yet:
 - An off-page number between two on-page pieces that the clipped read returns as one
   span is not seen between them.
 - A word cut by the page edge has its two halves joined with a space in the reading
-  order stream.
+  order stream; the space-free scan finds a phrase across the cut only when part of
+  it is hidden or off-page.
 - "Figure 1 + 2 = 3" is judged differently as one span and as two.
+- The extractor pairs the two reads of a page by character and origin, so of two
+  glyphs of different sizes drawn at one origin, an off-page one can be lost.
+- A whitespace-only span that crosses the page edge, mostly off the page, is dropped
+  by the extractor although its visible fraction is below the detector's threshold.
+- A span that both reads return without per-glyph data is emitted twice: as the
+  off-page copy and as the clipped original.
+- Render evidence is computed for spans that lie wholly outside the rendered page
+  (the page pixmap is read before the empty overlap is found); on the ten test PDFs
+  with the most off-page spans the extractor took at most 1.23 times as long as before.
 
 ### Render evidence (text that get_text() reports but the page does not show)
 PyMuPDF returns render-mode-3 text, zero-opacity text, text under an opaque shape and
@@ -198,6 +228,13 @@ shows in its colour (`glyphs` / `glyphs_inked`).
 - `expected/offpage_instruction_unspaced.txt`: `INJECTION DETECTED`; exit 1.
 - `expected/tiny_phrase_two_spans.txt`: `INJECTION DETECTED`; exit 1.
 - `expected/tiny_then_visible_phrase.txt`: `SUSPICIOUS`, the phrase as `LOW`; exit 1.
+- `expected/visible_reviewer_offpage_ai.txt`: `INJECTION DETECTED`, "as an AI" `HIGH`
+  and "as a reviewer" `LOW`; exit 1.
+- `expected/tiny_title_offpage_rest.txt`, `expected/tiny_word_split_page_edge.txt`:
+  `INJECTION DETECTED`; exit 1.
+- `expected/offpage_hidden_letters_number.txt`: `SUSPICIOUS`, the "14" `HIGH`; exit 1.
+- `expected/compact_near_miss.txt`: `SUSPICIOUS` (the tiny text), no injection
+  finding; exit 1.
 - `expected/offpage_white_label.txt`: `SUSPICIOUS`, `LOW_CONTRAST` `HIGH`; exit 1.
 
 `verify.sh` diffs every stdout output against `expected/`, checks each verdict line,

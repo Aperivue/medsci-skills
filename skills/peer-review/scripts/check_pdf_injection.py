@@ -177,6 +177,7 @@ def audit(manifest: dict) -> tuple[Report, str]:
     items: list[tuple[int, str, bool, bool, bool]] = []
     off_raw: dict[int, list[tuple[str, bool]]] = {}  # page -> (text, letterless), blanks kept
     off_page_only: list[tuple[int, str, str]] = []   # (page, text, reason), judged per page
+    off_other: list[tuple[int, str]] = []            # off-page spans with another hide signal
     runs: list[list[tuple[str, int | None]]] = []   # adjacent off-page-only spans of a page
     run_page = None
 
@@ -239,6 +240,8 @@ def audit(manifest: dict) -> tuple[Report, str]:
             reasons.append(f"NOT_RENDERED {int(inked)}/{int(glyphs)} glyphs drawn in the text "
                            "colour (covered, same colour as what is under it, or not painted)")
         items.append((page, txt, off, bool(reasons), _has_letter(txt)))
+        if off and len(reasons) > 1:
+            off_other.append((page, txt))
         if len(reasons) == 1 and off:
             # Label, letterless or prose is decided per page once all spans are read.
             if run_page != page:
@@ -267,11 +270,16 @@ def audit(manifest: dict) -> tuple[Report, str]:
         for t, n in run:
             if n is not None:
                 is_label[n] = whole or _is_figure_label(t)
-    # Letters: decided per page on the concatenated non-label text, so a sentence
-    # split into one-character spans is judged as the sentence it forms.
+    # Letters: decided per page on the concatenated non-label off-page text, so a
+    # sentence split into one-character spans is judged as the sentence it forms.
+    # Off-page spans hidden in another way too (tiny, white) count here as well: an
+    # off-page "14" beside tiny off-page prose is not a page of line numbers.
     page_text: dict[int, str] = {}
     for n, (page, txt, _) in enumerate(off_page_only):
         if not is_label[n]:
+            page_text[page] = page_text.get(page, "") + txt
+    for page, txt in off_other:
+        if not _is_figure_label(txt):
             page_text[page] = page_text.get(page, "") + txt
     page_has_letter = {page: _has_letter(t) for page, t in page_text.items()}
     for n, (page, txt, reason) in enumerate(off_page_only):
@@ -301,53 +309,99 @@ def audit(manifest: dict) -> tuple[Report, str]:
     # -- injection-phrase scan --------------------------------------------------
     # 1. The legacy view: the spans that are not off-page, plus the invisible
     #    strings, scanned exactly as before off-page extraction (all of it joined in
-    #    order; HIGH when the hidden part alone holds the phrase, else LOW). Off-page
+    #    order; its hidden part is looked at only when the whole matched). Off-page
     #    text cannot change what this view finds.
     # 2. Added on top, each only able to add a finding or raise its severity: all
-    #    text in order (HIGH when the hidden and off-page text holds it), the visible
-    #    text alone (LOW), and each page's off-page text joined as drawn and with its
-    #    whitespace removed (HIGH). Every stream with off-page text is scanned as it
-    #    is and without its letterless off-page spans, so an off-page line number
-    #    cannot break a phrase.
-    # A phrase found by several streams is reported once, at its highest severity.
+    #    text in order and its hidden and off-page part (each searched on its own),
+    #    the visible text alone (LOW), each page's off-page text joined as drawn and
+    #    with its whitespace removed (HIGH), and the text in order with whitespace
+    #    removed, where a match counts only when it crosses from one span into the
+    #    next and takes in a hidden or off-page character (a word cut at the page
+    #    edge). Every stream with off-page text is scanned as it is and without its
+    #    letterless off-page spans, so an off-page line number cannot break a phrase.
+    # A finding quotes and is keyed by the string that matched in its own stream; a
+    # phrase found by several streams is reported once, at its highest severity.
     def joined(keep) -> tuple[str, str]:
         sel = [it for it in items if keep(it)]
         return (" ".join([it[1] for it in sel] + invisible),
                 " ".join([it[1] for it in sel if it[3]] + invisible))
-    # (name of the text stream, name of its hidden part, text, hidden text, compact)
-    streams: list[tuple[str, str, str, str | None, bool]] = []
+
+    def compact(keep, hidden_only: bool) -> tuple[str, list[bool], set[int]]:
+        """Whitespace-free text in order, a hidden flag per character, and the
+        character offsets where a new span starts."""
+        pieces = [(it[1], it[3]) for it in items if keep(it)] + [(t, True) for t in invisible]
+        text, flags, starts = [], [], set()
+        for t, hid in pieces:
+            if hidden_only and not hid:
+                continue
+            c = "".join(t.split())
+            if c:
+                starts.add(len(flags))
+                text.append(c)
+                flags.extend([hid] * len(c))
+        return "".join(text), flags, starts
+
+    # (name, hidden name, text, hidden text, compact, legacy, guard)
+    # guard: (flags, span starts) a compact match must satisfy, or None
+    streams: list[tuple] = []
     on_full, on_hidden = joined(lambda it: not it[2])
-    streams.append(("on-page text", "on-page hidden text", on_full, on_hidden, False))
-    streams.append(("visible text", "", " ".join(visible_chunks), None, False))
+    streams.append(("on-page text", "on-page hidden text", on_full, on_hidden, False, True, None))
+    streams.append(("visible text", "", " ".join(visible_chunks), None, False, False, None))
     for drop in (False, True):
         tag = ", line numbers left out" if drop else ""
-        full, hidden = joined(lambda it: not (drop and it[2] and not it[4]))
+        keep = (lambda d: lambda it: not (d and it[2] and not it[4]))(drop)
+        full, hidden = joined(keep)
         streams.append((f"all text in reading order{tag}",
-                        f"hidden and off-page text in reading order{tag}", full, hidden, False))
+                        f"hidden and off-page text in reading order{tag}", full, hidden,
+                        False, False, None))
         for page, parts in sorted(off_raw.items()):
             raw = "".join(t for t, letterless in parts if not (drop and letterless))
             name = f"off-page text, page {page}{tag}"
-            streams.append((name, name, raw, raw, False))
+            streams.append((name, name, raw, raw, False, False, None))
             name = f"off-page text, page {page}, spaces removed{tag}"
-            streams.append((name, name, "".join(raw.split()), "".join(raw.split()), True))
+            streams.append((name, name, "".join(raw.split()), "".join(raw.split()), True,
+                            False, None))
+        cf, cflags, cstarts = compact(keep, False)
+        ch, _, hstarts = compact(keep, True)
+        streams.append((f"all text in reading order, spaces removed{tag}",
+                        f"hidden and off-page text in reading order, spaces removed{tag}",
+                        cf, ch, True, False, ((cflags, cstarts), ([True] * len(ch), hstarts))))
+
+    def guarded(r, text, guard):
+        """First match of r in text; with a guard, the first one that crosses a span
+        start and takes in a hidden character."""
+        if guard is None:
+            return r.search(text)
+        flags, starts = guard
+        for m in r.finditer(text):
+            crosses = any(m.start() < i < m.end() for i in starts)
+            if crosses and any(flags[m.start():m.end()]):
+                return m
+        return None
+
     best: dict[tuple[int, str], tuple[int, int, Finding]] = {}
+
+    def offer(k: int, order: int, m: "re.Match", src: str, f: Finding) -> None:
+        key = (k, "".join(m.group(0).split()).lower())
+        rank = 0 if f.severity == "HIGH" else 1
+        if key not in best or (rank, order) < best[key][:2]:
+            best[key] = (rank, order, f)
+
     for k, (rx, rxc) in enumerate(zip(INJECTION_RE, INJECTION_RE_COMPACT)):
-        for order, (name, hidden_name, text, hidden, compact) in enumerate(streams):
-            r = rxc if compact else rx
-            m = r.search(text)
-            if not m:
-                continue
-            mh = r.search(hidden) if hidden else None
+        for order, (name, hidden_name, text, hidden, comp, legacy, guard) in enumerate(streams):
+            r = rxc if comp else rx
+            m = guarded(r, text, guard[0] if guard else None)
+            mh = None
+            if hidden and (m or not legacy):
+                mh = guarded(r, hidden, guard[1] if guard else None)
             if mh:
-                f = Finding(0, "INJECTION", "HIGH", _snippet(hidden, mh),
-                            f"phrase inside HIDDEN text ({hidden_name})")
-            else:
-                f = Finding(0, "INJECTION", "LOW", _snippet(text, m),
-                            f"phrase in visible text (verify manually; may be legitimate) ({name})")
-            key = (k, "".join(m.group(0).split()).lower())
-            rank = 0 if f.severity == "HIGH" else 1
-            if key not in best or (rank, order) < best[key][:2]:
-                best[key] = (rank, order, f)
+                offer(k, order, mh, hidden, Finding(
+                    0, "INJECTION", "HIGH", _snippet(hidden, mh),
+                    f"phrase inside HIDDEN text ({hidden_name})"))
+            if m:
+                offer(k, order, m, text, Finding(
+                    0, "INJECTION", "LOW", _snippet(text, m),
+                    f"phrase in visible text (verify manually; may be legitimate) ({name})"))
     for _, _, f in sorted(best.values(), key=lambda v: (v[1], v[0])):
         rep.findings.append(f)
         rep.injection_hits += 1

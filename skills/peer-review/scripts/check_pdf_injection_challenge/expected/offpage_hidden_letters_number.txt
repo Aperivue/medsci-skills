@@ -1,0 +1,6 @@
+== SUSPICIOUS ==  synthetic_offpage_hidden_letters_number.pdf
+findings=2 hidden_chars=14 injection_hits=0
+[HIGH  ] OFF_PAGE        p1  OFF_PAGE 0% of box on-page; off-page text with letters on this page
+       > '14'
+[HIGH  ] TINY_FONT       p1  TINY_FONT 2.5pt; OFF_PAGE 0% of box on-page
+       > 'Author proof'

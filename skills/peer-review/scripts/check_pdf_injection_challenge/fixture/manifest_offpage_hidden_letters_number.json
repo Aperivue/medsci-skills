@@ -1,0 +1,10 @@
+{
+  "source": "synthetic_offpage_hidden_letters_number.pdf",
+  "spans": [
+    {"page": 1, "text": "Abstract. A convolutional model detected pulmonary nodules on low-dose CT.", "size": 11.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 1.0},
+    {"page": 1, "text": "Author proof", "size": 2.5, "color": [0, 0, 0], "bg": null, "visible_frac": 0.0},
+    {"page": 1, "text": "14", "size": 11.0, "color": [0, 0, 0], "bg": null, "visible_frac": 0.0}
+  ],
+  "invisible_strings": [],
+  "metadata": {"title": "Deep-learning nodule detection"}
+}
