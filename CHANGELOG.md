@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [6.6.0] - 2026-12-07
+
 **Re-check if you used `/lit-sync` for Obsidian notes:** it no longer writes them. Notes now come
 only from `/obsidian-paper-vault`, which can start from a Zotero collection or `refs.bib` as well as
 a PDF folder, writes a note only for a paper whose PDF is stored, and creates concept notes only
@@ -30,6 +32,14 @@ when you pick them.
   `autoexport.add`, after showing you the collection path, format and target path. It then checks
   that the file is actually written. Tried on Zotero 10.0.9 with Better BibTeX 9.0.77 on macOS only;
   BBT has no call to list or remove an auto-export, so the manual menu route stays as the fallback.
+- **A British Journal of Clinical Pharmacology profile** for `/find-journal` and `/write-paper`,
+  built from the journal's author guidelines (17 June 2025 version). Contributed by @pinjun99 (#711).
+- **A `/peer-review` exemplar for unaddressed multiplicity in trials**: how to word the comment when
+  a null primary is followed by headline claims from unadjusted secondary and subgroup tests, and
+  when it is Major or Minor. Contributed by @pinjun99 (#758).
+- **A `/make-figures` PRISMA flow-diagram anatomy exemplar**: what each box counts (records,
+  reports, studies) and how each transition reconciles with the search and screening logs.
+  Contributed by @pinjun99 (#759).
 
 ### Fixed
 
@@ -61,6 +71,11 @@ when you pick them.
   stray `qc/` there.
 - **`docs/zotero_policy.md`** names the project owner by role and states the Zotero version needed
   for local-API writes.
+- **The `/make-figures` PRISMA example now has the PRISMA 2020 layout.** It listed trial registers
+  under "other sources" and merged that branch into deduplication, which is the 2009 layout.
+  Registers now sit with databases, records removed before screening are counted by category, and
+  websites and citation searching form a separate branch that joins only at inclusion. The flow
+  diagram rubric said the same and is corrected (#760).
 
 ## [6.5.0] - 2026-11-23
 
