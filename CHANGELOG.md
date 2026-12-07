@@ -5,11 +5,14 @@
 ### Fixed
 
 - **`/check-reporting` PRISMA cascade excluded counts.** `prisma_cascade_check.py`
-  subtracted the next stage's includes from an earlier total, so the docstring
-  example (458 screened, 220 past round 1, 87 past round 2) reported 371 and 0
-  excluded instead of 238 and 133. Each handoff now counts what did not proceed
-  from that stage: round 1 total minus round 1 includes, then round 1 includes
-  minus round 2 includes.
+  subtracted the next stage's includes from an earlier total. On the docstring
+  example (458 screened, 220 past round 1, 87 past round 2, with 42 included and
+  45 excluded at round 3) that reported 371 and 0. Round 1's exclusions are its
+  own rows: total minus includes (238). Round 2's exclusions are its own rows
+  too (133 when that sheet is the 220 past round 1), which stays non-negative
+  when round 2 re-screens every round-1 record. `checked` on that handoff is
+  whether round 2's row count equals round 1's includes. Round-2 includes with
+  no round-3 decision are `unaccounted` (0 in the example), not exclusions.
 
 ## [6.6.0] - 2026-12-07
 
