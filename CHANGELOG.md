@@ -5,11 +5,17 @@
 ### Fixed
 
 - **`/check-reporting` PRISMA cascade excluded counts.** `prisma_cascade_check.py`
-  subtracted the next stage's includes from an earlier total, so the docstring
-  example (458 screened, 220 past round 1, 87 past round 2) reported 371 and 0
-  excluded instead of 238 and 133. Each handoff now counts what did not proceed
-  from that stage: round 1 total minus round 1 includes, then round 1 includes
-  minus round 2 includes.
+  computed `round1_to_round2.excluded` as `round1_total - round2_include` and
+  `round2_to_round3.excluded` as `round2_include - (round3_include + round3_exclude)`.
+  On the docstring example (458 screened, 220 past round 1, 87 past round 2,
+  42 included and 45 excluded at round 3) that was 371 and 0. Round 1 excluded
+  is now `round1_total - round1_include` (238). Round 2 excluded is that file's
+  own decision rows minus its INCLUDE and MAYBE rows: 133 when those 220
+  round-1 keeps are the whole round-2 file, and 208 when round 2 re-screens all
+  458 and 250 are INCLUDE or MAYBE. The second old quantity, round-2 keeps with
+  no round-3 decision, is now `cascade_arithmetic.round3_unadjudicated.count`,
+  not an exclusion. If you copied `excluded` from `qc/prisma_cascade.json` into
+  a flow diagram, re-check those boxes.
 
 ## [6.6.0] - 2026-12-07
 

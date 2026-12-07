@@ -36,13 +36,34 @@ build_tsv() {
     } > "$out"
 }
 
+# build_tsv_n OUT COL N1 LABEL1 N2 LABEL2 ...
+build_tsv_n() {
+    local out="$1" col="$2"
+    shift 2
+    {
+        printf 'uid\t%s\n' "$col"
+        local i=1 n label k
+        while [[ $# -ge 2 ]]; do
+            n="$1"
+            label="$2"
+            shift 2
+            for ((k = 0; k < n; k++)); do
+                printf 'UID_%04d\t%s\n' "$i" "$label"
+                i=$((i + 1))
+            done
+        done
+    } > "$out"
+}
+
 # --------------------------------------------------------------------------
 # Case 1: matching counts (no manuscript) => PASS.
 # round 1: 5 INCLUDE, 5 EXCLUDE  (total 10, include 5)
 # round 2: 3 INCLUDE, 2 EXCLUDE  (include 3)
 # round 3: 2 INCLUDE, 1 EXCLUDE
-# Handoff excluded: round1_total - round1_include = 5,
-#                   round1_include - round2_include = 2.
+# Round 1 excluded: round1_total - round1_include = 5.
+# Round 2 excluded: this file's own rows minus round2_include = 5 - 3 = 2.
+# (Round 2 here is exactly the round-1 includes. A full re-screen is case 9.)
+# round3_unadjudicated: 3 - (2 + 1) = 0.
 # --------------------------------------------------------------------------
 build_tsv "$TMP/c1_r1.tsv" decision INCLUDE INCLUDE INCLUDE INCLUDE INCLUDE EXCLUDE EXCLUDE EXCLUDE EXCLUDE EXCLUDE
 build_tsv "$TMP/c1_r2.tsv" decision INCLUDE INCLUDE INCLUDE EXCLUDE EXCLUDE
@@ -61,6 +82,7 @@ assert sc["round3_include"] == 2, sc
 ca = r["cascade_arithmetic"]
 assert ca["round1_to_round2"]["excluded"] == 5, ca
 assert ca["round2_to_round3"]["excluded"] == 2, ca
+assert ca["round3_unadjudicated"]["count"] == 0, ca
 PY
 
 # --------------------------------------------------------------------------
@@ -159,6 +181,84 @@ r = json.load(open(sys.argv[1]))
 assert r["submission_safe"] is True, r
 assert r["manuscript_check"] == "compared", r
 assert "round3_include" in r["stages_compared"], r
+PY
+
+# --------------------------------------------------------------------------
+# Case 8: docstring example, with MAYBE counted as a keep.
+# round 1: 200 INCLUDE + 20 MAYBE + 238 EXCLUDE = 458 (include 220)
+# round 2: the 220 round-1 keeps — 67 INCLUDE + 20 MAYBE + 133 EXCLUDE
+#          (include 87; excluded = this file's 220 rows - 87 = 133)
+# round 3: 42 INCLUDE + 45 EXCLUDE (every round-2 keep adjudicated)
+# --------------------------------------------------------------------------
+build_tsv_n "$TMP/c8_r1.tsv" decision 200 INCLUDE 20 MAYBE 238 EXCLUDE
+build_tsv_n "$TMP/c8_r2.tsv" decision 67 INCLUDE 20 MAYBE 133 EXCLUDE
+build_tsv_n "$TMP/c8_r3.tsv" round3_decision 42 INCLUDE 45 EXCLUDE
+python3 "$SCRIPT" --round1 "$TMP/c8_r1.tsv" --round2 "$TMP/c8_r2.tsv" \
+    --round3 "$TMP/c8_r3.tsv" --out "$TMP/c8.json" --quiet
+assert_exit "case 8: docstring example with MAYBE (PASS)" 0 $?
+python3 - "$TMP/c8.json" <<'PY' || fail=$((fail + 1))
+import json, sys
+r = json.load(open(sys.argv[1]))
+sc = r["stage_counts"]
+assert sc["round1_total"] == 458, sc
+assert sc["round1_include"] == 220, sc
+assert sc["round2_include"] == 87, sc
+assert sc["round3_include"] == 42, sc
+assert sc["round3_exclude"] == 45, sc
+ca = r["cascade_arithmetic"]
+assert ca["round1_to_round2"]["excluded"] == 238, ca
+assert ca["round2_to_round3"]["excluded"] == 133, ca
+assert ca["round3_unadjudicated"]["count"] == 0, ca
+PY
+
+# --------------------------------------------------------------------------
+# Case 9: /meta-analysis layout. Round 2 re-screens every round-1 record
+# (round2_tag EXCLUDE only when both reviewers exclude), so the round-2
+# file has 458 rows, not the 220 round-1 includes.
+# round 1 include 220, round 2 include 250: round1_include - round2_include
+# is -30 and must not be the excluded count. Own rows: 458 - 250 = 208.
+# --------------------------------------------------------------------------
+build_tsv_n "$TMP/c9_r1.tsv" decision 200 INCLUDE 20 MAYBE 238 EXCLUDE
+build_tsv_n "$TMP/c9_r2.tsv" round2_tag 180 INCLUDE 70 MAYBE 208 EXCLUDE
+build_tsv_n "$TMP/c9_r3.tsv" round3_decision 120 INCLUDE 130 EXCLUDE
+python3 "$SCRIPT" --round1 "$TMP/c9_r1.tsv" --round2 "$TMP/c9_r2.tsv" \
+    --round3 "$TMP/c9_r3.tsv" --r2-col round2_tag \
+    --out "$TMP/c9.json" --quiet
+assert_exit "case 9: full re-screen, non-negative excluded (PASS)" 0 $?
+python3 - "$TMP/c9.json" <<'PY' || fail=$((fail + 1))
+import json, sys
+r = json.load(open(sys.argv[1]))
+sc = r["stage_counts"]
+assert sc["round1_total"] == 458, sc
+assert sc["round1_include"] == 220, sc
+assert sc["round2_include"] == 250, sc
+ca = r["cascade_arithmetic"]
+excluded = ca["round2_to_round3"]["excluded"]
+assert excluded == 208, ca
+assert excluded >= 0, ca
+assert ca["round1_to_round2"]["excluded"] == 238, ca
+assert ca["round3_unadjudicated"]["count"] == 0, ca
+PY
+
+# --------------------------------------------------------------------------
+# Case 10: 7 of the 87 round-2 keeps have no round-3 decision.
+# That gap is round3_unadjudicated, not round2_to_round3.excluded.
+# --------------------------------------------------------------------------
+build_tsv_n "$TMP/c10_r3.tsv" round3_decision 42 INCLUDE 38 EXCLUDE
+python3 "$SCRIPT" --round1 "$TMP/c8_r1.tsv" --round2 "$TMP/c8_r2.tsv" \
+    --round3 "$TMP/c10_r3.tsv" --out "$TMP/c10.json" --quiet
+assert_exit "case 10: 7 round-2 keeps missing from round 3 (PASS)" 0 $?
+python3 - "$TMP/c10.json" <<'PY' || fail=$((fail + 1))
+import json, sys
+r = json.load(open(sys.argv[1]))
+sc = r["stage_counts"]
+assert sc["round2_include"] == 87, sc
+assert sc["round3_include"] == 42, sc
+assert sc["round3_exclude"] == 38, sc
+ca = r["cascade_arithmetic"]
+assert "round3_unadjudicated" in ca, ca
+assert ca["round3_unadjudicated"]["count"] == 7, ca
+assert ca["round2_to_round3"]["excluded"] == 133, ca
 PY
 
 echo ""
