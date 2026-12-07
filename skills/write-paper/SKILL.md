@@ -299,7 +299,7 @@ the best version to the user with the remaining issues listed, and ask for guida
 
 The critic reviews six dimensions, with line-level feedback: **Accuracy** (every
 claim matches data/tables; effect directions correct), **Completeness** (all reporting-guideline
-elements and subsections present), **Clarity** (parseable on first read; no ambiguous referents),
+elements and subsections present), **Clarity** (parseable on first read; no ambiguous referents; every study-specific term, such as a named system, construct, label or category, defined in plain words at first use; one name per concept and a stated analysis unit, as the humanize pattern list already requires),
 **Conciseness** (no filler or redundant hedging; within word budget), **Reporting** (this
 section's STARD/TRIPOD/CLAIM/etc. items addressed), **Humanness** (no AI Pattern Avoidance hits).
 The section passes when no dimension carries an issue a journal reviewer would raise; otherwise

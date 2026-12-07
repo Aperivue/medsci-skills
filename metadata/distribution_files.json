@@ -3963,13 +3963,13 @@
     },
     {
       "path": "skills/peer-review/SKILL.md",
-      "size": 61804,
-      "sha256": "49f422dab9e5fcf83beffba4b16d083467c9dd16a4233d42f6c5d16429504fb3"
+      "size": 62807,
+      "sha256": "9728cf79a22bec74c22c20df6cfbf356f37973ccbb01250c68f89ca66bf5a55a"
     },
     {
       "path": "skills/peer-review/references/aczel_2021_reviewer2_patterns.md",
-      "size": 6570,
-      "sha256": "fab83ad80b09907113590bcc03410d3224ae1e57e20dcbe6c7b2c5e35b464e4a"
+      "size": 6647,
+      "sha256": "9b91e72ba8abca67cca64c63b394c73de3a78470be8aca37f54dc2fb912cca7e"
     },
     {
       "path": "skills/peer-review/references/arithmetic_and_completeness.md",
@@ -5198,8 +5198,8 @@
     },
     {
       "path": "skills/self-review/SKILL.md",
-      "size": 49533,
-      "sha256": "33eca8eef226562e79ece981fe73001ae5bf7d4d8128cf8b2d37a76123b724b0"
+      "size": 50290,
+      "sha256": "85d5e3da81f65810b5010f916d99e1a06ed476d4fa05241edc8e0b4330d5df08"
     },
     {
       "path": "skills/self-review/references/domain-probes/ai_overclaiming.md",
@@ -6808,8 +6808,8 @@
     },
     {
       "path": "skills/write-paper/SKILL.md",
-      "size": 37142,
-      "sha256": "812a68d7562d39a4d3497cd129b2842ad8608555981bf51224c1bf940378463b"
+      "size": 37356,
+      "sha256": "b876edac942b7ad2f65460da0e4397d31ad86958e48138928c0af3f5a494cd30"
     },
     {
       "path": "skills/write-paper/references/exemplar_abstract.md",
