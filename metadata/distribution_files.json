@@ -6428,8 +6428,8 @@
     },
     {
       "path": "skills/sync-submission/SKILL.md",
-      "size": 35639,
-      "sha256": "d57fcffeaa5fa00d79de0d8d6ccee47814c6584e851daca5795ab29918d52711"
+      "size": 35830,
+      "sha256": "0f97a41bf2f41e913163c973d60a2e7005aa6787dc70c2937b1e97078e04cebc"
     },
     {
       "path": "skills/sync-submission/examples/build_synthetic_bundle.py",
@@ -6448,8 +6448,8 @@
     },
     {
       "path": "skills/sync-submission/references/marked_manuscript.md",
-      "size": 1718,
-      "sha256": "990fbdc67270097599e7ed4e7d2f1848dac7186ed6d8e82ce0d90941a5fcdad6"
+      "size": 1900,
+      "sha256": "5877bdf398c1c70813be2735810a5b61247bf4af39f15b498243aa32988e4616"
     },
     {
       "path": "skills/sync-submission/references/springer_em_packaging.md",
@@ -6483,8 +6483,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/build_marked_manuscript.py",
-      "size": 11623,
-      "sha256": "67badef3544a584db042846839fbc6b6e59b6e302a60b4aac8a33945ba1e7691"
+      "size": 11559,
+      "sha256": "1eefeef985da765353552e2a10078cb02feefa6f7f7d09e9aea849ff8d496ded"
     },
     {
       "path": "skills/sync-submission/scripts/check_asset_anonymization.py",
@@ -6513,8 +6513,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_marked_manuscript.py",
-      "size": 12517,
-      "sha256": "4f47c9b0ac9c017a57eb17232b867ce5e8b46f936f88b6b98f0ae24da595497a"
+      "size": 29955,
+      "sha256": "0a10ef9298321815f345b817688d216c870d087fc28da84e0565c39ec3b9811c"
     },
     {
       "path": "skills/sync-submission/scripts/check_portal_field_residue.py",
