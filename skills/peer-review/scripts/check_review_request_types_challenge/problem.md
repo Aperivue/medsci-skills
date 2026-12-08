@@ -18,10 +18,9 @@ Sort every reviewer request into two kinds:
   who will not re-check it, and accepted next round by a reviewer who reads its
   *existence* as compliance.
 
-In the incident that motivated the rule, three of the four defects found in a
-revision had been **manufactured by the reviewer's own two computation requests**.
-The fourth had been on the page since the first submission and survived two
-rounds of review.
+This is not hypothetical. The new defects in a revision can be **manufactured by
+the reviewer's own computation requests**, while a defect that has been on the
+page since the first submission survives each round because nobody asked to see it.
 
 ## Why a script and not a sentence
 
