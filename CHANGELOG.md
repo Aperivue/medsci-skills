@@ -13,6 +13,21 @@
   the D7 escalation), and no script changes behaviour. The `/self-review` copy of the probe carries
   the same sentence.
 
+### Fixed
+
+- **`/check-reporting` PRISMA cascade excluded counts.** `prisma_cascade_check.py`
+  computed `round1_to_round2.excluded` as `round1_total - round2_include` and
+  `round2_to_round3.excluded` as `round2_include - (round3_include + round3_exclude)`.
+  On the docstring example (458 screened, 220 past round 1, 87 past round 2,
+  42 included and 45 excluded at round 3) that was 371 and 0. Round 1 excluded
+  is now `round1_total - round1_include` (238). Round 2 excluded is that file's
+  own decision rows minus its INCLUDE and MAYBE rows: 133 when those 220
+  round-1 keeps are the whole round-2 file, and 208 when round 2 re-screens all
+  458 and 250 are INCLUDE or MAYBE. The second old quantity, round-2 keeps with
+  no round-3 decision, is now `cascade_arithmetic.round3_unadjudicated.count`,
+  not an exclusion. If you copied `excluded` from `qc/prisma_cascade.json` into
+  a flow diagram, re-check those boxes.
+
 ## [6.7.0] - 2026-12-08
 
 **Re-scan if you relied on a CLEAN verdict from the `/peer-review` PDF scan:** it did not read text
