@@ -2,6 +2,143 @@
 
 ## [Unreleased]
 
+## [6.7.0] - 2026-12-08
+
+**Re-scan if you relied on a CLEAN verdict from the `/peer-review` PDF scan:** it did not read text
+placed wholly outside the page box unless that text was also in invisible render mode, so a PDF
+could carry instructions there and still come back CLEAN. The scan now reads that text and reports
+it.
+
+### Fixed
+
+- **The `/peer-review` hidden-instruction scan reads text outside the page box.**
+  `scan_pdf_layers.py` read page text through a call that clips to the page, so text placed wholly
+  beyond the page edge reached `check_pdf_injection.py` only when it was also in invisible render
+  mode, and the `OFF_PAGE` finding could fire only for text that straddled the edge. The extractor
+  now reads each page a second time without clipping. Off-page text is a HIGH `OFF_PAGE` finding
+  and the verdict is SUSPICIOUS. When a page's off-page text holds no letters (line numbers) or is
+  only figure or table labels, and carries no other hiding signal, it is listed as information and
+  does not change the verdict. Off-page text is never copied into the sanitized text. The two
+  scripts changed together, so take both from the same version.
+- **The same scan no longer misplaces text on rotated or scaled pages.** On a page with `/Rotate`
+  or `/UserUnit`, ordinary text in part of the page was read as off-page, and with both set a
+  visible heading could read as not rendered. The page box is now computed from the scaled,
+  unrotated page size. A PDF that was SUSPICIOUS only for that reason can now come back CLEAN.
+- **The scan pipe works with current PyMuPDF.** New PyMuPDF releases print a deprecation warning
+  to standard output on `import fitz`, which corrupted the manifest in
+  `scan_pdf_layers.py x.pdf | check_pdf_injection.py -`. The script now imports `pymupdf` first.
+  The `/peer-review` example also writes the sanitized text before the strict audit, so that file
+  exists when the audit stops the script.
+- **`/sync-submission` no longer tells you to enter consent as waived for every de-identified
+  observational or registry study.** The Springer packaging guide now takes Consent to Participate
+  from the approval document and, when that document is silent, has you confirm the consent status
+  from the study record before writing a waiver sentence.
+- **`/self-review` no longer calls a registration after search completion retrospective by
+  itself.** The registration-chronology check in `check_claim_artifact.py` now says that a
+  "prospectively registered" claim then depends on when screening and extraction began, and asks
+  the manuscript to state that order or reframe the claim. The finding is still Major. The check
+  recognises a PROSPERO number only when its length fits the year in it, and the suggested grep in
+  the systematic-review probe, `/check-reporting` and `/meta-analysis` uses the same number format.
+- **The `/write-paper` em-dash step counts prose dashes with `check_classical_style.py`.** The
+  grep it used also counted table cells. That grep remains only as a fallback when the script is
+  absent, and its message now says the number is an upper bound. The step prints FAIL when the
+  script does not run or the manuscript cannot be read. `/humanize` states how its density
+  threshold (2 per 1,000 words) relates to the whole-manuscript count used by `/self-review`.
+- **The `/self-review` null-result row no longer points to observed power.**
+
+### Added
+
+- **`/revise` and `/peer-review`: a note on response-letter findings that may be reviewer text.**
+  `check_response_claims.py` checks a reviewer comment reproduced as plain text as if it were the
+  authors' claim. Quoted blocks (lines starting with `>`) were already skipped; beyond that nothing
+  is excluded, because excluding such text by rule can hide a real claim. A finding now carries a
+  `note:` line (`possible_reviewer_text` in the JSON) when the quoted text, or a citation claim
+  with every citation it names, follows a reviewer or comment label with no response label and no
+  wording in the authors' voice in between. A blank line, a table row or a new paragraph also ends
+  the labelled part. The note changes no verdict, severity, count or exit code, and it is
+  best-effort: a finding without a note can still be reviewer text, so check who wrote a claim
+  before acting on it. The known limits are listed in the script's help text.
+- **`/sync-submission` reports revision colour left in the clean manuscript.**
+  `check_marked_manuscript.py` gives `MARKED_BASE_COLOURED` (major) when the clean file still has a
+  font colour other than automatic or black, a highlight, or character or paragraph shading in its
+  body text, set directly or through a style. Hyperlinks, heading-style colour, table-cell shading,
+  headers, footers, footnotes, comments, near-black font colours and near-white plain fills are not
+  reported. Like the script's other findings it is printed by default and fails the run only with
+  `--strict`. The skill also gains manual checks for stale pre-filled portal fields, ethics wording
+  against the approval document, and reviewer access to linked repositories.
+- **`/peer-review` routes three more probes.** The model-development, LLM-evaluation and
+  clinical-prediction probes were shipped but had no routing row; each now runs when the manuscript
+  is of that kind.
+- **Comparison design and reference standard** (`/peer-review`, `/self-review`, `/design-study`):
+  whether the arms that carry the main claim differ in anything besides the thing compared, how the
+  reference standard was built and whether it is independent of what is evaluated, a sample-size
+  rationale, and a plan for a reference standard that cannot be independent.
+- **Agreement and model comparison** (`/peer-review`, `/self-review`, `/analyze-stats`): readers,
+  blinding and reading criteria for reader-dependent measurements; bias and limits of agreement in
+  the measurement's units for a claim of agreement or interchangeability; an interval for the
+  difference behind a model-superiority claim; analysis parameters fixed after results were seen.
+  `/analyze-stats` states the effect-size statistic, its definition and its direction.
+- **Claims against what the design can carry** (`/peer-review`, `/self-review`, `/write-paper`):
+  the verification burden behind a workload or time-saving claim (PPV at intended-use prevalence,
+  flags per 100 cases, time per flag), comparative efficiency and automation claims, construct
+  versus proxy, one primary question in a quantitative confirmatory study (pre-specified co-primary
+  questions are accepted), and what distinguishes the work from prior studies. Recommendation
+  strength is checked against the maturity of the evidence, also in a Perspective, viewpoint or
+  commentary that makes practice recommendations.
+- **Error analysis and complete reporting** (`/peer-review`, `/self-review`, `/write-paper`): errors
+  attributed to the pipeline stage when they drive the clinical claim, exact values for
+  figure-derived numbers, every condition of a multi-condition comparison, a described failure case,
+  the version of an attached reporting checklist, and quoted spans checked against the source text.
+  `/write-paper` runs the `/verify-refs` claim-fidelity check at step 7.3 and again when a later
+  self-review changes a sentence that describes a cited study; a contradicted row or a quoted span
+  that is not in the source is corrected and rechecked before the next step.
+- **Presentation and placement** (`/peer-review`, `/self-review`, `/write-paper`): `/peer-review`
+  checks presentation in original articles (objective at the end of the Introduction, Results and
+  Discussion kept apart where the journal separates them, terms and the analysis unit defined,
+  legible figures), reports it as one Minor unless it prevents judging the main claim, and names
+  clarity as a strength only where those items support it. `/self-review` says where a recommended
+  addition goes: required content in the main text where the journal or guideline puts it,
+  otherwise one sentence with the detail in the supplement. The `/write-paper` Clarity criterion
+  requires defined terms, a stated analysis unit and one name per concept.
+- **Journal profiles can carry a Portal Mechanics section** (`/add-journal`, `/write-paper`): what
+  the submission portal asks for and what the editorial office returned at the technical check,
+  each line with the kind of source it came from. The npj Digital Medicine profile notes that the
+  portal has no separate Code Availability field, so the code statement goes into Data Availability
+  and is confirmed by hand. The RYAI profile lists review as double-anonymized, and the JMIR
+  profiles no longer name a location for the AI disclosure; both lines are marked for verification
+  at the journal site.
+- **`/publish-skill` has a detectability and distribution checklist**: whether GitHub recognises
+  the licence you chose, whether notices travel with every distributed copy, and, when bundled
+  content carries a non-commercial or share-alike licence, whether the file a user opens first
+  names that restriction. `README_FIRST.md` now states the licence of the bundled citation style
+  files (CC BY-SA 3.0).
+- **`/make-figures`** lists representative examples in the AI validation figure set, and
+  **`/meta-analysis`** records AI or LLM assistance during risk-of-bias appraisal and never counts
+  it as a reviewer.
+
+### Changed
+
+- **`/present-paper` lists small credit lines apart from small body text.** A text block whose
+  every line is a credit, source or attribution line in one of a set of recognised forms is printed
+  as information (`SMALL_TYPE_CREDIT`) and no longer counts toward `TYPE_TOO_SMALL` or the exit
+  code. Captions, panel labels and boxes that mix body text with a credit stay findings. The rule
+  is conservative, and its limits in both directions are in the script's docstring.
+- **The `/present-paper` deck budget stops the clock before the closing run of slides**: the
+  slides headed Thank you, Questions, References or Acknowledgements that end the talk, when that
+  run contains a Thank you or Questions slide. A deck that ends with References alone keeps it on
+  the clock; use `--backup-from N` for any other layout. Density and type size still apply to those
+  slides. With `--json` the backup start and the clock stop are reported separately, `--backup-from`
+  accepts slides + 1, and more kinds of unreadable deck exit 2.
+- **The Interventional Neuroradiology profile file is renamed** to
+  `Interventional_Neuroradiology.md` in `/find-journal` and `/write-paper`, so that one file name
+  means one journal in both skills. A private `/find-journal` override is matched by file name, so
+  rename a private copy to match. `/manage-project` takes `Interventional_Neuroradiology` for
+  `--journal` and reads a stored `INSI` as that name.
+- **The `/write-paper` Methods guide takes ethics and consent sentences from the approval
+  document.**
+- **`CONTRIBUTING.md` and the detector conventions** say how to show that a gate gates: put the
+  defect back and watch it fail, and never report a skipped item as a pass.
+
 ## [6.6.0] - 2026-12-07
 
 **Re-check if you used `/lit-sync` for Obsidian notes:** it no longer writes them. Notes now come
