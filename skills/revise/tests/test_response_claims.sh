@@ -786,7 +786,47 @@ no_note "a bold reviewer name, a bracket and a verb" \
 '**Reviewer 2** (the statistician) asked for the criteria. The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
 no_note "a bold comment label, a comma and a clause" \
 '**Comment 2**, which asked about inclusion, was addressed; the Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+# a compact table, a label that the next line turns into prose, and more reply labels
+no_note "a compact table row after a delimiter row" \
+'Comment|Reply
+---|---
+Comment 2: Clarify.|The Methods now state "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a reviewer name alone on a line, the sentence going on below" \
+'Reviewer 1
+requested clarification. The Methods now state "Adults aged 18 years or older were enrolled consecutively."'
+no_note "an emphasised original and revised pair" \
+'Comment 2: What changed?
+*Original:* Adults were enrolled.
+*Revised:* The Methods now state "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a revised-sentence label with a page in brackets" \
+'Comment 2: What changed?
+Revised sentence (page 4): The Methods now state "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a lower-case response label in brackets, the colon after the bracket" \
+'Comment 2: Please clarify.
+[response]: The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a possessive after emphasis is not an opening quotation mark" \
+'Comment 2: Regarding **Reviewer 1**'"'"'s point, we revised the authors'"'"' definition and added the sentence "Adults aged 18 years or older were enrolled consecutively." to the Methods.'
+no_note "a wrapped reply line that begins with a bold Reviewer 1." \
+'The wording was changed after the point raised by
+**Reviewer 1**. The Methods now state: "Adults aged 18 years or older were enrolled consecutively."'
+nletter 'Comment 1: The authors now cite "We followed Okafor et al. [99]." in the Methods.'
+nq "len(F)==2 and len(N)==2 and sorted(f['verdict'] for f in F)==['RESPONSE_CITATION_UNVERIFIED','RESPONSE_QUOTE_UNVERIFIED']"
+ck "note: a citation claim inside a quotation that says We" 0 "$?"
+nletter 'Comment 2: The authors added the sentence "Readers were blinded to the reference standard throughout." without support.
+
+Item|Status
+---|---
+Baseline|Done
+
+Comment 3: The authors added the sentence "Scans were read in random order by two radiologists." without support.'
+nq "len(F)==2 and len(N)==2"; ck "note: comments before and after a table keep their notes" 0 "$?"
+no_note "an original label with a page in brackets" \
+'Comment 2: What changed?
+Original (page 3): the sentence now reads "Adults aged 18 years or older were enrolled consecutively."'
 # the words of a response label inside a comment are prose
+noted "a bold label with a tag, the comment below in lower case" \
+'**Comment 2** [MIN]
+the authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
 noted "a response number with a decimal inside a comment" \
 'Comment 2: Response 3.2 did not address masking. The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
 noted "an emphasised lower-case response inside a comment" \

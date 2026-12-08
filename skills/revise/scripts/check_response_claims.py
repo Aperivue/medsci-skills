@@ -63,32 +63,36 @@ claim: the claim and every citation it names) follows a reviewer or comment labe
 at the start of a line ("Comment 2:", "**Reviewer 1, Comment 3.**", "Comment E-1:",
 "Major comment 1.", "Referee #2:", "Editor:") with, in between, no response label
 ("Response:", "Reply 2.", "Response (page 3):", "Response to R1-1:", "Changes to
-text:", "Manuscript change:", "Action taken:") and, outside quotations, no wording
-in the authors' voice (we / our / us, thank you, as suggested / requested /
-recommended / advised, apologise). A response label that opens its line is
-emphasised, capitalised or ends in ':'. Inside a line it shows one of three signs
-when it is capitalised and two when it is not: emphasis, a closing ':', the end of
-a sentence before it. So "treatment response.", "Complete Response (CR)." and "in
-response to Reviewer 2" are prose. A reviewer label followed by a sentence that
-goes on ("**Reviewer 2**, the following ...") is prose too. The labelled part ends
-at the next blank line, the next label, a Markdown table row or a removed
-blockquote; in a .docx letter it also ends with its Word paragraph. The place of
-the quotation decides, not the place of the verb, because a quotation is paired
-with the first claim verb that reaches it and that verb may be in another
-paragraph. The note changes no verdict, severity, count or exit code: with
---strict the exit code is 1 when any finding is major, noted or not. It only says
-who may be speaking, so that a reader checks before acting, and a finding without
-a note may still be a reviewer's text. Known limits. No note: a comment with no
-such label, a comment separated from its label by a blank line (in .docx, by a
-paragraph break), a comment in a Markdown table row, a comment that itself uses
-the authors'-voice wording or a response label ("Response: complete in 40%."), a
-label closed by emphasis and followed by a lower-case word ("**Comment 2** the
-authors ..."), and, in a text letter, a label that does not end in ':' on a line
-whose previous line stops mid-sentence (it reads as a wrapped line of prose). A
-note on the authors' text: an authors' sentence with none of that wording that
-follows a labelled comment with no blank line and no response label between them
-(a .docx letter loses its emphasis, so a response label there needs its other
-signs), also when an unmatched quotation mark hides that wording.
+text:", "Manuscript change:", "Action taken:", "Revised:") and, outside
+double-quoted quotations, no wording in the authors' voice (we / our / us, thank
+you, as suggested / requested / recommended / advised, apologise). A response
+label that opens its line is emphasised, capitalised or ends in ':'. Inside a line
+it shows one of three signs when it is capitalised and two when it is not:
+emphasis, a closing ':', the end of a sentence before it. So "treatment response.",
+"Complete Response (CR)." and "in response to Reviewer 2" are prose. A reviewer
+label followed by a sentence that goes on ("**Reviewer 2**, the following ...",
+or "Reviewer 1" at the end of a line and "requested ..." on the next) is prose
+too. The labelled part ends at the next blank line, the next label, a Markdown
+table row or a removed blockquote; in a .docx letter it also ends with its Word
+paragraph. The place of the quotation decides, not the place of the verb, because
+a quotation is paired with the first claim verb that reaches it and that verb may
+be in another paragraph. The note changes no verdict, severity, count or exit
+code: with --strict the exit code is 1 when any finding is major, noted or not. It
+only says who may be speaking, so that a reader checks before acting, and a
+finding without a note may still be a reviewer's text. Known limits. No note: a
+comment with no such label, a comment separated from its label by a blank line (in
+.docx, by a paragraph break), a comment in a Markdown table row, a comment that
+itself uses the authors'-voice wording or a response label ("Response: complete in
+40%.", also inside a quotation or as the capitalised first word of a wrapped
+line), a label closed by emphasis or the end of its line and followed by a
+lower-case word, and, in a text letter, a label with no heading or list marker
+that does not end in ':' on a line whose previous line stops mid-sentence (it
+reads as a wrapped line of prose). A note on the authors' text: an authors'
+sentence with none of that wording that follows a labelled comment with no blank
+line and no response label between them (a .docx letter loses its emphasis, so a
+response label there needs its other signs), also when an unmatched double
+quotation mark hides that wording, and when a wrapped line of the authors' prose
+happens to begin with a label that ends in ':' ("Response to" / "Reviewer 2: ...").
 
 Usage:
     check_response_claims.py --response response.md --manuscript revised.md [--strict]
@@ -267,7 +271,8 @@ _GOES_ON = re.compile(r"[ \t*_]*(?:['\u2019]s\b|(?:\([^()\n]{0,40}\)[ \t]*)?[,;\
 # A response label: "Response:", "Reply 2.", "Authors' response:", "Response (page 3):",
 # "Response to Reviewer 1's comment:", "Response to R1-1:", "Changes to text:", "Changes made
 # to the manuscript:", "Manuscript change:", "Action taken in the revised manuscript:",
-# "Revised text:". Which matches count is decided in _response_label_at. As for a reviewer
+# "Original:", "Revised sentence (page 4):". Which matches count is decided in
+# _response_label_at. As for a reviewer
 # label, a '.' before a digit does not end one: "Response 3.2 did not address ..." is prose.
 _RSP_TO = (r"[ \t]+to[ \t]+(?:the[ \t]+)?(?:" + _LBL_WHO + r"s?['\u2019]?s?" + _LBL_ID + r"(?:['\u2019]s)?"
            + r"(?:[ \t]*,?[ \t]*" + _LBL_NOUN + _LBL_ID + r")?|" + _LBL_NOUN + _LBL_ID
@@ -279,7 +284,7 @@ RESPONSE_LABEL = re.compile(
     + r"|changes?(?:[ \t]+made" + _IN_MS + r"?|" + _IN_MS + r")"
     + r"|manuscript[ \t]+changes?"
     + r"|actions?[ \t]+taken" + _IN_MS + r"?"
-    + r"|revised[ \t]+(?:text|manuscript))"
+    + r"|(?:original|revised)(?:[ \t]+(?:text|manuscript|version|sentence|wording))?)"
     + r"(?:[ \t]*\([^()\n]{0,80}\))?[ \t]*(?P<end>:|\.(?!\d)|[)\]]|\*\*|__|\*|_|$)", re.IGNORECASE)
 # "Changes to text:" is also a claim form (CLAIM_VERB), and there it may run over a line break.
 _SPLIT_LABEL = re.compile(r"\bchanges?\s+to\s+(?:the\s+)?text\b(?:\s*\([^)\n]{0,80}\))?\s*:", re.IGNORECASE)
@@ -288,7 +293,9 @@ _SENTENCE_END = re.compile(r"[.?!:;][\"'\u201d\u2019)\]*_]*[ \t]*$")
 # The same end of a sentence, inside a line, just before a label (opening emphasis allowed).
 _AFTER_SENTENCE = re.compile(r"[.?!:;][\"'\u201d\u2019)\]*_]*[ \t]+[*_(\[]*$")
 # A Markdown table row, with or without its outer pipes: one line holds comment and reply.
+# After a delimiter row ("---|---") every line with a pipe is a row, until one without.
 _TABLE_ROW = re.compile(r"^[ \t]*\||[ \t]\|[ \t]|\|[ \t]*$")
+_TABLE_SEP = re.compile(r"^[ \t]*\|?[ \t]*:?-{3,}:?[ \t]*(?:\|[ \t]*:?-{3,}:?[ \t]*)+\|?[ \t]*$")
 # Wording in the authors' voice. Case matters for "us": "US-guided" is not the authors. A
 # letter or digit must not touch the word; '_' and '*' may, as in "_We_ have added".
 _AUTHOR_VOICE = re.compile(
@@ -325,22 +332,25 @@ def _prose_and_breaks(text: str, para_starts=None):
     return "\n".join(keep), breaks, paras
 
 
-def _opens_label(ln: str, wrapped: bool = False):
+def _opens_label(ln: str, wrapped: bool = False, nxt: str = ""):
     """The end of the reviewer or comment label that opens `ln`, or None. A label starts with a
     capital letter unless it is emphasised or follows a heading or list marker, so a wrapped
     line that begins "comment. The Methods now ..." is not one. `wrapped` says the line before
-    stopped mid-sentence: then only a label that is marked, emphasised or ends in ':' counts,
-    because "... the suggestion from\nReviewer 1. The Methods now ..." is the authors' prose."""
+    stopped mid-sentence: then only a label with a heading or list marker, or one that ends in
+    ':', counts, because "... the suggestion from\nReviewer 1. The Methods now ..." and the same
+    with "**Reviewer 1**." are the authors' prose. `nxt` is the line after: a label that the
+    end of its line closes is prose when the sentence goes on there ("Reviewer 1\nrequested")."""
     m = REVIEWER_LABEL.match(ln)
     if not m:
         return None
-    marked = bool(m.group("mark") or m.group("emph"))
-    if not (marked or ln[m.start("body")].isupper()):
+    if not (m.group("mark") or m.group("emph") or ln[m.start("body")].isupper()):
         return None
     closed = m.group(0).rstrip()
-    if not closed.endswith((":", ".")) and _GOES_ON.match(ln, m.end()):
-        return None
-    if wrapped and not marked and not closed.endswith(":"):
+    if not closed.endswith((":", ".")):
+        rest = ln[m.end():]
+        if _GOES_ON.match(rest) or (not rest.strip(" \t*_") and _GOES_ON.match(nxt)):
+            return None
+    if wrapped and not m.group("mark") and not closed.endswith(":"):
         return None
     return m.end()
 
@@ -356,7 +366,8 @@ def _response_label_at(ln: str, start: int = 0):
         at, end = m.start(), m.group("end")
         emph = at > 0 and ln[at - 1] in "*_"
         cap = ln[at].isupper()
-        colon = end == ":" or (end[:1] in ("*", "_") and re.match(r"[*_]*[ \t]*:", ln[m.end():]) is not None)
+        # the ':' may come after closing emphasis or a bracket: "**Response**:", "[response]:"
+        colon = end == ":" or (end != "" and end != "." and re.match(r"[*_)\]]*[ \t]*:", ln[m.end():]) is not None)
         if not ln[lead:at].strip("([<*_ \t"):  # it opens the line, brackets allowed: "[Response]"
             if emph or cap or colon:
                 return at
@@ -376,13 +387,16 @@ def reviewer_spans(prose: str, paras=None, breaks=frozenset()) -> list:
     where a Word paragraph starts, and a span also ends with its paragraph. A Markdown table
     row opens no span and ends an open one: its cells may hold comment and reply side by side."""
     split = [m.start() for m in _SPLIT_LABEL.finditer(prose) if "\n" in m.group(0)]
-    spans, open_at, pos, prev = [], None, 0, None
-    for ln in prose.split("\n"):
+    spans, open_at, pos, prev, in_table = [], None, 0, None, False
+    lines = prose.split("\n")
+    for k, ln in enumerate(lines):
         # In a text letter a line may be the wrapped rest of the sentence on the line before.
         wrapped = (paras is None and prev is not None and prev.strip() != "" and pos not in breaks
                    and not _SENTENCE_END.search(prev) and not prev.lstrip().startswith("#"))
-        row = _TABLE_ROW.search(ln) is not None
-        label_end = _opens_label(ln, wrapped) if ln.strip() and not row else None
+        in_table = "|" in ln and (in_table or _TABLE_SEP.match(ln) is not None)
+        row = in_table or _TABLE_ROW.search(ln) is not None
+        nxt = lines[k + 1] if k + 1 < len(lines) else ""
+        label_end = _opens_label(ln, wrapped, nxt) if ln.strip() and not row else None
         new_para = paras is not None and pos in paras
         if open_at is not None and (new_para or row or not ln.strip() or pos in breaks or label_end is not None):
             spans.append((open_at, pos))
@@ -404,16 +418,21 @@ def reviewer_spans(prose: str, paras=None, breaks=frozenset()) -> list:
     return spans
 
 
-def _outside_quotations(prose: str, a: int, b: int) -> str:
-    """prose[a:b] with every quotation that closes before `b` blanked out. Quoted words are the
-    manuscript's, whoever quotes them, so a "We" inside one says nothing about who is speaking."""
+def _outside_quotations(prose: str, a: int, b: int, quote_claim: bool) -> str:
+    """prose[a:b] with the inside of each double-quoted quotation blanked out. Quoted words are
+    the manuscript's, whoever quotes them, so a "We" inside one says nothing about who is
+    speaking. Single marks are left alone: they are apostrophes too ("**Reviewer 1**'s point, we
+    revised the authors' wording"). For a quotation claim `b` is the opening mark of the claimed
+    text, so a mark that seems to close only there or later was not an opening mark; a citation
+    claim may sit inside a quotation that closes after `b`."""
     out, i = [], a
     while i < b:
-        if prose[i] in QUOTE_CLOSERS and (i == 0 or not prose[i - 1].isalnum()):
+        if prose[i] in "\"\u201c" and (i == 0 or not prose[i - 1].isalnum()):
             j = _closing_mark(prose, i)
-            if j is not None and j < b:
-                out.append(" " * (j - i + 1))
-                i = j + 1
+            if j is not None and (j < b or not quote_claim):
+                end = min(j + 1, b)
+                out.append(" " * (end - i))
+                i = end
                 continue
         out.append(prose[i])
         i += 1
@@ -422,12 +441,12 @@ def _outside_quotations(prose: str, a: int, b: int) -> str:
 
 def may_be_reviewer_text(prose: str, spans: list, at: int, last: int) -> bool:
     """True when prose[at:last] lies inside one reviewer span and no wording in the authors' voice
-    comes, outside quotations, between the start of that span and `last`. For a quotation `at`
+    comes, outside double-quoted quotations, between the start of that span and `last`. For a quotation `at`
     and `last` are both its opening mark; for a citation claim they run from the claim verb to
     the end of the last citation it names."""
     for a, b in spans:
         if a <= at < b:
-            return last <= b and not _AUTHOR_VOICE.search(_outside_quotations(prose, a, last))
+            return last <= b and not _AUTHOR_VOICE.search(_outside_quotations(prose, a, last, at == last))
     return False
 
 
