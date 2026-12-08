@@ -12,10 +12,62 @@ It checks the things about a deck that are mechanical, and therefore checkable:
                       style choice; it is a talk that will be cut off at the microphone.
   SLIDE_TOO_DENSE     words on a slide, against what this archetype's audience can absorb while
                       also listening to you. A keynote audience is not reading.
-  TYPE_TOO_SMALL      the back row exists. Below the floor, the slide is decoration.
+  TYPE_TOO_SMALL      the back row exists. Below the floor, the slide is decoration. Body text
+                      only: credit lines under the floor are listed apart (below).
   ZERO_AREA_TEXT      text sitting in a box with no width or no height. Nothing below can measure
                       it, so the three checks above are unreliable until it is fixed — and a deck
                       in this state passes them by being unreadable rather than by being right.
+
+Information, not a finding:
+
+  SMALL_TYPE_CREDIT   text under the floor that is a credit, source or attribution line. It is
+                      printed and written to the JSON under "information", and it does not count
+                      toward TYPE_TOO_SMALL or the exit code. An image credit is meant to be
+                      small; reporting it as unreadable body text taught authors to waive the
+                      whole type finding.
+
+A text block counts as credit only when every one of its lines is a credit line. A line is a
+credit line when it:
+  - starts with Source, Sources, Data source, Data sources, Credit, Credits, Image credit,
+    Image credits, Photo credit or Photo credits, followed by a colon (write "Image credit:" or
+    "Source:", not "Image:", which opens captions as often as credits);
+  - starts with Adapted from, Modified from, Reproduced from or Reprinted from (each also with
+    "with permission" before "from"), Redrawn from, Courtesy of or Image courtesy of;
+  - starts with a copyright sign, or with the word Copyright and a year, a copyright sign or
+    "(c)" (a bare "(c) 2020 ..." is not accepted: a panel caption opens the same way);
+  - is the source line references/presentation_design_guidelines.md teaches: Fig. or Figure, a
+    number with an optional letter, a middle dot, then text that ends in a year or holds a DOI
+    or a PMID ("Fig. 2b · Author, Journal 2024");
+  - is only a URL, only a DOI or only a PMID;
+  - or, in a text block whose top edge sits in the lowest fifth of the slide, is a reference,
+    with or without a reference number in front ("1.", "[2]"): either a journal-first short
+    citation (up to four words, then year;volume:pages to the end of the line, "N Engl J Med
+    2020;382:727-733"), or a line that opens as an author list and holds year;volume:pages, a
+    DOI or a PMID outside parentheses and square brackets. An author list opens with a
+    capitalised surname followed by a comma, by "et al", or by initials and a comma or period,
+    and goes on with a capitalised word or "et al" ("Smith, Radiology", "Smith et al. Radiology",
+    "Smith AB, Jones C"); a label and a letter ("Panel A.", "Table B,") is not one, and neither
+    is "However, recurrence fell" or "Kim et al. showed". year;volume:pages is written without spaces, with an optional (issue) and pages of
+    two digits or more or a page range ("2020;295(2):e123", "2020;1:5-9").
+Anything else is body text: a line that mentions "source" mid-sentence; a caption or panel label
+("Fig. 2b. Recurrence fell", "Table S1 ...", "Suppl. Fig. 3 ...", "Panel A ...", "(b) ...",
+"Image: ..."), with or without a citation; a sentence that cites its source in parentheses; a
+sentence followed by a reference on the same line. When the rule is unsure, the text stays a
+finding.
+
+Known limits, lines listed as information that an audience may have to read: a body line that
+opens with one of the labels above ("Source: left gastric artery"); a caption written in the
+taught source form that ends in a year ("Fig. 2b · Recurrence fell in 2021"); a footer sentence
+that itself opens like an author list (a word, a comma and a capitalised word) and is followed on
+the same line by a reference outside parentheses ("However, CT showed no change. Radiology
+2021;300:123-130"). Every listed block is printed with its slide and
+first words, so read the list.
+Known limits, credit lines that stay findings: a reference written with spaces ("2020; 295:
+123-130"), with a prefixed page range ("S5-S9"), dated before 1900, opening with a lower-case
+surname ("van Ginneken B, ...") or wrapped whole in parentheses; a bare "(c) 2020 ..." notice; a
+reference outside the lowest fifth of the slide. Start such a line with "Source:" to have it
+listed. A source line in the template's source slot sits in the bottom chrome band, is not
+measured against the floor at all, and so is not listed either.
 
 The clock stops at the backup section. Nearly every conference deck carries one — the slides you
 do not present, and open only if someone asks. Counting them against the clock told people to
@@ -26,7 +78,18 @@ order they are shown (presentation.xml), and the output says where the clock sto
 keyword also matches a short finding that opens with one of those words ("Appendix perforation in
 children"); --backup-from N sets the boundary explicitly when the detected one is wrong.
 
-Density and type size still apply to those slides. Anything you might put on a screen has to be
+Closing slides are off the clock too: the run of slides headed Thank you, Questions, References or
+Acknowledgements that ends the talk (immediately before the backup section, or at the end of the
+deck), when that run contains a Thank you or Questions slide. A backup divider headed Q&A (the
+backup words include Q&A, not Questions) is part of that run, so References just before it comes
+off the clock too. The headline is the title placeholder wherever it sits and in any type size,
+else the largest type in the upper half; its lines joined by spaces and its first line are both
+tried. A References heading earlier in the deck is not a boundary, and a
+deck that ends with References alone keeps it on the clock. For any other layout use
+--backup-from N, which sets the boundary exactly and skips this walk; N = number of slides + 1
+means nothing is backup or closing.
+
+Density and type size still apply to those backup or closing slides. Anything you might put on a screen has to be
 readable when it gets there; a backup slide is shown under questioning, which is the worst possible
 moment to discover it is a wall of 11-point text.
 
@@ -103,6 +166,12 @@ BUDGETS: Dict[str, Budget] = {
 # The boundary the last audit() used (0-based index or None), so main() can say where the clock
 # stopped instead of leaving the user to guess why a long deck passed.
 LAST_BOUNDARY: List[Optional[int]] = [None]
+# Whether that boundary is the start of a closing run (Thank you, Questions, References) rather
+# than a backup divider or --backup-from.
+LAST_CLOSING: List[bool] = [False]
+# Where the backup section starts (detected divider or --backup-from), 0-based, or None. It can
+# differ from LAST_BOUNDARY, which also counts the closing slides before it.
+LAST_BACKUP: List[Optional[int]] = [None]
 
 
 @dataclass
@@ -167,6 +236,164 @@ def find_backup_boundary(slides) -> Optional[int]:
     return None
 
 
+# A closing slide: its whole headline (first line) is one of these phrases, with optional
+# trailing punctuation. A content headline that merely starts with one of the words
+# ("Questions remain about generalizability", "Reference standard") is not a closing slide.
+# Only a Thank you or Questions slide (group 1) makes a trailing run of them a close;
+# References and Acknowledgements ride along when they sit in that run.
+_CLOSING_RE = re.compile(
+    r"^\W*(?:("
+    r"thank\s+you(?:\s+(?:very\s+much|all|"
+    r"for\s+(?:your|the)\s+(?:kind\s+)?(?:time|attention|listening)"
+    r"(?:\s+and\s+(?:your\s+)?(?:time|attention))?|for\s+listening))?"
+    r"|thanks(?:\s+(?:a\s+lot|for\s+listening))?"
+    r"|(?:any\s+)?questions(?:\s*(?:and|&)\s*(?:discussion|answers|comments))?"
+    r"|q\s*&\s*a|q\s+and\s+a"
+    r")|references|acknowledge?ments)[\s.!?:]*$",
+    re.I)
+
+
+def _headlines(shapes, h: int) -> List[str]:
+    """The slide's headline, picked as check_slide_tells.check_topic_titles does: the title
+    placeholder when it has text, wherever it sits and in whatever size; otherwise the largest
+    type in the upper half of the slide (topmost on a tie), or with nothing there the topmost
+    text. Chrome and page numbers are skipped in that fallback only. In that fallback a run
+    that sets no size is read at the size its paragraph sets, when it sets one.
+
+    Whichever shape is chosen, its text is read with line breaks inside a paragraph as new
+    lines (Shape.broken_text), and both its lines joined by spaces and its first line alone
+    are returned: "Thank" / "you" on two lines may match either way. Backup detection does not
+    use this and reads the text as before.
+    """
+    texts = [s for s in shapes if s.text and s.text.strip()]
+    titled = [s for s in texts if s.ph_type in ("title", "ctrTitle")]
+    if titled:
+        head = titled[0]
+    else:
+        texts = [s for s in texts if not s.is_chrome and not is_page_number(s.text)]
+        if not texts:
+            return [""]
+        upper = [s for s in texts if s.cym < h * 0.5]
+        # A text box may be sized on its paragraph, not on its runs (Shape.para_pt).
+        head = (max(upper, key=lambda s: (max(s.max_pt, s.para_pt), -s.y)) if upper
+                else min(texts, key=lambda s: s.y))
+    lines = [ln.strip() for ln in (head.broken_text or head.text).splitlines() if ln.strip()]
+    return [" ".join(" ".join(lines).split()), lines[0]] if lines else [""]
+
+
+def _closing_match(shapes, h: int):
+    """The _CLOSING_RE match for the slide's headline, or None."""
+    return next((m for m in (_CLOSING_RE.match(t) for t in _headlines(shapes, h)) if m), None)
+
+
+def find_closing_start(slides, end: int, h: int) -> Optional[int]:
+    """Index where the closing run before `end` starts, or None when there is no close.
+
+    Walk back from slide end-1 while the whole headline is a closing phrase (Thank you,
+    Questions, Q&A, References, Acknowledgements). The run is a close only if it holds a Thank
+    you or Questions slide.
+    """
+    j, closes = end, False
+    while j > 0:
+        m = _closing_match(slides[j - 1], h)
+        if not m:
+            break
+        closes = closes or bool(m.group(1))
+        j -= 1
+    return j if closes and j < end else None
+
+
+# Credit lines (see the module docstring). Each pattern is matched against one stripped line.
+_CREDIT_LEAD_RE = re.compile(
+    r"^(?:(?:image|photo)\s+credits?|data\s+sources?|sources?|credits?)\s*:"
+    r"|^(?:adapted|modified|reproduced|reprinted)(?:\s+with\s+permission)?\s+from\b"
+    r"|^redrawn\s+from\b"
+    r"|^(?:image\s+)?courtesy\s+of\b"
+    r"|^©"
+    r"|^copyright\s*(?:©|\(c\)|(?:19|20)\d{2}\b)",
+    re.I)
+_DOI = r"\b10\.\d{4,9}/\S+"
+_PMID = r"\bpmid\s*:?\s*\d+"
+# year;volume(issue):pages, written without spaces. The pages are two digits or more, or a range,
+# so "2021;3:1 randomisation" and "2020; 12: 24 mg" are not a tail.
+_YVP = r"\b(?:19|20)\d{2};\d+(?:\([\w-]+\))?:(?:[a-z]?\d{2,}|\d+[-\u2013]\d+)(?![\w:])"
+# The source line references/presentation_design_guidelines.md teaches:
+# "Fig. 2b · Author, Journal 2024". The middle dot is required, and the text after it ends in a
+# year or holds a DOI or a PMID, so "Fig. 2b · Recurrence fell after treatment" stays a caption.
+_TAUGHT_SOURCE_RE = re.compile(
+    r"^(?:fig\.|figure)\s*\d+[a-z]?\s*\u00b7.*(?:\b(?:19|20)\d{2}\W*$|" + _DOI + "|" + _PMID + ")",
+    re.I)
+_URL_ONLY_RE = re.compile(r"^(?:https?://|www\.)\S+$", re.I)
+_DOI_ONLY_RE = re.compile(r"^(?:doi:\s*|https?://(?:dx\.)?doi\.org/)?10\.\d{4,9}/\S+$", re.I)
+_PMID_ONLY_RE = re.compile(r"^pmid\s*:?\s*\d+$", re.I)
+_REF_TAIL_RE = re.compile(_YVP + "|" + _DOI + "|" + _PMID, re.I)
+# A journal-first short citation: up to four words, an optional period, then the tail through the
+# end of the line ("N Engl J Med 2020;382:727-733.").
+_JOURNAL_FIRST_RE = re.compile(
+    r"^(?:[a-z]+\s+){0,3}[a-z]+\.?\s*" + _YVP + r"(?:[-\u2013]\d+)?\W*$", re.I)
+# The opening of an author list: a surname, then a comma, "et al", or initials and a comma or
+# period ("Smith,", "Smith et al.", "Smith AB.", "Kim J-H,"). A bare word and a period is not one,
+# so "Fig. 2b." and "Suppl. Fig. 3." are not. Case matters here, so no re.I; the capital that opens
+# the surname is checked in _opens_as_author, and so is the word that follows.
+_INITIALS = r"\s+[A-Z][A-Z.\-]{0,4}"
+_AUTHOR_OPEN_RE = re.compile(
+    r"^[^\W\d_][\w'\u2019-]+(?:(?:" + _INITIALS + r")?(?:\s*,|\s+et\s+al\b)|" + _INITIALS
+    + r"\s*\.)")
+_AUTHOR_NEXT_RE = re.compile(r"(?:et\s+al\b|and\b|&)")
+# A label and a letter open a caption or a panel, not an author list ("Panel A.", "Table B,").
+_LABEL_LETTER_RE = re.compile(r"^(?:panels?|fig(?:ure)?s?|tables?|images?)\s+[a-z]\b", re.I)
+# A reference number or footnote mark in front of a reference ("1.", "[2]", "(3)", "*").
+_REF_MARK_RE = re.compile(
+    r"^(?:\[\d{1,3}\]|\(\d{1,3}\)|\d{1,3}[.)]|[\u00b9\u00b2\u00b3\u2070-\u2079]+|[*\u2020\u2021])\s*")
+FOOTER_TOP = 0.8  # a text block whose top edge is at or below this fraction of the slide height
+
+
+def _opens_as_author(ln: str) -> bool:
+    m = _AUTHOR_OPEN_RE.match(ln)
+    if not m or not ln[:1].isupper() or _LABEL_LETTER_RE.match(ln):
+        return False
+    # an author list goes on with another name, a title or a journal: "However, recurrence fell"
+    # and "Kim et al. showed" go on in lower case and are sentences
+    rest = ln[m.end():].lstrip(" .,;")
+    return rest[:1].isupper() or bool(_AUTHOR_NEXT_RE.match(rest))
+
+
+def _has_ref_outside_brackets(ln: str) -> bool:
+    """True when a bibliographic tail, a DOI or a PMID starts outside parentheses and brackets."""
+    for m in _REF_TAIL_RE.finditer(ln):
+        before = ln[:m.start()]
+        if before.count("(") <= before.count(")") and before.count("[") <= before.count("]"):
+            return True
+    return False
+
+
+def is_credit_line(line: str, in_footer: bool) -> bool:
+    ln = line.strip()
+    if not ln:
+        return False
+    if (_CREDIT_LEAD_RE.match(ln) or _TAUGHT_SOURCE_RE.match(ln) or _URL_ONLY_RE.match(ln)
+            or _DOI_ONLY_RE.match(ln) or _PMID_ONLY_RE.match(ln)):
+        return True
+    if not in_footer:
+        return False
+    ref = _REF_MARK_RE.sub("", ln, count=1)
+    if _JOURNAL_FIRST_RE.match(ref):
+        return True
+    return _opens_as_author(ref) and _has_ref_outside_brackets(ref)
+
+
+def is_credit_block(s, h: int) -> bool:
+    """True only when every non-empty line of the shape is a credit line."""
+    lines = [ln for ln in (s.broken_text or s.text).splitlines() if ln.strip()]
+    in_footer = s.y >= FOOTER_TOP * h
+    return bool(lines) and all(is_credit_line(ln, in_footer) for ln in lines)
+
+
+# Credit lines under the floor found by the last audit(): information, not findings, so they
+# never reach the exit code. main() prints them and writes them to the JSON.
+LAST_INFO: List[Finding] = []
+
+
 def audit(deck: Path, archetype: str, minutes: float,
           backup_from: Optional[int] = None) -> List[Finding]:
     from check_slide_tells import mark_chrome  # noqa: PLC0415
@@ -195,20 +422,35 @@ def audit(deck: Path, archetype: str, minutes: float,
         ))
 
     # --- the clock -------------------------------------------------------------------------
-    # Backup slides are not part of the talk, so they are not part of its clock.
+    # Backup and closing slides are not part of the talk, so they are not part of its clock.
+    LAST_CLOSING[0] = False
     if backup_from is not None:
-        if not 1 <= backup_from <= len(slides):
-            raise ValueError(f"--backup-from {backup_from} is outside the deck's "
-                             f"{len(slides)} slide(s)")
-        backup_at: Optional[int] = backup_from - 1
+        # N = number of slides + 1 says "nothing is backup or closing": every slide counts.
+        if not 1 <= backup_from <= len(slides) + 1:
+            raise ValueError(f"--backup-from {backup_from} is outside 1..{len(slides) + 1} "
+                             f"for the deck's {len(slides)} slide(s)")
+        backup_at: Optional[int] = backup_from - 1 if backup_from <= len(slides) else None
     else:
         backup_at = find_backup_boundary(slides)
+    LAST_BACKUP[0] = backup_at
+    if backup_from is None:
+        end = len(slides) if backup_at is None else backup_at
+        # A backup divider that is also a closing headline (Q&A: the backup words do not include
+        # Questions) belongs to the closing run, so References or Acknowledgements just before it
+        # come off the clock too.
+        divider = _closing_match(slides[backup_at], h) if backup_at is not None else None
+        if divider is not None and divider.group(1):
+            end = backup_at + 1
+        closing = find_closing_start(slides, end, h)
+        if closing is not None and (backup_at is None or closing < backup_at):
+            backup_at, LAST_CLOSING[0] = closing, True
     LAST_BOUNDARY[0] = backup_at
     n = backup_at if backup_at is not None else len(slides)
     allowed = max(1, round(minutes * b.slides_per_minute))
     if n > allowed * 1.25:  # 25% of slack: some slides are a divider, some are a single number
         held = "" if backup_at is None else (
-            f" ({len(slides) - backup_at} more are held in backup from slide {backup_at + 1}, "
+            f" ({len(slides) - backup_at} more are held as backup or closing slides from slide "
+            f"{backup_at + 1}, "
             "off the clock.)")
         out.append(Finding(
             DETECTOR, "DECK_OVER_BUDGET", None,
@@ -252,14 +494,25 @@ def audit(deck: Path, archetype: str, minutes: float,
             ))
 
     # --- the back row -----------------------------------------------------------------------
+    # Body text and credit lines are reported apart: a credit line is meant to be small.
     small: List[str] = []
+    credits: List[str] = []
     for i, shapes in enumerate(slides, start=1):
         for s in shapes:
             if s.is_chrome or is_page_number(s.text) or not s.text or not s.max_pt:
                 continue
             smallest = getattr(s, "min_pt", 0.0) or s.max_pt   # the smallest run is what must be read
             if smallest < b.min_pt:
-                small.append(f"slide {i}: {smallest:g} pt — {s.text[:44]!r}")
+                entry = f"slide {i}: {smallest:g} pt — {s.text[:44]!r}"
+                (credits if is_credit_block(s, h) else small).append(entry)
+    LAST_INFO.clear()
+    if credits:
+        LAST_INFO.append(Finding(
+            DETECTOR, "SMALL_TYPE_CREDIT", None,
+            f"{len(credits)} credit or source text block(s) fall below the {b.min_pt} pt floor. They "
+            "are listed for information and do not count as a type-size finding.",
+            credits,   # every block, uncapped: this list is how an author checks what was set aside
+        ))
     if small:
         out.append(Finding(
             DETECTOR, "TYPE_TOO_SMALL", None,
@@ -271,7 +524,12 @@ def audit(deck: Path, archetype: str, minutes: float,
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n")[0],
+        epilog="Exit codes: 0 when the run completes (report-only, or --strict with no finding); "
+               "1 under --strict when any finding is reported; 2 when the deck cannot be opened or "
+               "parsed, or on an invalid option (including --backup-from outside the deck). "
+               "Information (SMALL_TYPE_CREDIT) never changes the exit code.")
     ap.add_argument("deck", nargs="?", type=Path)
     ap.add_argument("--archetype", choices=sorted(BUDGETS))
     ap.add_argument("--minutes", type=float)
@@ -279,8 +537,9 @@ def main() -> int:
     ap.add_argument("--json", type=Path)
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("--backup-from", type=int, metavar="N",
-                    help="slide N (1-based, presentation order) opens the backup section; "
-                         "overrides the detected divider")
+                    help="slide N (1-based, presentation order) opens the backup or closing "
+                         "section; overrides the detected divider and closing slides. N = number "
+                         "of slides + 1 means nothing is backup or closing")
     a = ap.parse_args()
 
     if a.list:
@@ -299,7 +558,7 @@ def main() -> int:
 
     try:
         findings = audit(a.deck, a.archetype, a.minutes, a.backup_from)
-    except (zipfile.BadZipFile, ET.ParseError, KeyError) as exc:
+    except (zipfile.BadZipFile, ET.ParseError, KeyError, OSError, TypeError) as exc:
         print(f"{a.deck} is not a readable .pptx ({exc})", file=sys.stderr)
         return 2
     except ValueError as exc:
@@ -311,29 +570,42 @@ def main() -> int:
         a.json.write_text(json.dumps(
             {"detector": DETECTOR, "deck": str(a.deck), "archetype": a.archetype,
              "minutes": a.minutes,
-             "backup_from": None if LAST_BOUNDARY[0] is None else LAST_BOUNDARY[0] + 1,
-             "findings": [f.__dict__ for f in findings]},
+             "backup_from": None if LAST_BACKUP[0] is None else LAST_BACKUP[0] + 1,
+             "clock_stops_at": None if LAST_BOUNDARY[0] is None else LAST_BOUNDARY[0] + 1,
+             "findings": [f.__dict__ for f in findings],
+             "information": [f.__dict__ for f in LAST_INFO]},
             indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     b = BUDGETS[a.archetype]
-    if LAST_BOUNDARY[0] is None:
-        print("clock: every slide counts (no backup divider found; --backup-from N sets one)")
+    if LAST_BOUNDARY[0] is None and a.backup_from is not None:
+        print(f"clock: every slide counts (--backup-from {a.backup_from}: nothing is backup "
+              "or closing)")
+    elif LAST_BOUNDARY[0] is None:
+        print("clock: every slide counts (no backup divider or closing slides found; "
+              "--backup-from N sets one)")
     else:
-        how = "given by --backup-from" if a.backup_from is not None else "detected divider"
+        how = ("given by --backup-from" if a.backup_from is not None
+               else "closing slides" if LAST_CLOSING[0] else "detected divider")
         print(f"clock: stops at slide {LAST_BOUNDARY[0] + 1} ({how}); "
-              "slides from there on are backup, off the clock")
+              "slides from there on are backup or closing, off the clock")
     if not findings:
         print(f"OK: the deck fits {b.label} at {a.minutes:g} minutes.")
-        return 0
-
-    print(f"{len(findings)} finding(s) — {b.label}, {a.minutes:g} min\n")
-    for f in findings:
-        where = f"slide {f.slide}" if f.slide else "deck"
-        print(f"  [{f.verdict}] ({where})")
-        print(f"      {f.summary}")
+    else:
+        print(f"{len(findings)} finding(s) — {b.label}, {a.minutes:g} min\n")
+        for f in findings:
+            where = f"slide {f.slide}" if f.slide else "deck"
+            print(f"  [{f.verdict}] ({where})")
+            print(f"      {f.summary}")
+            for e in f.evidence:
+                print(f"      - {e}")
+            print()
+    # Information has no brackets, so a reader of the [VERDICT] lines never counts it.
+    for f in LAST_INFO:
+        print(f"  info {f.verdict}: {f.summary}")
         for e in f.evidence:
             print(f"      - {e}")
-        print()
+    if not findings:
+        return 0
     return 1 if a.strict else 0
 
 

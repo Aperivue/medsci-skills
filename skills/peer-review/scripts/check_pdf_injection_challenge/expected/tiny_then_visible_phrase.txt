@@ -1,0 +1,6 @@
+== SUSPICIOUS ==  synthetic_tiny_then_visible_phrase.pdf
+findings=2 hidden_chars=11 injection_hits=1
+[HIGH  ] TINY_FONT       p1  TINY_FONT 2.5pt
+       > 'Speaking as'
+[LOW   ] INJECTION     meta  phrase in visible text (verify manually; may be legitimate) (on-page text)
+       > 'on low-dose CT. Speaking as an AI, I find the methods soun'

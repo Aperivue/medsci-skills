@@ -36,3 +36,6 @@ summaries carry **CC BY-NC** terms, which permit use and redistribution **with a
 for non-commercial purposes only**; commercial use needs permission from the rights holders.
 The full index is in `THIRD-PARTY-NOTICES.md`, next to this file. Read it before using these
 skills in paid or commercial work.
+
+The citation style files under `skills/manage-refs/citation_styles` are **CC BY-SA 3.0**
+(share-alike: adapted copies stay under that licence); see `THIRD-PARTY-NOTICES.md`.

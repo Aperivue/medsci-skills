@@ -66,10 +66,11 @@ target journals are English-language.
      project's status file (`STATUS.md`, `project_state.json` or `project.yaml`, whichever the
      project keeps). The Phase 2 entry check looks for it. A pilot search is fine before
      submission; the formal search, screening and extraction, AI first-pass drafts included, are not.
-   - **Registration-ID format gate.** A PROSPERO ID is `CRD42` + 9 digits (14 characters total),
-     e.g. `CRD42024500001`. Validate any ID that appears in the manuscript or registration doc with
-     `grep -oE 'CRD42[0-9]+'` and assert a 14-character length / `^CRD42\d{9}$` — a 15-character ID
-     (a stray digit) is a transcription error a reviewer will check against the live record.
+   - **Registration-ID format gate.** A PROSPERO ID's length follows its year (the digits after
+     `CRD4`): 14 characters up to 2024 (`CRD42024500001`), 15 from 2026, either in 2025. Validate
+     any ID in the manuscript or registration doc with `grep -oE '[0-9A-Za-z_]*CRD42[0-9A-Za-z_]*'` (whole token) and test it with `grep -E` against
+     `^CRD42(0(1[0-9]|2[0-4])[0-9]{6}|025[0-9]{6,7}|0(2[6-9]|[3-9][0-9])[0-9]{7})$`; a length that does not fit the year
+     (a stray or missing digit) is a transcription error a reviewer will check against the live record.
    - **Review-type selection.** Pick the *least-wrong* portal review type for the actual design and
      state any portal constraint in the protocol. A descriptive single-arm proportion synthesis is
      not an "Intervention review"; choosing that type only to satisfy a portal field contradicts a
@@ -269,6 +270,8 @@ analysis excluding one of the pair.
 ### Phase 5: Risk of Bias Assessment
 
 **Goal**: Guide structured RoB assessment with the appropriate tool.
+
+If an AI or LLM tool assisted any appraisal (risk-of-bias judgements, quality or reporting-checklist ratings), record it now and describe it in the Methods (for risk-of-bias assessment, PRISMA 2020 item 11 asks for the automation tools used): the tool, its version, how and when it was accessed and by whom, the items it rated, the instructions it received, and how the independent reviewers verified or overrode each of its outputs. Its outputs are suggestions; it is not one of the reviewers and is never entered in a reviewer or rater field.
 
 **DTA**: this phase runs QUADAS-3 **phases 3–6** (flow diagram, identify the estimates to
 assess, assess, overall judgement). Phases 1–2 — the synthesis question and the ideal test

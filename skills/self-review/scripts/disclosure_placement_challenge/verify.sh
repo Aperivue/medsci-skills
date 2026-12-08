@@ -28,7 +28,11 @@ TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 pass=0; fail=0
 ck() { if [ "$2" = "$3" ]; then printf '  PASS  %-58s got=%s\n' "$1" "$3"; pass=$((pass+1));
        else printf '  FAIL  %-58s want=%s got=%s\n' "$1" "$2" "$3"; fail=$((fail+1)); fi; }
-fires() { python3 "$DET" --manuscript "$FIX/manuscript.md" "$@" 2>&1 | grep -c "INBODY_AI_DISCLOSURE"; }
+# Check the detector's exit code before counting: a missing profile exits 2 with no finding,
+# and a bare count of 0 would then pass a "silent" case.
+fires() { local out rc; out="$(python3 "$DET" --manuscript "$FIX/manuscript.md" "$@" 2>&1)"; rc=$?
+          if [ "$rc" -ne 0 ]; then echo "ERR(exit $rc)"; return; fi
+          grep -c "INBODY_AI_DISCLOSURE" <<<"$out"; }
 sev()  { python3 "$DET" --manuscript "$FIX/manuscript.md" "$@" 2>&1 \
            | grep "INBODY_AI_DISCLOSURE" | grep -oE "Major|Minor" | head -1; }
 

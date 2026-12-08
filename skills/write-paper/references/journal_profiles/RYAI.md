@@ -49,7 +49,7 @@ Maximum 250 words. Must be self-contained.
 
 ### For All Manuscripts
 - **Title page**: title, short title (50 chars), authors with affiliations, corresponding author, word count, number of figures/tables/references.
-- **Key Points**: Not required (unlike AJR).
+- **Key Points**: No AJR-style Key Points list, but a one-sentence summary statement has been required at the technical check (see Portal Mechanics, Technical-check returns).
 - **Data Availability Statement**: Required. Must specify whether data and code are available and under what conditions.
 - **Author Contributions**: CRediT taxonomy required.
 - **Conflict of Interest Disclosures**: Required for all authors.
@@ -104,13 +104,12 @@ Multiple checklists may apply (e.g., CLAIM + STARD-AI for a diagnostic AI study)
 
 ## Review Process
 
-- Single-blind peer review.
+- Double-anonymized peer review, as the reviewer profile in this repository records from the Instructions for Authors [TODO: verify at journal site].
 - Typical first decision: 4-6 weeks.
 - Revisions usually due within 60 days.
 
-## Special Considerations for Education-Research Manuscripts
+## Special Considerations for AI and LLM Studies
 
-- CLAIM checklist is mandatory for studies involving AI/ML in medical imaging.
 - Emphasis on reproducibility: pipeline code, prompt templates, and evaluation criteria should be described in detail or provided as supplements.
 - For LLM/MLLM studies: model version, API date, temperature settings, prompt text (or reference to supplement) must be reported in Methods.
 
@@ -125,3 +124,21 @@ Multiple checklists may apply (e.g., CLAIM + STARD-AI for a diagnostic AI study)
 
 - **AI-use disclosure placement**: Methods
   <!-- machine-read by /self-review check_classical_style.py --profile; source: this profile's own "AI Disclosure in Methods: Must describe any use of AI tools in the research process" -->
+
+---
+
+## Portal Mechanics
+
+### Technical-check returns
+
+Items returned at the technical check, seen in editorial-office messages and not yet traced to
+the journal's own pages (the RSNA instructions page refused automated access in 2026-12). The
+year of each return is not recorded.
+
+- Summary statement: one sentence summarizing the study (both; editorial-office message) [TODO: verify at journal site]
+- Title: within the journal's title length limit; the limit itself is not recorded here (both; editorial-office message) [TODO: verify at journal site]
+- Industry support and data control: when industry supported the work, a statement of that support and of which authors had control of the data, at the start of Methods (both; editorial-office message) [TODO: verify at journal site]
+- Acknowledgments: written permission from every person named (both; editorial-office message) [TODO: verify at journal site]
+- Percentages: every percentage that reports an observed proportion, in text, tables and figures, carries its numerator and denominator, e.g. 45% (18 of 40); this does not apply to a confidence level such as 95% CI (both; editorial-office message) [TODO: verify at journal site]
+- Revision scope: change only what the reviewers requested; mark any unavoidable extra edit as an author change (revision; editorial-office message) [TODO: verify at journal site]
+- Upload limits: the portal refuses very large figure files and archive (.zip) files; upload each file individually within the portal's size limit, which is not recorded here (both; editorial-office message) [TODO: verify at journal site]

@@ -130,6 +130,23 @@ knowledge in `references/` loaded on demand.
    it only to verify a factual claim: an instrument name, a citation, a statistic). Read the
    output critically; apply only verified findings; record rejections with a reason. A 40-line
    reference markdown does not need a 150k-token review — keep the prompt tight.
+   For a reference document that states **statistical or methodological facts**, also run
+   these three maintainer steps (the checkpoint above is not enough on its own):
+   - **Independent claim check.** List the statistical and methodological claims of the new or
+     edited reference (every added or changed claim) and have them checked once by a reviewer
+     from a **different model family**, with the instruction to try to refute each claim. A
+     same-model self-check does not count as independent.
+   - **Sweep the class.** For every confirmed defect, search the tracked files under `skills/`
+     and `docs/` for the same wording with a fixed-string search
+     (`git grep -n -F -e "<phrase>" -- skills docs`), never scanning `_corpus/`, and fix every
+     document of the same class in the same change. Run the checks of the next step for every
+     skill the sweep touched, not only the first one. A hit is a lead, not a finding: read the
+     context before changing it, because the same words can be correct where the surrounding
+     text already qualifies them.
+   - **Keep copies in step.** When a reference file is edited, check the copies of its wording
+     in `SKILL.md` hooks and exemplar READMEs and bring them in line. If the edited file is a
+     domain probe or another file that `scripts/check_domain_probe_sync.py` vendors, run
+     `python3 scripts/check_domain_probe_sync.py --sync`.
 2. **Checks.** Run the touched skill's tests, `validate_skills.sh --only <skill>`,
    `check_phase_budget.py --strict` and the generators' `--check`; CI runs the rest on the
    PR and must pass before the merge (see `CONTRIBUTING.md` → Running the tests).

@@ -24,6 +24,7 @@ Write Methods in PICO order. This provides a natural, logical flow that reviewer
 - Retrospective or prospective
 - IRB approval statement with approval number
 - Informed consent status ("informed consent was waived for this retrospective study")
+- Take the ethics statement from the approval document, not from memory or an earlier manuscript: approving body, approval number, and whether informed consent was obtained (and how) or waived; in a blinded copy mask the institution and number as the journal requires. Add statements the journal asks for separately (for example the Declaration of Helsinki) where it asks for them.
 - Reporting guideline declaration: "This study was reported in accordance with [STARD/STROBE/etc.]"
 
 ### 2. Population (P)

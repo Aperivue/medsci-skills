@@ -252,14 +252,14 @@ word in one of those files is reported as `RESPONSE_QUOTE_IN_EXTRA_SOURCE` or
 the file it was found in. The gate cannot tell whether that file is where the letter says the edit
 went, so read each one. A near match in an extra source changes nothing.
 
-The gate skips reviewer comments only when they are `>` blockquotes. If the letter reproduces a
-comment as plain text ("Comment 3: the authors added the sentence ..."), the reviewer's own
-quotation is checked as if it were your claim; put reviewer comments in blockquotes.
+The gate skips reviewer comments only when they are `>` blockquotes. Reproduced as plain text
+("Comment 3: the authors added the sentence ..."), a comment is checked as your claim. Some such findings
+carry a `note:` (it changes no verdict or exit code) and others none: check who is speaking before you edit.
 
 `RESPONSE_QUOTE_UNVERIFIED` (a quoted added sentence absent from the body) and
 `RESPONSE_CITATION_UNVERIFIED` (an added citation whose token is nowhere in the body) are real
-discrepancies, since the gate ignores vague, paraphrased claims: either insert the promised edit or
-correct the response wording. `RESPONSE_QUOTE_UNRESOLVED` is **minor** and does not fail `--strict`:
+discrepancies in your own claims, since the gate ignores vague, paraphrased ones: insert the promised edit
+or fix the letter. Put a reviewer's words in `>` lines. `RESPONSE_QUOTE_UNRESOLVED` is **minor** and does not fail `--strict`:
 the quoted words are all present in order but separated by extraction debris (a reference column
 bled in from a two-column PDF, proof line numbers, a footnote marker, a hyphen split across a line).
 Look at it by eye; do not delete a quote because of this verdict — accurate quotes have nearly been

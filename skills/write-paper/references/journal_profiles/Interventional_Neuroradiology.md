@@ -1,4 +1,4 @@
-# Journal Profile: Interventional Neuroradiology (INSI)
+# Journal Profile: Interventional Neuroradiology
 
 ## Basic Information
 
@@ -137,7 +137,7 @@ DSA images should be high-quality screen captures or exports from angiography wo
 
 ## Common Rejection Reasons
 
-1. **Small single-center series** — INSI accepts these for novel techniques but sample size must be explicitly justified
+1. **Small single-center series** — Interventional Neuroradiology accepts these for novel techniques but sample size must be explicitly justified
 2. **Missing complication reporting** — every study must report all complications, including minor ones and access site issues
 3. **Undefined outcome measures** — define mTICI success threshold, mRS cutoff, and occlusion classification before reporting results
 4. **No follow-up imaging** — aneurysm studies without angiographic follow-up (minimum 6–12 months) are typically insufficient for original articles
@@ -154,10 +154,10 @@ https://journals.sagepub.com/author-instructions/INI
 
 ## Positioning
 
-INSI is appropriate when:
+Interventional Neuroradiology is appropriate when:
 - Study is specifically about neurointerventional procedures or devices
 - Technique paper for a new or modified approach
 - Case series demonstrating feasibility of a new technique (N = 5–20 acceptable for technical notes)
 - Retrospective registry study with good follow-up
 
-INSI is not appropriate for: purely diagnostic neuroradiology (without intervention), brain tumor imaging without intervention, purely basic science (use JNIS or AJNR for those).
+Interventional Neuroradiology is not appropriate for: purely diagnostic neuroradiology (without intervention), brain tumor imaging without intervention, purely basic science (use JNIS or AJNR for those).

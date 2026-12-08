@@ -78,6 +78,7 @@ image-to-image generative models use `image_synthesis.md`; this is for text / VQ
   state how **refusals / abstentions** are scored.
 - Balanced-set accuracy generalised to deployment, or an unspecified answer-matching rule → MAJOR;
   refusal handling unstated → MINOR.
+- For human-checked extraction or classification that claims a workload or time saving, apply the verification-burden bullet in `ai_overclaiming.md` AO4.
 
 **ME7 — Reader study for generated reports**:
 - Automated metrics do not establish clinical acceptability. A report-generation deployment claim needs an

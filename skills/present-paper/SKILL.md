@@ -602,11 +602,33 @@ evidence that it is worth keeping.
 budgets. It also reports `ZERO_AREA_TEXT`, which decides whether the other three mean anything —
 see Step 3.7. Table text is measured with the rest; chart and SmartArt text lives in parts of its
 own and is not. The clock stops at the first short headline that starts with "Backup",
-"Appendix", "Q&A", "Reserve" or "Supplementary", and the output names the slide it stopped at;
-pass `--backup-from N` when that is not where your backup begins.
-**Known limits:** a short finding that opens with one of those words ("Appendix perforation in
-children") is still taken for the backup divider and stops the clock there; check the printed
+"Appendix", "Q&A", "Reserve" or "Supplementary", and the output names the slide it stopped at.
+Closing slides are off the clock too: the run of slides headed Thank you, Questions, References or
+Acknowledgements that ends the talk (immediately before the backup section, or at the end of the
+deck), when that run contains a Thank you or Questions slide. A References heading earlier in the
+deck is not a boundary. Otherwise pass `--backup-from N` (References · QR after the template's end
+slide: its number; Questions then References needs nothing; N = slides + 1: nothing is backup).
+**Known limits:** a short finding that opens with one of those backup words ("Appendix perforation
+in children") is still taken for the backup divider and stops the clock there; check the printed
 `clock: stops at slide N` line and pass `--backup-from N` when it is wrong.
+`TYPE_TOO_SMALL` covers body text only. A small credit, source or attribution block is listed as
+information (`SMALL_TYPE_CREDIT`, JSON key `information`) and never changes the exit code. A
+block is credit only when every line of it: starts with Source(s), Data source(s), Credit(s),
+Image credit(s) or Photo credit(s) and a colon (write "Image credit:", not "Image:"); starts with
+Adapted, Modified, Reproduced or Reprinted (with permission) from, Redrawn from, Courtesy of or
+Image courtesy of; starts with ©, or Copyright and a year, © or "(c)" (not a bare "(c) 2020",
+which also opens a panel caption); is the source line taught in
+`references/presentation_design_guidelines.md` (`Fig. 2b · Author, Journal 2024`: the text after
+the middle dot ends in a year or holds a DOI or PMID); is only a URL, a DOI or a PMID; or, in a
+box whose top is in the lowest fifth of the slide, is a reference, numbered or not: journal-first
+(`N Engl J Med 2020;382:727-733`), or opening as an author list (`Smith AB, Jones C`,
+`Smith et al. Radiology`) with `2020;295(2):123`, a DOI or a PMID outside parentheses and
+brackets. Anything else stays body text: "source" mid-sentence, captions and panel labels with
+or without a citation (`Fig. 2b. ...`, `Table S1 ...`, `Panel A ...`), a sentence that cites its
+source in parentheses or is followed by a reference. **Known limits** are listed in the script's
+docstring in both directions: body-like lines that are listed (read the printed list, which names
+every block) and credit forms that stay findings (start those with "Source:"). A source line in
+the template's source slot sits in the bottom chrome band, is never measured, and is not listed.
 
 Six slide-tell verdicts, each one a mark reviewers spot instantly. **Every one must be cleared or
 consciously overruled**, with the reason written down:

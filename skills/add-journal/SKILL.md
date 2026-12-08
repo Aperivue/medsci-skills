@@ -54,6 +54,11 @@ If the user does not state the target tier, ASK before proceeding.
   4. The user has completed or will complete the promotion checklist in
      `../find-journal/POLICY.md` before commit.
 
+  The optional Portal Mechanics section is the one carve-out: its lines come from an actual
+  submission, each with its source class (and, under Technical-check returns, the stage and the
+  year when known), and a line not yet traced to the journal's own pages stays private or
+  carries `[TODO: verify at journal site]`.
+
 If the target is `public` but the user cannot attest to (2) and (3), switch the target to
 `private` and say that promotion can happen later once the checklist is cleared.
 
@@ -63,12 +68,13 @@ If the target is `public` but the user cannot attest to (2) and (3), switch the 
 
 Before any extraction:
 
-1. Glob all four directories:
+1. Glob all five directories:
    ```
    ${CLAUDE_SKILL_DIR}/../write-paper/references/journal_profiles/*.md
    ${CLAUDE_SKILL_DIR}/../find-journal/references/journal_profiles/*.md
    $HOME/.claude/private-journal-profiles/write-paper/*.md
    $HOME/.claude/private-journal-profiles/find-journal/*.md
+   ${CLAUDE_SKILL_DIR}/../peer-review/references/reviewer_profiles/*.md
    ```
 2. Check for an exact filename match on the normalized name (4.1 rules).
 3. Grep existing profiles for the journal's common abbreviation (e.g., "JCO").
@@ -137,8 +143,9 @@ The detailed profile `/write-paper` loads when drafting for this journal. Read
 `${CLAUDE_SKILL_DIR}/references/write_paper_profile_template.md` when writing it and fill the
 literal template.
 
-**Follow the canonical 11-section order exactly.** `/write-paper` Phase 7 and `/find-journal` read
-these profiles positionally — a reordered, renamed, or omitted section silently degrades both:
+**Follow the canonical order of the eleven standard sections exactly; Portal Mechanics is optional.** `/write-paper`
+Phase 7 and `/find-journal` read these profiles positionally — a reordered, renamed, or omitted
+section silently degrades both:
 
 1. **Journal Identity** — full name, abbreviation, publisher, ISSN, frequency, impact factor, OA
    model, acceptance rate, peer-review type
@@ -157,6 +164,21 @@ these profiles positionally — a reordered, renamed, or omitted section silentl
 10. **Author Guidelines URL**
 11. **Positioning** — when to submit here, when *not* to, and a comparison table against 2-3
     similar journals (society, scope emphasis, impact factor range, distinguishing features)
+12. **Portal Mechanics** (optional; after the eleven standard sections and located by its
+    heading, so a profile that already has it before Special Notes is valid; heading text
+    exactly `## Portal Mechanics`, which `check_portal_mirror.py` reads together with a
+    `Fields that REPLACE the manuscript:` line). That line holds bare field names only,
+    separated by ` · `; put any source note or marker on a separate line below it, because the
+    script splits the line on separators and a trailing note corrupts the field names.
+    Record what the submission system does that the guidelines do not say (fields that replace
+    manuscript text, accepted file formats, size or pixel limits, archives refused). Under
+    `### Technical-check returns`, list each item the editorial office returned before review:
+    one line per item with the stage it applies to (initial submission, revision, or both), the
+    source class (journal page or editorial-office message), the year when known, and the
+    literal marker `[TODO: verify at journal site]` when it is not traced to a journal page.
+    A returned item is dated to the year, not to the `YYYY-MM` used for a profile's own
+    verification date, because only its age class matters. When two returns contradict each
+    other, record both and say which is later when that is known.
 
 **Fill rules.** Never guess a value. NEVER invent an Impact Factor, acceptance rate, APC, ISSN,
 peer-review timeline, word limit or abstract structure, because an invented value propagates
@@ -221,6 +243,14 @@ Do NOT write files until the user approves both profiles.
 Spaces to underscores, special characters removed: "Journal of Clinical Oncology" ->
 `Journal_of_Clinical_Oncology.md`; "JACC" -> `JACC.md`; "JAMA Network Open" ->
 `JAMA_Network_Open.md`.
+
+Journal profile files are named so that one stem identifies one journal in every skill that ships
+profiles (find-journal, write-paper and the peer-review reviewer profiles). Where two journals
+share an abbreviation, the abbreviation stays with the journal that already holds it and the other
+file takes the full title; a stem is never reused for a different journal in another skill. Before
+writing, list the existing stems in the three shipped profile directories
+(`find-journal/references/journal_profiles/`, `write-paper/references/journal_profiles/` and
+`peer-review/references/reviewer_profiles/`) and check for a collision.
 
 ### 4.2 Write Profile Files
 
