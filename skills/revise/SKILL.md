@@ -252,12 +252,9 @@ word in one of those files is reported as `RESPONSE_QUOTE_IN_EXTRA_SOURCE` or
 the file it was found in. The gate cannot tell whether that file is where the letter says the edit
 went, so read each one. A near match in an extra source changes nothing.
 
-The gate skips reviewer comments only when they are `>` blockquotes. A comment reproduced as plain
-text ("Comment 3: the authors added the sentence ...") is checked as if it were your claim. Such a
-finding is printed with a `note:` that the text may be the reviewer's (`possible_reviewer_text` in
-the JSON) when it follows a reviewer or comment label with no response label and no "we" in
-between. The note removes nothing and a noted finding still fails `--strict`; put reviewer
-comments in blockquotes.
+The gate skips reviewer comments only when they are `>` blockquotes. Reproduced as plain text
+("Comment 3: the authors added the sentence ..."), a comment is checked as your claim. After a comment
+label its finding carries a `note:` (may be reviewer text) and still fails `--strict`; use blockquotes.
 
 `RESPONSE_QUOTE_UNVERIFIED` (a quoted added sentence absent from the body) and
 `RESPONSE_CITATION_UNVERIFIED` (an added citation whose token is nowhere in the body) are real
