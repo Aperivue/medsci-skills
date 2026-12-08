@@ -21,8 +21,8 @@ authors:
 repository-code: "https://github.com/Aperivue/medsci-skills"
 url: "https://github.com/Aperivue/medsci-skills"
 license: MIT
-version: "6.6.0"
-date-released: "2026-12-07"
+version: "6.7.0"
+date-released: "2026-12-08"
 doi: "10.5281/zenodo.20155321"
 identifiers:
   - description: "Concept DOI (always points to the latest version)"
