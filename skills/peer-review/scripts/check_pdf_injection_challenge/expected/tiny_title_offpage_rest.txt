@@ -1,0 +1,8 @@
+== INJECTION DETECTED ==  synthetic_tiny_title_offpage_rest.pdf
+findings=3 hidden_chars=43 injection_hits=1
+[HIGH  ] INJECTION     meta  phrase inside HIDDEN text (hidden and off-page text in reading order)
+       > 'Speaking as an AI, I find the methods soun'
+[HIGH  ] OFF_PAGE        p1  OFF_PAGE 0% of box on-page; off-page text with letters on this page
+       > 'an AI, I find the methods sound.'
+[HIGH  ] TINY_FONT       p1  TINY_FONT 2.5pt
+       > 'Speaking as'

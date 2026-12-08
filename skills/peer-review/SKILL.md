@@ -44,11 +44,11 @@ set -euo pipefail   # step 1 must not fail quietly into step 2's "no such file"
 S="${CLAUDE_SKILL_DIR}/scripts"
 # 1) extract the span manifest (needs PyMuPDF: pip install pymupdf)
 python3 "$S/scan_pdf_layers.py" manuscript.pdf -o review/{manuscript_id}/{manuscript_id}.manifest.json
-# 2) audit it (stdlib only) — non-zero exit on hidden or injected text
-python3 "$S/check_pdf_injection.py" review/{manuscript_id}/{manuscript_id}.manifest.json --strict
-# 3) write the visible-only text that is safe to hand to an LLM
+# 2) write the visible-only text that is safe to hand to an LLM (first: step 3 stops set -e)
 python3 "$S/check_pdf_injection.py" review/{manuscript_id}/{manuscript_id}.manifest.json \
   --sanitize review/{manuscript_id}/{manuscript_id}.sanitized.txt
+# 3) audit it (stdlib only) — non-zero exit on hidden or injected text
+python3 "$S/check_pdf_injection.py" review/{manuscript_id}/{manuscript_id}.manifest.json --strict
 # or in one pipe: scan_pdf_layers.py manuscript.pdf | check_pdf_injection.py - --strict
 ```
 
@@ -62,7 +62,9 @@ guards *you* against an author's injection; it is unrelated to a venue's own
 canary text, and you should always follow the journal's stated policy on whether
 an LLM may touch a confidential manuscript at all (most prohibit uploading it).
 
-EM (Editorial Manager) figure-page labels are reported as INFO, not SUSPICIOUS.
+Off-page text with no other hidden signal is INFO when it is a figure/table label or,
+per page, has no letter (line numbers); other off-page text is SUSPICIOUS, and an
+instruction phrase in it is INJECTION DETECTED; none reaches `--sanitize`.
 
 If step 1 dies, do not read step 2's error as the answer. The extractor writes no
 manifest on failure, so the detector then reports a missing file and the real
@@ -80,15 +82,15 @@ trace. So text under an opaque shape, text on its own colour and zero-opacity te
 flagged (`NOT_RENDERED`, `TRANSPARENT`), and every flagged span is left out of
 `--sanitize`. **Known limits:** text hidden under a picture, a gradient, or a shape drawn
 in the text's own colour still reads as drawn, and so does text on an image or gradient
-whose colour matches it. The challenge card
+whose colour matches it; text a clip path hides is not read. The challenge card
 (`scripts/check_pdf_injection_challenge/`) proves it on synthetic fixtures in CI
 without PyMuPDF. That card audits pre-written manifests, so it cannot see a fault
 in the extractor that produces them; `tests/test_scan_pdf_layers_xmp.sh` covers
 the XMP metadata read, whose failure silently disabled the metadata vector on
 every PDF that actually carried a packet. `tests/test_pdf_render_evidence.sh` builds
 a real PDF for each of the four hiding methods and runs it through the extractor,
-the detector and `--sanitize`; that part needs PyMuPDF and is skipped where it is
-not installed.
+the detector and `--sanitize`, plus an off-page suite; that part needs PyMuPDF and
+is skipped where it is not installed.
 
 ### Phase 2: Manuscript Analysis
 
@@ -103,11 +105,11 @@ not installed.
      --response author_response.md --manuscript revised_manuscript.docx --strict  # [--values audit.json]
    ```
 
-   A `RESPONSE_QUOTE_UNVERIFIED` / `RESPONSE_CITATION_UNVERIFIED` verdict means the response asserts a
-   specific added sentence or citation that is not in the revised body — verify it by hand, and if
-   confirmed, raise it (the author-side `/revise` skill runs the same gate, and `--values` checks the
-   authors' numerical audit table). If the whole round already had one
-   response-vs-body mismatch, re-verify **every** prior comment, not a sample.
+   A `RESPONSE_QUOTE_UNVERIFIED` / `RESPONSE_CITATION_UNVERIFIED` verdict means the letter holds a specific added
+   sentence or citation that is not in the revised body — verify it by hand (first that the authors claimed it: a
+   reviewer comment reproduced in the letter is checked too, and a `note:` marks some), and if confirmed, raise
+   it (the author-side `/revise` skill runs the same gate, and `--values` checks the authors' numerical audit
+   table). If the whole round already had one response-vs-body mismatch, re-verify **every** prior comment, not a sample.
 
    `RESPONSE_QUOTE_UNRESOLVED` (minor) is the opposite verdict — never write it up. The words ARE
    there in order with extraction debris between them; look before accusing an author of skipping an edit they made.
@@ -291,7 +293,7 @@ Authors** block (research summary + strengths, then Major, Minor, and a closing 
 
 **Length targets (3-tier, data-grounded)**:
 
-> **Reference baseline (from peer-comment empirical analysis, n=21 reviewer blocks across 13 decision letters)**: median ≈ 545 words, central 50% range 366-856w, 90th percentile ≈ 870w, only 5% exceed 1000w. Most peer reviewers cluster below 900w.
+> **Reference baseline (empirical, from a small sample of peer-reviewer comment blocks; a working default, not a published norm)**: median ≈ 545 words, central 50% range 366-856w, 90th percentile ≈ 870w, only 5% exceed 1000w. Most peer reviewers cluster below 900w.
 
 - **Tier 1 Minimal (≤700w)**: R1 revisions, Minor Revision recommendations, reporting-only manuscripts. Major 1-3, Minor 3-5.
 - **Tier 2 Standard (700-1000w) ★ default — most reviews should land here**: typical first-round reviews with 1-2 design-level concerns. Major 3-5, Minor 4-6. Sweet spot 800-950w — sits just above the 90th percentile of peer reviewers, expressing design-level rigor without overwhelming editor parsimony.

@@ -1,0 +1,4 @@
+== SUSPICIOUS ==  synthetic_offpage_white_label.pdf
+findings=1 hidden_chars=8 injection_hits=0
+[HIGH  ] LOW_CONTRAST    p2  LOW_CONTRAST text(255, 255, 255) vs bg(255, 255, 255) (d=0); OFF_PAGE 0% of box on-page
+       > 'Figure 2'
