@@ -105,11 +105,11 @@ is skipped where it is not installed.
      --response author_response.md --manuscript revised_manuscript.docx --strict  # [--values audit.json]
    ```
 
-   A `RESPONSE_QUOTE_UNVERIFIED` / `RESPONSE_CITATION_UNVERIFIED` verdict means the response asserts a
-   specific added sentence or citation that is not in the revised body — verify it by hand, and if
-   confirmed, raise it (the author-side `/revise` skill runs the same gate, and `--values` checks the
-   authors' numerical audit table). If the whole round already had one
-   response-vs-body mismatch, re-verify **every** prior comment, not a sample.
+   A `RESPONSE_QUOTE_UNVERIFIED` / `RESPONSE_CITATION_UNVERIFIED` verdict means the letter holds a specific
+   added sentence or citation that is not in the revised body — check by hand that the authors claimed it (a
+   reviewer comment reproduced in the letter is checked too; a `note:` marks some), and if confirmed, raise it
+   (the author-side `/revise` skill runs the same gate, and `--values` checks the authors' numerical audit table).
+   If the whole round already had one response-vs-body mismatch, re-verify **every** prior comment, not a sample.
 
    `RESPONSE_QUOTE_UNRESOLVED` (minor) is the opposite verdict — never write it up. The words ARE
    there in order with extraction debris between them; look before accusing an author of skipping an edit they made.

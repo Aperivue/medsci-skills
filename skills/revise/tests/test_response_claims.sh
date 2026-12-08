@@ -738,6 +738,83 @@ no_note "a wrapped reply line that begins with Comment 2)." \
 'The same change answers the point above (see
 Comment 2). The Methods now state: "Adults aged 18 years or older were enrolled consecutively."'
 
+# reply labels the skill itself prescribes, table rows, and a reviewer named in the authors' prose
+no_note "a two-column row without its outer pipes" \
+'Comment 2: Please clarify. | The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a table row after an open comment" \
+'Comment 2: Please clarify the criteria
+and the wording | The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a manuscript-change label" \
+'Comment 2: Please clarify.
+**Manuscript change:** The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "an action-taken label" \
+'Comment 2: Please clarify.
+Action taken in the revised manuscript: The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a changes-made-to-the-manuscript label" \
+'Comment 2: Please clarify.
+Changes made to the manuscript: The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a response label that names a comment by its number only" \
+'Comment 2: Please clarify.
+Response to R1-1: The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a response label that names the reviewer in the possessive" \
+'Comment 2: Please clarify the inclusion criteria.
+Response to Reviewer 1'"'"'s comment: The Methods now state "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a changes-to-text label split over two lines" \
+'Comment 2: Please clarify.
+Changes to
+text: "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a lower-case response label after the end of a sentence" \
+'Comment 2: Please clarify. response: The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "an emphasised lower-case response label that ends in a period" \
+'Comment 2: Please clarify. **response.** The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "an emphasised lower-case response label with the colon after the emphasis" \
+'Comment 2: Please clarify the criteria *response*: The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "an emphasised capitalised response label with no other sign" \
+'Comment 2: Please clarify the criteria **Response** The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a capitalised response label after an unpunctuated comment" \
+'Comment 2: Please clarify the criteria Response: The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a capitalised response label that ends in a period after a sentence" \
+'Comment 2: Please clarify. Response 2. The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a response label in square brackets that opens its line" \
+'Comment 2: Please clarify.
+[Response] The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a bold reviewer name, a comma and a sentence" \
+'**Reviewer 2**, the following sentence was inserted in the Methods: "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a bold reviewer name in the possessive" \
+'**Reviewer 1**'"'"'s point was addressed in the Methods, which now state "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a bold reviewer name, a bracket and a verb" \
+'**Reviewer 2** (the statistician) asked for the criteria. The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a bold comment label, a comma and a clause" \
+'**Comment 2**, which asked about inclusion, was addressed; the Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+# the words of a response label inside a comment are prose
+noted "a response number with a decimal inside a comment" \
+'Comment 2: Response 3.2 did not address masking. The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "an emphasised lower-case response inside a comment" \
+'Comment 3: Please define *response* in the Methods; the authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "(Complete Response or Partial Response) inside a comment" \
+'Comment 3: Outcomes (Complete Response or Partial Response) are unclear. The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "Complete Response (CR). inside a comment" \
+'Comment 3: Please define Complete Response (CR). The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "(see Response 2) inside a comment" \
+'Comment 3: The earlier explanation (see Response 2) is not enough. The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "in the Revised Manuscript. inside a comment" \
+'Comment 3: Nothing changed in the Revised Manuscript. The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "a bold label with a word in brackets, the comment on the next line" \
+'**Comment 2** (minor)
+The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "a bold reviewer label, a comma and a comment label" \
+'**Reviewer 2**, Comment 3: The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "a capitalised response word that ends a wrapped line after a sentence" \
+'Comment 3: The definition was unclear. Response
+rates were not reported and the authors added the sentence "Readers were blinded to the reference standard throughout." only in the Abstract.'
+# the authors' wording inside a quotation says nothing about who is speaking
+nletter 'Comment 2: The authors added the sentence "We enrolled all eligible participants." and the sentence "Readers were blinded to the reference standard throughout." without support.'
+nq "len(F)==2 and len(N)==2"; ck "note: authors wording only inside an earlier quotation" 0 "$?"
+nletter 'Comment 2: Please clarify. We added the sentence "We enrolled all eligible participants." and the sentence "Adults aged 18 years or older were enrolled consecutively."'
+nq "len(F)==2 and not N"; ck "no note: authors wording outside the quotations" 0 "$?"
+no_note "an unmatched quotation mark before the authors wording" \
+'Comment 2: The term "response is not defined. We added the sentence "Adults aged 18 years or older were enrolled consecutively."'
+
 # a noted finding that is minor does not fail --strict: the note changes no exit code
 printf '%s\n' 'The title page was revised. Readers were blinded to the reference standard throughout.' > "$TMP/n_extra.md"
 printf '%s\n' 'Comment 9: The authors added the sentence "Readers were blinded to the reference standard throughout." on the title page.' > "$TMP/n.md"
@@ -799,7 +876,9 @@ ok = (pinned and bare(real) == off == bare(on) and len(real["findings"]) == 4 an
       and not any(k in f for f in off["findings"] for k in KEYS)
       and all(f.get("possible_reviewer_text") for f in on["findings"])
       and real["summary"]["major"] == 4
-      and all(len(c) == 3 for c in m.extract_claims(letter.read_text(encoding="utf-8"))))
+      and [(k, a if k == "quote" else [v for _, v in a], c)
+           for k, a, c in m.extract_claims(letter.read_text(encoding="utf-8"))]
+      == [("quote" if v == "RESPONSE_QUOTE_UNVERIFIED" else "citation", a, c) for v, a, c in PIN])
 sys.exit(0 if ok else 1)
 PY
 ck "the note adds two keys and changes nothing else" 0 "$?"
@@ -842,6 +921,19 @@ PY
 nrun "$TMP/n2.docx"
 nq "[(f['claimed_text'].split()[0], bool(f.get('possible_reviewer_text'))) for f in F] == [('Patients', True), ('Adults', False), ('Scans', True), ('Readers', True), ('Follow-up', False)]"
 ck "docx: manual line break, a label after an unpunctuated paragraph, and table cells" 0 "$?"
+# Word emphasis is not read: a bold lower-case label counts by its colon and the sentence before it
+python3 - "$TMP/n3.docx" <<'PY'
+import sys, docx
+d = docx.Document()
+p = d.add_paragraph(); p.add_run("Comment 2: Please clarify. "); p.add_run("response:").bold = True
+p.add_run(' The Methods now read "Adults aged 18 years or older were enrolled consecutively."')
+d.add_paragraph('Comment 3: Please clarify. | The Methods now read "Follow-up ended at 12 months for every participant."')
+d.add_paragraph('Comment 4: The authors added the sentence "Scans were read in random order by two radiologists."')
+d.save(sys.argv[1])
+PY
+nrun "$TMP/n3.docx"
+nq "[(f['claimed_text'].split()[0], bool(f.get('possible_reviewer_text'))) for f in F] == [('Adults', False), ('Follow-up', False), ('Scans', True)]"
+ck "docx: a bold lower-case response label and a paragraph with a pipe" 0 "$?"
 fi
 
 echo "----"
