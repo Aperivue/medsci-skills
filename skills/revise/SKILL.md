@@ -254,12 +254,12 @@ went, so read each one. A near match in an extra source changes nothing.
 
 The gate skips reviewer comments only when they are `>` blockquotes. Reproduced as plain text
 ("Comment 3: the authors added the sentence ..."), a comment is checked as your claim. After a comment
-label its finding carries a `note:` (may be reviewer text) and still fails `--strict`; use blockquotes.
+label its finding carries a `note:` and no verdict or exit code changes: check who is speaking first.
 
 `RESPONSE_QUOTE_UNVERIFIED` (a quoted added sentence absent from the body) and
 `RESPONSE_CITATION_UNVERIFIED` (an added citation whose token is nowhere in the body) are real
-discrepancies, since the gate ignores vague, paraphrased claims: either insert the promised edit or
-correct the response wording. `RESPONSE_QUOTE_UNRESOLVED` is **minor** and does not fail `--strict`:
+discrepancies in your own claims, since the gate ignores vague, paraphrased ones: insert the promised edit
+or fix the letter. Put a reviewer's words in `>` lines. `RESPONSE_QUOTE_UNRESOLVED` is **minor** and does not fail `--strict`:
 the quoted words are all present in order but separated by extraction debris (a reference column
 bled in from a two-column PDF, proof line numbers, a footnote marker, a hyphen split across a line).
 Look at it by eye; do not delete a quote because of this verdict — accurate quotes have nearly been

@@ -552,7 +552,7 @@ cat > "$TMP/body_n.md" <<'MD'
 ## Methods
 Baseline characteristics were summarized descriptively.
 MD
-nrun(){ python3 "$V" --response "$1" --manuscript "$TMP/body_n.md" --out "$TMP/n_out.json" --strict > "$TMP/n_stdout.txt" 2>/dev/null; }
+nrun(){ rm -f "$TMP/n_out.json" "$TMP/n_stdout.txt"; python3 "$V" --response "$1" --manuscript "$TMP/body_n.md" --out "$TMP/n_out.json" --strict > "$TMP/n_stdout.txt" 2>/dev/null; }
 # nq <python expression over d (the report), F (its findings) and N (the noted ones)> -> exit 0 when true
 nq(){ python3 -c "
 import json,sys
@@ -563,7 +563,7 @@ nletter(){ printf '%s\n' "$1" > "$TMP/n.md"; nrun "$TMP/n.md"; }
 # the help text still carries the usage lines and the exit codes
 # argparse re-wraps the text to the terminal width and may break a line at a hyphen
 HELP="$(COLUMNS=200 python3 "$V" --help 2>/dev/null | tr '\n' ' ' | tr -s ' ')"
-printf '%s' "$HELP" | grep -q -- '--extra-source title_page.md' && printf '%s' "$HELP" | grep -q 'exit 1 if any major verdict fires'
+printf '%s' "$HELP" | grep -q -- '--extra-source title_page.md' && printf '%s' "$HELP" | grep -q 'Exit 2 on a missing file'
 ck "help text keeps the usage lines and exit codes" 0 "$?"
 
 # a reviewer comment reproduced as plain text: still a major finding, still exit 1, and noted
@@ -599,7 +599,7 @@ nq "len(F)==1 and len(N)==1"; ck "list marker and a qualified label open the not
 nletter 'Comment 11: On US imaging the authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
 nq "len(F)==1 and len(N)==1"; ck "upper-case US is not the authors speaking" 0 "$?"
 
-# a quotation in a labelled comment is noted even when the nearest verb before it is the authors'
+# a quotation in a labelled comment is noted even when the claim verb that reaches it is the authors'
 nletter 'The Methods were revised and we have added the requested definition.
 
 Comment 14: The statement "Readers were blinded to the reference standard throughout." contradicts Table 2.'
@@ -621,6 +621,43 @@ nletter 'Comment 1: The authors added the sentence "Readers were blinded to the 
 Comment 2: Please define the cohort.'
 nq "len(F)==1 and len(N)==1"; ck "a label on the next line keeps the part before it" 0 "$?"
 
+# labels the skill itself prescribes (E-1 for an editor's comment), and a label before a lower-case word
+noted(){ nletter "$2"; rc=$?; nq "len(F)==1 and len(N)==1 and F[0]['severity']=='major'" && [ "$rc" -eq 1 ]; ck "note: $1" 0 "$?"; }
+noted "an editor comment label (E-1)" \
+'Comment E-1: The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "a bold editor comment label with a tag, the comment on the next line" \
+'**Comment E-1** [MIN]
+The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "a bold label that ends in a period, then a lower-case word" \
+'**Comment 2.** the authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "a plain label that ends in a period, then a lower-case word" \
+'Comment 3. the revised text now reads "Readers were blinded to the reference standard throughout." and that contradicts Table 2.'
+# the word "response" in a comment is not a response label
+noted "treatment response. inside a comment" \
+'Comment 2: Please explain the treatment response. The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "a wrapped comment line that ends in response" \
+'Comment 3: The Methods do not define pathological complete response
+and the authors added the sentence "Readers were blinded to the reference standard throughout." only in the Abstract.'
+noted "in response to Reviewer 2 inside a comment" \
+'Comment 3: In response to Reviewer 2, the authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "the changes made in the first round, inside a comment" \
+'Comment 3: Looking at the changes made in the first round, the authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "(complete or partial response) inside a comment" \
+'Comment 3: Outcomes (complete or partial response) are unclear. The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "a label that ends in a period after a finished sentence" \
+'The reviewers raised two points.
+Reviewer 1. The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "a label after a removed blockquote is not a wrapped line" \
+'The first point is quoted here
+> Please state the inclusion criteria.
+Comment 2. The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "a label straight after a heading" \
+'## Point-by-point replies
+Comment 1. The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "a wrapped comment line that ends in a capitalised Reply" \
+'Comment 3: The same point was made about the first-round Reply
+and the authors added the sentence "Readers were blinded to the reference standard throughout." only in the Abstract.'
+
 # the authors' own claims get no note, and are reported as before
 no_note(){ nletter "$2"; rc=$?; nq "len(F)==1 and not N and F[0]['severity']=='major' and 'note' not in F[0] and 'possible_reviewer_text' not in F[0]" && [ "$rc" -eq 1 ]; ck "no note: $1" 0 "$?"; }
 no_note "claim after a response label in the labelled paragraph" \
@@ -636,6 +673,11 @@ The following sentence was inserted in the Methods: "Adults aged 18 years or old
 no_note "a wrapped line that begins with a lower-case comment." \
 'The text was revised in answer to this
 comment. The Methods now state: "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a wrapped line that begins with a lower-case comment and a colon" \
+'The change follows the reviewer on this
+comment: the Methods now state: "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a comment number with a decimal as the subject of a sentence" \
+'Comment 3.2 was addressed in the Methods, which now state: "Adults aged 18 years or older were enrolled consecutively."'
 no_note "a bold reviewer name as the subject of a sentence" \
 '**Reviewer 1** noted that the criteria were unclear; the Methods now read "Adults aged 18 years or older were enrolled consecutively."'
 no_note "a reply that opens with As suggested" \
@@ -652,9 +694,61 @@ no_note "a comment that says our" \
 no_note "a label whose paragraph holds a reply label later on" \
 'Comment 13: Please state the inclusion criteria.
 Reply: The Methods now state: "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a response label with a page in brackets" \
+'Comment 2: Please clarify.
+Response (page 3): The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a plain capitalised response label inside the line" \
+'Comment 2. Please clarify. Response: The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "an underscore-emphasised response label" \
+'Comment 2: Please clarify. _Response:_ The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a lower-case response label that opens its line" \
+'Comment 2: Please clarify.
+response: The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a response label alone on its line" \
+'Comment 2: Please clarify.
+Response 2
+The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a response-to-reviewer label" \
+'Comment 2: Please clarify.
+Response to Reviewer 1, Comment 2: The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a changes-to-text label with a page in brackets" \
+'Comment 4: Please state the inclusion criteria.
+Changes to text (page 5): "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a revised-text label" \
+'Comment 4: Please state the inclusion criteria.
+Revised text: The Methods now state "Adults aged 18 years or older were enrolled consecutively."'
+no_note "an author-response label" \
+'Comment 4: Please state the inclusion criteria.
+Author response: The Methods now state "Adults aged 18 years or older were enrolled consecutively."'
+no_note "an emphasised lower-case response label" \
+'Comment 2: Please clarify. **response:** The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "an emphasised We" \
+'Comment 2: Please clarify. _We_ have added the sentence "Adults aged 18 years or older were enrolled consecutively."'
+no_note "an upper-case WE" \
+'Comment 2: Please clarify. WE have added the sentence "Adults aged 18 years or older were enrolled consecutively."'
+no_note "an upper-case OUR" \
+'Comment 2: Please clarify. In OUR revision the Methods now state "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a wrapped reply line that begins with Reviewer 1." \
+'The wording was changed after the point raised by
+Reviewer 1. The Methods now state: "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a wrapped reply line that begins with Editor." \
+'The wording follows the advice of the Associate
+Editor. The Methods now state: "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a wrapped reply line that begins with Comment 2)." \
+'The same change answers the point above (see
+Comment 2). The Methods now state: "Adults aged 18 years or older were enrolled consecutively."'
+
+# a noted finding that is minor does not fail --strict: the note changes no exit code
+printf '%s\n' 'The title page was revised. Readers were blinded to the reference standard throughout.' > "$TMP/n_extra.md"
+printf '%s\n' 'Comment 9: The authors added the sentence "Readers were blinded to the reference standard throughout." on the title page.' > "$TMP/n.md"
+rm -f "$TMP/n_out.json"
+python3 "$V" --response "$TMP/n.md" --manuscript "$TMP/body_n.md" --extra-source "$TMP/n_extra.md" --out "$TMP/n_out.json" --strict > /dev/null 2>&1
+ck "a noted minor finding does not fail --strict" 0 "$?"
+nq "len(F)==1 and len(N)==1 and F[0]['verdict']=='RESPONSE_QUOTE_IN_EXTRA_SOURCE' and F[0]['severity']=='minor'"
+ck "an extra-source finding keeps its verdict and carries the note" 0 "$?"
 
 # the note adds two keys and nothing else: with it forced off or on, every other field is identical
-# The comment's verb is the nearest one before both quotations, so both are paired with it; the
+# The comment's verb is the first one that reaches both quotations, so both are paired with it; the
 # second quotation sits in the reply and must not be noted. The reply's citation claim also picks
 # up the citation in the comment below it and must not be noted either.
 cat > "$TMP/n_mix.md" <<'MD'
@@ -682,7 +776,25 @@ m.may_be_reviewer_text = lambda *a, **k: True
 on = m.build_report(letter, body)
 noted = [f for f in real["findings"] if f.get("possible_reviewer_text")]
 where = sorted(f.get("claimed_text") or ",".join(f["claimed_citation"]) for f in noted)
-ok = (bare(real) == off == bare(on) and len(real["findings"]) == 4 and len(noted) == 2
+# What the checker reported for this letter before the note existed, in order: comparing the three
+# runs above with one another would not see a change that all three share.
+C1 = ('ment 1: The authors added the sentence "Patients with prior surgery were excluded from the '
+      'analysis." but it is not in the Methods. **Respo')
+PIN = [
+    ("RESPONSE_QUOTE_UNVERIFIED", "Patients with prior surgery were excluded from the analysis.", C1),
+    ("RESPONSE_QUOTE_UNVERIFIED", "Adults aged 18 years or older were enrolled consecutively.", C1),
+    ("RESPONSE_CITATION_UNVERIFIED", ["15", "99", "Tariq", "Okafor"],
+     "s. **Response 2.** We now cite Tariq et al. [15] in the Discussion. Comment 3: The authors "
+     "now cite Okafor et al. [99] for this statement."),
+    ("RESPONSE_CITATION_UNVERIFIED", ["99", "Okafor"],
+     "ment 3: The authors now cite Okafor et al. [99] for this statement."),
+]
+got = [(f["verdict"], f.get("claimed_text") or f["claimed_citation"], f["context"]) for f in real["findings"]]
+pinned = (got == PIN and all(f["severity"] == "major" for f in real["findings"])
+          and real["summary"] == {"major": 4, "unresolved": 0, "in_extra_source": 0}
+          and real["submission_safe"] is False
+          and [bool(f.get("possible_reviewer_text")) for f in real["findings"]] == [True, False, False, True])
+ok = (pinned and bare(real) == off == bare(on) and len(real["findings"]) == 4 and len(noted) == 2
       and where[0].startswith("99,") and "Tariq" not in where[0] and where[1].startswith("Patients with prior")
       and not any(k in f for f in off["findings"] for k in KEYS)
       and all(f.get("possible_reviewer_text") for f in on["findings"])
@@ -694,6 +806,7 @@ ck "the note adds two keys and changes nothing else" 0 "$?"
 
 # a --values finding never carries the note
 printf '{"entries":[{"id":"R1","anchor":"The area under the curve in the external cohort was","values":[0.92]}]}' > "$TMP/n_v.json"
+rm -f "$TMP/n_out.json"
 python3 "$V" --response "$TMP/n_mix.md" --manuscript "$TMP/body_n.md" --values "$TMP/n_v.json" --out "$TMP/n_out.json" --strict > /dev/null 2>&1
 nq "any(f['verdict'].startswith('RESPONSE_VALUE') for f in F) and not any(f.get('possible_reviewer_text') for f in F if f['verdict'].startswith('RESPONSE_VALUE')) and len(N)==2"
 ck "a values finding carries no note" 0 "$?"
@@ -711,6 +824,24 @@ nrun "$TMP/n.docx"
 ck "docx: labelled comment still fails --strict" 1 "$?"
 nq "len(F)==2 and len(N)==1 and 'prior surgery' in N[0]['claimed_text'] and all(f['severity']=='major' for f in F)"
 ck "docx: the note stays inside the labelled Word paragraph" 0 "$?"
+# a manual line break stays inside its Word paragraph, and each table cell paragraph stands alone
+python3 - "$TMP/n2.docx" <<'PY'
+import sys, docx
+d = docx.Document()
+p = d.add_paragraph(); p.add_run("Comment 1:"); p.add_run().add_break()
+p.add_run('The authors added the sentence "Patients with prior surgery were excluded from the analysis."')
+p = d.add_paragraph(); p.add_run("Comment 2: Please clarify."); p.add_run().add_break()
+p.add_run('Response: The Methods now state: "Adults aged 18 years or older were enrolled consecutively."')
+d.add_paragraph("Reviewer comments")
+d.add_paragraph('Comment 4. The authors added the sentence "Scans were read in random order by two radiologists."')
+t = d.add_table(rows=1, cols=2)
+t.rows[0].cells[0].paragraphs[0].add_run('Comment 3: The authors added the sentence "Readers were blinded to the reference standard throughout."')
+t.rows[0].cells[1].paragraphs[0].add_run('The Methods now state: "Follow-up ended at 12 months for every participant."')
+d.save(sys.argv[1])
+PY
+nrun "$TMP/n2.docx"
+nq "[(f['claimed_text'].split()[0], bool(f.get('possible_reviewer_text'))) for f in F] == [('Patients', True), ('Adults', False), ('Scans', True), ('Readers', True), ('Follow-up', False)]"
+ck "docx: manual line break, a label after an unpunctuated paragraph, and table cells" 0 "$?"
 fi
 
 echo "----"
