@@ -3963,8 +3963,8 @@
     },
     {
       "path": "skills/peer-review/SKILL.md",
-      "size": 63382,
-      "sha256": "ecf79c62aa6462db64f55b9fcde21f695e8bb0b936531fb612cdf302478d2a44"
+      "size": 63500,
+      "sha256": "3810b94c8069aae5a82310dad9a1615cdf7881d8d3677e5727ce54ce0348a0be"
     },
     {
       "path": "skills/peer-review/references/aczel_2021_reviewer2_patterns.md",
@@ -5213,8 +5213,8 @@
     },
     {
       "path": "skills/revise/SKILL.md",
-      "size": 28268,
-      "sha256": "9aa9cd47f199b006e5efefc52084a2d7ec20498e79e57abfe9f165fb92f9c4b0"
+      "size": 28337,
+      "sha256": "e7a625ccb0df8f3c179173ae2168c903b9e6fa4c650aaad9256f11b34b3aad51"
     },
     {
       "path": "skills/revise/references/r2r_voice.md",
@@ -5238,8 +5238,8 @@
     },
     {
       "path": "skills/revise/scripts/check_response_claims.py",
-      "size": 36774,
-      "sha256": "35cef7f5361cf4a719cd9ac1b9926c9dfee303e25f4b77b6c6960a1378ad84b3"
+      "size": 54924,
+      "sha256": "7360eb7b2b542cc420d663bcb5300c34d385da814435ff1dbb8dd40c1c97420d"
     },
     {
       "path": "skills/revise/scripts/density_complaint_challenge/fixture/decision_letter.md",

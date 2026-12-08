@@ -56,6 +56,45 @@ verifiable and are intentionally NOT flagged. Reviewer-comment blockquotes
 (lines beginning with '>') are excluded so the reviewer's own quoted text is
 never mistaken for an author addition.
 
+Reviewer text that is not in a blockquote is checked like the authors' text, and
+nothing else is ever excluded. A finding gets a note ("possible_reviewer_text" in
+the JSON, a "note:" line in the report) when the quoted text (for a citation
+claim: the claim and every citation it names) follows a reviewer or comment label
+at the start of a line ("Comment 2:", "**Reviewer 1, Comment 3.**", "Comment E-1:",
+"Major comment 1.", "Referee #2:", "Editor:") with, in between, no response label
+("Response:", "Reply 2.", "Response (page 3):", "Response to R1-1:", "Changes to
+text:", "Manuscript change:", "Action taken:", "Revised:") and, outside
+double-quoted quotations, no wording in the authors' voice (we / our / us, thank
+you, as suggested / requested / recommended / advised, apologise). A response
+label that opens its line is emphasised, capitalised or ends in ':'. Inside a line
+it shows one of three signs when it is capitalised and two when it is not:
+emphasis, a closing ':', the end of a sentence before it. So "treatment response.",
+"Complete Response (CR)." and "in response to Reviewer 2" are prose. A reviewer
+label followed by a sentence that goes on ("**Reviewer 2**, the following ...",
+or "Reviewer 1" at the end of a line and "requested ..." on the next) is prose
+too. The labelled part ends at the next blank line, the next label, a Markdown
+table row or a removed blockquote; in a .docx letter it also ends with its Word
+paragraph. The place of the quotation decides, not the place of the verb, because
+a quotation is paired with the first claim verb that reaches it and that verb may
+be in another paragraph. The note changes no verdict, severity, count or exit
+code: with --strict the exit code is 1 when any finding is major, noted or not. It
+only says who may be speaking, so that a reader checks before acting, and a
+finding without a note may still be a reviewer's text. Known limits. No note: a
+comment with no such label, a comment separated from its label by a blank line (in
+.docx, by a paragraph break), a comment in a Markdown table row, a comment that
+itself uses the authors'-voice wording or a response label ("Response: complete in
+40%.", also inside a quotation or as the capitalised first word of a wrapped
+line), a label closed by emphasis or the end of its line and followed by a
+lower-case word (on the next line too, unless the label is a heading), and, in a
+text letter, a label with no heading or list marker that does not end in ':' on a
+line whose previous line stops mid-sentence (it reads as a wrapped line of
+prose). A note on the authors' text: an authors'
+sentence with none of that wording that follows a labelled comment with no blank
+line and no response label between them (a .docx letter loses its emphasis, so a
+response label there needs its other signs), also when an unmatched double
+quotation mark hides that wording, and when a wrapped line of the authors' prose
+happens to begin with a label that ends in ':' ("Response to" / "Reviewer 2: ...").
+
 Usage:
     check_response_claims.py --response response.md --manuscript revised.md [--strict]
     check_response_claims.py --response r.md --manuscript revised.md --values revision_values.json
@@ -152,8 +191,10 @@ def quotes_opening_near(prose: str, start: int, window: int = WINDOW):
         i += 1
 
 
-def read_text(path: Path) -> str:
-    """Return plain text from .md/.txt or .docx (recursive paragraphs + tables)."""
+def read_text(path: Path, para_starts: set | None = None) -> str:
+    """Return plain text from .md/.txt or .docx (recursive paragraphs + tables). For a .docx,
+    a set passed as `para_starts` receives the offsets in that text where a Word paragraph
+    starts (a paragraph holds more than one line when it has a manual line break)."""
     if path.suffix.lower() == ".docx":
         try:
             from docx import Document  # type: ignore
@@ -175,6 +216,11 @@ def read_text(path: Path) -> str:
             parts.append(p.text)
         for t in doc.tables:
             walk_table(t)
+        if para_starts is not None:
+            pos = 0
+            for part in parts:
+                para_starts.add(pos)
+                pos += len(part) + 1
         return "\n".join(parts)
     return path.read_text(encoding="utf-8", errors="replace")
 
@@ -195,9 +241,235 @@ def strip_response_blockquotes(text: str) -> str:
     return "\n".join(keep)
 
 
+# --------------------------------------------------------------------- who may be speaking
+# Nothing in this section removes or changes a finding. It decides only whether a finding is
+# printed with a note that its text may be the reviewer's (see the module docstring).
+_LBL_LEAD = (r"[ \t]*(?P<mark>#{1,6}[ \t]+|[-+*][ \t]+|\d+[.)][ \t]+)?"
+             r"(?P<emph>\*\*|__|\*|_)?[ \t]*")
+# "2", "#2", "R1-1", "2.3" and, for an editor's comment, "E-1".
+_LBL_ID = r"(?:[ \t]*#?[ \t]*(?:[a-z][.\-]?)?\d+[a-z]?(?:[.\-][a-z]?\d+[a-z]?)*)?"
+# A label ends in ':' or '.' ("Comment 3.2 was addressed ..." is a sentence, so not in a '.'
+# before a digit), or in ')', closing emphasis or the end of the line. After one of those last
+# three, _opens_label looks at what follows (_GOES_ON).
+_LBL_END = (r"(?:[ \t]*\([^()\n]{0,40}\))?[ \t]*"
+            r"(?::|\.(?!\d)|[)\]]|\*\*|__|\*(?!\*)|_(?!_)|$)")
+_LBL_NOUN = (r"(?:(?:major|minor|general|specific|additional)[ \t]+)?"
+             r"(?:comment|point|query|question|concern|remark)s?")
+_LBL_WHO = r"(?:reviewer|referee|(?:(?:associate|handling|academic)[ \t]+)?editor)"
+# A reviewer or comment label at the start of a line: "Reviewer 1, Comment 2.", "**Comment 3.**",
+# "Major comment 1:", "Referee #2:", "## Reviewer 2", "- Point 2:", "Editor:". "Reviewer 2, we
+# have added ..." and "Comment 2 raised ..." are prose, not labels.
+REVIEWER_LABEL = re.compile(
+    _LBL_LEAD + r"(?P<body>" + _LBL_WHO + r"(?:['\u2019]s)?" + _LBL_ID + r"(?:['\u2019]s)?"
+    + r"(?:[ \t]*[,:.\-\u2013]?[ \t]*" + _LBL_NOUN + _LBL_ID + r")?"
+    + r"|" + _LBL_NOUN + _LBL_ID + r")" + _LBL_END, re.IGNORECASE)
+_LEAD = re.compile(_LBL_LEAD)
+# After a label that emphasis, a bracket or the end of the line closes, a sentence that goes on:
+# "**Reviewer 1** noted that ...", "**Reviewer 2**, the following ...", "**Reviewer 1**'s point
+# ...", "**Reviewer 2** (the statistician) asked ...". Such a line is the authors' prose with
+# the reviewer as its subject.
+_GOES_ON = re.compile(r"[ \t*_]*(?:['\u2019]s\b|(?:\([^()\n]{0,40}\)[ \t]*)?[,;\u2013\u2014-]?[ \t]*[a-z])")
+# A response label: "Response:", "Reply 2.", "Authors' response:", "Response (page 3):",
+# "Response to Reviewer 1's comment:", "Response to R1-1:", "Changes to text:", "Changes made
+# to the manuscript:", "Manuscript change:", "Action taken in the revised manuscript:",
+# "Original:", "Revised sentence (page 4):". Which matches count is decided in
+# _response_label_at. As for a reviewer
+# label, a '.' before a digit does not end one: "Response 3.2 did not address ..." is prose.
+_RSP_TO = (r"[ \t]+to[ \t]+(?:the[ \t]+)?(?:" + _LBL_WHO + r"s?['\u2019]?s?" + _LBL_ID + r"(?:['\u2019]s)?"
+           + r"(?:[ \t]*,?[ \t]*" + _LBL_NOUN + _LBL_ID + r")?|" + _LBL_NOUN + _LBL_ID
+           + r"|" + _LBL_ID[:-1] + r")")
+_IN_MS = r"(?:[ \t]+(?:to|in)[ \t]+(?:the[ \t]+)?(?:revised[ \t]+)?(?:text|manuscript))"
+RESPONSE_LABEL = re.compile(
+    r"(?<![A-Za-z0-9])(?:(?:(?:authors?['\u2019]?s?['\u2019]?|our)[ \t]+)?(?:response|reply|answer)s?"
+    + _LBL_ID + r"(?:" + _RSP_TO + r")?"
+    + r"|changes?(?:[ \t]+made" + _IN_MS + r"?|" + _IN_MS + r")"
+    + r"|manuscript[ \t]+changes?"
+    + r"|actions?[ \t]+taken" + _IN_MS + r"?"
+    + r"|(?:original|revised)(?:[ \t]+(?:text|manuscript|version|sentence|wording))?)"
+    + r"(?:[ \t]*\([^()\n]{0,80}\))?[ \t]*(?P<end>:|\.(?!\d)|[)\]]|\*\*|__|\*|_|$)", re.IGNORECASE)
+# "Changes to text:" is also a claim form (CLAIM_VERB), and there it may run over a line break.
+_SPLIT_LABEL = re.compile(r"\bchanges?\s+to\s+(?:the\s+)?text\b(?:\s*\([^)\n]{0,80}\))?\s*:", re.IGNORECASE)
+# The end of a sentence at the end of a line, closing quotation marks and emphasis allowed.
+_SENTENCE_END = re.compile(r"[.?!:;][\"'\u201d\u2019)\]*_]*[ \t]*$")
+# The same end of a sentence, inside a line, just before a label (opening emphasis allowed).
+_AFTER_SENTENCE = re.compile(r"[.?!:;][\"'\u201d\u2019)\]*_]*[ \t]+[*_(\[]*$")
+# A Markdown table row, with or without its outer pipes: one line holds comment and reply.
+# After a delimiter row ("---|---", "-|-") every line with a pipe is a row, until one without or
+# a removed blockquote; the line before a delimiter row is the header row.
+_TABLE_ROW = re.compile(r"^[ \t]*\||[ \t]\|[ \t]|\|[ \t]*$")
+_TABLE_SEP = re.compile(r"^[ \t]*\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)+\|?[ \t]*$")
+# Wording in the authors' voice. Case matters for "us": "US-guided" is not the authors. A
+# letter or digit must not touch the word; '_' and '*' may, as in "_We_ have added".
+_AUTHOR_VOICE = re.compile(
+    r"(?<![A-Za-z0-9])(?:(?:[Ww]e|WE|[Oo]urs?|OURS?|us)"
+    r"|(?i:thank(?:s|[ \t\n]+you)|apolog(?:y|ies|i[sz]e[sd]?)"
+    r"|as[ \t\n]+(?:suggested|requested|recommended|advised)))(?![A-Za-z0-9])")
+REVIEWER_NOTE = ("This follows a reviewer or comment label, with no response label and no authors' "
+                 "wording (we, our, thank you) in between, so it may be the reviewer's text and not "
+                 "an authors' claim. The finding stands if the authors wrote it. To keep reviewer "
+                 "comments out of this check, put them in '>' blockquote lines.")
+
+
+def _prose_and_breaks(text: str, para_starts=None):
+    """(strip_response_blockquotes(text), offsets in it where blockquote lines were removed,
+    offsets in it where a Word paragraph starts). `para_starts` holds those paragraph offsets in
+    `text` (see read_text); with None the third value is None: the letter is not a .docx."""
+    keep, breaks, pos, dropped = [], set(), 0, False
+    paras = None if para_starts is None else set()
+    raw, new_para = 0, False
+    for ln, full in zip(text.splitlines(), text.splitlines(keepends=True)):
+        new_para = new_para or (para_starts is not None and raw in para_starts)
+        raw += len(full)
+        if ln.lstrip().startswith(">"):
+            dropped = True
+            continue
+        if dropped:
+            breaks.add(pos)
+            dropped = False
+        if new_para:
+            paras.add(pos)
+            new_para = False
+        keep.append(ln)
+        pos += len(ln) + 1
+    return "\n".join(keep), breaks, paras
+
+
+def _opens_label(ln: str, wrapped: bool = False, nxt: str = ""):
+    """The end of the reviewer or comment label that opens `ln`, or None. A label starts with a
+    capital letter unless it is emphasised or follows a heading or list marker, so a wrapped
+    line that begins "comment. The Methods now ..." is not one. `wrapped` says the line before
+    stopped mid-sentence: then only a label with a heading or list marker, or one that ends in
+    ':' (also after its closing emphasis: "**Comment 2**:"), counts, because "... the suggestion
+    from\nReviewer 1. The Methods now ..." and the same with "**Reviewer 1**." are the authors'
+    prose. `nxt` is the line after: a label that the end of its line closes, a ',' or ';' allowed
+    after it, is prose when the sentence goes on there ("Reviewer 1\nrequested", "**Reviewer
+    2**,\nwhose question ..."). A Markdown heading is never continued that way."""
+    m = REVIEWER_LABEL.match(ln)
+    if not m:
+        return None
+    if not (m.group("mark") or m.group("emph") or ln[m.start("body")].isupper()):
+        return None
+    closed, rest = m.group(0).rstrip(), ln[m.end():]
+    if not closed.endswith((":", ".")):
+        heading = (m.group("mark") or "").startswith("#")
+        alone = not rest.strip(" \t*_,;")
+        if _GOES_ON.match(rest) or (alone and not heading and _GOES_ON.match(nxt)):
+            return None
+    colon = closed.endswith(":") or (not closed.endswith(".") and re.match(r"[ \t*_]*:", rest) is not None)
+    if wrapped and not m.group("mark") and not colon:
+        return None
+    return m.end()
+
+
+def _response_label_at(ln: str, start: int = 0):
+    """The offset in `ln`, at or after `start`, of the first response label, or None. One that
+    opens the line is emphasised, capitalised or ends in ':' ("Response 2" alone on a line
+    counts). Inside the line it needs one of three signs when capitalised and two when not:
+    emphasis, a closing ':', the end of a sentence before it. "Complete Response (CR)." and
+    "please define *response*" are a reviewer's prose."""
+    lead = _LEAD.match(ln).end()
+    for m in RESPONSE_LABEL.finditer(ln, start):
+        at, end = m.start(), m.group("end")
+        emph = at > 0 and ln[at - 1] in "*_"
+        cap = ln[at].isupper()
+        # the ':' may come after closing emphasis or a bracket: "**Response**:", "[response]:".
+        # A bracket counts only when it opened just before the label: "(see Response 2):" is prose.
+        colon = end == ":"
+        tail = None if end in (":", "", ".") else re.match(r"([*_)\]]*)[ \t]*:", ln[m.end():])
+        if tail is not None:
+            shut = [c for c in end + tail.group(1) if c in ")]"]
+            colon = not shut or ln[:at].rstrip("*_")[-1:] == ("(" if shut[0] == ")" else "[")
+        if not ln[lead:at].strip("([<*_ \t"):  # it opens the line, brackets allowed: "[Response]"
+            if emph or cap or colon:
+                return at
+            continue
+        if end == "":
+            continue  # only the end of the line closes it: such a label must open the line
+        signs = int(emph) + int(colon) + int(_AFTER_SENTENCE.search(ln, 0, at) is not None)
+        if signs >= (1 if cap else 2):
+            return at
+    return None
+
+
+def reviewer_spans(prose: str, paras=None, breaks=frozenset()) -> list:
+    """[start, end) offsets of text that may be the reviewer's: from a reviewer or comment label
+    at the start of a line to the next blank line, the next such label, a removed blockquote or
+    the first response label. `paras` is None for a text letter; for a .docx it holds the offsets
+    where a Word paragraph starts, and a span also ends with its paragraph. A Markdown table
+    row opens no span and ends an open one: its cells may hold comment and reply side by side."""
+    split = [m.start() for m in _SPLIT_LABEL.finditer(prose) if "\n" in m.group(0)]
+    spans, open_at, pos, prev, in_table = [], None, 0, None, False
+    lines = prose.split("\n")
+    for k, ln in enumerate(lines):
+        # In a text letter a line may be the wrapped rest of the sentence on the line before.
+        wrapped = (paras is None and prev is not None and prev.strip() != "" and pos not in breaks
+                   and not _SENTENCE_END.search(prev) and not prev.lstrip().startswith("#"))
+        in_table = "|" in ln and ((in_table and pos not in breaks) or _TABLE_SEP.match(ln) is not None)
+        nxt = lines[k + 1] if k + 1 < len(lines) else ""
+        row = in_table or _TABLE_ROW.search(ln) is not None or ("|" in ln and _TABLE_SEP.match(nxt) is not None)
+        label_end = _opens_label(ln, wrapped, nxt) if ln.strip() and not row else None
+        new_para = paras is not None and pos in paras
+        if open_at is not None and (new_para or row or not ln.strip() or pos in breaks or label_end is not None):
+            spans.append((open_at, pos))
+            open_at = None
+        if label_end is not None:
+            open_at = pos
+        if open_at is not None:
+            r = _response_label_at(ln, label_end or 0)
+            for at in split:  # a "Changes to text:" label whose words run on to the next line
+                if pos + (label_end or 0) <= at < pos + len(ln) and (r is None or at - pos < r):
+                    r = at - pos
+            if r is not None:
+                spans.append((open_at, pos + r))
+                open_at = None
+        prev = ln
+        pos += len(ln) + 1
+    if open_at is not None:
+        spans.append((open_at, len(prose)))
+    return spans
+
+
+def _outside_quotations(prose: str, a: int, b: int, quote_claim: bool) -> str:
+    """prose[a:b] with the inside of each double-quoted quotation blanked out. Quoted words are
+    the manuscript's, whoever quotes them, so a "We" inside one says nothing about who is
+    speaking. Single marks are left alone: they are apostrophes too ("**Reviewer 1**'s point, we
+    revised the authors' wording"). For a quotation claim `b` is the opening mark of the claimed
+    text, so a mark that seems to close only there or later was not an opening mark; a citation
+    claim may sit inside a quotation that closes after `b`."""
+    out, i = [], a
+    while i < b:
+        if prose[i] in "\"\u201c" and (i == 0 or not prose[i - 1].isalnum()):
+            j = _closing_mark(prose, i)
+            if j is not None and (j < b or not quote_claim):
+                end = min(j + 1, b)
+                out.append(" " * (end - i))
+                i = end
+                continue
+        out.append(prose[i])
+        i += 1
+    return "".join(out)
+
+
+def may_be_reviewer_text(prose: str, spans: list, at: int, last: int) -> bool:
+    """True when prose[at:last] lies inside one reviewer span and no wording in the authors' voice
+    comes, outside double-quoted quotations, between the start of that span and `last`. For a quotation `at`
+    and `last` are both its opening mark; for a citation claim they run from the claim verb to
+    the end of the last citation it names."""
+    for a, b in spans:
+        if a <= at < b:
+            return last <= b and not _AUTHOR_VOICE.search(_outside_quotations(prose, a, last, at == last))
+    return False
+
+
 def extract_claims(response: str):
     """Yield (kind, anchor, context) for anchored addition claims in Response prose."""
-    prose = strip_response_blockquotes(response)
+    return [c[:3] for c in _claims(strip_response_blockquotes(response))]
+
+
+def _claims(prose: str):
+    """(kind, anchor, context, at, last) for each anchored addition claim in `prose`, the letter
+    with its blockquote lines removed. `at` and `last` say where the anchor sits (see
+    may_be_reviewer_text); they do not affect which claims are found."""
     claims = []
     seen_quotes: set[int] = set()
     for m in CLAIM_VERB.finditer(prose):
@@ -210,20 +482,24 @@ def extract_claims(response: str):
             if at in seen_quotes or len(text) < MIN_QUOTE_CHARS or len(text.split()) < 4:
                 continue
             seen_quotes.add(at)
-            claims.append(("quote", text, ctx))
+            claims.append(("quote", text, ctx, at, at))
         # citation additions
         cits = []
+        last = m.end()
         for cm in CIT_NUMERIC.finditer(window):
+            last = max(last, start + cm.end())
             for n in re.split(r"[,–-]", cm.group(1)):
                 if n.strip():
                     cits.append(("num", n.strip()))
         for cm in CIT_BIBKEY.finditer(window):
+            last = max(last, start + cm.end())
             cits.append(("key", cm.group(1)))
         for cm in CIT_AUTHOR.finditer(window):
+            last = max(last, start + cm.end())
             cits.append(("author", cm.group(1)))
         # only treat a verb as a citation claim if the verb itself is citation-ish
         if cits and re.search(r"cit|reference", m.group(0), re.IGNORECASE):
-            claims.append(("citation", cits, ctx))
+            claims.append(("citation", cits, ctx, start, last))
     return claims
 
 
@@ -543,7 +819,8 @@ def check_values(blocks: list, entries: list) -> list:
 
 def build_report(response_path: Path, manuscript_path: Path, values: list | None = None,
                  extra_sources: list[Path] | None = None) -> dict:
-    response = read_text(response_path)
+    para_starts = set() if response_path.suffix.lower() == ".docx" else None
+    response = read_text(response_path, para_starts)
     body = read_text(manuscript_path)
     norm_body = normalize(body)
     for p in (extra_sources or []):
@@ -553,7 +830,10 @@ def build_report(response_path: Path, manuscript_path: Path, values: list | None
                              "an extra source must be a different file the revision changed")
     extras = [(p, read_text(p)) for p in (extra_sources or [])]
     findings = []
-    for kind, anchor, ctx in extract_claims(response):
+    prose, breaks, paras = _prose_and_breaks(response, para_starts)
+    spans = reviewer_spans(prose, paras, breaks)
+    for kind, anchor, ctx, at, last in _claims(prose):
+        n_before = len(findings)
         if kind == "quote":
             g = grade_quote(body, anchor)
             if g["grade"] == "INTERLEAVED":
@@ -644,6 +924,11 @@ def build_report(response_path: Path, manuscript_path: Path, values: list | None
                             "message": "Response claims a citation was added but none of the cited tokens appear in the revised manuscript body.",
                         }
                     )
+        # A note only: the finding above is unchanged and still counted.
+        if len(findings) > n_before and may_be_reviewer_text(prose, spans, at, last):
+            for f in findings[n_before:]:
+                f["possible_reviewer_text"] = True
+                f["note"] = REVIEWER_NOTE
     if values:
         findings.extend(check_values(read_blocks(manuscript_path), values))
     n_major = sum(1 for f in findings if f["severity"] == "major")
@@ -725,12 +1010,19 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"      near: {f['context']}")
                 if f["severity"] == "minor":
                     print(f"      {f['message']}")
+                if f.get("possible_reviewer_text"):
+                    print(f"      note: {f['note']}")
             if s["major"] == 0 and s["unresolved"]:
                 print("\nNo major drift: the unresolved item(s) are extraction-quality doubts, "
                       "not claims of an edit that was never made.")
             if s["in_extra_source"]:
                 print("\nText found only in an extra source is not counted as drift; check that "
                       "each file named above is where the letter says the edit was made.")
+            n_noted = sum(1 for f in report["findings"] if f.get("possible_reviewer_text"))
+            if n_noted:
+                print(f"\n{n_noted} finding(s) above carry a note that the text may be the "
+                      "reviewer's. A note removes nothing and every finding is still counted: "
+                      "check who is speaking.")
 
     if args.strict and not report["submission_safe"]:
         if any(f["verdict"] == "RESPONSE_VALUE_MISMATCH" for f in report["findings"]):
