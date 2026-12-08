@@ -75,6 +75,18 @@ by a blank line (in .docx, by a paragraph break), a comment in a table cell, and
 comment that itself uses the authors'-voice wording. A note on the authors' text:
 an authors' sentence with none of that wording that follows a labelled comment
 with no blank line and no response label between them.
+
+Usage:
+    check_response_claims.py --response response.md --manuscript revised.md [--strict]
+    check_response_claims.py --response r.md --manuscript revised.md --values revision_values.json
+    check_response_claims.py --response r.md --manuscript revised.docx --out qc/response_claims.json
+    check_response_claims.py --response r.md --manuscript revised.md \
+        --extra-source title_page.md --extra-source supplement.md
+
+Exit 0 when every anchored claim is verified (or none exist). With --strict,
+exit 1 if any major verdict fires. Exit 2 on a missing file or an unreadable or malformed
+--values file (the message names the field). Stdlib only; .docx read via python-docx when
+available.
 """
 
 from __future__ import annotations

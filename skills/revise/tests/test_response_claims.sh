@@ -560,6 +560,12 @@ d=json.load(open('$TMP/n_out.json')); F=d['findings']; N=[f for f in F if f.get(
 sys.exit(0 if ($1) else 1)"; }
 nletter(){ printf '%s\n' "$1" > "$TMP/n.md"; nrun "$TMP/n.md"; }
 
+# the help text still carries the usage lines and the exit codes
+# argparse re-wraps the text to the terminal width and may break a line at a hyphen
+HELP="$(COLUMNS=200 python3 "$V" --help 2>/dev/null | tr '\n' ' ' | tr -s ' ')"
+printf '%s' "$HELP" | grep -q -- '--extra-source title_page.md' && printf '%s' "$HELP" | grep -q 'exit 1 if any major verdict fires'
+ck "help text keeps the usage lines and exit codes" 0 "$?"
+
 # a reviewer comment reproduced as plain text: still a major finding, still exit 1, and noted
 nletter 'Comment 3: The authors added the sentence "Patients with prior surgery were excluded from the analysis." but it is not in the Methods.
 
