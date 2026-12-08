@@ -56,17 +56,25 @@ verifiable and are intentionally NOT flagged. Reviewer-comment blockquotes
 (lines beginning with '>') are excluded so the reviewer's own quoted text is
 never mistaken for an author addition.
 
-Usage:
-    check_response_claims.py --response response.md --manuscript revised.md [--strict]
-    check_response_claims.py --response r.md --manuscript revised.md --values revision_values.json
-    check_response_claims.py --response r.md --manuscript revised.docx --out qc/response_claims.json
-    check_response_claims.py --response r.md --manuscript revised.md \
-        --extra-source title_page.md --extra-source supplement.md
-
-Exit 0 when every anchored claim is verified (or none exist). With --strict,
-exit 1 if any major verdict fires. Exit 2 on a missing file or an unreadable or malformed
---values file (the message names the field). Stdlib only; .docx read via python-docx when
-available.
+Reviewer text that is not in a blockquote is checked like the authors' text, and
+nothing else is ever excluded. A finding gets a note ("possible_reviewer_text" in
+the JSON, a "note:" line in the report) when the quoted text (for a citation
+claim: the claim and every citation it names) follows a reviewer or comment label
+at the start of a line ("Comment 2:", "**Reviewer 1, Comment 3.**", "Major comment
+1.", "Referee #2:", "Editor:") with, in between, no response label ("Response:",
+"Reply 2.", "Changes to text") and no wording in the authors' voice (we / our / us,
+thank you, as suggested / requested / recommended / advised, apologise). The
+labelled part ends at the next blank line, the next label or a removed blockquote;
+in a .docx letter it is one Word paragraph. The place of the quotation decides,
+not the place of the verb, because a quotation is paired with the nearest claim
+verb before it and that verb may be in another paragraph. The note changes no
+verdict, severity, count or exit code: a noted finding still fails --strict. It
+only says who may be speaking, so that a reader checks before acting. Known
+limits. No note: a comment with no such label, a comment separated from its label
+by a blank line (in .docx, by a paragraph break), a comment in a table cell, and a
+comment that itself uses the authors'-voice wording. A note on the authors' text:
+an authors' sentence with none of that wording that follows a labelled comment
+with no blank line and no response label between them.
 """
 
 from __future__ import annotations
@@ -195,9 +203,112 @@ def strip_response_blockquotes(text: str) -> str:
     return "\n".join(keep)
 
 
+# --------------------------------------------------------------------- who may be speaking
+# Nothing in this section removes or changes a finding. It decides only whether a finding is
+# printed with a note that its text may be the reviewer's (see the module docstring).
+_LBL_LEAD = (r"[ \t]*(?P<mark>#{1,6}[ \t]+|[-+*][ \t]+|\d+[.)][ \t]+)?"
+             r"(?P<emph>\*\*|__|\*|_)?[ \t]*")
+_LBL_ID = r"(?:[ \t]*#?[ \t]*[a-z]?\d+[a-z]?(?:[.\-][a-z]?\d+[a-z]?)*)?"
+# A label ends in ':', or in '.', ')', closing emphasis or the end of the line when no
+# lower-case word follows: "**Reviewer 1** noted that ..." is the authors' sentence.
+_LBL_END = (r"(?:[ \t]*\([^()\n]{0,40}\))?[ \t]*"
+            r"(?::|(?:[.)\]]|\*\*|__|\*(?!\*)|_(?!_)|$)(?![ \t*_]*(?-i:[a-z])))")
+_LBL_NOUN = (r"(?:(?:major|minor|general|specific|additional)[ \t]+)?"
+             r"(?:comment|point|query|question|concern|remark)s?")
+_LBL_WHO = r"(?:reviewer|referee|(?:(?:associate|handling|academic)[ \t]+)?editor)"
+# A reviewer or comment label at the start of a line: "Reviewer 1, Comment 2.", "**Comment 3.**",
+# "Major comment 1:", "Referee #2:", "## Reviewer 2", "- Point 2:", "Editor:". "Reviewer 2, we
+# have added ..." and "Comment 2 raised ..." are prose, not labels.
+REVIEWER_LABEL = re.compile(
+    _LBL_LEAD + r"(?P<body>" + _LBL_WHO + r"(?:['\u2019]s)?" + _LBL_ID + r"(?:['\u2019]s)?"
+    + r"(?:[ \t]*[,:.\-\u2013]?[ \t]*" + _LBL_NOUN + _LBL_ID + r")?"
+    + r"|" + _LBL_NOUN + _LBL_ID + r")" + _LBL_END, re.IGNORECASE)
+# A response label anywhere in a line. Any "response", "reply" or "answer" before ':', '.',
+# ')' or closing emphasis counts, so the note errs towards not being given.
+RESPONSE_LABEL = re.compile(
+    r"\b(?:response|reply|answer)s?\b" + _LBL_ID
+    + r"[ \t]*(?:[:.)\]]|\*\*|__|\*|_|$|to[ \t]+(?:the[ \t]+)?(?:reviewer|referee|editor|comment))"
+    r"|\bchanges?[ \t]+(?:made\b|to[ \t]+(?:the[ \t]+)?(?:text|manuscript)\b)", re.IGNORECASE)
+# Wording in the authors' voice. Case matters for the pronouns: "US-guided" is not the authors.
+_AUTHOR_VOICE = re.compile(
+    r"\b(?:[Ww]e|[Oo]urs?|us)\b"
+    r"|(?i:\bthank(?:s|[ \t\n]+you)\b|\bapologi[sz]e\b"
+    r"|\bas[ \t\n]+(?:suggested|requested|recommended|advised)\b)")
+REVIEWER_NOTE = ("This follows a reviewer or comment label, with no response label and no authors' "
+                 "wording (we, our, thank you) in between, so it may be the reviewer's text and not "
+                 "an authors' claim. The finding stands if the authors wrote it. To keep reviewer "
+                 "comments out of this check, put them in '>' blockquote lines.")
+
+
+def _prose_and_breaks(text: str):
+    """(strip_response_blockquotes(text), offsets in it where blockquote lines were removed)."""
+    keep, breaks, pos, dropped = [], set(), 0, False
+    for ln in text.splitlines():
+        if ln.lstrip().startswith(">"):
+            dropped = True
+            continue
+        if dropped:
+            breaks.add(pos)
+            dropped = False
+        keep.append(ln)
+        pos += len(ln) + 1
+    return "\n".join(keep), breaks
+
+
+def _opens_label(ln: str):
+    """The end of the reviewer or comment label that opens `ln`, or None. A label starts with a
+    capital letter unless it is emphasised or follows a heading or list marker, so a wrapped
+    line that begins "comment. The Methods now ..." is not one."""
+    m = REVIEWER_LABEL.match(ln)
+    if m and (m.group("mark") or m.group("emph") or ln[m.start("body")].isupper()):
+        return m.end()
+    return None
+
+
+def reviewer_spans(prose: str, word: bool = False, breaks=frozenset()) -> list:
+    """[start, end) offsets of text that may be the reviewer's: from a reviewer or comment label
+    at the start of a line to the next blank line, the next such label, a removed blockquote or
+    the first response label. `word` is True for a .docx letter, whose lines are Word paragraphs,
+    so there the span is that one paragraph."""
+    spans, open_at, pos = [], None, 0
+    for ln in prose.split("\n"):
+        label_end = _opens_label(ln) if ln.strip() else None
+        if open_at is not None and (word or not ln.strip() or pos in breaks or label_end is not None):
+            spans.append((open_at, pos))
+            open_at = None
+        if label_end is not None:
+            open_at = pos
+        if open_at is not None:
+            r = RESPONSE_LABEL.search(ln, label_end or 0)
+            if r:
+                spans.append((open_at, pos + r.start()))
+                open_at = None
+        pos += len(ln) + 1
+    if open_at is not None:
+        spans.append((open_at, len(prose)))
+    return spans
+
+
+def may_be_reviewer_text(prose: str, spans: list, at: int, last: int) -> bool:
+    """True when prose[at:last] lies inside one reviewer span and no wording in the authors' voice
+    comes between the start of that span and `last`. For a quotation `at` and `last` are both its
+    opening mark; for a citation claim they run from the claim verb to the end of the last
+    citation it names."""
+    for a, b in spans:
+        if a <= at < b:
+            return last <= b and not _AUTHOR_VOICE.search(prose, a, last)
+    return False
+
+
 def extract_claims(response: str):
     """Yield (kind, anchor, context) for anchored addition claims in Response prose."""
-    prose = strip_response_blockquotes(response)
+    return [c[:3] for c in _claims(strip_response_blockquotes(response))]
+
+
+def _claims(prose: str):
+    """(kind, anchor, context, at, last) for each anchored addition claim in `prose`, the letter
+    with its blockquote lines removed. `at` and `last` say where the anchor sits (see
+    may_be_reviewer_text); they do not affect which claims are found."""
     claims = []
     seen_quotes: set[int] = set()
     for m in CLAIM_VERB.finditer(prose):
@@ -210,20 +321,24 @@ def extract_claims(response: str):
             if at in seen_quotes or len(text) < MIN_QUOTE_CHARS or len(text.split()) < 4:
                 continue
             seen_quotes.add(at)
-            claims.append(("quote", text, ctx))
+            claims.append(("quote", text, ctx, at, at))
         # citation additions
         cits = []
+        last = m.end()
         for cm in CIT_NUMERIC.finditer(window):
+            last = max(last, start + cm.end())
             for n in re.split(r"[,–-]", cm.group(1)):
                 if n.strip():
                     cits.append(("num", n.strip()))
         for cm in CIT_BIBKEY.finditer(window):
+            last = max(last, start + cm.end())
             cits.append(("key", cm.group(1)))
         for cm in CIT_AUTHOR.finditer(window):
+            last = max(last, start + cm.end())
             cits.append(("author", cm.group(1)))
         # only treat a verb as a citation claim if the verb itself is citation-ish
         if cits and re.search(r"cit|reference", m.group(0), re.IGNORECASE):
-            claims.append(("citation", cits, ctx))
+            claims.append(("citation", cits, ctx, start, last))
     return claims
 
 
@@ -553,7 +668,10 @@ def build_report(response_path: Path, manuscript_path: Path, values: list | None
                              "an extra source must be a different file the revision changed")
     extras = [(p, read_text(p)) for p in (extra_sources or [])]
     findings = []
-    for kind, anchor, ctx in extract_claims(response):
+    prose, breaks = _prose_and_breaks(response)
+    spans = reviewer_spans(prose, response_path.suffix.lower() == ".docx", breaks)
+    for kind, anchor, ctx, at, last in _claims(prose):
+        n_before = len(findings)
         if kind == "quote":
             g = grade_quote(body, anchor)
             if g["grade"] == "INTERLEAVED":
@@ -644,6 +762,11 @@ def build_report(response_path: Path, manuscript_path: Path, values: list | None
                             "message": "Response claims a citation was added but none of the cited tokens appear in the revised manuscript body.",
                         }
                     )
+        # A note only: the finding above is unchanged and still counted.
+        if len(findings) > n_before and may_be_reviewer_text(prose, spans, at, last):
+            for f in findings[n_before:]:
+                f["possible_reviewer_text"] = True
+                f["note"] = REVIEWER_NOTE
     if values:
         findings.extend(check_values(read_blocks(manuscript_path), values))
     n_major = sum(1 for f in findings if f["severity"] == "major")
@@ -725,12 +848,19 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"      near: {f['context']}")
                 if f["severity"] == "minor":
                     print(f"      {f['message']}")
+                if f.get("possible_reviewer_text"):
+                    print(f"      note: {f['note']}")
             if s["major"] == 0 and s["unresolved"]:
                 print("\nNo major drift: the unresolved item(s) are extraction-quality doubts, "
                       "not claims of an edit that was never made.")
             if s["in_extra_source"]:
                 print("\nText found only in an extra source is not counted as drift; check that "
                       "each file named above is where the letter says the edit was made.")
+            n_noted = sum(1 for f in report["findings"] if f.get("possible_reviewer_text"))
+            if n_noted:
+                print(f"\n{n_noted} finding(s) above carry a note that the text may be the "
+                      "reviewer's. A note removes nothing and every finding is still counted: "
+                      "check who is speaking.")
 
     if args.strict and not report["submission_safe"]:
         if any(f["verdict"] == "RESPONSE_VALUE_MISMATCH" for f in report["findings"]):

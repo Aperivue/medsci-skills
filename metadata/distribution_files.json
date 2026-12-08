@@ -5213,8 +5213,8 @@
     },
     {
       "path": "skills/revise/SKILL.md",
-      "size": 28268,
-      "sha256": "9aa9cd47f199b006e5efefc52084a2d7ec20498e79e57abfe9f165fb92f9c4b0"
+      "size": 28500,
+      "sha256": "82cd3aded8d218bae4bf0a123b25229a81360444ed0a0e309f4ada3dbbdd0b45"
     },
     {
       "path": "skills/revise/references/r2r_voice.md",
@@ -5238,8 +5238,8 @@
     },
     {
       "path": "skills/revise/scripts/check_response_claims.py",
-      "size": 36774,
-      "sha256": "35cef7f5361cf4a719cd9ac1b9926c9dfee303e25f4b77b6c6960a1378ad84b3"
+      "size": 44144,
+      "sha256": "d3a843acbb9ab2922b7796dcab8adca44fa2c385ce777e3abd99f3d7f719143f"
     },
     {
       "path": "skills/revise/scripts/density_complaint_challenge/fixture/decision_letter.md",

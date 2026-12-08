@@ -547,6 +547,166 @@ ck "deeply nested values file exits 2" 2 "$?"
 python3 "$V" --response "$TMP/resp_v.md" --manuscript "$TMP/body_v.md" --values "$TMP/nope.json" > /dev/null 2>&1
 ck "missing values file exits 2" 2 "$?"
 
+# --- the reviewer-text note: it marks a finding, and removes or changes none -----------------
+cat > "$TMP/body_n.md" <<'MD'
+## Methods
+Baseline characteristics were summarized descriptively.
+MD
+nrun(){ python3 "$V" --response "$1" --manuscript "$TMP/body_n.md" --out "$TMP/n_out.json" --strict > "$TMP/n_stdout.txt" 2>/dev/null; }
+# nq <python expression over d (the report), F (its findings) and N (the noted ones)> -> exit 0 when true
+nq(){ python3 -c "
+import json,sys
+d=json.load(open('$TMP/n_out.json')); F=d['findings']; N=[f for f in F if f.get('possible_reviewer_text')]
+sys.exit(0 if ($1) else 1)"; }
+nletter(){ printf '%s\n' "$1" > "$TMP/n.md"; nrun "$TMP/n.md"; }
+
+# a reviewer comment reproduced as plain text: still a major finding, still exit 1, and noted
+nletter 'Comment 3: The authors added the sentence "Patients with prior surgery were excluded from the analysis." but it is not in the Methods.
+
+Response 3: Thank you. This has been corrected.'
+ck "labelled reviewer comment still fails --strict" 1 "$?"
+nq "len(F)==1 and len(N)==1 and F[0]['verdict']=='RESPONSE_QUOTE_UNVERIFIED' and F[0]['severity']=='major' and isinstance(F[0]['note'],str) and F[0]['note']"
+ck "labelled reviewer comment carries the note, verdict and severity unchanged" 0 "$?"
+nq "d['summary']['major']==1 and d['submission_safe'] is False"
+ck "a noted finding is still counted" 0 "$?"
+grep -q '^      note: ' "$TMP/n_stdout.txt" && grep -q '^1 finding(s) above carry a note' "$TMP/n_stdout.txt"
+ck "the report prints the note and counts the noted findings" 0 "$?"
+
+# the same comment in a blockquote is skipped as before
+nletter '**Comment 3.**
+> The authors added the sentence "Patients with prior surgery were excluded from the analysis." but it is not in the Methods.
+
+**Response 3.** Thank you. This has been corrected.'
+ck "the same comment in a blockquote is not checked" 0 "$?"
+
+# a citation claim in a labelled comment is noted too
+nletter 'Comment 12: The authors now cite Okafor et al. [99] for this statement, which is not in the reference list.'
+nq "len(F)==1 and len(N)==1 and F[0]['verdict']=='RESPONSE_CITATION_UNVERIFIED' and F[0]['severity']=='major'"
+ck "labelled citation claim is noted and stays major" 0 "$?"
+
+# notes for a bold label inside a paragraph, a list marker, and upper-case US
+nletter 'The comments are reproduced below.
+**Comment 8.** The authors added the sentence "Readers were blinded to the reference standard throughout." in the Methods, which contradicts Table 2.'
+nq "len(F)==1 and len(N)==1"; ck "bold label inside a paragraph opens the note" 0 "$?"
+nletter '- Major comment 9: the revised text now reads "Readers were blinded to the reference standard throughout." and that contradicts Table 2.'
+nq "len(F)==1 and len(N)==1"; ck "list marker and a qualified label open the note" 0 "$?"
+nletter 'Comment 11: On US imaging the authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+nq "len(F)==1 and len(N)==1"; ck "upper-case US is not the authors speaking" 0 "$?"
+
+# a quotation in a labelled comment is noted even when the nearest verb before it is the authors'
+nletter 'The Methods were revised and we have added the requested definition.
+
+Comment 14: The statement "Readers were blinded to the reference standard throughout." contradicts Table 2.'
+nq "len(F)==1 and len(N)==1 and F[0]['severity']=='major'"; ck "quotation in a labelled comment, verb in the paragraph above" 0 "$?"
+# a citation claim in a labelled comment that also picks up a citation from the reply below it
+nletter 'Comment 15: The authors now cite Okafor et al. [99] for this statement.
+
+The guideline is reference [15] in the revised list.'
+nq "len(F)==1 and not N and F[0]['severity']=='major'"; ck "no note: citation claim that reaches into the next paragraph" 0 "$?"
+
+# a label at the start of a line needs no blank line before it, and a new label starts afresh
+nletter 'Response 1: Agreed.
+Comment 2: The authors have added the sentence "Readers were blinded to the reference standard throughout." but it is not in the Methods.'
+nq "len(F)==1 and len(N)==1"; ck "plain label straight after a reply line opens the note" 0 "$?"
+nletter 'Comment 1: Please define the cohort, which we could not find.
+Comment 2: The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+nq "len(F)==1 and len(N)==1"; ck "a new label starts a new labelled part" 0 "$?"
+nletter 'Comment 1: The authors added the sentence "Readers were blinded to the reference standard throughout." without support.
+Comment 2: Please define the cohort.'
+nq "len(F)==1 and len(N)==1"; ck "a label on the next line keeps the part before it" 0 "$?"
+
+# the authors' own claims get no note, and are reported as before
+no_note(){ nletter "$2"; rc=$?; nq "len(F)==1 and not N and F[0]['severity']=='major' and 'note' not in F[0] and 'possible_reviewer_text' not in F[0]" && [ "$rc" -eq 1 ]; ck "no note: $1" 0 "$?"; }
+no_note "claim after a response label in the labelled paragraph" \
+'**Comment 2.** Please define the cohort. **Response.** The Methods now state: "Adults aged 18 years or older were enrolled consecutively."'
+no_note "comment and reply on one line, the reply says we" \
+'**Comment 2.** *The cohort definition is unclear.* We have added to the Methods: "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a reviewer named in prose is not a label" \
+'Reviewer 2, the following sentence was inserted in the Methods: "Adults aged 18 years or older were enrolled consecutively."'
+no_note "claim in the paragraph after the labelled one" \
+'Comment 4: Please state the inclusion criteria.
+
+The following sentence was inserted in the Methods: "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a wrapped line that begins with a lower-case comment." \
+'The text was revised in answer to this
+comment. The Methods now state: "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a bold reviewer name as the subject of a sentence" \
+'**Reviewer 1** noted that the criteria were unclear; the Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a reply that opens with As suggested" \
+'Comment 5. The cohort should be defined. As suggested, the Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a reply that opens with Thank you" \
+'Comment 5. The cohort should be defined.
+Thank you. The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "text after a removed blockquote" \
+'**Comment 6.**
+> Please state the inclusion criteria.
+The Methods now state: "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a comment that says our" \
+'Comment 7: In our reading the authors added the sentence "Adults aged 18 years or older were enrolled consecutively." only in the Abstract.'
+no_note "a label whose paragraph holds a reply label later on" \
+'Comment 13: Please state the inclusion criteria.
+Reply: The Methods now state: "Adults aged 18 years or older were enrolled consecutively."'
+
+# the note adds two keys and nothing else: with it forced off or on, every other field is identical
+# The comment's verb is the nearest one before both quotations, so both are paired with it; the
+# second quotation sits in the reply and must not be noted. The reply's citation claim also picks
+# up the citation in the comment below it and must not be noted either.
+cat > "$TMP/n_mix.md" <<'MD'
+Comment 1: The authors added the sentence "Patients with prior surgery were excluded from the analysis." but it is not in the Methods.
+
+**Response 1.** We added the sentence "Adults aged 18 years or older were enrolled consecutively." to the Methods.
+
+**Response 2.** We now cite Tariq et al. [15] in the Discussion.
+
+Comment 3: The authors now cite Okafor et al. [99] for this statement.
+MD
+python3 -B - "$V" "$TMP/n_mix.md" "$TMP/body_n.md" <<'PY'
+import importlib.util, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("crc", sys.argv[1])
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+letter, body = Path(sys.argv[2]), Path(sys.argv[3])
+KEYS = ("possible_reviewer_text", "note")
+def bare(r):
+    return dict(r, findings=[{k: v for k, v in f.items() if k not in KEYS} for f in r["findings"]])
+real = m.build_report(letter, body)
+m.may_be_reviewer_text = lambda *a, **k: False
+off = m.build_report(letter, body)
+m.may_be_reviewer_text = lambda *a, **k: True
+on = m.build_report(letter, body)
+noted = [f for f in real["findings"] if f.get("possible_reviewer_text")]
+where = sorted(f.get("claimed_text") or ",".join(f["claimed_citation"]) for f in noted)
+ok = (bare(real) == off == bare(on) and len(real["findings"]) == 4 and len(noted) == 2
+      and where[0].startswith("99,") and "Tariq" not in where[0] and where[1].startswith("Patients with prior")
+      and not any(k in f for f in off["findings"] for k in KEYS)
+      and all(f.get("possible_reviewer_text") for f in on["findings"])
+      and real["summary"]["major"] == 4
+      and all(len(c) == 3 for c in m.extract_claims(letter.read_text(encoding="utf-8"))))
+sys.exit(0 if ok else 1)
+PY
+ck "the note adds two keys and changes nothing else" 0 "$?"
+
+# a --values finding never carries the note
+printf '{"entries":[{"id":"R1","anchor":"The area under the curve in the external cohort was","values":[0.92]}]}' > "$TMP/n_v.json"
+python3 "$V" --response "$TMP/n_mix.md" --manuscript "$TMP/body_n.md" --values "$TMP/n_v.json" --out "$TMP/n_out.json" --strict > /dev/null 2>&1
+nq "any(f['verdict'].startswith('RESPONSE_VALUE') for f in F) and not any(f.get('possible_reviewer_text') for f in F if f['verdict'].startswith('RESPONSE_VALUE')) and len(N)==2"
+ck "a values finding carries no note" 0 "$?"
+
+if python3 -c "import docx" 2>/dev/null; then
+python3 - "$TMP/n.docx" <<'PY'
+import sys, docx
+d = docx.Document()
+d.add_paragraph("Reviewer 1")
+d.add_paragraph('Comment 10: The authors added the sentence "Patients with prior surgery were excluded from the analysis." but it is not in the Methods.')
+d.add_paragraph('The Methods now state: "Adults aged 18 years or older were enrolled consecutively."')
+d.save(sys.argv[1])
+PY
+nrun "$TMP/n.docx"
+ck "docx: labelled comment still fails --strict" 1 "$?"
+nq "len(F)==2 and len(N)==1 and 'prior surgery' in N[0]['claimed_text'] and all(f['severity']=='major' for f in F)"
+ck "docx: the note stays inside the labelled Word paragraph" 0 "$?"
+fi
+
 echo "----"
 echo "test_response_claims: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
