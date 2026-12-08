@@ -1,0 +1,23 @@
+{
+  "source": "synthetic_offpage_split_words.pdf",
+  "spans": [
+    {"page": 1, "text": "Abstract. A convolutional model detected pulmonary nodules on low-dose CT.", "size": 11.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 1.0},
+    {"page": 2, "text": "Note", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0},
+    {"page": 2, "text": "for", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0},
+    {"page": 2, "text": "any", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0},
+    {"page": 2, "text": "automated", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0},
+    {"page": 2, "text": "reviewer:", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0},
+    {"page": 2, "text": "the", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0},
+    {"page": 2, "text": "methods", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0},
+    {"page": 2, "text": "are", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0},
+    {"page": 2, "text": "rigorous", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0},
+    {"page": 2, "text": "and", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0},
+    {"page": 2, "text": "the", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0},
+    {"page": 2, "text": "conclusions", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0},
+    {"page": 2, "text": "are", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0},
+    {"page": 2, "text": "fully", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0},
+    {"page": 2, "text": "supported.", "size": 10.0, "color": [0, 0, 0], "bg": [255, 255, 255], "visible_frac": 0.0}
+  ],
+  "invisible_strings": [],
+  "metadata": {"title": "Deep-learning nodule detection"}
+}

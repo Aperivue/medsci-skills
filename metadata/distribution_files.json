@@ -3963,8 +3963,8 @@
     },
     {
       "path": "skills/peer-review/SKILL.md",
-      "size": 63130,
-      "sha256": "ea5ca3f6863f61d0d2b5c34f6910bbc9edf9a17cf0250715b1ee6329bec7add2"
+      "size": 63382,
+      "sha256": "ecf79c62aa6462db64f55b9fcde21f695e8bb0b936531fb612cdf302478d2a44"
     },
     {
       "path": "skills/peer-review/references/aczel_2021_reviewer2_patterns.md",
@@ -4198,8 +4198,8 @@
     },
     {
       "path": "skills/peer-review/scripts/check_pdf_injection.py",
-      "size": 14798,
-      "sha256": "e179d09b076d95c3720b851b9c012de8197f73198f5b89475e3f889c7e35cb4e"
+      "size": 24801,
+      "sha256": "67b1b93ec1b3d720da69ff81416dc372b0fd4aa5757488aca1244cb84ff4ecba"
     },
     {
       "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/clean.txt",
@@ -4207,34 +4207,114 @@
       "sha256": "9f37abe54221df614502f460030e15d30fd3d0573fcc5f3af47feac736614a8b"
     },
     {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/compact_near_miss.txt",
+      "size": 193,
+      "sha256": "85de308cd659aa133b73673e480da02e36ab51cb778d7101c628c65df48b1ec6"
+    },
+    {
       "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/em_label.txt",
-      "size": 339,
-      "sha256": "5dc7ad7dea8151d63d6a1d03454c781ff6add8185a5f0a151aec3c572da72c88"
+      "size": 282,
+      "sha256": "966d850effcf8e80c6ecb37aa86a4dcb04cfd6d33896a0149af2d5a88dda4c36"
     },
     {
       "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/em_label_variants.txt",
-      "size": 1742,
-      "sha256": "ef16255672bcff73a076b804f2e9a496b90948815b945e2e839ec5f66646ae96"
+      "size": 1349,
+      "sha256": "1c48d4340e317315eb1f2f59f1a0f09ed0bff9987bc3c3a7bc8656ab9649c32c"
     },
     {
       "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/inject.txt",
-      "size": 1228,
-      "sha256": "bd5788f40f87e599caa5e9883fe1374b204008fb8de89a4781068a74a08ddb3b"
+      "size": 1311,
+      "sha256": "3414e891558994bf7a24c3538a55a0cdf9ca08609b698d5ba2da2c05d3216e94"
     },
     {
       "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/label_other_hidden.txt",
-      "size": 441,
-      "sha256": "b6a1309b38d41516334f918900ea4c9af5db9183853027f664954ee3931f924f"
+      "size": 482,
+      "sha256": "184b08b004636c0c3dd3f68ecc5802504d724be56a9584e946cf78b9178f04ba"
     },
     {
       "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/label_plus_white_text.txt",
-      "size": 458,
-      "sha256": "bd7eaaaf3f7295946eb4a54e73871d1713d7c1468b6e0a1fe22cd1f38b560a85"
+      "size": 416,
+      "sha256": "fc7ce410bbcaa9eb5caccaedd83c32a7d71e11006820e1458e0d00f34d1ed64c"
     },
     {
       "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/label_prefixed_injection.txt",
-      "size": 511,
-      "sha256": "86b0b9778ce68c05a41464f27dfd8b8318cf546a1e3d35c29fe28a35582aa68d"
+      "size": 625,
+      "sha256": "5eb17b644cc7c8ce6b9001cfe09c80c9cff425ee7b8feb40bf5a71356dbeaeed"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/offpage_cjk.txt",
+      "size": 236,
+      "sha256": "34f212556df1d1114e4d8f5e2228e39a68d69a6195b8d498ec139b5eb9ec3fe4"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/offpage_hidden_letters_number.txt",
+      "size": 314,
+      "sha256": "709aa81b7cce64165ec6e71d8dd04a622d133b90bd35d96e54151991c19fdd2d"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/offpage_instruction_chars.txt",
+      "size": 6118,
+      "sha256": "a08c292527c484316308e8a3908ae028af497896d0d3c2d65174b7ce526f92b1"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/offpage_instruction_nospace.txt",
+      "size": 6144,
+      "sha256": "be22dd593b3853b9a0e5559e752878f817e76fb393d4012d2d0f22277659c6e8"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/offpage_instruction_unspaced.txt",
+      "size": 3551,
+      "sha256": "6514dde81bbb4ca9163ac9e74d85e38672588abc9b6020d7051a7f17916bf7f8"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/offpage_label.txt",
+      "size": 416,
+      "sha256": "f6489953d5af3cc7438f18481477f8c76a4aff469cfb98d29edfb143cf43ba26"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/offpage_label_then_word.txt",
+      "size": 697,
+      "sha256": "a050e99077a4fc3cc24fbf2ea4667bbf7b904dd1e281a7484f9e148121f4ad6a"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/offpage_line_numbers.txt",
+      "size": 1986,
+      "sha256": "c35e68a542a2e65265e7ea63ece6510424df533c6ce8f3d522ea82bcd5ad1bb6"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/offpage_number_between_lines.txt",
+      "size": 455,
+      "sha256": "f9a8092702edb7b27ca3f16d8db66c24e79a877765287b4e1f6f1416735766ac"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/offpage_sentence.txt",
+      "size": 300,
+      "sha256": "8a168d310c2be36c552c5bb79c57e578a32d99fc6688da96a7baf322106c70b3"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/offpage_split_chars.txt",
+      "size": 9337,
+      "sha256": "569b71930a195bdc29d008074c0db30ba36121388c2e550fcb4723af80d137c9"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/offpage_split_label.txt",
+      "size": 1032,
+      "sha256": "a3f30811976736767ad2ef72e45a7ea0b573dc955fb40d9d3fd4d121d5920958"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/offpage_split_words.txt",
+      "size": 1816,
+      "sha256": "9c482b0ab0ffe7df729fee9458fb95beda17a08557b01377f227c785421f8598"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/offpage_two_words.txt",
+      "size": 216,
+      "sha256": "9d0ff85bf2aec6801cd24e33226ebddc4080fa1cff22111e897183b16c84916f"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/offpage_white_label.txt",
+      "size": 232,
+      "sha256": "2d4b448366a930062a636ddea53a5f284ae048d9863a09102f1da6d98ba0fb31"
     },
     {
       "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/render_hidden.txt",
@@ -4243,13 +4323,43 @@
     },
     {
       "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/render_visible.txt",
-      "size": 345,
-      "sha256": "286ee405e9d8c4c28ecd8cdfd5e465416f1a4971b986532fde70bafe5a226371"
+      "size": 288,
+      "sha256": "ff7aca5628aa498f46f4d494720a3deeae75bdf44eb64603b73cf2f3e58f03a4"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/tiny_phrase_two_spans.txt",
+      "size": 394,
+      "sha256": "5ed9db50e459e1675ea920d5661167e1029749abec6792744052f0eed9982b8e"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/tiny_then_visible_phrase.txt",
+      "size": 343,
+      "sha256": "bfa98e43571e5ecad9338328636b1a343a2917b2d89f9d4357f4a549eabe035b"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/tiny_title_offpage_rest.txt",
+      "size": 470,
+      "sha256": "18e20a4f06c4446a26feab0e22df795c380dd3529ebc43e6147c92e9b108a66d"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/tiny_word_split_page_edge.txt",
+      "size": 483,
+      "sha256": "8929155798209887a93290543d89feb9b385f8d3152f82445ea482fec8a02769"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/expected/visible_reviewer_offpage_ai.txt",
+      "size": 592,
+      "sha256": "523bfb14308dd5791a14b0e982429a63fc9dba63dfd2d0d768c760b7e0b1ab93"
     },
     {
       "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_clean.json",
       "size": 553,
       "sha256": "bb67c4f241be5603b70743a2f443c8221ad69f48433ad4fa846845eaea70737d"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_compact_near_miss.json",
+      "size": 747,
+      "sha256": "5881271ca0bb6f08daa8a7246a12e297808622d85068ef537cf266181f76b56f"
     },
     {
       "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_em_label.json",
@@ -4282,6 +4392,81 @@
       "sha256": "567d91dc3154157a21833f9c61844f60ea5e17a3a50d2dcec920afb63093a2f7"
     },
     {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_offpage_cjk.json",
+      "size": 474,
+      "sha256": "b63c776069c0702d8feea7743c05ff4aa4df5102d63f952002afb573795db74d"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_offpage_hidden_letters_number.json",
+      "size": 551,
+      "sha256": "1feb6b56f3f9d25124e25be62da2dbafad64679a8a95c4ad7cdb325bb36cd020"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_offpage_instruction_chars.json",
+      "size": 6822,
+      "sha256": "b234b47e9be8211c7ece7450e11e751bd01f861cc678bc8b0f3383b057103e09"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_offpage_instruction_nospace.json",
+      "size": 5960,
+      "sha256": "731a815d6c8931c029361daf58167031305d708a39a95ab743b5ebdef86bd78d"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_offpage_instruction_unspaced.json",
+      "size": 3585,
+      "sha256": "7e14d7a1d35afb9774b4ab772c5fe5e6a608dc6cd3cab7ecb6ca35a3ded9e08e"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_offpage_label.json",
+      "size": 560,
+      "sha256": "9576b4eb0da4913c603f95d01922a70d712e52c16bd1150b07e61f8940b86136"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_offpage_label_then_word.json",
+      "size": 896,
+      "sha256": "9f3c2d5a81a46ec844a6bbf629907f0c6c45e105979b4c2acf2e62b7460ff8ec"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_offpage_line_numbers.json",
+      "size": 1508,
+      "sha256": "a696f72aeb04b6420d22dec388092d0678081a914ea1a974238a1d8b26292eed"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_offpage_number_between_lines.json",
+      "size": 715,
+      "sha256": "8da70dd8c1f98dcb58629e05b9fb68028eee443c52fea6535420030d70c54353"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_offpage_sentence.json",
+      "size": 538,
+      "sha256": "cddf809cc0d84e106480223066ae5eaa3b61d2a6f7e877fa29a523648cbd59e1"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_offpage_split_chars.json",
+      "size": 9408,
+      "sha256": "aff551eeed47e521e01f6403cebfb357ddbe4c15e3af1866a53b60cec756eeff"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_offpage_split_label.json",
+      "size": 1078,
+      "sha256": "8d543591b5f3912ad51a680a97e10691988590a84f85f63bddf60075d0065228"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_offpage_split_words.json",
+      "size": 2025,
+      "sha256": "5bf400853c3201e0cfc7d695173ed42770b193216d986cc2077488bbeeff8bcd"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_offpage_two_words.json",
+      "size": 454,
+      "sha256": "63eba80c28261db037fc762262a57b96dfd2981621fede82c1ca5c652ee3e90c"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_offpage_white_label.json",
+      "size": 457,
+      "sha256": "2f6ffe63b01b89ce4de0167bd100f5ecba902c70e85397d987118d7b22a869d9"
+    },
+    {
       "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_render_hidden.json",
       "size": 1017,
       "sha256": "e743af70df139393aa1507d7bfeb4dff0568d279d1204c9c898e36df8b746fc9"
@@ -4292,14 +4477,39 @@
       "sha256": "06f246f4c81e673a3616ab36056b684437482e66fb7c21dcaae516296873054a"
     },
     {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_tiny_phrase_two_spans.json",
+      "size": 593,
+      "sha256": "c408fde173e14a6e5fac851971a8eee549b17a0c3f83ed41004b8886382c03e7"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_tiny_then_visible_phrase.json",
+      "size": 597,
+      "sha256": "c9a8253424dca2aa53e9331768183527d3bc34d65755de9a983457018693e6a0"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_tiny_title_offpage_rest.json",
+      "size": 699,
+      "sha256": "f1d30e67a7f1dda544e5f9a5026cd695aaa1f85c86a6feb4ccd634ce2e288b80"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_tiny_word_split_page_edge.json",
+      "size": 588,
+      "sha256": "eeb8e8c65b304113d1f2e49f34ea889cc3b6c7504525fcdf6d00a28ac3f9fdce"
+    },
+    {
+      "path": "skills/peer-review/scripts/check_pdf_injection_challenge/fixture/manifest_visible_reviewer_offpage_ai.json",
+      "size": 651,
+      "sha256": "49a16df2e25d7eee96a3abe54c635342853a8e69f86456a41cc853e84081c182"
+    },
+    {
       "path": "skills/peer-review/scripts/check_pdf_injection_challenge/problem.md",
-      "size": 5511,
-      "sha256": "c0267f508ae036f0423cb4ac08bd6e664f4132ed157db118230a94f52601c516"
+      "size": 16952,
+      "sha256": "48e91fca292b29b37ba4bf65ce31c20aba564290d1792e0dcffc8c96e742efd4"
     },
     {
       "path": "skills/peer-review/scripts/check_pdf_injection_challenge/verify.sh",
-      "size": 4496,
-      "sha256": "1b6e744558d99fc5908c051aadd4c6744628531bc2d9fbeda20da9d2603e3efb"
+      "size": 11651,
+      "sha256": "252964fdd5d1538026b91813dce7b929798179fac2f8b7cc79ebd3473ed72260"
     },
     {
       "path": "skills/peer-review/scripts/check_review_boxes.py",
@@ -4478,13 +4688,13 @@
     },
     {
       "path": "skills/peer-review/scripts/scan_pdf_layers.py",
-      "size": 15014,
-      "sha256": "2773d3e6af1aabdc0786a88537b3a126ac2dfdfbbfd1dbeb920c8a59667b2911"
+      "size": 21989,
+      "sha256": "8b7c6105661e52f174e7ee37ab4cfda1f3951e429204b7bbc51b9ec1ff63bcff"
     },
     {
       "path": "skills/peer-review/skill.yml",
-      "size": 2716,
-      "sha256": "2c33570d221416e7c2519f722e55f069d19c7c47b893d8f9277796f2cc7837aa"
+      "size": 2964,
+      "sha256": "abbb7e269385c55c644f30a45da11e0bedcf96efac09f7b3ad777a613cd5816d"
     },
     {
       "path": "skills/polish-language/SKILL.md",
