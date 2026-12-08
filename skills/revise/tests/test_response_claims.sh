@@ -855,6 +855,55 @@ nq "len(F)==2 and not N"; ck "no note: authors wording outside the quotations" 0
 no_note "an unmatched quotation mark before the authors wording" \
 'Comment 2: The term "response is not defined. We added the sentence "Adults aged 18 years or older were enrolled consecutively."'
 
+# a label whose colon follows its closing emphasis, a heading label, brackets that are prose
+noted "a bold label with the colon after the emphasis, on a wrapped line" \
+'Prior questions
+**Comment 2**: The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "an italic reviewer label with the colon after the emphasis, on a wrapped line" \
+'Point-by-point response
+*Reviewer 1*: The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "a heading label, the comment below in lower case" \
+'## Comment 2
+the authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "a heading label, the comment below as a lettered item" \
+'## Comment 2
+(a) the authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "(see Response 2): with a colon, inside a comment" \
+'Comment 3: Two points about the earlier explanation (see Response 2): the authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "(Complete Response or Partial Response): with a colon, inside a comment" \
+'Comment 3: Define the two categories (Complete Response or Partial Response): the authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "a comment with a pipe after a compact table and a removed blockquote" \
+'Item|Status
+---|---
+Baseline|Done
+> Please clarify P(A|B).
+Comment 2: For P(A|B), the authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+noted "a bold label and a dash, the comment below in lower case" \
+'**Comment 2** -
+please clarify. The authors added the sentence "Readers were blinded to the reference standard throughout." without support.'
+no_note "a bold reviewer name and a comma at the end of a line, the sentence going on below" \
+'**Reviewer 2**,
+whose question prompted this change, requested details. The Methods now state "Adults aged 18 years or older were enrolled consecutively."'
+no_note "the header row of a compact table" \
+'Comment 2: Clarify.|The Methods now state "Adults aged 18 years or older were enrolled consecutively."
+---|---'
+no_note "a compact table with a one-hyphen delimiter row" \
+'Comment|Reply
+-|-
+Comment 2: Clarify.|The Methods now state "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a Revised: label on its own under a comment" \
+'Comment 2: What changed?
+*Revised:* The Methods now state "Adults aged 18 years or older were enrolled consecutively."'
+no_note "an Original: label on its own under a comment" \
+'Comment 2: What changed?
+*Original:* The Methods now state "Adults aged 18 years or older were enrolled consecutively."'
+no_note "(Response): after a bold reviewer name" \
+'**Reviewer 2** (Response): The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "[Response]: inside the line" \
+'Comment 2: Please clarify [Response]: The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+no_note "a lower-case response label in brackets inside the line, emphasis inside the brackets" \
+'Comment 2: Please clarify [**response**]: The Methods now read "Adults aged 18 years or older were enrolled consecutively."'
+
 # a noted finding that is minor does not fail --strict: the note changes no exit code
 printf '%s\n' 'The title page was revised. Readers were blinded to the reference standard throughout.' > "$TMP/n_extra.md"
 printf '%s\n' 'Comment 9: The authors added the sentence "Readers were blinded to the reference standard throughout." on the title page.' > "$TMP/n.md"

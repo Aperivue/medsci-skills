@@ -85,9 +85,10 @@ comment with no such label, a comment separated from its label by a blank line (
 itself uses the authors'-voice wording or a response label ("Response: complete in
 40%.", also inside a quotation or as the capitalised first word of a wrapped
 line), a label closed by emphasis or the end of its line and followed by a
-lower-case word, and, in a text letter, a label with no heading or list marker
-that does not end in ':' on a line whose previous line stops mid-sentence (it
-reads as a wrapped line of prose). A note on the authors' text: an authors'
+lower-case word (on the next line too, unless the label is a heading), and, in a
+text letter, a label with no heading or list marker that does not end in ':' on a
+line whose previous line stops mid-sentence (it reads as a wrapped line of
+prose). A note on the authors' text: an authors'
 sentence with none of that wording that follows a labelled comment with no blank
 line and no response label between them (a .docx letter loses its emphasis, so a
 response label there needs its other signs), also when an unmatched double
@@ -293,9 +294,10 @@ _SENTENCE_END = re.compile(r"[.?!:;][\"'\u201d\u2019)\]*_]*[ \t]*$")
 # The same end of a sentence, inside a line, just before a label (opening emphasis allowed).
 _AFTER_SENTENCE = re.compile(r"[.?!:;][\"'\u201d\u2019)\]*_]*[ \t]+[*_(\[]*$")
 # A Markdown table row, with or without its outer pipes: one line holds comment and reply.
-# After a delimiter row ("---|---") every line with a pipe is a row, until one without.
+# After a delimiter row ("---|---", "-|-") every line with a pipe is a row, until one without or
+# a removed blockquote; the line before a delimiter row is the header row.
 _TABLE_ROW = re.compile(r"^[ \t]*\||[ \t]\|[ \t]|\|[ \t]*$")
-_TABLE_SEP = re.compile(r"^[ \t]*\|?[ \t]*:?-{3,}:?[ \t]*(?:\|[ \t]*:?-{3,}:?[ \t]*)+\|?[ \t]*$")
+_TABLE_SEP = re.compile(r"^[ \t]*\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)+\|?[ \t]*$")
 # Wording in the authors' voice. Case matters for "us": "US-guided" is not the authors. A
 # letter or digit must not touch the word; '_' and '*' may, as in "_We_ have added".
 _AUTHOR_VOICE = re.compile(
@@ -337,20 +339,24 @@ def _opens_label(ln: str, wrapped: bool = False, nxt: str = ""):
     capital letter unless it is emphasised or follows a heading or list marker, so a wrapped
     line that begins "comment. The Methods now ..." is not one. `wrapped` says the line before
     stopped mid-sentence: then only a label with a heading or list marker, or one that ends in
-    ':', counts, because "... the suggestion from\nReviewer 1. The Methods now ..." and the same
-    with "**Reviewer 1**." are the authors' prose. `nxt` is the line after: a label that the
-    end of its line closes is prose when the sentence goes on there ("Reviewer 1\nrequested")."""
+    ':' (also after its closing emphasis: "**Comment 2**:"), counts, because "... the suggestion
+    from\nReviewer 1. The Methods now ..." and the same with "**Reviewer 1**." are the authors'
+    prose. `nxt` is the line after: a label that the end of its line closes, a ',' or ';' allowed
+    after it, is prose when the sentence goes on there ("Reviewer 1\nrequested", "**Reviewer
+    2**,\nwhose question ..."). A Markdown heading is never continued that way."""
     m = REVIEWER_LABEL.match(ln)
     if not m:
         return None
     if not (m.group("mark") or m.group("emph") or ln[m.start("body")].isupper()):
         return None
-    closed = m.group(0).rstrip()
+    closed, rest = m.group(0).rstrip(), ln[m.end():]
     if not closed.endswith((":", ".")):
-        rest = ln[m.end():]
-        if _GOES_ON.match(rest) or (not rest.strip(" \t*_") and _GOES_ON.match(nxt)):
+        heading = (m.group("mark") or "").startswith("#")
+        alone = not rest.strip(" \t*_,;")
+        if _GOES_ON.match(rest) or (alone and not heading and _GOES_ON.match(nxt)):
             return None
-    if wrapped and not m.group("mark") and not closed.endswith(":"):
+    colon = closed.endswith(":") or (not closed.endswith(".") and re.match(r"[ \t*_]*:", rest) is not None)
+    if wrapped and not m.group("mark") and not colon:
         return None
     return m.end()
 
@@ -366,8 +372,13 @@ def _response_label_at(ln: str, start: int = 0):
         at, end = m.start(), m.group("end")
         emph = at > 0 and ln[at - 1] in "*_"
         cap = ln[at].isupper()
-        # the ':' may come after closing emphasis or a bracket: "**Response**:", "[response]:"
-        colon = end == ":" or (end != "" and end != "." and re.match(r"[*_)\]]*[ \t]*:", ln[m.end():]) is not None)
+        # the ':' may come after closing emphasis or a bracket: "**Response**:", "[response]:".
+        # A bracket counts only when it opened just before the label: "(see Response 2):" is prose.
+        colon = end == ":"
+        tail = None if end in (":", "", ".") else re.match(r"([*_)\]]*)[ \t]*:", ln[m.end():])
+        if tail is not None:
+            shut = [c for c in end + tail.group(1) if c in ")]"]
+            colon = not shut or ln[:at].rstrip("*_")[-1:] == ("(" if shut[0] == ")" else "[")
         if not ln[lead:at].strip("([<*_ \t"):  # it opens the line, brackets allowed: "[Response]"
             if emph or cap or colon:
                 return at
@@ -393,9 +404,9 @@ def reviewer_spans(prose: str, paras=None, breaks=frozenset()) -> list:
         # In a text letter a line may be the wrapped rest of the sentence on the line before.
         wrapped = (paras is None and prev is not None and prev.strip() != "" and pos not in breaks
                    and not _SENTENCE_END.search(prev) and not prev.lstrip().startswith("#"))
-        in_table = "|" in ln and (in_table or _TABLE_SEP.match(ln) is not None)
-        row = in_table or _TABLE_ROW.search(ln) is not None
+        in_table = "|" in ln and ((in_table and pos not in breaks) or _TABLE_SEP.match(ln) is not None)
         nxt = lines[k + 1] if k + 1 < len(lines) else ""
+        row = in_table or _TABLE_ROW.search(ln) is not None or ("|" in ln and _TABLE_SEP.match(nxt) is not None)
         label_end = _opens_label(ln, wrapped, nxt) if ln.strip() and not row else None
         new_para = paras is not None and pos in paras
         if open_at is not None and (new_para or row or not ln.strip() or pos in breaks or label_end is not None):
