@@ -3,7 +3,7 @@
 
 # Recommendation Calibration for AI/Method and Review Papers
 
-Before finalizing **Major Revision** (or, for AJR-style forms, a Reconsider tier) for an original AI, LLM,
+Before finalizing **Major Revision** (or a journal's reconsider tier) for an original AI, LLM,
 or methodology paper **— or for a Review / narrative / primer article —** explicitly run this calibration
 gate. It prevents a valid issue list from under-weighting contribution and priority.
 
@@ -51,13 +51,12 @@ log four lines apart and nothing notices.
 apart, a task-formulation audit finding that the claimed task and the measured task differed — and,
 below it, condition 3 answered *no* on the grounds that the contribution was real. Condition 3 had
 been answered by citing the very claim the audit had just invalidated; condition 2 from the clinical
-need rather than the artifact. Neither answer cited anything. The recommendation that followed
-landed well below its tier. The review was strong on execution and still came out in the wrong
-place, because the gate that was supposed to price contribution accepted an unsourced answer.
+need rather than the artifact. Neither answer cited anything. The review was strong on execution,
+and its recommendation was still more lenient than the findings in the same log supported, because
+the gate that was supposed to price contribution accepted an unsourced answer.
 
-*(Written from the reviewer's own QC log. A review is confidential in three directions — the
-manuscript, any co-reviewer's report, and the editor's decision — so none of the three is described
-here. The failure is in the gate, and the gate is what this file is for.)*
+*(Only the gate's failure is described here. See `docs/grounding_without_identifying.md` in the
+repository.)*
 
 **Fixable vs unfixable tier-domination**: separate defects that a revision can repair (extraction errors,
 missing supplementary, a mislabeled table, an over-claiming sentence) from defects that cannot be repaired

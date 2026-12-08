@@ -4,14 +4,13 @@
 The peer-review skill already specifies the budget: a three-tier word target, a
 per-Major line budget, a 545-word peer-comment baseline, a ratio-over-2.0 trim
 flag and a 1400-word hard cap. All of it was prose, and the instruction was
-literally "measure with awk + wc". Prose does not bind. On one live review the
-author section was measured nine times by hand (922 / 882 / 861 / 827 / 796 /
-776 / 720 / 716 / 635) and overshot the chosen tier three times, because `wc -w`
-on raw markdown counts `**Major`, list numbers and table pipes, so every
-measurement needed a bespoke strip-and-count one-liner. None of them reported
-where the words actually were. The sibling rule about request types shipped as
-prose, failed the same way, and was given a script; the budgets beside it were
-never generalised.
+literally "measure with awk + wc". Prose does not bind. A draft's author section
+can be measured by hand many times over and still overshoot the chosen tier,
+because `wc -w` on raw markdown counts `**Major`, list numbers and table pipes,
+so every measurement needs a bespoke strip-and-count one-liner. None of them
+reports where the words actually are. The sibling rule about request types
+shipped as prose, failed the same way, and was given a script; the budgets
+beside it were never generalised.
 
 The aggregate count says "trim". The per-item table says *which comment* to
 trim, which is the part that changes what you write.
@@ -20,8 +19,8 @@ Tier targets (skills/peer-review/SKILL.md, Phase 3):
     1  <=700 w   R1 revisions, minor-revision recommendations, reporting-only
     2  700-1000  default; typical first round with 1-2 design-level concerns
     3  1000-1400 fatal-flaw hierarchy, cross-domain, task-formulation critique
-Hard cap 1400. Baseline 545 w = median of 21 real reviewer blocks across 13
-decision letters; ratio > 2.0 flags a trim candidate.
+Hard cap 1400. Baseline 545 w = the skill's reference median for a peer
+reviewer's comment block; ratio > 2.0 flags a trim candidate.
 
 The per-Major budget is stated in the skill as lines (5-8 for tiers 1-2, 8-12
 for tier 3). Converted here at ~17 words/line to 140 and 220 words; override
@@ -59,7 +58,7 @@ ITEM_START = re.compile(r"^\s*(\d{1,2})[).]\s+")
 
 TIERS = {1: (0, 700), 2: (700, 1000), 3: (1000, 1400)}
 HARD_CAP = 1400
-BASELINE = 545          # median reviewer block, n=21
+BASELINE = 545          # reference median reviewer block (SKILL.md, Phase 3)
 MAJOR_BUDGET = {1: 140, 2: 140, 3: 220}
 
 
