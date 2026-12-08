@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **`/peer-review` provenance wording is generalised.** The length baseline, the
+  recommendation-calibration note, the request-type challenge text, the `check_review_length.py`
+  docstring and diagnostic-accuracy probe D7 now ground each rule without the case details that
+  `docs/grounding_without_identifying.md` asks contributors to leave out: sample sizes, exact word
+  counts, how the motivating case ended, and one journal named as shorthand for a form type. The
+  rules and numbers are unchanged (the 545-word reference median, tier ceilings, ratio flag and
+  the D7 escalation), and no script changes behaviour. The `/self-review` copy of the probe carries
+  the same sentence.
+
 ### Fixed
 
 - **`/self-review` rate back-calculation now flags a non-zero rate over zero events.**

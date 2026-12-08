@@ -3963,8 +3963,8 @@
     },
     {
       "path": "skills/peer-review/SKILL.md",
-      "size": 63500,
-      "sha256": "3810b94c8069aae5a82310dad9a1615cdf7881d8d3677e5727ce54ce0348a0be"
+      "size": 63518,
+      "sha256": "206821dd0bcdca6dc348936a46dfbd1d8f6b7ef514c7510c79b4c7798e23fcb1"
     },
     {
       "path": "skills/peer-review/references/aczel_2021_reviewer2_patterns.md",
@@ -3993,8 +3993,8 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/diagnostic_accuracy.md",
-      "size": 26739,
-      "sha256": "3cdb47169d5b344a77fba071928498cb2d4a1d88c4f3466c63af021eed0906bc"
+      "size": 26710,
+      "sha256": "490cb58dedb177a80b4cf661e4fce3d4e8bc077e4dfb519e8a39d7629affa0d5"
     },
     {
       "path": "skills/peer-review/references/domain-probes/equity_fairness.md",
@@ -4163,8 +4163,8 @@
     },
     {
       "path": "skills/peer-review/references/reviewer_calibration/recommendation_calibration.md",
-      "size": 9391,
-      "sha256": "ba450caeb3d9f9bd1c250ca0ed6059db554ef495f1ef43a2009c246942f92bd2"
+      "size": 9209,
+      "sha256": "c818fad6ec982b13a607dc736adaea7f3ea44dbffa027ecb0129989e1681f14e"
     },
     {
       "path": "skills/peer-review/references/reviewer_profiles/AJR.md",
@@ -4518,8 +4518,8 @@
     },
     {
       "path": "skills/peer-review/scripts/check_review_length.py",
-      "size": 11004,
-      "sha256": "d81dc50ab2fe46affc254445ab7e43d37e4445578498e04dea875b28b85a1d6e"
+      "size": 10965,
+      "sha256": "b979a1e9628363ad80d3ab10fe19378245136759ad7e13bdbb93e85fe24fd623"
     },
     {
       "path": "skills/peer-review/scripts/check_review_request_types.py",
@@ -4673,8 +4673,8 @@
     },
     {
       "path": "skills/peer-review/scripts/check_review_request_types_challenge/problem.md",
-      "size": 6893,
-      "sha256": "5d28befb31833ffc1f8b7ba326e6eaa25701c33ce90f2af41e67663109d6a686"
+      "size": 6882,
+      "sha256": "f4c43a4b08d5bfcc0d6439dfff71c0e7075f21557b44b3c8c6ef62acf9fcc01c"
     },
     {
       "path": "skills/peer-review/scripts/check_review_request_types_challenge/verify.sh",
@@ -5428,8 +5428,8 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/diagnostic_accuracy.md",
-      "size": 26739,
-      "sha256": "3cdb47169d5b344a77fba071928498cb2d4a1d88c4f3466c63af021eed0906bc"
+      "size": 26710,
+      "sha256": "490cb58dedb177a80b4cf661e4fce3d4e8bc077e4dfb519e8a39d7629affa0d5"
     },
     {
       "path": "skills/self-review/references/domain-probes/equity_fairness.md",
