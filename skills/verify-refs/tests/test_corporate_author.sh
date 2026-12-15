@@ -169,8 +169,8 @@ AUTHORS[:] = [person("Alder"), {"name": OFFICE}, {"name": "ELM Group"}]
 check("a braced body with a comma and 'and' stays whole -> OK", bib("Alder, A and {%s} and {ELM Group}" % OFFICE), "OK", False)
 AUTHORS[:] = [person("Alder"), person("Birch"), {"name": "ELM Group"}]
 check("a braced 'Last, First' is a person -> OK", bib("{Alder, A} and Birch, A"), "OK", False)
-AUTHORS[:] = [person("김"), person("Alder"), person("Birch"), {"name": "ELM Group"}]
-check("a surname in Hangul is not dropped -> OK", bib("김, 철수 and Alder, A and Birch, A"), "OK", False)
+AUTHORS[:] = [person("\uae40"), person("Alder"), person("Birch"), {"name": "ELM Group"}]
+check("a surname in Hangul is not dropped -> OK", bib("\uae40, \ucca0\uc218 and Alder, A and Birch, A"), "OK", False)
 AUTHORS[:] = [person("Alder"), {"name": "Alder Research Lab"}, person("Birch"), {"name": "ELM Group"}]
 check("a lab that shares an author's surname stays out -> OK",
       bib("Alder, A and {Alder Research Lab} and Birch, A and {ELM Group}"), "OK", False)
