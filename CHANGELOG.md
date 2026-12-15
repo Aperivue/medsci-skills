@@ -4,6 +4,13 @@
 
 ### Fixed
 
+- **`/verify-refs` reads author names it used to misread.** In plain-text lists, the bullet of a
+  bulleted reference was taken as the first author, and a surname spelled like a particle ("Du J",
+  "Le QH", "Van J-P") lost to its initials; both reported correct references as `MISMATCH`. A list
+  that starts each entry with `*` or `•` is now split into entries. In BibTeX, `author = "..."` in
+  double quotes was not read, so its authors were never checked; `AND` in capitals now separates
+  names, and LaTeX letter commands (`\v{S}`, `\c{c}`, `\o`) no longer leave a stray letter.
+  **Re-run `/verify-refs` on `.bib` files that put authors in double quotes.**
 - **`/verify-refs` compares the named authors when a group is listed beside them.** One collective
   name in the cited or the CrossRef author list ("for the CONSORT Group") exempted the whole list,
   so a real DOI cited with invented authors came back `OK`. The group is now left out and the people
