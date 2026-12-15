@@ -6913,8 +6913,8 @@
     },
     {
       "path": "skills/verify-refs/SKILL.md",
-      "size": 13114,
-      "sha256": "39d83cc1fda7b7527bbfb18311d61ddb95bfc78678bd84a1980c6e3bb966a605"
+      "size": 13561,
+      "sha256": "4623ff7926dfc53524fca945cb3276c52b76025f324f6feab747d32df8b072ac"
     },
     {
       "path": "skills/verify-refs/references/claim_evidence_workflow.md",
@@ -6988,8 +6988,8 @@
     },
     {
       "path": "skills/verify-refs/scripts/verify_refs.py",
-      "size": 75068,
-      "sha256": "52ad6af52842cfb3f8a716759ca1a4f308e2c79a09b48b29b1442d83641e69b8"
+      "size": 81297,
+      "sha256": "897d3a3bffd9a869dc161cc9ecbc85ed9ea5b1451860d7ddb745c076d3ad7b12"
     },
     {
       "path": "skills/verify-refs/skill.yml",
