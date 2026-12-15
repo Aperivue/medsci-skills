@@ -103,9 +103,9 @@ Five worked examples on public datasets, with their code, outputs and QC reports
 | [Model engineering](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/demo/04_pneumoniamnist_cnn/README.md) | PneumoniaMNIST | CNN scaffold, leakage gates, training, evaluation, Grad-CAM |
 | [External validation](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/demo/05_msd_amos_spleen/README.md) | MSD spleen, then AMOS CT and MRI | 3-D segmentation tested on an external cohort, including where it failed |
 
-[![Box plots of per-case Dice: high on the internal MSD test set, lower with many zeros on external AMOS CT, near zero on AMOS MRI, and partly recovered by two preprocessing changes](https://raw.githubusercontent.com/Aperivue/medsci-skills/v6.7.0/demo/05_msd_amos_spleen/figures/fig1_dice_by_arm.png)](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/demo/05_msd_amos_spleen/README.md)
+[![Box plots of per-case Dice: high on the internal MSD test set, lower with many zeros on external AMOS CT, near zero on AMOS MRI, and partly recovered by either of two preprocessing changes](https://raw.githubusercontent.com/Aperivue/medsci-skills/v6.7.0/demo/05_msd_amos_spleen/figures/fig1_dice_by_arm.png)](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/demo/05_msd_amos_spleen/README.md)
 
-*From the external-validation demo: median Dice fell from 0.959 on the internal test set to 0.893 on external CT and 0.015 on MRI; two preprocessing changes brought MRI back only to about 0.30. The figure keeps the failures in.*
+*From the external-validation demo: median Dice fell from 0.959 on the internal test set to 0.893 on external CT and 0.015 on MRI; two separate preprocessing changes brought MRI back only to 0.302 and 0.287. The figure keeps the failures in.*
 
 What each demo produced, and how to rerun it: [docs/demos.md](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/demos.md).
 
