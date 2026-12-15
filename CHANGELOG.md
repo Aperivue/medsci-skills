@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **`/verify-refs` compares the named authors when a group is listed beside them.** One collective
+  name in the cited or the CrossRef author list ("for the CONSORT Group") exempted the whole list,
+  so a real DOI cited with invented authors came back `OK`. The group is now left out and the people
+  are compared. The comparison is still skipped, with a note, when one list names no people (a
+  guideline cited by its issuing body), and a cited list shorter than the source's is noted rather
+  than flagged when a group is involved. A person whom CrossRef records as one unstructured name is
+  not told apart from a group, so an invented author there may not be caught.
+  **Re-run `/verify-refs` on reference lists that cite trials or guidelines with group authors.**
+
 ### Changed
 
 - **`/peer-review` provenance wording is generalised.** The length baseline, the
