@@ -140,6 +140,13 @@ np.random.seed(42)
    PDF (vector) and PNG (300 DPI).
 5. **Console output**: a summary with every number that would appear in the text, formatted for
    direct copy-paste into the Results section.
+6. **No stand-in data.** When a required file or column is absent, stop and ask; do not generate
+   numbers so that the script runs or the figure looks complete, because a placeholder saved beside
+   real results can be published as a measurement. Missing values follow the missing-data strategy
+   in the approved plan; if it has none, ask. When you write a script that makes demonstration data,
+   put `SYNTHETIC` in the file name and on every table and figure made from it, and keep it out of
+   the study's data folder. Simulation, imputation and plotting jitter are methods, not stand-ins: name
+   them, with the seed, in the Methods or the figure legend.
 
 #### Assumption Checking
 
