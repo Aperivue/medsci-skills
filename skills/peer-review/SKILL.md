@@ -130,7 +130,7 @@ is skipped where it is not installed.
      closest prior systems/papers and ask what delta remains (task, dataset, workflow, method, validation,
      or clinical decision point). If the answer is only "applied an existing LLM to another dataset," raise
      novelty/value-add as a Major candidate or as a confidential priority concern.
-4. **Arithmetic closure (original articles, first round included, before the issue checklist)**: re-derive the manuscript's own numbers against each other (flow to analytic N, subgroup partitions, implied prevalences, 2×2 closure, Abstract denominators) as set out in `references/arithmetic_and_completeness.md` §1. Record the result even when it is clean; a mismatch is a lead for Phase 4 item 15, not yet a finding.
+4. **Arithmetic closure (original articles, first round included, before the issue checklist)**: re-derive the manuscript's own numbers against each other (flow to analytic N, subgroup partitions, implied prevalences, 2×2 closure, Abstract denominators) as set out in `references/arithmetic_and_completeness.md` §1. When participant- or measurement-level data come with the submission or sit at a link it gives, also recompute the main tables from them (§3, which says what goes to the authors and what only to the editor). Record the result even when it is clean; a mismatch is a lead for Phase 4 item 15, not yet a finding.
 5. **Identify key issues** using this systematic checklist:
    - Task formulation (carry forward from step 3 if a candidate was found)
    - Data splitting / leakage (patient-level vs image-level)
@@ -455,7 +455,7 @@ If a journal has no profile yet, use the generic format from Phase 3. A new prof
 
 ## Anti-Hallucination
 
-- **Never fabricate manuscript content.** All cited numbers, methods, and findings must come from the actual manuscript.
+- **Never fabricate manuscript content.** All cited numbers, methods, and findings must come from the actual manuscript. Label a number you calculated yourself as your own calculation and name its inputs.
 - **Never invent journal scoring criteria.** If uncertain about a journal's format, ask the user or use the generic format.
 - **Never generate references from memory.** Use `/search-lit` if citations are needed for reviewer comments.
 - If a reporting guideline item is uncertain, flag it as `[CHECK]` rather than asserting compliance.

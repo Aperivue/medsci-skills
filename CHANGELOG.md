@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`/peer-review` recomputes the main tables from attached data.** When a submission comes with
+  participant- or measurement-level data, the review now compares the printed n, mean, SD and P with
+  the file, looks at repeats, precision and relations between columns, and says what goes to the
+  authors and what only to the editor. Guidance only; no new check runs.
+- **`/self-review` asks where the shared and plotted values came from**, including placeholder
+  numbers left in by analysis code, and **`/analyze-stats` does not generate stand-in data** when a
+  required file or column is absent.
+
 ### Fixed
 
 - **`/verify-refs` reads author names it used to misread.** In plain-text lists, the bullet of a

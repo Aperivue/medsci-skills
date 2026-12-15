@@ -318,6 +318,13 @@ expert-elicitation studies, clinical-utility framing, abstracts and figure capti
   column name) and present a fix. Do not rerun the same script more than once without modifying
   it or asking the user.
 - If an R package is unavailable, suggest `install.packages()` and wait for user confirmation.
+- **No stand-in data.** When a required file or column is absent, stop and ask; do not generate
+  numbers so that the script runs or the figure looks complete, because a placeholder saved beside
+  real results can be published as a measurement. Missing values follow the missing-data strategy
+  in the approved plan; if it has none, ask. When you write a script that makes demonstration data,
+  put `SYNTHETIC` in the file name and on every table and figure made from it, and keep it out of
+  the study's data folder. Simulation, imputation and plotting jitter are methods, not stand-ins: name
+  them, with the seed, in the Methods or the figure legend.
 
 ## Output Conventions
 
