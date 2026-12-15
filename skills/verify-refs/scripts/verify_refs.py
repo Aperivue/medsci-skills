@@ -200,6 +200,32 @@ def brace_field(entry: str, name: str) -> str:
     return entry[start : j - 1]
 
 
+def quoted_field(entry: str, name: str) -> str:
+    """Read a quote-delimited BibTeX field (`author = "Alder, A and Birch, B"`).
+
+    Only `brace_field` read `author`, so a quoted list came back empty and the author check was
+    skipped without a word. A quote inside braces (`{\\"o}`) is text. Returns "" unless the field
+    ends at the closing quote: `"..." # more` and an unbraced `\\"o` would give a cut-off list,
+    and a cut-off list reads as a wrong one.
+    """
+    # Only the entry's own field: `note = {... author = "Venn, J"}` is text.
+    top = 0 if re.match(r"@[ \t]*\w+\s*\(", entry) else 1
+    m = next((m for m in re.finditer(rf"(?<![\w-]){name}\s*=\s*\"", entry, re.I)
+              if entry.count("{", 0, m.start()) - entry.count("}", 0, m.start()) == top), None)
+    if not m:
+        return ""
+    depth = 0
+    for j in range(m.end(), len(entry)):
+        c = entry[j]
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+        elif c == '"' and depth == 0:
+            return entry[m.end():j] if re.match(r"\s*(?:[,})]|$)", entry[j + 1:]) else ""
+    return ""
+
+
 # An entry opens with `@type{` or `@type(`. BibTeX allows whitespace before the `@`, between the
 # type and the delimiter, and the parenthesised form; splitting only at a column-0 `@type{` merged
 # every such entry into the one before it, so only the first was ever looked up while the audit
@@ -292,7 +318,7 @@ def parse_bib(text: str) -> list[RefRecord]:
         pmid_match = re.search(r"(?<![\w-])pmid\s*=\s*[\{\"]?(\d{5,9})", entry, re.I)
         year_match = re.search(r"(?<![\w-])year\s*=\s*[\{\"]?((?:19|20)\d{2})", entry, re.I)
         raw = normalize_space(entry)
-        author_field = brace_field(entry, "author")
+        author_field = quoted_field(entry, "author") or brace_field(entry, "author")
         # `title` needs the same balanced-brace read, and for the same reason `doi` needed an
         # optional comma: the regex above requires a trailing comma, so a title that is the entry's
         # LAST field came back empty. It cannot simply take `,?` — the non-greedy match would then
@@ -383,6 +409,10 @@ def reference_section(text: str) -> str:
     return section[: end.start()] if end else section
 
 
+# "[1]", "1." or "1)", or a list bullet, which needs a space after it ("-Methyl" is text).
+_REF_MARKER = r"(?:\[\d+\]|\d+[.)]|[-*\u2022](?=\s))"
+
+
 def parse_reference_lines(text: str) -> list[RefRecord]:
     section = reference_section(text)
     lines = [normalize_space(line) for line in section.splitlines()]
@@ -391,7 +421,7 @@ def parse_reference_lines(text: str) -> list[RefRecord]:
     for line in lines:
         if not line:
             continue
-        starts_ref = bool(re.match(r"^(\[\d+\]|\d+[\.\)]|\-\s+)", line))
+        starts_ref = bool(re.match(_REF_MARKER, line))
         if starts_ref and current:
             candidates.append(current)
             current = line
@@ -418,7 +448,7 @@ def parse_reference_lines(text: str) -> list[RefRecord]:
                 pmid=pmid_match.group(1) if pmid_match else "",
                 year_guess=year_match.group(0) if year_match else "",
                 first_author_guess=parse_first_author(raw),
-                author_field=re.sub(r"^\s*(?:\[\d+\]|\d+[.)]|-)\s*", "", raw),
+                author_field=re.sub(rf"^(?:\s*{_REF_MARKER})+\s*", "", raw),
             )
         )
     return records
@@ -481,7 +511,7 @@ def parse_bib_authors(author_field: str) -> list:
     if not author_field:
         return []
     raw = re.sub(r"\s+", " ", author_field).strip()
-    parts = re.split(r"\s+and\s+", raw)
+    parts = re.split(r"\s+and\s+", raw, flags=re.I)  # BibTeX reads AND as and
     families: list[str] = []
     for name in parts:
         n = name.strip()
@@ -495,6 +525,10 @@ def parse_bib_authors(author_field: str) -> list:
         else:
             toks = n.split()
             family = toks[-1] if toks else ""
+        # Letter commands first, or \v{S} reads as "vS": \v{S}, \c{c}, \H o; then \o, \l, \ss, \i
+        family = re.sub(r"\\[vcuHkrdbt](?:\s*\{\s*([A-Za-z])\s*\}|\s+([A-Za-z]))",
+                        lambda m: m.group(1) or m.group(2), family)
+        family = re.sub(r"\\(ss|ae|AE|oe|OE|aa|AA|o|O|l|L|i|j)(?![A-Za-z])(?:\{\})?\s*", r"\1", family)
         # Strip simple LaTeX accents: \~{n}, \"{o}, \`{a} → underlying char
         family = re.sub(r"\\[\"'`~^=.]?\{?([A-Za-zà-ÿ])\}?", r"\1", family)
         family = re.sub(r"[{}]", "", family).strip()
@@ -508,9 +542,9 @@ def split_bib_names(author_field: str) -> list:
     "and" stays whole."""
     parts: list[str] = []
     depth, current = 0, []
-    for token in re.split(r"(\s+and\s+|[{}])", normalize_space(author_field or "")):
+    for token in re.split(r"(\s+and\s+|[{}])", normalize_space(author_field or ""), flags=re.I):
         depth += {"{": 1, "}": -1}.get(token, 0)
-        if depth <= 0 and token.strip() == "and":
+        if depth <= 0 and token.strip().lower() == "and":
             parts.append("".join(current))
             current = []
         else:
@@ -586,7 +620,7 @@ def parse_first_author(raw: str) -> str:
     Conservative: returns "" when the format is ambiguous so author-mismatch
     checks degrade gracefully rather than firing false MISMATCH alerts.
     """
-    text = re.sub(r"^\s*(\[\d+\]|\d+[\.\)])\s*", "", raw).strip()
+    text = re.sub(rf"^(?:\s*{_REF_MARKER})+\s*", "", raw).strip()
     bib_m = re.search(r"author\s*=\s*[{\"]([^}\"]+)", text, re.I)
     if bib_m:
         text = bib_m.group(1)
@@ -594,6 +628,15 @@ def parse_first_author(raw: str) -> str:
     extended = _extended_name_family(text)
     if extended is not None:
         return extended
+    # "Du J", "Le QH", "Van J-P": the surname itself is spelled like a particle. Read as
+    # "particle + surname" the initials became the surname and a correct reference was a MISMATCH.
+    # In capitals ("VAN DAM J") a short surname looks like initials, so only two letters count.
+    # The initials must end the name: "VAN DE WALLE S" goes on, so "DE" is not a set of initials.
+    lone = re.match(r"([A-Z]\w+)\s+([A-Z]{1,3}\.?|[A-Z](?:(?:\.[-\u2010\u2011\s]?|[-\u2010\u2011\s])[A-Z]){1,2}\.?)"
+                    r"(?=\s*(?:[,;:.(]|$|et al\b|for the\b|on behalf of\b)|(?<=\.)\s+(?![A-Z]\.))", text)
+    if lone and lone.group(1).lower() in _NAME_PARTICLES:
+        if not lone.group(1).isupper() or len(re.findall("[A-Z]", lone.group(2))) <= 2:
+            return lone.group(1)
     parts = [p.strip() for p in text.split(",") if p.strip()]
     if not parts:
         return ""
