@@ -18,7 +18,7 @@ def main():
     args = parser.parse_args()
     root = Path(args.out).resolve()
     root.mkdir(parents=True, exist_ok=False)
-    with (root / "data.csv").open("w", newline="", encoding="utf-8") as stream:
+    with (root / "SYNTHETIC_data.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)
         writer.writerow(["unit_id", "truth", "prediction"])
         for i in range(20):
@@ -27,12 +27,12 @@ def main():
               "truth_col": "truth", "prediction_col": "prediction", "missing_policy": "error",
               "independent_units": True, "data_status": "synthetic"}
     (root / "analysis.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
-    first = run_analysis.run(root, "data.csv", "analysis.json", "runs/first")
+    first = run_analysis.run(root, "SYNTHETIC_data.csv", "analysis.json", "runs/first")
     # Independent fixture arithmetic: the first ten rows are positive; predictions
     # include eight of those and three of the remaining ten rows.
     if first["counts"] != {"TP": 8, "FN": 2, "FP": 3, "TN": 7}:
         raise RuntimeError("Synthetic confusion counts disagree with the authored fixture")
-    run_analysis.run(root, "data.csv", "analysis.json", "runs/repeat")
+    run_analysis.run(root, "SYNTHETIC_data.csv", "analysis.json", "runs/repeat")
     comparison = run_analysis.compare(root, "runs/first", "runs/repeat")
     if comparison["status"] != "compared" or not comparison["recorded_numeric_results_equal"]:
         raise RuntimeError("Synthetic rerun failed its execution-record comparison")

@@ -298,8 +298,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_run_workflow.md",
-      "size": 7675,
-      "sha256": "9b6c18cad4a5171ae17c70b87b1cca35c21500734889b04254e1141ab3f87c59"
+      "size": 7887,
+      "sha256": "03b99184dbd1824c8565f8abda65a4990a549212b2ffb7d340fb41766225644c"
     },
     {
       "path": "skills/analyze-stats/references/style/figure_style.mplstyle",
@@ -473,8 +473,8 @@
     },
     {
       "path": "skills/analyze-stats/scripts/analysis_run_challenge/verify.sh",
-      "size": 1555,
-      "sha256": "ee75660797507253fd8b6f75c109cad95c1637ad81c3a644356592883ab071ff"
+      "size": 1796,
+      "sha256": "cef507dd2b94a045f42c1f783939bf15aa04aba0cfb054f769d5dfc07845e842"
     },
     {
       "path": "skills/analyze-stats/scripts/check_generated_code.py",
@@ -488,8 +488,8 @@
     },
     {
       "path": "skills/analyze-stats/scripts/demo_analysis_run.py",
-      "size": 2086,
-      "sha256": "93eee505392f44919ad472b31ecfffd06179f7eac2b1daed4f98b0fc84ae2bf2"
+      "size": 2116,
+      "sha256": "d7a110d806dd1100793c2af121eda4f9947cbb94b98413650e0e53c9c207801b"
     },
     {
       "path": "skills/analyze-stats/scripts/rating_monotonicity.py",
@@ -498,8 +498,8 @@
     },
     {
       "path": "skills/analyze-stats/scripts/run_analysis.py",
-      "size": 17834,
-      "sha256": "9eaaabe34689ab6ec6a65ced1afff5c6162d2c9ed21108dd2336ee19503547da"
+      "size": 18727,
+      "sha256": "eb9f887884d9cafd50822a19d1f7a0930b223624ae544af828f394ae1c33294c"
     },
     {
       "path": "skills/analyze-stats/skill.yml",

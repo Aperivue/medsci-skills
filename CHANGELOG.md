@@ -11,6 +11,9 @@
 - **`/self-review` asks where the shared and plotted values came from**, including placeholder
   numbers left in by analysis code, and **`/analyze-stats` does not generate stand-in data** when a
   required file or column is absent.
+- **`/analyze-stats` marks synthetic results in the files themselves.** A `run_analysis.py` run with
+  `data_status: synthetic`, the bundled demo included, names its table and figures `SYNTHETIC_...`,
+  and says so in the figure title and the manifest. Runs on real data keep their names.
 
 ### Fixed
 
