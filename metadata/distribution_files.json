@@ -3963,13 +3963,13 @@
     },
     {
       "path": "skills/peer-review/SKILL.md",
-      "size": 63811,
-      "sha256": "364e4f16e791161252e36f8ef727207d9ba149356cb3a1bd11a9fc9df4ed38f0"
+      "size": 61722,
+      "sha256": "24c6dd157ee307e9212ac75acd8da7b80f0e1958d7591943b9cb35a66cb64b67"
     },
     {
       "path": "skills/peer-review/references/aczel_2021_reviewer2_patterns.md",
-      "size": 6689,
-      "sha256": "d6c95a66c8d9e43c2e26b1595eeb8a5b04c4678d798308526f4e40eb12b0a487"
+      "size": 6538,
+      "sha256": "5e4f8f828d41ab7093d48a915d1022d313940f685091cb70cea3eee829e9bf30"
     },
     {
       "path": "skills/peer-review/references/arithmetic_and_completeness.md",
@@ -4023,8 +4023,8 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/model_development.md",
-      "size": 16984,
-      "sha256": "2474dcd6d784655dfa65104c5b03e4d29672c64e410eed66504626440bbf1b24"
+      "size": 17606,
+      "sha256": "d9d508ac65e3bceb12a210640b6669c9af7f958873933d4d4c3efdb9c0053211"
     },
     {
       "path": "skills/peer-review/references/domain-probes/narrative_review.md",
@@ -4163,8 +4163,8 @@
     },
     {
       "path": "skills/peer-review/references/reviewer_calibration/recommendation_calibration.md",
-      "size": 9209,
-      "sha256": "c818fad6ec982b13a607dc736adaea7f3ea44dbffa027ecb0129989e1681f14e"
+      "size": 10761,
+      "sha256": "53c296b61dd919bbfd08a510e0e9afc8a4ac8ff583022ce2e296a79e7b772b7d"
     },
     {
       "path": "skills/peer-review/references/reviewer_profiles/AJR.md",
@@ -5458,8 +5458,8 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/model_development.md",
-      "size": 16984,
-      "sha256": "2474dcd6d784655dfa65104c5b03e4d29672c64e410eed66504626440bbf1b24"
+      "size": 17606,
+      "sha256": "d9d508ac65e3bceb12a210640b6669c9af7f958873933d4d4c3efdb9c0053211"
     },
     {
       "path": "skills/self-review/references/domain-probes/narrative_review.md",

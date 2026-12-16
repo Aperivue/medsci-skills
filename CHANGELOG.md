@@ -32,6 +32,15 @@
 
 ### Changed
 
+- **`/peer-review` recommendation rules no longer contradict each other.** Clinical or research value
+  and novelty are now judged separately: either one can move the recommendation beyond Major Revision,
+  but only when it leaves too little reason to publish in that journal and the revision cannot repair
+  it. An unrepairable flaw that undercuts the main claim may lead to Reject, and requests may include
+  stated additional work on the same cases. New: a starting point for revised manuscripts whose earlier
+  comments are resolved, a question about the reviewer's own recommendation before the analysis is
+  shown, and a check for predictions on structures absent from the reference standard. Removed: the
+  quota of hedged Minor comments, the warning that a short review lacks rigor, and checklist items
+  that repeated Phase 4.
 - **`/peer-review` provenance wording is generalised.** The length baseline, the
   recommendation-calibration note, the request-type challenge text, the `check_review_length.py`
   docstring and diagnostic-accuracy probe D7 now ground each rule without the case details that
