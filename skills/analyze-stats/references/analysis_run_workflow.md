@@ -18,7 +18,9 @@ python3 scripts/demo_analysis_run.py --out demo-project
 
 The new project contains generated row-level data, configuration and two runs.
 Open `demo-project/runs/first/_analysis_outputs.md`, the full precision CSV and
-both confusion-matrix files. The example checks independently specified TP/FP/
+both confusion-matrix files. The table and figures from any run with
+`data_status: synthetic` start with `SYNTHETIC_`, and the figure title and manifest say
+so; a run on real data keeps the plain names. Your own input file is never renamed. The example checks independently specified TP/FP/
 TN/FN counts and reruns the calculation. Tests additionally compare the intervals
 against SciPy's implementation. It is an authored software control, not a clinical
 validation dataset or an independent evaluation of the whole skill.

@@ -79,7 +79,7 @@ class AnalysisTests(unittest.TestCase):
             self.assertAlmostEqual(row["ci_upper"], reference.high, places=12)
 
     def test_unrounded_csv_and_readable_manifest_are_same_record(self):
-        with (self.output / "diagnostic_accuracy_table.csv").open() as stream:
+        with (self.output / "SYNTHETIC_diagnostic_accuracy_table.csv").open() as stream:
             rows = list(csv.DictReader(stream))
         self.assertAlmostEqual(float(rows[2]["estimate"]), 8 / 11, places=14)
         self.assertNotEqual(float(rows[2]["estimate"]), 0.727)
@@ -164,7 +164,7 @@ class AnalysisTests(unittest.TestCase):
         self.assertIsNone(sensitivity["estimate"])
         self.assertIsNone(sensitivity["ci_lower"])
         self.assertEqual(result["metrics"][-1]["estimate"], 1.0)
-        self.assertTrue((self.root / "runs/second/confusion_matrix.pdf").is_file())
+        self.assertTrue((self.root / "runs/second/SYNTHETIC_confusion_matrix.pdf").is_file())
 
     def test_rounded_scores_and_nonbinary_labels_rejected_without_echo(self):
         for value in ("0.727", "2", "NaN", "private_marker"):
@@ -206,11 +206,11 @@ class AnalysisTests(unittest.TestCase):
             run.local_path(self.root, "alias")
 
     def test_modified_or_missing_output_is_drift(self):
-        (self.output / "diagnostic_accuracy_table.csv").write_text("manually edited\n")
-        (self.output / "confusion_matrix.png").unlink()
+        (self.output / "SYNTHETIC_diagnostic_accuracy_table.csv").write_text("manually edited\n")
+        (self.output / "SYNTHETIC_confusion_matrix.png").unlink()
         result = run.audit(self.root, "runs/first")
-        self.assertIn("output:diagnostic_accuracy_table.csv", result["changes"])
-        self.assertIn("output:confusion_matrix.png", result["changes"])
+        self.assertIn("output:SYNTHETIC_diagnostic_accuracy_table.csv", result["changes"])
+        self.assertIn("output:SYNTHETIC_confusion_matrix.png", result["changes"])
 
     def test_extra_file_and_edited_readable_summary_are_visible(self):
         (self.output / "unexpected.txt").write_text("synthetic")
@@ -249,7 +249,7 @@ class AnalysisTests(unittest.TestCase):
 
     def test_equal_records_do_not_hide_modified_output_or_exit_successfully(self):
         self.execute()
-        (self.output / "diagnostic_accuracy_table.csv").write_text("edited output\n")
+        (self.output / "SYNTHETIC_diagnostic_accuracy_table.csv").write_text("edited output\n")
         result = run.compare(self.root, "runs/first", "runs/second")
         self.assertTrue(result["recorded_numeric_results_equal"])
         self.assertTrue(result["recorded_outputs_equal"])
@@ -287,8 +287,8 @@ class AnalysisTests(unittest.TestCase):
                 run.audit(self.root, "runs/first")
 
     def test_real_pdf_png_and_no_raw_identifiers_in_record(self):
-        self.assertTrue((self.output / "confusion_matrix.pdf").read_bytes().startswith(b"%PDF"))
-        self.assertTrue((self.output / "confusion_matrix.png").read_bytes().startswith(b"\x89PNG"))
+        self.assertTrue((self.output / "SYNTHETIC_confusion_matrix.pdf").read_bytes().startswith(b"%PDF"))
+        self.assertTrue((self.output / "SYNTHETIC_confusion_matrix.png").read_bytes().startswith(b"\x89PNG"))
         self.assertNotIn("unit_0", (self.output / run.MANIFEST).read_text())
 
     def test_cli_run_and_read_only_audit(self):
@@ -308,13 +308,32 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(output.getvalue(), "")
         self.assertTrue(all(math.isnan(x) for x in template.wilson_ci(0, 0)))
 
+    def test_synthetic_label_is_only_on_synthetic_runs(self):
+        self.assertIn("SYNTHETIC DATA: not study results", (self.output / run.MANIFEST).read_text())
+        config = {**json.loads((self.root / "analysis.json").read_text()), "data_status": "deidentified_authorized"}
+        (self.root / "real.json").write_text(json.dumps(config))
+        run.run(self.root, "data.csv", "real.json", "runs/real")
+        self.assertEqual({p.name for p in (self.root / "runs/real").iterdir()}, {run.MANIFEST, *run.OUTPUTS})
+        self.assertNotIn("SYNTHETIC", (self.root / "runs/real" / run.MANIFEST).read_text())
+        self.assertEqual(run.audit(self.root, "runs/real")["status"], "current")
+
+    def test_unprefixed_synthetic_record_renders_without_the_label(self):
+        record, _ = run.read_manifest(self.output)
+        for entry in record["outputs"]:
+            old = entry["path"].removeprefix(run.SYNTHETIC_PREFIX)
+            (self.output / entry["path"]).rename(self.output / old)
+            entry["path"] = old
+        (self.output / run.MANIFEST).write_text(run.render_manifest(record), encoding="utf-8")
+        self.assertNotIn("SYNTHETIC DATA", (self.output / run.MANIFEST).read_text())
+        self.assertEqual(run.audit(self.root, "runs/first")["status"], "current")
+
     def test_shipped_demo_runs_and_refuses_existing_project(self):
         command = [sys.executable, str(run.SKILL / "scripts/demo_analysis_run.py"),
                    "--out", str(self.root / "demo")]
         proc = subprocess.run(command, capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(json.loads(proc.stdout)["comparison"]["status"], "compared")
-        source = self.root / "demo/data.csv"
+        source = self.root / "demo/SYNTHETIC_data.csv"
         before = source.read_bytes(), source.stat().st_mtime_ns
         proc = subprocess.run(command, capture_output=True, text=True)
         self.assertNotEqual(proc.returncode, 0)

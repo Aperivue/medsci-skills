@@ -30,6 +30,8 @@ CODE = {"runner": Path(__file__).resolve(),
         "template": SKILL / "references/templates/diagnostic_accuracy.py",
         "style": SKILL / "references/style/figure_style.mplstyle"}
 MANIFEST = "_analysis_outputs.md"
+OUTPUTS = ("diagnostic_accuracy_table.csv", "confusion_matrix.pdf", "confusion_matrix.png")
+SYNTHETIC_PREFIX = "SYNTHETIC_"
 BEGIN = "<!-- MEDSCI_ANALYSIS_RUN_BEGIN -->\n```json\n"
 END = "\n```\n<!-- MEDSCI_ANALYSIS_RUN_END -->\n"
 
@@ -132,12 +134,24 @@ def code_records() -> dict:
     return {role: file_record(path, path.relative_to(SKILL).as_posix()) for role, path in CODE.items()}
 
 
+def output_names(config: dict) -> tuple[str, str, str]:
+    """Table, PDF and PNG names. Synthetic runs carry the word in every file, so that a table or
+    figure copied out of its folder still says what it is."""
+    prefix = SYNTHETIC_PREFIX if config["data_status"] == "synthetic" else ""
+    return tuple(prefix + name for name in OUTPUTS)
+
+
 def render_manifest(record: dict) -> str:
     rows = record["metrics"]
+    # Names come from the record, so a manifest written before the prefix existed still audits.
+    table, pdf, png = (entry["path"] for entry in record["outputs"])
+    marked = table.startswith(SYNTHETIC_PREFIX)
     lines = ["# Analysis Outputs", f"Generated: {record['generated_at']}",
              "Study type: binary diagnostic accuracy from prespecified labels", "",
-             "## Tables", "- `diagnostic_accuracy_table.csv` -- Full precision estimates, counts and Wilson 95% CIs", "",
-             "## Figures", "- `confusion_matrix.pdf` / `confusion_matrix.png` -- Counts; percentages use included N", "",
+             *(["**SYNTHETIC DATA: not study results.** Do not copy these numbers into a manuscript.", ""]
+               if marked else []),
+             "## Tables", f"- `{table}` -- Full precision estimates, counts and Wilson 95% CIs", "",
+             "## Figures", f"- `{pdf}` / `{png}` -- Counts; percentages use included N", "",
              "## Data", "Input data are referenced by hash below; no raw rows or IDs are copied.", "",
              "## Results", f"Declared analysis unit: {record['config']['analysis_unit']}.",
              f"Included: {record['cohort']['included_rows']}/{record['cohort']['input_rows']} rows; "
@@ -205,15 +219,18 @@ def run(root: Path, data_rel: str, config_rel: str, out_rel: str) -> dict:
     with tempfile.TemporaryDirectory(prefix=".analysis-run-", dir=out.parent) as temporary:
         stage = Path(temporary) / "result"
         stage.mkdir()
-        with (stage / "diagnostic_accuracy_table.csv").open("w", encoding="utf-8", newline="") as stream:
+        names = output_names(config)
+        label = ("SYNTHETIC DATA: " if config["data_status"] == "synthetic" else "") + "Prespecified predictions"
+        with (stage / names[0]).open("w", encoding="utf-8", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
             writer.writeheader()
             writer.writerows(rows)
         with contextlib.redirect_stdout(io.StringIO()):
-            template.plot_confusion_matrix(truth, {"Prespecified predictions": predictions},
-                                           ["Prespecified predictions"], str(stage))
-        outputs = [file_record(stage / name, name) for name in (
-            "diagnostic_accuracy_table.csv", "confusion_matrix.pdf", "confusion_matrix.png")]
+            template.plot_confusion_matrix(truth, {label: predictions}, [label], str(stage))
+        for template_name, name in zip(OUTPUTS[1:], names[1:]):
+            if name != template_name:
+                (stage / template_name).rename(stage / name)
+        outputs = [file_record(stage / name, name) for name in names]
         after = {"data": file_record(data, data_rel), "config": file_record(config_path, config_rel)}
         if before != after or code != code_records():
             raise ValueError("An input, code or style file changed during execution; run not published")
