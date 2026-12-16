@@ -76,6 +76,9 @@ class RefRecord:
     # plain-text reference line is often the author list, and comparing it would turn clean
     # references into MISMATCH.
     title_from_field: bool = False
+    # The author text as cited (a plain-text reference: the whole line, without its number).
+    # Used to tell people from groups; not written to the audit.
+    author_field: str = ""
     status: str = "UNVERIFIED"
     evidence: str = ""
     note: str = ""
@@ -197,6 +200,32 @@ def brace_field(entry: str, name: str) -> str:
     return entry[start : j - 1]
 
 
+def quoted_field(entry: str, name: str) -> str:
+    """Read a quote-delimited BibTeX field (`author = "Alder, A and Birch, B"`).
+
+    Only `brace_field` read `author`, so a quoted list came back empty and the author check was
+    skipped without a word. A quote inside braces (`{\\"o}`) is text. Returns "" unless the field
+    ends at the closing quote: `"..." # more` and an unbraced `\\"o` would give a cut-off list,
+    and a cut-off list reads as a wrong one.
+    """
+    # Only the entry's own field: `note = {... author = "Venn, J"}` is text.
+    top = 0 if re.match(r"@[ \t]*\w+\s*\(", entry) else 1
+    m = next((m for m in re.finditer(rf"(?<![\w-]){name}\s*=\s*\"", entry, re.I)
+              if entry.count("{", 0, m.start()) - entry.count("}", 0, m.start()) == top), None)
+    if not m:
+        return ""
+    depth = 0
+    for j in range(m.end(), len(entry)):
+        c = entry[j]
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+        elif c == '"' and depth == 0:
+            return entry[m.end():j] if re.match(r"\s*(?:[,})]|$)", entry[j + 1:]) else ""
+    return ""
+
+
 # An entry opens with `@type{` or `@type(`. BibTeX allows whitespace before the `@`, between the
 # type and the delimiter, and the parenthesised form; splitting only at a column-0 `@type{` merged
 # every such entry into the one before it, so only the first was ever looked up while the audit
@@ -289,7 +318,7 @@ def parse_bib(text: str) -> list[RefRecord]:
         pmid_match = re.search(r"(?<![\w-])pmid\s*=\s*[\{\"]?(\d{5,9})", entry, re.I)
         year_match = re.search(r"(?<![\w-])year\s*=\s*[\{\"]?((?:19|20)\d{2})", entry, re.I)
         raw = normalize_space(entry)
-        author_field = brace_field(entry, "author")
+        author_field = quoted_field(entry, "author") or brace_field(entry, "author")
         # `title` needs the same balanced-brace read, and for the same reason `doi` needed an
         # optional comma: the regex above requires a trailing comma, so a title that is the entry's
         # LAST field came back empty. It cannot simply take `,?` — the non-greedy match would then
@@ -322,6 +351,7 @@ def parse_bib(text: str) -> list[RefRecord]:
                     or has_bibtex_et_al(author_field)
                 ),
                 corporate_author=is_corporate_author_field(author_field),
+                author_field=author_field,
             )
         )
     return records
@@ -352,6 +382,7 @@ def parse_tsv(text: str) -> list[RefRecord]:
                 pmid=pmid,
                 first_author_guess=parse_first_author(author_field) if author_field else "",
                 corporate_author=is_corporate_author_field(author_field),
+                author_field=author_field,
             )
         )
     return records
@@ -378,6 +409,10 @@ def reference_section(text: str) -> str:
     return section[: end.start()] if end else section
 
 
+# "[1]", "1." or "1)", or a list bullet, which needs a space after it ("-Methyl" is text).
+_REF_MARKER = r"(?:\[\d+\]|\d+[.)]|[-*\u2022](?=\s))"
+
+
 def parse_reference_lines(text: str) -> list[RefRecord]:
     section = reference_section(text)
     lines = [normalize_space(line) for line in section.splitlines()]
@@ -386,7 +421,7 @@ def parse_reference_lines(text: str) -> list[RefRecord]:
     for line in lines:
         if not line:
             continue
-        starts_ref = bool(re.match(r"^(\[\d+\]|\d+[\.\)]|\-\s+)", line))
+        starts_ref = bool(re.match(_REF_MARKER, line))
         if starts_ref and current:
             candidates.append(current)
             current = line
@@ -413,6 +448,7 @@ def parse_reference_lines(text: str) -> list[RefRecord]:
                 pmid=pmid_match.group(1) if pmid_match else "",
                 year_guess=year_match.group(0) if year_match else "",
                 first_author_guess=parse_first_author(raw),
+                author_field=re.sub(rf"^(?:\s*{_REF_MARKER})+\s*", "", raw),
             )
         )
     return records
@@ -475,7 +511,7 @@ def parse_bib_authors(author_field: str) -> list:
     if not author_field:
         return []
     raw = re.sub(r"\s+", " ", author_field).strip()
-    parts = re.split(r"\s+and\s+", raw)
+    parts = re.split(r"\s+and\s+", raw, flags=re.I)  # BibTeX reads AND as and
     families: list[str] = []
     for name in parts:
         n = name.strip()
@@ -489,6 +525,10 @@ def parse_bib_authors(author_field: str) -> list:
         else:
             toks = n.split()
             family = toks[-1] if toks else ""
+        # Letter commands first, or \v{S} reads as "vS": \v{S}, \c{c}, \H o; then \o, \l, \ss, \i
+        family = re.sub(r"\\[vcuHkrdbt](?:\s*\{\s*([A-Za-z])\s*\}|\s+([A-Za-z]))",
+                        lambda m: m.group(1) or m.group(2), family)
+        family = re.sub(r"\\(ss|ae|AE|oe|OE|aa|AA|o|O|l|L|i|j)(?![A-Za-z])(?:\{\})?\s*", r"\1", family)
         # Strip simple LaTeX accents: \~{n}, \"{o}, \`{a} → underlying char
         family = re.sub(r"\\[\"'`~^=.]?\{?([A-Za-zà-ÿ])\}?", r"\1", family)
         family = re.sub(r"[{}]", "", family).strip()
@@ -497,13 +537,90 @@ def parse_bib_authors(author_field: str) -> list:
     return families
 
 
+def split_bib_names(author_field: str) -> list:
+    """Split a BibTeX author field on the `and`s outside braces, so a group name that contains
+    "and" stays whole."""
+    parts: list[str] = []
+    depth, current = 0, []
+    for token in re.split(r"(\s+and\s+|[{}])", normalize_space(author_field or ""), flags=re.I):
+        depth += {"{": 1, "}": -1}.get(token, 0)
+        if depth <= 0 and token.strip().lower() == "and":
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(token)
+    return [p.strip() for p in [*parts, "".join(current)] if p.strip()]
+
+
+def personal_author_lists(record: RefRecord, actual_authors: list,
+                          unstructured: list) -> tuple[list, str, list]:
+    """The people on each side of a reference that has a collective author on either side.
+
+    Returns (cited family names, cited first author, source family names) without the collective
+    entries. One group name in a list ("Schulz, Altman, Moher, for the CONSORT Group") used to
+    exempt the whole list, so invented personal authors passed as OK. A side that names only a
+    group comes back empty, and the caller then skips the comparison as before: a guideline may
+    be cited by its group while the record lists people, or the reverse.
+
+    `unstructured` holds the source names CrossRef gives without a family name. One that has no
+    organizational keyword ("... Genome Acquisition Lab") is taken for a group unless it matches
+    a cited person. A person deposited that way and cited wrongly is therefore not caught.
+    """
+    def words(name: str) -> set:
+        return set(re.findall(r"[^\W_]+", _normalize_surname(name)))
+
+    groups = [a for a in actual_authors if _ORG_AUTHOR_RE.search(a)]
+
+    def is_group(name: str) -> bool:
+        # `name` is one whole entry. "Venn, ACC" and "White, J" are people, whatever their
+        # surname or initials happen to spell.
+        if re.search(r",\s*(?:[A-Z]\.?\s*){1,4}$", name):
+            return False
+        if _ORG_AUTHOR_RE.search(name):
+            return True
+        # Cited without its keyword: "CONSORT" for "the CONSORT Group".
+        return bool(words(name)) and any(words(name) <= words(g) for g in groups)
+
+    if record.cited_authors:
+        cited: list[str] = []
+        for name in split_bib_names(record.author_field):
+            # One brace pair around the whole entry is a group (`{ADNI}`), unless it holds a
+            # plain "Last, First". `{A} {Alder}` is a person with protected parts.
+            whole = re.fullmatch(r"\{(?:[^{}]|\{[^{}]*\})*\}", name)
+            last_first = re.fullmatch(r"\{+[^{},]+,[^{},]+\}+", name) and len(name.split()) <= 4
+            if not (whole and not last_first) and not is_group(name):
+                cited.extend(parse_bib_authors(name))
+        first = cited[0] if cited else ""
+    else:
+        # Plain text and TSV give only a first author. It is compared only when the author text
+        # opens with a surname and initials ("Harlow PT", "White, J"); anything else may be a
+        # group ("KDIGO CKD Work Group", "ADNI") and is skipped, as before.
+        cited = []
+        opening = re.match(r"([^,;:.]+?)(?:,\s*|\s+)[A-Z]{1,3}"
+                           r"(?=\s*(?:[,;.]|$)|\s+(?:for the|on behalf of)\s)", record.author_field)
+        first = "" if not opening or _ORG_AUTHOR_RE.search(opening.group(1)) else opening.group(1)
+
+    people = [a for a in actual_authors if a not in groups and a not in unstructured]
+    # A cited name left over once each structured source name has been used for one of them.
+    unmatched, pool = [], list(people)
+    for name in cited or ([first] if first else []):
+        hit = next((a for a in pool if author_surnames_match(name, a)), None)
+        if hit is None:
+            unmatched.append(name)
+        else:
+            pool.remove(hit)
+    source = [a for a in actual_authors if a in people or (
+        a not in groups and any(author_surnames_match(c, a) for c in unmatched))]
+    return cited, first, source
+
+
 def parse_first_author(raw: str) -> str:
     """Extract first-author surname from a Vancouver/AMA/BibTeX-style citation.
 
     Conservative: returns "" when the format is ambiguous so author-mismatch
     checks degrade gracefully rather than firing false MISMATCH alerts.
     """
-    text = re.sub(r"^\s*(\[\d+\]|\d+[\.\)])\s*", "", raw).strip()
+    text = re.sub(rf"^(?:\s*{_REF_MARKER})+\s*", "", raw).strip()
     bib_m = re.search(r"author\s*=\s*[{\"]([^}\"]+)", text, re.I)
     if bib_m:
         text = bib_m.group(1)
@@ -511,6 +628,15 @@ def parse_first_author(raw: str) -> str:
     extended = _extended_name_family(text)
     if extended is not None:
         return extended
+    # "Du J", "Le QH", "Van J-P": the surname itself is spelled like a particle. Read as
+    # "particle + surname" the initials became the surname and a correct reference was a MISMATCH.
+    # In capitals ("VAN DAM J") a short surname looks like initials, so only two letters count.
+    # The initials must end the name: "VAN DE WALLE S" goes on, so "DE" is not a set of initials.
+    lone = re.match(r"([A-Z]\w+)\s+([A-Z]{1,3}\.?|[A-Z](?:(?:\.[-\u2010\u2011\s]?|[-\u2010\u2011\s])[A-Z]){1,2}\.?)"
+                    r"(?=\s*(?:[,;:.(]|$|et al\b|for the\b|on behalf of\b)|(?<=\.)\s+(?![A-Z]\.))", text)
+    if lone and lone.group(1).lower() in _NAME_PARTICLES:
+        if not lone.group(1).isupper() or len(re.findall("[A-Z]", lone.group(2))) <= 2:
+            return lone.group(1)
     parts = [p.strip() for p in text.split(",") if p.strip()]
     if not parts:
         return ""
@@ -687,8 +813,12 @@ def crossref_year(msg: dict) -> str:
     return f"{primary} ({primary_label}; " + "; ".join(f"{l} {v}" for l, v in others) + ")"
 
 
-def verify_crossref(doi: str, timeout: int, titles: list | None = None) -> tuple[str, str, list]:
+def verify_crossref(doi: str, timeout: int, titles: list | None = None,
+                    unstructured: list | None = None) -> tuple[str, str, list]:
     """Returns (status, evidence, family_names); on OK, the record's titles go into `titles`.
+
+    Authors deposited as one `name` with no family name also go into `unstructured`: that is
+    how CrossRef holds a group, and occasionally a person.
 
     v1.3.0: returns full author family list instead of first-author only.
     CrossRef API is not authoritative for given names (documented case: CrossRef
@@ -710,6 +840,8 @@ def verify_crossref(doi: str, timeout: int, titles: list | None = None) -> tuple
         fam = (a.get("family") or a.get("name") or "").strip()
         if fam:
             families.append(fam)
+            if unstructured is not None and not a.get("family"):
+                unstructured.append(fam)
     evidence = "CrossRef DOI OK"
     if title:
         evidence += f"; title={title[:120]}"
@@ -1248,6 +1380,8 @@ def verify_record(record: RefRecord, offline: bool, timeout: int,
     # list can support a tolerant first-author membership check but NOT the strict
     # positional + author-count cross-check (which would mis-fire on the format noise).
     actual_authors_soft = False
+    # CrossRef's names without a family part, kept only when CrossRef's list is the one used.
+    unstructured_names: list[str] = []
     # The titles each identifier resolved to; the reference must carry a title of each one, so a
     # wrong DOI is caught even when the PMID beside it is right.
     resolved_titles: dict[str, list[str]] = {"PMID": [], "DOI": []}
@@ -1273,12 +1407,15 @@ def verify_record(record: RefRecord, offline: bool, timeout: int,
 
     # Step 2 — CrossRef DOI (used only when efetch did not provide a list).
     if record.doi:
-        st_cr, ev_cr, fams_cr = verify_crossref(record.doi, timeout, titles=resolved_titles["DOI"])
+        unstructured_cr: list[str] = []
+        st_cr, ev_cr, fams_cr = verify_crossref(record.doi, timeout, titles=resolved_titles["DOI"],
+                                                unstructured=unstructured_cr)
         time.sleep(0.2)
         statuses.append(st_cr)
         evidence_parts.append(ev_cr)
         if not actual_authors and st_cr == "OK" and fams_cr:
             actual_authors = fams_cr
+            unstructured_names = unstructured_cr
             sources_consulted.append("crossref")
 
     # Step 3 — OpenAlex tertiary index. Fires only when no authoritative author list
@@ -1324,21 +1461,42 @@ def verify_record(record: RefRecord, offline: bool, timeout: int,
     # personal authors but a title/DOI verified, or the source author looks like an
     # organization), so a guideline cite is VERIFIED, never a render-aborting MISMATCH.
     source_corporate = bool(actual_authors) and any(_ORG_AUTHOR_RE.search(a) for a in actual_authors)
+    cited_names, cited_first, source_names = (
+        record.cited_authors, record.first_author_guess, actual_authors)
+    cited_n, source_n = record.cited_author_count, record.actual_author_count
+    truncated = record.audit_truncated
+    # True only when there is nothing personal to compare on one side or the other.
+    authors_exempt = False
     if record.corporate_author or source_corporate:
-        if not record.note:
-            record.note = "corporate/collective author — personal-name cross-check skipped"
-        evidence_parts.append("CORPORATE AUTHOR (collective/organization; family cross-check skipped)")
+        people, first, source_people = personal_author_lists(record, actual_authors,
+                                                              unstructured_names)
+        authors_exempt = not source_people or not (people or first)
+        if authors_exempt:
+            if not record.note:
+                record.note = "corporate/collective author — personal-name cross-check skipped"
+            evidence_parts.append("CORPORATE AUTHOR (collective/organization; family cross-check skipped)")
+        else:
+            cited_names, cited_first, source_names = people, first, source_people
+            cited_n, source_n = len(people), len(source_people)
+            # Sources differ in whether they list a group's members, so a shorter cited list is
+            # a note here, not a mismatch.
+            if people and cited_n < source_n and not truncated:
+                truncated = True
+                evidence_parts.append("COLLECTIVE AUTHOR: cited list is shorter than the source's")
+            evidence_parts.append("COLLECTIVE AUTHOR left out; personal names compared")
 
     mismatches, xcheck_notes = author_cross_check(
-        record.cited_authors,
-        actual_authors,
-        record.cited_author_count,
-        record.actual_author_count,
-        corporate=(record.corporate_author or source_corporate),
+        cited_names,
+        source_names,
+        cited_n,
+        source_n,
+        corporate=authors_exempt,
         soft=actual_authors_soft,
-        audit_truncated=record.audit_truncated,
-        first_author_guess=record.first_author_guess,
+        audit_truncated=truncated,
+        first_author_guess=cited_first,
     )
+    if truncated and not record.audit_truncated:
+        xcheck_notes = []  # that note says the bib declared the truncation; here it did not
     evidence_parts.extend(xcheck_notes)
 
     author_mismatch = bool(mismatches)
@@ -1385,7 +1543,7 @@ def verify_record(record: RefRecord, offline: bool, timeout: int,
     # either side, or with authors that disagree (the matched record may be a different work with
     # a similar title, e.g. "hepatitis B" vs "hepatitis C"), the reference stays UNVERIFIED.
     if title_only and record.status in ("OK", "MISMATCH") \
-            and not (record.corporate_author or source_corporate):
+            and not authors_exempt:
         compared = bool(actual_authors) and bool(record.cited_authors or record.first_author_guess)
         if author_mismatch or not compared:
             record.status = "UNVERIFIED"
@@ -1397,11 +1555,11 @@ def verify_record(record: RefRecord, offline: bool, timeout: int,
     # Note classification (most informative wins)
     if author_mismatch and not record.note:
         # Distinguish first-author hallucination (high reviewer salience)
-        first_cited = record.cited_authors[0] if record.cited_authors else record.first_author_guess
+        first_cited = cited_names[0] if cited_names else cited_first
         first_bad = (
             first_cited
-            and actual_authors
-            and not author_surnames_match(first_cited, actual_authors[0])
+            and source_names
+            and not author_surnames_match(first_cited, source_names[0])
         )
         if first_bad:
             record.note = "first-author hallucination suspected (DOI/PMID correct, family differs)"
@@ -1558,7 +1716,7 @@ def write_outputs(records: list[RefRecord], project_root: Path, source: Path,
             and len(duplicate_findings) == 0
         ),
         "requires_manual_reference_check": counts.get("UNVERIFIED", 0) > 0,
-        "records": [asdict(rec) for rec in records],
+        "records": [{k: v for k, v in asdict(rec).items() if k != "author_field"} for rec in records],
     }
     (qc_dir / "reference_audit.json").write_text(json.dumps({"detector": "verify_refs", **audit}, indent=2, ensure_ascii=False), encoding="utf-8")
 

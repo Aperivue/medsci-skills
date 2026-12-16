@@ -14,11 +14,23 @@ gate. It prevents a valid issue list from under-weighting contribution and prior
 3. **Weak novelty**: Is the work hard to distinguish from close prior AI/LLM extraction or validation
    papers, or does it omit the baseline needed to show that the proposed adaptation adds value?
 
-If 2 and 3 both hold, do not default to Major Revision simply because the review is constructive. In the
-confidential comments, state that the manuscript has a priority/contribution problem in addition to the
-fixable technical issues, and calibrate the recommendation toward the journal's stronger option (for
-example, reject/resubmission where that tier exists). If only 1 holds and the value/novelty case is strong,
-Major Revision remains appropriate.
+Judge 2 and 3 separately and record an answer for each; a strong answer to one does not cancel a weak
+answer to the other. For each one that holds, ask two things:
+
+- Does it leave the paper without enough reason to be published in this journal, judged against the
+  journal's stated criteria?
+- Is it beyond what this revision can repair (the fixability levels below)?
+
+If both answers are yes, move toward the journal's stronger option (for example, reject/resubmission where
+that tier exists), even when the other condition does not hold, and say in the confidential comments that
+the manuscript has a contribution problem in addition to any fixable technical issues. Weak value or weak
+novelty on its own is not a Reject: if the rest of the contribution still meets the journal's criteria, or
+the gap can be closed in this revision, Major Revision remains appropriate. When both conditions hold, do
+not default to Major Revision simply because the review is constructive.
+
+Condition 1 is decided on its own, whatever the answers to 2 and 3. A flaw this revision can repair stays in
+the revision tier. One it cannot repair, and that undercuts the main claim, calls for the stronger option
+unless a narrower contribution still meets the journal's criteria.
 
 ## The three questions take evidence, not opinions
 
@@ -113,3 +125,13 @@ it already cites," "cannot be resolved by minor editing," or **deferring the val
 editorial board** ("whether the incremental value clears the bar is a scope judgment I leave to the
 board") — that deferral is itself a Reject-grade tell, not a neutral hand-off. Re-examine plain Reject so the
 confidential note and the recommendation are consistent.
+
+## Revised manuscripts (any type)
+
+Start from whether the earlier essential comments are resolved in the revised body, not from the
+first-round default of Major Revision. If you have verified that they are, and no problem that affects the
+main claim remains, new or missed earlier, Accept is the starting point, or Minor Revision where small corrections remain or the
+journal's guidance asks for it. Do not hold the paper for points that could have been raised in an earlier
+round and do not affect its conclusions. A serious flaw missed earlier is still raised, and the
+recommendation reflects it; say that it was missed. If you cannot verify that a comment was resolved (a
+missing file, for example), say so instead of counting it as resolved.
