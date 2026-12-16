@@ -17,7 +17,7 @@ trim, which is the part that changes what you write.
 
 Tier targets (skills/peer-review/SKILL.md, Phase 3):
     1  <=700 w   R1 revisions, minor-revision recommendations, reporting-only
-    2  700-1000  default; typical first round with 1-2 design-level concerns
+    2  <=1000 w  default, aim 500-700; typical first round with 1-2 design-level concerns
     3  1000-1400 fatal-flaw hierarchy, cross-domain, task-formulation critique
 Hard cap 1400. Baseline 545 w = the skill's reference median for a peer
 reviewer's comment block; ratio > 2.0 flags a trim candidate.

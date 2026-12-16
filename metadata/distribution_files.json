@@ -3963,13 +3963,13 @@
     },
     {
       "path": "skills/peer-review/SKILL.md",
-      "size": 61722,
-      "sha256": "24c6dd157ee307e9212ac75acd8da7b80f0e1958d7591943b9cb35a66cb64b67"
+      "size": 62272,
+      "sha256": "3ee191de929dfb01d32a8f1c78f123b54c68c0b34ffddc0f4adfffe98b558e51"
     },
     {
       "path": "skills/peer-review/references/aczel_2021_reviewer2_patterns.md",
-      "size": 6538,
-      "sha256": "5e4f8f828d41ab7093d48a915d1022d313940f685091cb70cea3eee829e9bf30"
+      "size": 6616,
+      "sha256": "57a0045ad36a70780250efd92f164bfb77210eedf4f838887d0a86eccc40aab4"
     },
     {
       "path": "skills/peer-review/references/arithmetic_and_completeness.md",
@@ -4518,8 +4518,8 @@
     },
     {
       "path": "skills/peer-review/scripts/check_review_length.py",
-      "size": 10965,
-      "sha256": "b979a1e9628363ad80d3ab10fe19378245136759ad7e13bdbb93e85fe24fd623"
+      "size": 10978,
+      "sha256": "65ed8868e01fa9be9d443ca1b458f446b5497ad39b6a962cef48cd674289e526"
     },
     {
       "path": "skills/peer-review/scripts/check_review_request_types.py",

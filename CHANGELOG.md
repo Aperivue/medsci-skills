@@ -41,6 +41,9 @@
   shown, and a check for predictions on structures absent from the reference standard. Removed: the
   quota of hedged Minor comments, the warning that a short review lacks rigor, and checklist items
   that repeated Phase 4.
+- **`/peer-review` aims for 500-700 words by default**, down from 700-1000. It is a reference length,
+  not a limit: the length check still allows 1000 words with `--tier 2`, the default tier, and a journal's own
+  length comes first.
 - **`/peer-review` provenance wording is generalised.** The length baseline, the
   recommendation-calibration note, the request-type challenge text, the `check_review_length.py`
   docstring and diagnostic-accuracy probe D7 now ground each rule without the case details that
