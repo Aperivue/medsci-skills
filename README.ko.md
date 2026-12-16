@@ -2,9 +2,9 @@
 
 # MedSci Skills
 
-[English](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/README.md) | [简体中文](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/README.zh-CN.md) | 한국어
+[English](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/README.md) | [简体中文](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/README.zh-CN.md) | 한국어
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/LICENSE)
 [![Release](https://img.shields.io/github/v/release/Aperivue/medsci-skills?style=flat-square&color=blue)](https://github.com/Aperivue/medsci-skills/releases/latest)
 ![Skills](https://img.shields.io/badge/Skills-54-brightgreen?style=flat-square)
 [![npm](https://img.shields.io/npm/v/medsci-skills?style=flat-square&label=npm&color=cb3837)](https://www.npmjs.com/package/medsci-skills)
@@ -16,7 +16,7 @@
 
 </div>
 
-> 이 문서는 영문 [README](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/README.md)를 짧게 요약한 한국어판입니다. 내용이 다르면 영문 README를 따릅니다.
+> 이 문서는 영문 [README](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/README.md)를 짧게 요약한 한국어판입니다. 내용이 다르면 영문 README를 따릅니다.
 
 ## 무엇이고, 누구를 위한 것인가
 
@@ -27,7 +27,7 @@ Claude Code, Codex, Cursor, GitHub Copilot에서 일하는 의사와 의생명·
 
 ## 점검이 잡아내는 것
 
-일부러 오류를 넣은 가상의 원고 문장과 참고문헌에 두 가지 점검을 실행한 예입니다. 결과는 v6.7.0 스크립트의 실제 출력을 줄여 옮긴 것입니다.
+일부러 오류를 넣은 가상의 원고 문장과 참고문헌에 두 가지 점검을 실행한 예입니다. 결과는 v6.8.0 스크립트의 실제 출력을 줄여 옮긴 것입니다.
 
 | 원고에 적힌 내용 | 점검 결과 |
 |---|---|
@@ -40,7 +40,7 @@ Claude Code, Codex, Cursor, GitHub Copilot에서 일하는 의사와 의생명·
 
 ## 설치
 
-**터미널 없이**(Windows, macOS): [classroom 설치 파일](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/install.md#classroom-installer-no-terminal)을 내려받아 압축을 풀고 안에 있는 설치 파일을 더블클릭하세요. 업데이트 알림도 함께 켜지고, 바탕화면에 **Update MedSci Skills** 아이콘이 생깁니다. Claude Code, Python, Node를 아직 설치하지 않았다면 Mac·Windows [설치 안내](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/setup/README.md)(영문)를 차례대로 따라 하면 됩니다.
+**터미널 없이**(Windows, macOS): [classroom 설치 파일](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/docs/install.md#classroom-installer-no-terminal)을 내려받아 압축을 풀고 안에 있는 설치 파일을 더블클릭하세요. 업데이트 알림도 함께 켜지고, 바탕화면에 **Update MedSci Skills** 아이콘이 생깁니다. Claude Code, Python, Node를 아직 설치하지 않았다면 Mac·Windows [설치 안내](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/docs/setup/README.md)(영문)를 차례대로 따라 하면 됩니다.
 
 **터미널에서** 실행합니다(Node 18+와 Python 3.9+ 필요).
 
@@ -52,7 +52,7 @@ npx medsci-skills install
 agent를 다시 시작하고 `/orchestrate`를 입력한 뒤 하려는 일을 설명하면 알맞은 스킬로 연결해 줍니다.
 새 버전이 나올 때 알림을 받고 싶다면 `--enable-update-notify`를 붙이세요. Claude Code 세션을 시작할 때 한 줄 알림이 뜹니다. 기본값은 꺼짐이고 telemetry는 없습니다.
 
-터미널 없이 쓰는 classroom 설치 파일, Claude Code plugin, GitHub CLI(`gh skill`), git clone 같은 다른 설치 방법과 업데이트 방법, 일부 스킬에 필요한 도구(pandoc, R, PyTorch)는 [docs/install.md](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/install.md)(영문)에 있습니다.
+터미널 없이 쓰는 classroom 설치 파일, Claude Code plugin, GitHub CLI(`gh skill`), git clone 같은 다른 설치 방법과 업데이트 방법, 일부 스킬에 필요한 도구(pandoc, R, PyTorch)는 [docs/install.md](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/docs/install.md)(영문)에 있습니다.
 
 ## 처음 써 볼 세 가지 워크플로
 
@@ -66,23 +66,23 @@ agent를 다시 시작하고 `/orchestrate`를 입력한 뒤 하려는 일을 �
 
 | 지금 상황 | 이렇게 말해 보세요 | 받는 것 |
 |---|---|---|
-| 연구를 계획하는 중 | [`/calc-sample-size`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/calc-sample-size.md) "두 AUC를 비교하려면 환자가 몇 명 필요해?" | 알맞은 검정, R 또는 Python 코드, IRB용 근거 문단 |
-| Systematic review를 시작할 때 | [`/meta-analysis`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/meta-analysis.md) "이 질문으로 진단정확도 메타분석을 계획해 줘" | Protocol, 검색 전략, 선별·추출 양식, 이어서 통합 분석과 PRISMA 보고 |
-| 투고 직전 | [`/self-review`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/self-review.md) "리뷰어처럼 이 초안을 검토해 줘" | 예상되는 Major·Minor 지적과 수정 방법, 수치와 인용 점검 |
-| 저널을 고를 때 | [`/find-journal`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/find-journal.md) "이 초록은 어디에 내면 좋을까?" | 게재 범위가 잘 맞는 순으로 정리한 저널 후보와 AI 사용 고지 정책. Impact factor와 게재료는 직접 확인하세요 |
-| 리뷰어 의견을 받았을 때 | [`/revise`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/revise.md) "이 리뷰어 의견에 답해 줘" | 번호를 매긴 의견, 항목별 답변 초안, 수정 내용을 표시한 원고 |
+| 연구를 계획하는 중 | [`/calc-sample-size`](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/docs/skills/calc-sample-size.md) "두 AUC를 비교하려면 환자가 몇 명 필요해?" | 알맞은 검정, R 또는 Python 코드, IRB용 근거 문단 |
+| Systematic review를 시작할 때 | [`/meta-analysis`](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/docs/skills/meta-analysis.md) "이 질문으로 진단정확도 메타분석을 계획해 줘" | Protocol, 검색 전략, 선별·추출 양식, 이어서 통합 분석과 PRISMA 보고 |
+| 투고 직전 | [`/self-review`](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/docs/skills/self-review.md) "리뷰어처럼 이 초안을 검토해 줘" | 예상되는 Major·Minor 지적과 수정 방법, 수치와 인용 점검 |
+| 저널을 고를 때 | [`/find-journal`](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/docs/skills/find-journal.md) "이 초록은 어디에 내면 좋을까?" | 게재 범위가 잘 맞는 순으로 정리한 저널 후보와 AI 사용 고지 정책. Impact factor와 게재료는 직접 확인하세요 |
+| 리뷰어 의견을 받았을 때 | [`/revise`](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/docs/skills/revise.md) "이 리뷰어 의견에 답해 줘" | 번호를 매긴 의견, 항목별 답변 초안, 수정 내용을 표시한 원고 |
 
-더 긴 흐름(투고 전 점검, 데이터에서 원고까지, systematic review)은 [docs/workflows.md](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/workflows.md)에, 공개 데이터셋으로 처음부터 끝까지 돌려 본 예제 다섯 개는 [docs/demos.md](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/demos.md)에 있습니다.
+더 긴 흐름(투고 전 점검, 데이터에서 원고까지, systematic review)은 [docs/workflows.md](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/docs/workflows.md)에, 공개 데이터셋으로 처음부터 끝까지 돌려 본 예제 다섯 개는 [docs/demos.md](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/docs/demos.md)에 있습니다.
 
 ## 스킬 목록
 
-54개 스킬 전체를 연구 단계별로 묶은 표는 영문 README의 [Skills 절](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/README.md#skills)에 있습니다. 스킬 이름마다 설명 페이지가 연결되어 있습니다. 터미널에서는 `npx medsci-skills list`로 같은 분류를 볼 수 있습니다. 어떤 스킬을 써야 할지 모르겠다면 `/orchestrate`부터 시작하세요.
+54개 스킬 전체를 연구 단계별로 묶은 표는 영문 README의 [Skills 절](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/README.md#skills)에 있습니다. 스킬 이름마다 설명 페이지가 연결되어 있습니다. 터미널에서는 `npx medsci-skills list`로 같은 분류를 볼 수 있습니다. 어떤 스킬을 써야 할지 모르겠다면 `/orchestrate`부터 시작하세요.
 
-v6에서 이름이 바뀐 스킬(옛 이름은 v7 전까지 계속 동작): `imaging-data` ← `preprocess-imaging`, `profile-imaging`; `model-assessment` ← `explainability`, `model-evaluation`, `model-validation`, `uncertainty-imaging`; `model-selection` ← `architecture-zoo`, `model-sourcing`. v5에서 업그레이드한다면 [MIGRATION-v6.md](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/MIGRATION-v6.md)(영문)를 보세요.
+v6에서 이름이 바뀐 스킬(옛 이름은 v7 전까지 계속 동작): `imaging-data` ← `preprocess-imaging`, `profile-imaging`; `model-assessment` ← `explainability`, `model-evaluation`, `model-validation`, `uncertainty-imaging`; `model-selection` ← `architecture-zoo`, `model-sourcing`. v5에서 업그레이드한다면 [MIGRATION-v6.md](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/MIGRATION-v6.md)(영문)를 보세요.
 
 ## 환자 데이터와 안전
 
-식별 가능한 환자 데이터를 agent에 넘기지 마세요. `/deidentify`는 네트워크 연결이나 AI 호출 없이 로컬에서 실행됩니다. 정규식과 휴리스틱(12개국 locale pack)으로 protected health information(PHI)을 찾고, 사용자가 대화형으로 검토한 뒤 가명화합니다. `/analyze-stats`는 원자료 파일을 사용하기 전에 환자 식별정보가 들어 있는지 묻습니다. 이 스킬들은 연구 생산성 도구이지 clinical decision support가 아닙니다. 임상적으로 검증되지 않았고 전문가 검토를 대신하지 못하므로, 논문이나 임상 현장에서 사용하기 전에 자격을 갖춘 연구자가 모든 결과물을 확인해야 합니다. 93개의 deterministic detector는 정해진 항목(참고문헌 메타데이터, 산술, 체크리스트 항목, data leakage)을 다시 계산하거나 교차 확인합니다. 아무것도 걸리지 않았다는 것은 그 점검들이 문제를 찾지 못했다는 뜻일 뿐, 원고가 옳다는 뜻은 아닙니다. detector별 목록과 정식 평가 여부는 [MEDSCI_AUDIT.md](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/MEDSCI_AUDIT.md)에, 참고문헌 조회에 쓰는 API 키 없는 공개 API는 [docs/connectors.md](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/connectors.md)에 정리되어 있습니다.
+식별 가능한 환자 데이터를 agent에 넘기지 마세요. `/deidentify`는 네트워크 연결이나 AI 호출 없이 로컬에서 실행됩니다. 정규식과 휴리스틱(12개국 locale pack)으로 protected health information(PHI)을 찾고, 사용자가 대화형으로 검토한 뒤 가명화합니다. `/analyze-stats`는 원자료 파일을 사용하기 전에 환자 식별정보가 들어 있는지 묻습니다. 이 스킬들은 연구 생산성 도구이지 clinical decision support가 아닙니다. 임상적으로 검증되지 않았고 전문가 검토를 대신하지 못하므로, 논문이나 임상 현장에서 사용하기 전에 자격을 갖춘 연구자가 모든 결과물을 확인해야 합니다. 93개의 deterministic detector는 정해진 항목(참고문헌 메타데이터, 산술, 체크리스트 항목, data leakage)을 다시 계산하거나 교차 확인합니다. 아무것도 걸리지 않았다는 것은 그 점검들이 문제를 찾지 못했다는 뜻일 뿐, 원고가 옳다는 뜻은 아닙니다. detector별 목록과 정식 평가 여부는 [MEDSCI_AUDIT.md](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/MEDSCI_AUDIT.md)에, 참고문헌 조회에 쓰는 API 키 없는 공개 API는 [docs/connectors.md](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/docs/connectors.md)에 정리되어 있습니다.
 
 ## 인용
 
@@ -114,13 +114,13 @@ BibTeX(소프트웨어 자체, 그리고 설계를 설명한 preprint):
 }
 ```
 
-Zenodo concept DOI [10.5281/zenodo.20155321](https://doi.org/10.5281/zenodo.20155321)은 항상 최신 릴리스를 가리키고, [`CITATION.cff`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/CITATION.cff)에 기계가 읽을 수 있는 인용 정보가 있습니다.
+Zenodo concept DOI [10.5281/zenodo.20155321](https://doi.org/10.5281/zenodo.20155321)은 항상 최신 릴리스를 가리키고, [`CITATION.cff`](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/CITATION.cff)에 기계가 읽을 수 있는 인용 정보가 있습니다.
 
 ## 라이선스
 
-MIT License입니다. [LICENSE](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/LICENSE)를 보세요.
-함께 들어 있는 자료 중 일부는 이 프로젝트의 것이 아니고 MIT도 아닙니다. 공식 guideline 템플릿, CSL 인용 스타일, 몇몇 체크리스트 요약은 각자의 조건을 따르며, 여기에는 상업적 이용을 제한하는 CC BY-NC도 있습니다. 목록은 [THIRD-PARTY-NOTICES.md](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/THIRD-PARTY-NOTICES.md)에 있습니다.
-reporting guideline 체크리스트는 원 출처의 조건을 유지합니다. 그중 몇 개는 공개 라이선스가 없어 원문 대신 직접 다시 쓴 요약으로만 넣었고, 항목별 기록은 [check-reporting의 LICENSES.md](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/skills/check-reporting/references/LICENSES.md)에 있습니다.
+MIT License입니다. [LICENSE](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/LICENSE)를 보세요.
+함께 들어 있는 자료 중 일부는 이 프로젝트의 것이 아니고 MIT도 아닙니다. 공식 guideline 템플릿, CSL 인용 스타일, 몇몇 체크리스트 요약은 각자의 조건을 따르며, 여기에는 상업적 이용을 제한하는 CC BY-NC도 있습니다. 목록은 [THIRD-PARTY-NOTICES.md](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/THIRD-PARTY-NOTICES.md)에 있습니다.
+reporting guideline 체크리스트는 원 출처의 조건을 유지합니다. 그중 몇 개는 공개 라이선스가 없어 원문 대신 직접 다시 쓴 요약으로만 넣었고, 항목별 기록은 [check-reporting의 LICENSES.md](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/skills/check-reporting/references/LICENSES.md)에 있습니다.
 선택 의존성: `pdf_to_md.py`는 [pymupdf4llm](https://pymupdf.readthedocs.io)(AGPL-3.0)을 씁니다. 함께 배포하지 않으며, 필요하면 `pip install pymupdf4llm`으로 직접 설치합니다.
 
 Built by [Aperivue](https://aperivue.com). Project page: [aperivue.com/skills](https://aperivue.com/skills).

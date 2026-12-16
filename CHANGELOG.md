@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [6.8.0] - 2026-12-16
+
+**Re-run `/verify-refs` if your `.bib` file puts authors in double quotes, or your list cites trials or
+guidelines with group authors:** those authors were not compared with the source, so a real DOI cited
+with the wrong people could come back `OK`. **Re-check any PRISMA flow diagram that took its
+excluded counts from `qc/prisma_cascade.json`:** rounds 1 and 2 were calculated wrongly.
+
 ### Added
 
 - **`/peer-review` recomputes the main tables from attached data.** When a submission comes with
@@ -13,15 +20,40 @@
   required file or column is absent.
 - **`/analyze-stats` marks synthetic results in the files themselves.** A `run_analysis.py` run with
   `data_status: synthetic`, the bundled demo included, names its table and figures `SYNTHETIC_...`,
-  and says so in the figure title and the manifest. Runs on real data keep their names.
+  and says so in the figure title and the manifest. The demo's generated input is now
+  `SYNTHETIC_data.csv`. Runs on real data, and your own input files, keep their names.
+
+### Changed
+
+- **`/peer-review` recommendation rules no longer contradict each other.** Clinical or research value
+  and novelty are now judged separately: either one can move the recommendation beyond Major Revision,
+  but only when it leaves too little reason to publish in that journal and the revision cannot repair
+  it. An unrepairable flaw that undercuts the main claim may lead to Reject, and requests may include
+  stated additional work on the same cases. New: a starting point for revised manuscripts whose earlier
+  comments are resolved, a question about the reviewer's own recommendation before the analysis is
+  shown, and a check for predictions on structures absent from the reference standard. Removed: the
+  quota of hedged Minor comments, the warning that a short review lacks rigor, and checklist items
+  that repeated Phase 4.
+- **`/peer-review` aims for 500-700 words by default**, down from 700-1000. It is a reference length,
+  not a limit: `check_review_length.py --tier 2` still allows 1000 words, and a journal's own length
+  comes first.
+- **`/peer-review` provenance wording is generalised.** The length baseline, the
+  recommendation-calibration note, the request-type challenge text, the `check_review_length.py`
+  docstring and diagnostic-accuracy probe D7 now ground each rule without the case details that
+  `docs/grounding_without_identifying.md` asks contributors to leave out: sample sizes, exact word
+  counts, how the motivating case ended, and one journal named as shorthand for a form type. These
+  wording edits change no number (the 545-word reference median, tier ceilings, ratio flag and
+  the D7 escalation) and no script behaviour. The `/self-review` copy of the probe carries
+  the same sentence.
 
 ### Fixed
 
 - **`/peer-review` no longer blocks a request to re-read the same cases.** `check_review_request_types.py`
   reported it as `NEW_DATA_REQUESTED`, or passed it, depending on the wording ("blinded to the AI
   output" or "who has not seen the AI output"). Both now give `REREAD_SCOPE`, a minor note to state
-  the readers, the cases and whether the work fits the revision. It applies only when the ask names
-  the same or existing cases and wants nothing more, and it still counts toward the limit of two
+  the readers, the cases and whether the work fits the revision. It applies only when the whole ask is
+  a plain re-read of the same or existing cases, at most with "and report agreement"; other
+  wording keeps its earlier verdict, and `reject-and-resubmit` output is unchanged. It still counts toward the limit of two
   computation or new-data requests.
 - **`/verify-refs` reads author names it used to misread.** In plain-text lists, the bullet of a
   bulleted reference was taken as the first author, and a surname spelled like a particle ("Du J",
@@ -38,32 +70,6 @@
   than flagged when a group is involved. A person whom CrossRef records as one unstructured name is
   not told apart from a group, so an invented author there may not be caught.
   **Re-run `/verify-refs` on reference lists that cite trials or guidelines with group authors.**
-
-### Changed
-
-- **`/peer-review` recommendation rules no longer contradict each other.** Clinical or research value
-  and novelty are now judged separately: either one can move the recommendation beyond Major Revision,
-  but only when it leaves too little reason to publish in that journal and the revision cannot repair
-  it. An unrepairable flaw that undercuts the main claim may lead to Reject, and requests may include
-  stated additional work on the same cases. New: a starting point for revised manuscripts whose earlier
-  comments are resolved, a question about the reviewer's own recommendation before the analysis is
-  shown, and a check for predictions on structures absent from the reference standard. Removed: the
-  quota of hedged Minor comments, the warning that a short review lacks rigor, and checklist items
-  that repeated Phase 4.
-- **`/peer-review` aims for 500-700 words by default**, down from 700-1000. It is a reference length,
-  not a limit: the length check still allows 1000 words with `--tier 2`, the default tier, and a journal's own
-  length comes first.
-- **`/peer-review` provenance wording is generalised.** The length baseline, the
-  recommendation-calibration note, the request-type challenge text, the `check_review_length.py`
-  docstring and diagnostic-accuracy probe D7 now ground each rule without the case details that
-  `docs/grounding_without_identifying.md` asks contributors to leave out: sample sizes, exact word
-  counts, how the motivating case ended, and one journal named as shorthand for a form type. The
-  rules and numbers are unchanged (the 545-word reference median, tier ceilings, ratio flag and
-  the D7 escalation), and no script changes behaviour. The `/self-review` copy of the probe carries
-  the same sentence.
-
-### Fixed
-
 - **`/self-review` rate back-calculation now flags a non-zero rate over zero events.**
   `check_cohort_arithmetic.py` dropped a sentence, and a `--data` row, when
   events / person-years × scale was 0 or negative, before comparing that figure
@@ -71,7 +77,8 @@
   per 1,000 therefore exited 0 with no `RATE_BACKCALC`, and so did a CSV row of
   0 or −3 events against a rate of 5. Both paths compare the reported rate.
   Zero events with a reported rate of 0 stays silent, and so does a zero count
-  beside an upper confidence bound, a "<" value or another group's rate. A row
+  beside a recognised upper confidence bound, "<" value or other group's rate; an unusual
+  phrasing can still be read as the rate. A row
   is also skipped when person-years is missing or 0. In `--data`, a negative event count that does
   not match its rate is a Major `RATE_BACKCALC` and does not abort the run.
 - **`/check-reporting` PRISMA cascade excluded counts.** `prisma_cascade_check.py`
@@ -82,9 +89,9 @@
   is now that round's own EXCLUDE rows (238), and so is round 2's: 133 when those 220
   round-1 keeps are the whole round-2 file, and 208 when round 2 re-screens all
   458 and 250 are INCLUDE or MAYBE. In those two rounds any other decision, such as
-  PENDING, is reported as `other_decisions` and not as an exclusion. The second old quantity, round-2 keeps with
-  no round-3 decision, is now `cascade_arithmetic.round3_unadjudicated.count`,
-  not an exclusion. If you copied `excluded` from `qc/prisma_cascade.json` into
+  PENDING, is reported as `other_decisions` and not as an exclusion. The second old quantity, round-2 keeps minus
+  round-3 decisions, is now `cascade_arithmetic.round3_unadjudicated.count`, not an
+  exclusion; it compares totals, not record IDs, and does not change `submission_safe`. If you copied `excluded` from `qc/prisma_cascade.json` into
   a flow diagram, re-check those boxes.
 
 ## [6.7.0] - 2026-12-08
