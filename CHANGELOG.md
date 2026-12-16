@@ -14,6 +14,12 @@
 
 ### Fixed
 
+- **`/peer-review` no longer blocks a request to re-read the same cases.** `check_review_request_types.py`
+  reported it as `NEW_DATA_REQUESTED`, or passed it, depending on the wording ("blinded to the AI
+  output" or "who has not seen the AI output"). Both now give `REREAD_SCOPE`, a minor note to state
+  the readers, the cases and whether the work fits the revision. It applies only when the ask names
+  the same or existing cases and wants nothing more, and it still counts toward the limit of two
+  computation or new-data requests.
 - **`/verify-refs` reads author names it used to misread.** In plain-text lists, the bullet of a
   bulleted reference was taken as the first author, and a surname spelled like a particle ("Du J",
   "Le QH", "Van J-P") lost to its initials; both reported correct references as `MISMATCH`. A list
