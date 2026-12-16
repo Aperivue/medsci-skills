@@ -202,5 +202,34 @@ python3 "$SCRIPT" --manuscript "$CLEAN" --data "$ZNEG" --out "$OUT" --strict --q
 check "exit 1 under --strict (CSV negative events vs rate 5; no crash)" test "$?" -eq 1
 check "RATE_BACKCALC from a negative event count that does not match" has_verdict RATE_BACKCALC
 
+# (13) Zero events with a number that is not that group's rate: silent. The same count with a plain
+#      rate still fires, so the guard cannot pass by never running.
+zero_case() {  # zero_case LABEL EXPECTED_EXIT SENTENCE
+  printf '# Results\n\n%s\n' "$3" > "$ZMD"
+  rm -f "$OUT"
+  python3 "$SCRIPT" --manuscript "$ZMD" --out "$OUT" --strict --quiet >/dev/null 2>&1
+  check "$1" test "$?" -eq "$2"
+}
+zero_case "silent on an upper confidence bound" 0 "There were 0 events over 10,000 person-years (upper 95% confidence bound for the incidence rate 0.37 per 1,000 person-years)."
+zero_case "silent on a CI range" 0 "There were 0 events over 10,000 person-years (95% CI 0 to 0.37 per 1,000 person-years)."
+zero_case "silent on a < rate" 0 "There were 0 events over 10,000 person-years (incidence rate <0.1 per 1,000 person-years)."
+zero_case "silent on 'below'" 0 "There were 0 events over 10,000 person-years, an incidence rate below 0.1 per 1,000 person-years."
+zero_case "silent when the rate is the other arm's" 0 "Group A had 0 events, whereas group B had 50 events over 8,000 person-years (5 per 1,000 person-years)."
+zero_case "silent on '0 events ... and 12 in'" 0 "There were 0 events in controls and 12 in the exposed arm over 10,000 person-years (1.2 per 1,000 person-years)."
+zero_case "silent on a range with the CI label after it" 0 "There were 0 events over 10,000 person-years (0–0.37 per 1,000 person-years, 95% CI)."
+zero_case "silent on '<.1'" 0 "There were 0 events over 10,000 person-years (<.1 per 1,000 person-years)."
+zero_case "silent when another group has the rate" 0 "Controls had 0 events over 10,000 person-years and the treated group had a rate of 5 per 1,000 person-years."
+zero_case "still fires with 'while' in another sense" 1 "There were 0 events over 10,000 person-years while receiving treatment (5 per 1,000 person-years)."
+zero_case "still fires with 'upper' in another sense" 1 "Among patients with upper GI bleeding, 0 events occurred over 10,000 person-years (5 per 1,000 person-years)."
+zero_case "silent when treated patients have the rate" 0 "Controls had 0 events over 10,000 person-years, and treated patients had a rate of 5 per 1,000 person-years."
+zero_case "silent on 'or less'" 0 "There were 0 events over 10,000 person-years (0.37 per 1,000 person-years or less)."
+zero_case "still fires when a CI follows the point estimate" 1 "There were 0 events over 10,000 person-years (5 per 1,000 person-years, 95% CI 0 to 9)."
+zero_case "still fires on a plain rate" 1 "There were 0 events over 10,000 person-years (incidence rate 5.0 per 1,000 person-years)."
+zero_case "still fires when the bound follows the rate" 1 "There were 0 events over 10,000 person-years, a rate of 5.0 per 1,000 person-years (upper bound 7.1)."
+printf '%s\n' 'events,person_years,rate,scale' '0,10000,<0.1,1000' > "$Z0CSV"
+rm -f "$OUT"
+python3 "$SCRIPT" --manuscript "$CLEAN" --data "$Z0CSV" --out "$OUT" --strict --quiet >/dev/null 2>&1
+check "silent on a CSV rate of <0.1 with 0 events" test "$?" -eq 0
+
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"
