@@ -62,6 +62,30 @@
   the D7 escalation), and no script changes behaviour. The `/self-review` copy of the probe carries
   the same sentence.
 
+### Fixed
+
+- **`/self-review` rate back-calculation now flags a non-zero rate over zero events.**
+  `check_cohort_arithmetic.py` dropped a sentence, and a `--data` row, when
+  events / person-years × scale was 0 or negative, before comparing that figure
+  with the reported rate. Zero events over 10,000 person-years reported as 5.0
+  per 1,000 therefore exited 0 with no `RATE_BACKCALC`, and so did a CSV row of
+  0 or −3 events against a rate of 5. Both paths compare the reported rate.
+  Zero events with a reported rate of 0 stays silent. A row is still skipped
+  only when person-years is missing or 0. A negative event count that does not
+  match its rate is a Major `RATE_BACKCALC` and does not abort the run.
+- **`/check-reporting` PRISMA cascade excluded counts.** `prisma_cascade_check.py`
+  computed `round1_to_round2.excluded` as `round1_total - round2_include` and
+  `round2_to_round3.excluded` as `round2_include - (round3_include + round3_exclude)`.
+  On the docstring example (458 screened, 220 past round 1, 87 past round 2,
+  42 included and 45 excluded at round 3) that was 371 and 0. Round 1 excluded
+  is now `round1_total - round1_include` (238). Round 2 excluded is that file's
+  own decision rows minus its INCLUDE and MAYBE rows: 133 when those 220
+  round-1 keeps are the whole round-2 file, and 208 when round 2 re-screens all
+  458 and 250 are INCLUDE or MAYBE. The second old quantity, round-2 keeps with
+  no round-3 decision, is now `cascade_arithmetic.round3_unadjudicated.count`,
+  not an exclusion. If you copied `excluded` from `qc/prisma_cascade.json` into
+  a flow diagram, re-check those boxes.
+
 ## [6.7.0] - 2026-12-08
 
 **Re-scan if you relied on a CLEAN verdict from the `/peer-review` PDF scan:** it did not read text
