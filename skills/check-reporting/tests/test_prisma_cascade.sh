@@ -261,6 +261,22 @@ assert ca["round3_unadjudicated"]["count"] == 7, ca
 assert ca["round2_to_round3"]["excluded"] == 133, ca
 PY
 
+# --------------------------------------------------------------------------
+# Case 11: a PENDING decision is not an exclusion in either round.
+# --------------------------------------------------------------------------
+build_tsv_n "$TMP/c11_r1.tsv" decision 5 INCLUDE 3 EXCLUDE 2 PENDING
+build_tsv_n "$TMP/c11_r2.tsv" decision 3 INCLUDE 1 EXCLUDE 1 PENDING
+build_tsv_n "$TMP/c11_r3.tsv" round3_decision 2 INCLUDE 1 EXCLUDE
+python3 "$SCRIPT" --round1 "$TMP/c11_r1.tsv" --round2 "$TMP/c11_r2.tsv" \
+    --round3 "$TMP/c11_r3.tsv" --out "$TMP/c11.json" --quiet
+assert_exit "case 11: PENDING is not an exclusion (PASS)" 0 $?
+python3 - "$TMP/c11.json" <<'PY' || fail=$((fail + 1))
+import json, sys
+ca = json.load(open(sys.argv[1]))["cascade_arithmetic"]
+assert (ca["round1_to_round2"]["excluded"], ca["round1_to_round2"]["other_decisions"]) == (3, 2), ca
+assert (ca["round2_to_round3"]["excluded"], ca["round2_to_round3"]["other_decisions"]) == (1, 1), ca
+PY
+
 echo ""
 echo "ran=$ran fail=$fail"
 [[ $fail -eq 0 ]]
