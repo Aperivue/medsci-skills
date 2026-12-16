@@ -32,6 +32,15 @@ Fires on:
   NEW_DATA_REQUESTED       an ask requiring data that does not exist (a second
                            reader, re-segmentation, a new cohort). Strictly worse
                            than computation: it cannot be satisfied in revision.
+  REREAD_SCOPE             an added reading of cases the authors already hold ("re-read
+                           the same 120 cases"). Advisory, MINOR: additional work on
+                           existing material, which a revision may be able to carry.
+                           State the readers, the cases and whether it fits. It counts
+                           toward --max-computation. Given only when the whole ask is
+                           that reading, at most with "and report agreement"; any
+                           other wording keeps the verdict it would have without this
+                           finding type, and so does an item wrapped over two lines.
+                           Not used under reject-and-resubmit.
   NESTED_P_REQUESTED       an ask for a P value comparing an analysed subset with
                            the parent cohort that contains it. The groups are
                            nested, so the test is invalid — never *request* the
@@ -116,6 +125,30 @@ NEW_DATA_RE = re.compile(
     r"recruit\w*|prospectively\s+collect|collect\s+(?:new|additional)|"
     r"repeat\s+the\s+validation|external\s+(?:validation\s+)?cohort"
     r")\b", re.I)
+
+# An ask that is ONLY a reading of cases the authors already hold. The whole ask must match, because
+# any list of words that signal extra work ("collect", "scan 30 volunteers", "by calling each patient")
+# is open-ended. Wording outside this shape keeps its ordinary verdict. "patients" is left out on
+# purpose: reassessing the same patients can mean a new visit.
+_READER = (r"(?:(?:(?:neuro)?radiologist|pathologist|clinician|physician)\s+)?"
+           r"(?:readers?|raters?|observers?|(?:neuro)?radiologists?|pathologists?|clinicians?|physicians?)")
+_TO_WHAT = (r"(?:the\s+)?(?:AI|model|algorithm|original|first|initial|index[- ]test|reference)"
+            r"(?:[- ]standard)?(?:\s+(?:outputs?|results?|reads?|readings?|predictions?|scores?))?")
+_HELD = r"(?:cases|examinations|exams|images|scans|studies|radiographs|slides|reports|(?:external\s+)?(?:test|validation)\s+set)"
+REREAD_ONLY_RE = re.compile(
+    r"(?:(?:if\s+(?:feasible|possible),?|please|consider|(?:could|would)\s+(?:you|the\s+authors)|"
+    r"I\s+(?:would\s+)?(?:suggest|recommend|ask))\s+)*"
+    r"(?:(?:have|having|ask|asking)\s+(?:an?|one|two|the)\s+"
+    r"(?:(?:second|third|independent|blinded|separate|experienced|expert)\s+){0,3}" + _READER +
+    r"(?:\s+(?:blinded\s+to|unaware\s+of|without\s+access\s+to|not\s+exposed\s+to|"
+    r"who\s+(?:has|have|had)\s+not\s+seen|who\s+(?:is|are|was|were)\s+blinded\s+to)\s+" + _TO_WHAT + r")?"
+    r"\s+(?:to\s+)?)?"
+    r"(?:(?:independently\s+)?(?:re-?read|read|re-?assess|score|rate|re-?adjudicate)|"
+    r"(?:perform|conduct)\s+an?\s+(?:(?:independent|blinded|double-blind|second)\s+){0,2}re-?read(?:ing)?\s+of)\s+"
+    r"(?:(?:all\s+(?:of\s+)?)?the\s+(?:same|existing)\s+(?:\d[\d,]*\s+)?" + _HELD +
+    r"|the\s+(?:\d[\d,]*\s+)?" + _HELD + r"\s+(?:that\s+)?(?:you|the\s+authors)\s+already\s+(?:hold|have))"
+    r"(?:,?\s+and\s+(?:report|give|state)\s+(?:the\s+)?(?:(?:inter|intra)[- ]?(?:reader|rater|observer)\s+)?agreement)?"
+    r"\s*\.?", re.I)
 
 # Phase 3 requires: "an explicit justification that the existing tables cannot
 # answer the question". Feasibility ("this is cheap") is NOT that justification.
@@ -227,6 +260,7 @@ class Report:
     disclosure: int = 0
     computation: int = 0
     new_data: int = 0
+    reread: int = 0
     descriptive: int = 0
     findings: list[Finding] = field(default_factory=list)
     # Set only under the reject-and-resubmit tier; otherwise the report is the tier-blind one.
@@ -253,7 +287,8 @@ def audit(text: str, source: str, max_computation: int = 2,
     resubmit = tier == TIER_RESUBMIT
     if resubmit:
         rep.tier = tier
-    for i, raw in enumerate(text.splitlines(), start=1):
+    lines = text.splitlines()
+    for i, raw in enumerate(lines, start=1):
         m = ASK_RE.match(raw)
         if not m:
             continue
@@ -266,6 +301,20 @@ def audit(text: str, source: str, max_computation: int = 2,
 
         is_new_data = _unnegated(NEW_DATA_RE, ask)
         is_compute = _unnegated(COMPUTE_RE, _without_compute_nouns(ask))
+        # Under reject-and-resubmit nothing needs softening, so that path is left alone.
+        # `read the same cases` with no added reader is not a new reading, hence NEW_DATA_RE.
+        # An item that runs on to the next line may ask for more there.
+        following = lines[i] if i < len(lines) else ""
+        wraps = bool(following.strip()) and not re.match(r"\s*(?:[-*+]|\d{1,2}[.)]|#{1,6})\s", following)
+        reread = (not resubmit and not wraps and bool(REREAD_ONLY_RE.fullmatch(ask))
+                  and bool(NEW_DATA_RE.search(ask)))
+        if reread:
+            is_new_data = is_compute = False  # the whole ask is the reading
+            rep.reread += 1
+            rep.findings.append(Finding(
+                "REREAD_SCOPE", "MINOR", i,
+                f"asks for another reading of cases the authors already hold — state the "
+                f"readers, the cases and whether it fits this revision: \"{_clip(ask)}\""))
 
         if is_new_data:
             rep.new_data += 1
@@ -287,7 +336,7 @@ def audit(text: str, source: str, max_computation: int = 2,
                     f"computation request with no stated reason the existing tables "
                     f"cannot answer it — reword as disclosure or justify: "
                     f"\"{_clip(ask)}\""))
-        else:
+        elif not reread:
             rep.disclosure += 1
 
         if NESTED_P_RE.search(ask) and not NESTED_ACK_RE.search(ask):
@@ -305,7 +354,7 @@ def audit(text: str, source: str, max_computation: int = 2,
                 f"estimator; the authors will adopt the loose phrase verbatim: "
                 f"\"{_clip(ask)}\""))
 
-    heavy = rep.computation + rep.new_data
+    heavy = rep.computation + rep.new_data + rep.reread
     if heavy > max_computation and resubmit:
         # The budget guards a revision deadline; a new submission has none.
         rep.exempted.append(Finding(
@@ -316,7 +365,7 @@ def audit(text: str, source: str, max_computation: int = 2,
     elif heavy > max_computation:
         rep.findings.append(Finding(
             "COMPUTATION_HEAVY", "MAJOR", 0,
-            f"{heavy} computation/new-data requests (limit {max_computation}) — each "
+            f"{heavy} computation/new-data{'/reread' if rep.reread else ''} requests (limit {max_computation}) — each "
             f"is a new, unreviewed error surface produced under revision deadline"))
     return rep
 
@@ -328,7 +377,8 @@ def format_report(rep: Report, color: bool) -> str:
     out = [f"{tag}== {rep.verdict} =={end}  {rep.source}",
            f"asks={rep.asks} disclosure={rep.disclosure} "
            f"computation={rep.computation} new_data={rep.new_data} "
-           f"descriptive={rep.descriptive}"]
+           f"descriptive={rep.descriptive}"
+           + (f" reread={rep.reread}" if rep.reread else "")]
     if rep.tier is not None:
         out.append(f"recommendation={rep.tier}: NEW_DATA_REQUESTED and COMPUTATION_HEAVY "
                    f"are reported as INFO ({len(rep.exempted)} line(s)); every other "
@@ -349,7 +399,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--review", "--re", "--r", dest="review", required=True,
                     help="the reviewer's draft (markdown/text)")
     ap.add_argument("--max-computation", type=int, default=2, metavar="N",
-                    help="computation/new-data requests allowed before COMPUTATION_HEAVY "
+                    help="computation, new-data and reread requests allowed before COMPUTATION_HEAVY "
                          "(default 2); under --recommendation reject-and-resubmit an "
                          "exceeded budget is reported as INFO, not raised")
     ap.add_argument("--recommendation", choices=TIERS, metavar="TIER",
@@ -386,6 +436,8 @@ def main(argv: list[str] | None = None) -> int:
                        "computation": rep.computation, "new_data": rep.new_data,
                        "descriptive": rep.descriptive,
                        "findings": [asdict(f) for f in rep.findings]}
+            if rep.reread:
+                payload["reread"] = rep.reread
             if rep.tier is not None:
                 payload["recommendation"] = rep.tier
                 payload["exempted"] = [asdict(f) for f in rep.exempted]

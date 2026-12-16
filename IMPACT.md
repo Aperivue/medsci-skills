@@ -21,16 +21,20 @@ How the numbers are captured:
 
 ## Snapshot
 
-*As of 2026-06-06 (repo created 2026-04-06 — roughly two months old):*
+*As of 2026-12-15 (repo created 2026-04-06), with the first snapshot for comparison:*
 
-| Signal | Value | Source |
-|---|---|---|
-| GitHub stars | 134 | repo API |
-| GitHub forks | 36 | repo API |
-| Release asset downloads (cumulative) | 220 | releases API |
-| Repo views (trailing 14 days) | 1,636 (560 unique) | traffic API |
-| Repo clones (trailing 14 days) | 8,566 (791 unique) | traffic API |
-| Zenodo archive | DOI [10.5281/zenodo.20155321](https://doi.org/10.5281/zenodo.20155321) | Zenodo |
+| Signal | 2026-06-06 | 2026-12-15 | Source |
+|---|---:|---:|---|
+| GitHub stars | 134 | 427 | repo API |
+| GitHub forks | 36 | 92 | repo API |
+| Release asset downloads (cumulative) | 220 | 1,271 | releases API |
+| Repo views (14-day window) | 1,636 (560 unique) | 2,096 (974 unique) | traffic API |
+| Repo clones (14-day window) | 8,566 (791 unique) | 10,556 (1,862 unique) | traffic API |
+| Recorded independent papers citing the [methods preprint](https://arxiv.org/abs/2606.09500) | not recorded | 3 (all arXiv preprints) | [`docs/citations.md`](docs/citations.md) |
+| Zenodo archive | | DOI [10.5281/zenodo.20155321](https://doi.org/10.5281/zenodo.20155321) | Zenodo |
+
+The December traffic window is 2026-11-30 to 2026-12-13. The three citing papers discuss
+the preprint's design; none of them reports using the toolkit.
 
 Trend over time lives in [`traffic_log.csv`](https://github.com/Aperivue/medsci-skills/blob/metrics/traffic_log.csv); a
 star-history chart is available at
@@ -46,7 +50,7 @@ confirmed use:
 - **Forks** may indicate experimentation or reuse — a somewhat stronger signal than a star.
 - **Clones / downloads** are inflated by CI and mirroring traffic; the *unique* columns are more meaningful.
 - **Confirmed use cases and academic citations** are the strongest evidence, and are scarcer than raw stars.
-- **AI-mediated discovery** is a distinct and growing channel: the referrer log ([`referrers_log.csv`](https://github.com/Aperivue/medsci-skills/blob/metrics/referrers_log.csv)) captures visits arriving from LLM assistants such as ChatGPT and Claude. Because agent-recommended installs are often cloned or run via `npx` without ever loading the GitHub page, this channel — and the real usage behind it — is systematically undercounted by the star count.
+- **AI-mediated discovery** is a distinct channel: the referrer log ([`referrers_log.csv`](https://github.com/Aperivue/medsci-skills/blob/metrics/referrers_log.csv)) captures visits arriving from LLM assistants such as ChatGPT and Claude. It counts visits only: an install that an assistant runs through `npx` or `git clone` never loads the GitHub page, and how often that happens is not measured.
 - **Current status: early community interest for a niche biomedical-workflow repository — not widespread adoption.** This page never claims adoption that has not been observed; a thin section is a truthful section.
 
 ---
@@ -74,8 +78,9 @@ confirmed use:
 
 ## Academic citations
 
-Papers, preprints, theses, or protocols that cite the Zenodo DOI or describe
-using MedSci Skills in their methods are logged in
+Papers, preprints, theses, or protocols that cite the Zenodo DOI or the
+[methods preprint](https://arxiv.org/abs/2606.09500), or describe using MedSci Skills in
+their methods, are logged in
 [`docs/citations.md`](docs/citations.md).
 
 If you used MedSci Skills in your research, please
@@ -87,8 +92,8 @@ improve.
 
 ## Downstream use
 
-- **Forks**: 36 (a fork is the clearest signal that someone is building on or
-  adapting the toolkit).
+- **Forks**: 92 as of 2026-12-15. A fork may be reuse, adaptation or only a bookmark, so it is not
+  counted as confirmed use.
 - **Named adopters**: collected via the
   ["Used in research" issue template](https://github.com/Aperivue/medsci-skills/issues/new?template=used-in-research.yml)
   and listed in [`docs/citations.md`](docs/citations.md) with permission.
