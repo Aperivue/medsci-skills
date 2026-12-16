@@ -928,8 +928,8 @@
     },
     {
       "path": "skills/check-reporting/scripts/prisma_cascade_check.py",
-      "size": 12582,
-      "sha256": "ecfb9c7a43e517af2e7f83ca05190a3d863d27b195dac3b864766358b4d49d34"
+      "size": 13037,
+      "sha256": "d12739c26ff4d4a350d670f0dbb2b2170f12ea80fdfeb8b334188b4c794e0a2f"
     },
     {
       "path": "skills/check-reporting/scripts/verify_checklist_fidelity.py",
@@ -5793,8 +5793,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_cohort_arithmetic.py",
-      "size": 39969,
-      "sha256": "59bbb7a636075eb8cee1ceb3986bc94d1f1bab08ba324fea6ec540c1f0e12dcc"
+      "size": 41752,
+      "sha256": "318a6a04f63a24677c1be40856899317a25c2a669e8a24c0d00f380038250910"
     },
     {
       "path": "skills/self-review/scripts/check_confounding_completeness.py",

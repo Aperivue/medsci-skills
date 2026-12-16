@@ -175,6 +175,28 @@ PY_NEAR_RE = re.compile(
     r"(?<![A-Za-z0-9.\-\u2013\u2014/])([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:person[-\s]?years?|py\b)", re.I)
 
 
+# With zero events the sentence often carries a number that is not the rate of that group: an upper
+# confidence bound, a "<" value, or the rate of the other arm. None of them recomputes to zero, so a
+# zero count is compared only when the sentence gives one count and a plain rate.
+BOUND_BEFORE_RATE_RE = re.compile(
+    r"(?:[<\u2264]|&lt;|\b(?:below|under|less\s+than|lower\s+than|fewer\s+than|up\s+to|at\s+most|no\s+more\s+than))\s*\.?$"
+    r"|\d\s*(?:[-–—]|to)\s*\.?$"
+    r"|\b(?:(?:confidence|credible|upper|lower)\s+(?:bounds?|limits?|intervals?)|CIs?|upper\s+[\d.]+\s*%)(?![\w])", re.I)
+INTERVAL_AFTER_RATE_RE = re.compile(r"\s*[,;(]?\s*(?:upper\s+)?[\d.]+\s*%\s*(?:CI|confidence)\b(?![^;.]*?\d)"
+                                    r"|\s*(?:or\s+(?:less|lower|below|fewer))\b", re.I)
+PLAIN_NUMBER_RE = re.compile(r"\s*[+-]?(?:\d[\d,]*(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?\s*$", re.I)
+OTHER_ARM_RE = re.compile(
+    r"\b(?:versus|vs|whereas|compared\s+with|compared\s+to|respectively)\b|\band\s+\d[\d,]*\s+(?:in|among|for)\b"
+    r"|\b(?:and|while|but)\s+(?:the\s+)?(?:\w+\s+){0,2}(?:group|arm|cohort|patients|participants|controls)\s+(?:had|has|showed|was|were)\b", re.I)
+
+
+def _zero_count_is_ambiguous(line: str, rate: re.Match) -> bool:
+    return bool(BOUND_BEFORE_RATE_RE.search(line[:rate.start()])
+                or INTERVAL_AFTER_RATE_RE.match(line, rate.end())
+                or OTHER_ARM_RE.search(line)
+                or len(EVENTS_NEAR_RE.findall(line)) > 1)
+
+
 def _sentences(text: str) -> list[str]:
     """Split into sentences after flattening intra-paragraph line wraps, so a
     sentence that the source wrapped across lines is still one unit. Markdown
@@ -212,12 +234,14 @@ def check_rate_text(text: str) -> list[dict]:
         py = max(py_candidates)  # cohort person-time is the larger figure
         if events is None or py <= 0:
             continue
+        if events == 0 and _zero_count_is_ambiguous(line, rm):
+            continue
         expected = events / py * scale
         # Compare expected <= 0 too. Dropping it let a non-zero rate over zero
         # events (and a negative event count) pass with no claim. |expected|
         # keeps the relative tolerance, so a zero recomputation flags any
-        # non-zero rate and never divides by zero. Person-years <= 0 is the
-        # only skip, and it is already applied above.
+        # non-zero rate and never divides by zero. Skipped above: no person-time,
+        # and a zero count whose number is a bound or another arm's rate.
         if abs(rate - expected) / max(abs(expected), 1e-9) > RATE_REL_TOL:
             claims.append({
                 "verdict": "RATE_BACKCALC",
@@ -249,12 +273,14 @@ def check_rate_csv(rows: list[dict]) -> list[dict]:
         scale = _num(row[cols[si]]) if si is not None else 1000.0
         if None in (events, py, rate) or not scale or py <= 0:
             continue
+        if events == 0 and not PLAIN_NUMBER_RE.match(row[cols[ri]]):
+            continue  # "<0.1" or "upper 95% CI 0.37" is a bound, consistent with zero events
         expected = events / py * scale
         # Compare expected <= 0 too. Dropping it let a non-zero rate over zero
         # events (and a negative event count) pass with no claim. |expected|
         # keeps the relative tolerance, so a zero recomputation flags any
-        # non-zero rate and never divides by zero. Person-years <= 0 is the
-        # only skip, and it is already applied above.
+        # non-zero rate and never divides by zero. Skipped above: no person-time,
+        # and a zero count whose number is a bound or another arm's rate.
         if abs(rate - expected) / max(abs(expected), 1e-9) > RATE_REL_TOL:
             claims.append({
                 "verdict": "RATE_BACKCALC",

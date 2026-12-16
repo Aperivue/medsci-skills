@@ -54,8 +54,8 @@ Output JSON:
         "round3_exclude": 45
       },
       "cascade_arithmetic": {
-        "round1_to_round2": {"excluded": 238, "checked": true},
-        "round2_to_round3": {"excluded": 133, "checked": true},
+        "round1_to_round2": {"excluded": 238, "other_decisions": 0, "checked": true},
+        "round2_to_round3": {"excluded": 133, "other_decisions": 0, "checked": true},
         "round3_unadjudicated": {"count": 0, "checked": true}
       },
       "manuscript_drift": [
@@ -68,20 +68,21 @@ Excluded counts come from each file's own decision rows (the same total as
 `round1_total`: rows with a non-empty decision). `round1_include` and
 `round2_include` are INCLUDE plus MAYBE; EXCLUDE does not proceed.
 
-- `round1_to_round2.excluded` = `round1_total - round1_include`
-  (458 - 220 = 238).
-- `round2_to_round3.excluded` = round 2's own row total minus
-  `round2_include`. Round 2 is not assumed to be only the round-1 keeps.
+- `round1_to_round2.excluded` = round 1's EXCLUDE rows (here 458 - 220 = 238).
+- `round2_to_round3.excluded` = round 2's own EXCLUDE rows. Round 2 is not assumed to be only the round-1 keeps.
   When the file lists those keeps (220 rows, 87 INCLUDE or MAYBE), excluded
   is 133. When round 2 re-screens every round-1 record, as `/meta-analysis`
   does (`round2_tag` is EXCLUDE only when both reviewers exclude), the file
   has one row per round-1 record and INCLUDE plus MAYBE can exceed
-  `round1_include`. A 458-row re-screen with 250 INCLUDE or MAYBE excludes
-  208, not `round1_include - round2_include` (that difference is -30).
+  `round1_include`. A 458-row re-screen with 250 INCLUDE or MAYBE and 208
+  EXCLUDE excludes 208, not `round1_include - round2_include` (that difference is -30).
+- `other_decisions` (rounds 1 and 2) = rows whose decision is none of INCLUDE, MAYBE and EXCLUDE
+  (for example PENDING). They are not exclusions; settle them before reporting.
 - `round3_unadjudicated.count` = `round2_include - (round3_include +
   round3_exclude)`: round-2 keeps with no round-3 INCLUDE or EXCLUDE. The
   example is 87 - (42 + 45) = 0. A positive count is a missing adjudication,
-  which `/meta-analysis` treats as a P0, not an exclusion. The field is
+  which `/meta-analysis` treats as a P0, not an exclusion. It compares totals,
+  not record IDs, so a round-3 row for a record round 2 did not keep can hide one. The field is
   reported and does not by itself change `submission_safe`.
 
 When --manuscript is supplied but none of the stage phrases is found in it,
@@ -199,11 +200,13 @@ def build_report(
 
     cascade: dict[str, dict] = {
         "round1_to_round2": {
-            "excluded": stage_counts["round1_total"] - stage_counts["round1_include"],
+            "excluded": r1.get("EXCLUDE", 0),
+            "other_decisions": r1.get("_total", 0) - stage_counts["round1_include"] - r1.get("EXCLUDE", 0),
             "checked": True,
         },
         "round2_to_round3": {
-            "excluded": r2.get("_total", 0) - stage_counts["round2_include"],
+            "excluded": r2.get("EXCLUDE", 0),
+            "other_decisions": r2.get("_total", 0) - stage_counts["round2_include"] - r2.get("EXCLUDE", 0),
             "checked": True,
         },
         "round3_unadjudicated": {
