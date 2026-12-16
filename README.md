@@ -24,6 +24,19 @@ MedSci Skills is a set of [Agent Skills](https://agentskills.io) for clinical re
 It is for physicians and biomedical or medical-engineering researchers who work in Claude Code, Codex, Cursor or GitHub Copilot.
 The skills draft and check, bundled scripts recompute what can be recomputed, and every output still needs review by a qualified researcher; it is not a diagnostic tool or an autonomous author.
 
+## What a check catches
+
+Two checks on a made-up methods paragraph and bibliography with planted errors. The inputs are synthetic; the findings are what the scripts in v6.7.0 returned, shortened.
+
+| In the manuscript | What came back |
+|---|---|
+| "Of 4,252 eligible participants, 583 were excluded for missing covariates, leaving 3,667" | `CASCADE_SUM` Major: 4,252 - 583 = 3,669, but text states 3,667 |
+| "148 events occurred during 21,480 person-years (incidence rate 8.6 per 1,000 person-years)" | `RATE_BACKCALC` Major: does not recompute (= 6.89 per 1,000) |
+| A real 1988 paper on comparing ROC curves, listed under the wrong authors | `MISMATCH`: first author cited as Hanley, source says DeLong |
+| A plausible *Radiology* reference that does not exist | `FABRICATED`: DOI does not exist in any registry |
+
+The first two come from `/self-review`, the last two from `/verify-refs`. These are scripts, not a model's opinion, so a check can stop a draft that reads well; the [design preprint](https://arxiv.org/abs/2606.09500) explains why. A clean run means these checks found nothing, not that the manuscript is correct.
+
 ## Installation
 
 <a id="quick-start"></a><a id="install-with-gh-skill"></a><a id="install-as-a-claude-code-plugin"></a><a id="option-1-classroom-installer-recommended-for-non-programmers"></a><a id="option-2-install-all-skills-manually"></a><a id="option-3-install-individual-skills-manually"></a><a id="option-4-npm--npx-terminal-friendly-shortcut"></a><a id="option-5-github-cli-gh-skill"></a><a id="platform-notes"></a><a id="optional-let-plain-language-requests-find-the-skills"></a><a id="updating"></a><a id="setup"></a><a id="requirements"></a>
@@ -65,6 +78,16 @@ Call a skill by name, or describe the task to `/orchestrate`.
 - You give: a manuscript or bibliography (`.md`, `.docx`, `.bib`, `.txt` or `.tsv`).
 - You get: `qc/reference_audit.json`, marking each reference OK, MISMATCH, UNVERIFIED or FABRICATED after lookup in PubMed, CrossRef and OpenAlex; it reports and never edits your references.
 
+**Stuck somewhere else?**
+
+| Where you are | Say something like | You get |
+|---|---|---|
+| Planning a study | [`/calc-sample-size`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/calc-sample-size.md) "How many patients do I need to compare two AUCs?" | The right test, R or Python code, and a justification paragraph for the IRB |
+| Starting a systematic review | [`/meta-analysis`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/meta-analysis.md) "Plan a diagnostic accuracy meta-analysis on this question" | Protocol, search strategy, screening and extraction forms, then pooling and PRISMA reporting |
+| About to submit | [`/self-review`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/self-review.md) "Review this draft the way a reviewer would" | Likely Major and Minor comments with fixes, including numerical and citation checks |
+| Choosing a journal | [`/find-journal`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/find-journal.md) "Where should this abstract go?" | Ranked journals with scope fit and AI-disclosure policy; check impact factors and fees yourself |
+| Reviewer comments arrived | [`/revise`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/revise.md) "Answer these reviewer comments" | Numbered comments, a point-by-point response draft and the tracked changes it implies |
+
 Longer chains (pre-submission audit, data to manuscript, systematic review) and step-by-step command lists for common tasks are in [docs/workflows.md](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/workflows.md).
 
 ### Demos
@@ -79,6 +102,10 @@ Five worked examples on public datasets, with their code, outputs and QC reports
 | [Survey epidemiology](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/demo/03_nhanes_obesity) | NHANES 2017–18 | Weighted survey analysis to manuscript draft, STROBE audit |
 | [Model engineering](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/demo/04_pneumoniamnist_cnn/README.md) | PneumoniaMNIST | CNN scaffold, leakage gates, training, evaluation, Grad-CAM |
 | [External validation](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/demo/05_msd_amos_spleen/README.md) | MSD spleen, then AMOS CT and MRI | 3-D segmentation tested on an external cohort, including where it failed |
+
+[![Box plots of per-case Dice: high on the internal MSD test set, lower with many zeros on external AMOS CT, near zero on AMOS MRI, and partly recovered by either of two preprocessing changes](https://raw.githubusercontent.com/Aperivue/medsci-skills/v6.7.0/demo/05_msd_amos_spleen/figures/fig1_dice_by_arm.png)](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/demo/05_msd_amos_spleen/README.md)
+
+*From the external-validation demo: median Dice fell from 0.959 on the internal test set to 0.893 on external CT and 0.015 on MRI; two separate preprocessing changes brought MRI back only to 0.302 and 0.287. The figure keeps the failures in.*
 
 What each demo produced, and how to rerun it: [docs/demos.md](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/demos.md).
 
