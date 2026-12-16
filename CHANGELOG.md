@@ -2,8 +2,54 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`/peer-review` recomputes the main tables from attached data.** When a submission comes with
+  participant- or measurement-level data, the review now compares the printed n, mean, SD and P with
+  the file, looks at repeats, precision and relations between columns, and says what goes to the
+  authors and what only to the editor. Guidance only; no new check runs.
+- **`/self-review` asks where the shared and plotted values came from**, including placeholder
+  numbers left in by analysis code, and **`/analyze-stats` does not generate stand-in data** when a
+  required file or column is absent.
+
+### Fixed
+
+- **`/peer-review` no longer blocks a request to re-read the same cases.** `check_review_request_types.py`
+  reported it as `NEW_DATA_REQUESTED`, or passed it, depending on the wording ("blinded to the AI
+  output" or "who has not seen the AI output"). Both now give `REREAD_SCOPE`, a minor note to state
+  the readers, the cases and whether the work fits the revision. It applies only when the ask names
+  the same or existing cases and wants nothing more, and it still counts toward the limit of two
+  computation or new-data requests.
+- **`/verify-refs` reads author names it used to misread.** In plain-text lists, the bullet of a
+  bulleted reference was taken as the first author, and a surname spelled like a particle ("Du J",
+  "Le QH", "Van J-P") lost to its initials; both reported correct references as `MISMATCH`. A list
+  that starts each entry with `*` or `•` is now split into entries. In BibTeX, `author = "..."` in
+  double quotes was not read, so its authors were never checked; `AND` in capitals now separates
+  names, and LaTeX letter commands (`\v{S}`, `\c{c}`, `\o`) no longer leave a stray letter.
+  **Re-run `/verify-refs` on `.bib` files that put authors in double quotes.**
+- **`/verify-refs` compares the named authors when a group is listed beside them.** One collective
+  name in the cited or the CrossRef author list ("for the CONSORT Group") exempted the whole list,
+  so a real DOI cited with invented authors came back `OK`. The group is now left out and the people
+  are compared. The comparison is still skipped, with a note, when one list names no people (a
+  guideline cited by its issuing body), and a cited list shorter than the source's is noted rather
+  than flagged when a group is involved. A person whom CrossRef records as one unstructured name is
+  not told apart from a group, so an invented author there may not be caught.
+  **Re-run `/verify-refs` on reference lists that cite trials or guidelines with group authors.**
+
 ### Changed
 
+- **`/peer-review` recommendation rules no longer contradict each other.** Clinical or research value
+  and novelty are now judged separately: either one can move the recommendation beyond Major Revision,
+  but only when it leaves too little reason to publish in that journal and the revision cannot repair
+  it. An unrepairable flaw that undercuts the main claim may lead to Reject, and requests may include
+  stated additional work on the same cases. New: a starting point for revised manuscripts whose earlier
+  comments are resolved, a question about the reviewer's own recommendation before the analysis is
+  shown, and a check for predictions on structures absent from the reference standard. Removed: the
+  quota of hedged Minor comments, the warning that a short review lacks rigor, and checklist items
+  that repeated Phase 4.
+- **`/peer-review` aims for 500-700 words by default**, down from 700-1000. It is a reference length,
+  not a limit: the length check still allows 1000 words with `--tier 2`, the default tier, and a journal's own
+  length comes first.
 - **`/peer-review` provenance wording is generalised.** The length baseline, the
   recommendation-calibration note, the request-type challenge text, the `check_review_length.py`
   docstring and diagnostic-accuracy probe D7 now ground each rule without the case details that
@@ -24,6 +70,18 @@
   Zero events with a reported rate of 0 stays silent. A row is still skipped
   only when person-years is missing or 0. A negative event count that does not
   match its rate is a Major `RATE_BACKCALC` and does not abort the run.
+- **`/check-reporting` PRISMA cascade excluded counts.** `prisma_cascade_check.py`
+  computed `round1_to_round2.excluded` as `round1_total - round2_include` and
+  `round2_to_round3.excluded` as `round2_include - (round3_include + round3_exclude)`.
+  On the docstring example (458 screened, 220 past round 1, 87 past round 2,
+  42 included and 45 excluded at round 3) that was 371 and 0. Round 1 excluded
+  is now `round1_total - round1_include` (238). Round 2 excluded is that file's
+  own decision rows minus its INCLUDE and MAYBE rows: 133 when those 220
+  round-1 keeps are the whole round-2 file, and 208 when round 2 re-screens all
+  458 and 250 are INCLUDE or MAYBE. The second old quantity, round-2 keeps with
+  no round-3 decision, is now `cascade_arithmetic.round3_unadjudicated.count`,
+  not an exclusion. If you copied `excluded` from `qc/prisma_cascade.json` into
+  a flow diagram, re-check those boxes.
 
 ## [6.7.0] - 2026-12-08
 

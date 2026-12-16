@@ -94,7 +94,7 @@ is skipped where it is not installed.
 
 ### Phase 2: Manuscript Analysis
 
-1. **Read the manuscript PDF** thoroughly (all sections, Tables, Figures); then, before the detailed checks, follow the provisional-record instructions at the top of `references/review_draft_template.md` and save the record in the review's `work/` folder (finalize it in Phase 3).
+1. **Read the manuscript PDF** thoroughly (all sections, Tables, Figures); then, before the detailed checks, follow the provisional-record instructions at the top of `references/review_draft_template.md` and save the record in the review's `work/` folder (finalize it in Phase 3). Before showing the user that record or any analysis, ask them to pick one of the journal's recommendation options, wait for the answer or a skip, and save it beside the record, so that their judgment is formed before they see yours.
 2. **For revisions**: Cross-reference previous review comments against the revised manuscript. Do
    **not** trust the response letter's "we added / we changed X" at face value — the source of truth is
    the revised body. When you have both the author response and the revised manuscript as text/`.docx`,
@@ -112,7 +112,7 @@ is skipped where it is not installed.
    table). If the whole round already had one response-vs-body mismatch, re-verify **every** prior comment, not a sample.
 
    `RESPONSE_QUOTE_UNRESOLVED` (minor) is the opposite verdict — never write it up. The words ARE
-   there in order with extraction debris between them; look before accusing an author of skipping an edit they made.
+   there in order with extraction debris between them; look before accusing an author of skipping an edit they made. For the recommendation on a revised manuscript of any type, read *Revised manuscripts* in `references/reviewer_calibration/recommendation_calibration.md`.
 3. **Task formulation audit (forced 1st question, before the issue checklist)**:
    - Capture verbatim the *claimed* task from the Abstract objective.
    - Capture verbatim the *measured* task from Methods (inputs → outputs).
@@ -130,7 +130,7 @@ is skipped where it is not installed.
      closest prior systems/papers and ask what delta remains (task, dataset, workflow, method, validation,
      or clinical decision point). If the answer is only "applied an existing LLM to another dataset," raise
      novelty/value-add as a Major candidate or as a confidential priority concern.
-4. **Arithmetic closure (original articles, first round included, before the issue checklist)**: re-derive the manuscript's own numbers against each other (flow to analytic N, subgroup partitions, implied prevalences, 2×2 closure, Abstract denominators) as set out in `references/arithmetic_and_completeness.md` §1. Record the result even when it is clean; a mismatch is a lead for Phase 4 item 15, not yet a finding.
+4. **Arithmetic closure (original articles, first round included, before the issue checklist)**: re-derive the manuscript's own numbers against each other (flow to analytic N, subgroup partitions, implied prevalences, 2×2 closure, Abstract denominators) as set out in `references/arithmetic_and_completeness.md` §1. When participant- or measurement-level data come with the submission or sit at a link it gives, also recompute the main tables from them (§3, which says what goes to the authors and what only to the editor). Record the result even when it is clean; a mismatch is a lead for Phase 4 item 15, not yet a finding.
 5. **Identify key issues** using this systematic checklist:
    - Task formulation (carry forward from step 3 if a candidate was found)
    - Data splitting / leakage (patient-level vs image-level)
@@ -151,8 +151,8 @@ is skipped where it is not installed.
      one is a Minor (or Major if the whole premise rests on it). This is the reviewer-side mirror of the
      authoring citation-safety discipline — do not assume the reference list is correct because the prose
      is fluent.
-   - Priority / contribution calibration: weak novelty plus weak clinical utility can justify a stronger
-     recommendation even when the statistical/reporting critique is otherwise constructive.
+   - Priority / contribution calibration: weak novelty or weak clinical utility, judged separately, can justify
+     a stronger recommendation even when the rest of the critique is constructive (conditions in Phase 2F).
    - Sample size adequacy
    - Statistical methodology appropriateness; for a claim that methods, readers or pipelines agree or are interchangeable, a correlation does not show agreement and a concordance coefficient alone does not establish interchangeability: ask for bias and 95% limits of agreement (each limit with its CI) in the measurement's units against a stated tolerance and the proportion of failed or unmeasurable cases (categorical: raw percentage agreement beside kappa)
    - Effect-size clinical meaningfulness (scored separately from the validation / CI / calibration axis
@@ -175,7 +175,7 @@ is skipped where it is not installed.
 
 ### Phase 2 Extensions — routing
 
-Each row fires **in addition to** the generic Phase 2 checklist; several can co-apply.
+Each row fires **in addition to** the generic Phase 2 checklist; several can co-apply. The exception is 2D, which replaces the original-research checks for review articles.
 Load the module and apply every probe in it. The module carries the probe list, the
 severity guidance, its own out-of-scope conditions, and the mapping into this skill's
 output (Major / Minor comments, Confidential Comments to the Editor, Major #1).
@@ -252,7 +252,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/check_review_request_types.py" \
   --review review/{manuscript_id}_review_draft.md --strict
 ```
 
-`COMPUTATION_UNJUSTIFIED` / `COMPUTATION_HEAVY` / `NEW_DATA_REQUESTED` / `NESTED_P_REQUESTED` / `ESTIMATOR_UNNAMED`. It honours negation ("I am not asking you to repeat the validation") and ignores plain description, so a finding means the ask really is a request. **Feasibility is not justification** — "a text filter on data you already hold" says the work is cheap, not that the existing tables cannot answer the question. **The new-data economy applies to revision tiers.** `NEW_DATA_REQUESTED` exists because new data cannot be supplied within a revision. When the decision you recommend invites a new submission, new data is what the resubmission needs: list every new-data test it requires and name them in the editor's block, and run the gate with `--recommendation reject-and-resubmit` (spelled in full). Pass that value only when the journal's decision option you are choosing invites a new submission; for any other wording, or if unsure, omit the flag. The gate never infers the tier and does not read the draft's Recommendation line. Under that value exactly two finding types become `INFO` (JSON `exempted`): `NEW_DATA_REQUESTED`, and `COMPUTATION_HEAVY`, because that budget exists for a revision deadline a new submission does not have. `COMPUTATION_UNJUSTIFIED`, `NESTED_P_REQUESTED` and `ESTIMATOR_UNNAMED` are raised exactly as without the flag. The other choices (`reject`, `major-revision`, `minor-revision`, `accept`) and omitting the flag leave the audit output (text, JSON, exit code) byte-identical; any other value is a usage error (exit 2).
+`COMPUTATION_UNJUSTIFIED` / `COMPUTATION_HEAVY` / `NEW_DATA_REQUESTED` / `REREAD_SCOPE` (minor: more reading of the same cases; state readers, cases and whether it fits the revision) / `NESTED_P_REQUESTED` / `ESTIMATOR_UNNAMED`. It honours negation ("I am not asking you to repeat the validation") and ignores plain description, so a finding means the ask really is a request. **Feasibility is not justification** — "a text filter on data you already hold" says the work is cheap, not that the existing tables cannot answer the question. **The new-data economy applies to revision tiers.** `NEW_DATA_REQUESTED` exists because new data cannot be supplied within a revision. When the decision you recommend invites a new submission, new data is what the resubmission needs: list every new-data test it requires and name them in the editor's block, and run the gate with `--recommendation reject-and-resubmit` (spelled in full). Pass that value only when the journal's decision option you are choosing invites a new submission; for any other wording, or if unsure, omit the flag. The gate never infers the tier and does not read the draft's Recommendation line. Under that value exactly two finding types become `INFO` (JSON `exempted`): `NEW_DATA_REQUESTED`, and `COMPUTATION_HEAVY`, because that budget exists for a revision deadline a new submission does not have. `COMPUTATION_UNJUSTIFIED`, `NESTED_P_REQUESTED` and `ESTIMATOR_UNNAMED` are raised exactly as without the flag. The other choices (`reject`, `major-revision`, `minor-revision`, `accept`) and omitting the flag leave the audit output (text, JSON, exit code) byte-identical; any other value is a usage error (exit 2).
 
 The budgets below, and the two-box structure, are enforced the same way and for the same
 reason. Run both on the draft alongside the request-type gate:
@@ -291,16 +291,16 @@ concerns, fatal-flaw hierarchy, recommendation, clinical impact) and a **Comment
 Authors** block (research summary + strengths, then Major, Minor, and a closing remark).
 **The two blocks must never be transposed** — the recommendation lives only in the editor's.
 
-**Length targets (3-tier, data-grounded)**:
+**Length targets (3-tier)**: aim for **500-700 words** in Comments to the Authors. That is this skill's own reference length, not a journal rule and not a ceiling; where the journal sets a length, follow the journal. To shorten, cut repeated explanation and optional suggestions first. Never cut a finding that changes how far the main result can be trusted, applied or interpreted just to reach the length. `check_review_length.py` enforces only the ceiling of the tier you pass with `--tier` and the 1400-word cap; a shorter or longer length set by the journal is yours to check.
 
 > **Reference baseline (empirical, from a small sample of peer-reviewer comment blocks; a working default, not a published norm)**: median ≈ 545 words, central 50% range 366-856w, 90th percentile ≈ 870w, only 5% exceed 1000w. Most peer reviewers cluster below 900w.
 
-- **Tier 1 Minimal (≤700w)**: R1 revisions, Minor Revision recommendations, reporting-only manuscripts. Major 1-3, Minor 3-5.
-- **Tier 2 Standard (700-1000w) ★ default — most reviews should land here**: typical first-round reviews with 1-2 design-level concerns. Major 3-5, Minor 4-6. Sweet spot 800-950w — sits just above the 90th percentile of peer reviewers, expressing design-level rigor without overwhelming editor parsimony.
+- **Tier 1 Minimal (≤700w)**: R1 revisions, Minor Revision recommendations, reporting-only manuscripts. Major 1-3, Minor 3-5 as a guide, not a minimum: list only what holds, which may be nothing on a resolved revision.
+- **Tier 2 Standard (aim 500-700w, ceiling 1000w) ★ default — most reviews should land here**: typical first-round reviews with 1-2 design-level concerns. Up to 3-5 Major and 4-6 Minor. Go past 700w when the findings need the room.
 - **Tier 3 Extended (1000-1400w)**: justified only when (a) fatal-flaw hierarchy required (≥2 design-level limitations), (b) cross-domain methodology (medical AI × radiology × biostatistics), (c) task-formulation misframing critique, or (d) AI/LLM evaluation requiring model-spec + prompt + selection-bias + framing 4-layer audit. Major 3-5, Minor 5-7. Frequency cap: ≤20% of reviews rolling — if every review trends Tier 3, the niche signal dilutes.
 - **Hard cap 1400 words**. Measure with `check_review_length.py` (no estimation) — at Phase 3 mid-checkpoint and Phase 6 final.
 - Each Major: 5-8 lines (Tier 1-2) or 8-12 lines (Tier 3, with Why it matters + alternative framings).
-- **Reference-baseline ratio** (self-QC metric): compute `your_wc / 545` and report. Ratio > 2.0 (above 1090w) flags trim candidate. Ratio < 1.0 may indicate insufficient design-level rigor for AI/methodology critique reviews.
+- **Reference-baseline ratio** (self-QC metric): compute `your_wc / 545` and report. Ratio > 2.0 (above 1090w) flags trim candidate. A short review is not a defect: judge it by whether every verified finding is in it, not by its ratio.
 
 **Read on demand:**
 
@@ -315,29 +315,30 @@ After drafting, verify mechanically:
 
 1. **Numerical accuracy**: All cited numbers (sample size, p-value, AUC) match the manuscript.
 2. **Citation accuracy**: Section/Table/Figure references match manuscript.
-3. **Feasibility**: All suggested revisions achievable with existing data.
-4. **Word count (3-tier, measured)**: Run `check_review_length.py --review <draft> --tier N --strict`, not `awk + wc` by hand — raw markdown counts `**Major` and table pipes, and a total alone never says which comment to cut. Read the per-item table it prints. Identify which tier the Author section falls in (Tier 1 ≤700w / Tier 2 700-1000w ★ default / Tier 3 1000-1400w). Most reviews should land in Tier 2. If Tier 3, justify with a one-line rationale (which design-level concern warrants the extra length) and verify Tier 3 frequency stays ≤20% rolling. Hard cap 1400w. Also measure at Phase 3 mid-checkpoint, not only at final. Report the **reference-baseline ratio** the script prints (`wc / 545w`; 545 w is the script's own calibration median, a rule of thumb, not a journal limit) — a ratio > 2.0 marks a trim candidate.
+3. **Feasibility**: Each request is graded by the Phase 2F fixability levels. A revision request can be met with the data the authors hold, or with additional work on the same material whose scope you state (for example, a blinded re-read of the same cases). A new study, or data collection that does not fit this revision, is either labelled as needed for a resubmission, when the decision invites one, or handled by narrowing the claim; when the narrowed claim would not meet the journal's criteria, do not list the new study as a revision request and let the recommendation reflect it.
+4. **Word count (3-tier, measured)**: Run `check_review_length.py --review <draft> --tier N --strict`, not `awk + wc` by hand — raw markdown counts `**Major` and table pipes, and a total alone never says which comment to cut. Read the per-item table it prints. Declare the tier you are claiming (Tier 1 ≤700w / Tier 2 aim 500-700w, ceiling 1000w ★ default / Tier 3 1000-1400w). Without `--tier` the script infers one from length alone and calls 700w or less Tier 1. Most reviews should be Tier 2. If Tier 3, justify with a one-line rationale (which design-level concern warrants the extra length) and verify Tier 3 frequency stays ≤20% rolling. Hard cap 1400w. Also measure at Phase 3 mid-checkpoint, not only at final. Report the **reference-baseline ratio** the script prints (`wc / 545w`; 545 w is the script's own calibration median, a rule of thumb, not a journal limit) — a ratio > 2.0 marks a trim candidate.
 5. **Forbidden words / two-box integrity**: Run `check_review_boxes.py --review <draft> --strict`. No recommendation grade in Comments to the Authors, both blocks present, and the editor's block not a paste of the authors'.
 6. **Major #1 = task formulation flaw** (if present): if the Phase 2 step 3 task-formulation audit found a framing mismatch that changes the core claim, place it as Major #1 unless another issue bears more directly on the conclusion. Do not let it be downgraded into adjacent measurement-level issues (selection bias, sample size).
 7. **Request-type gate (deterministic)**: run `check_review_request_types.py --review <draft> --strict` on your own draft. Any MAJOR verdict blocks: reword the ask as disclosure, justify why the existing tables cannot answer it, or drop it. This is the Phase 3 rule with a script behind it.
-8. **AI pattern density (quantified threshold)**: em-dash ≤2 per 1000 words, structural rule-of-three ≤2 per Major comment, significance inflation ("genuinely", "truly", "indeed") 0 per Major, hedged Minor proportion ≥50% ("could", "would help", "I'd suggest" vs bare "Please [verb]").
+8. **AI pattern density (quantified threshold)**: em-dash ≤2 per 1000 words, structural rule-of-three ≤2 per Major comment, significance inflation ("genuinely", "truly", "indeed") 0 per Major.
 9. **Watling tone audit** (`references/aczel_2021_reviewer2_patterns.md`):
-   - 0 attitude markers (reject/absurd/ridiculous/naive/oblivious/fail)
+   - 0 attitude markers in Comments to the Authors (reject/absurd/ridiculous/naive/oblivious/fail)
    - 0 personal attacks ("the authors seem...", "the authors do not understand")
    - ≥2 first-person rapport instances in General Comments / Closing Remark
-   - ≥50% of Minor requests use hedged forms ("I'd suggest," "could," "would help") rather than imperative ("must," bare "Please [verb]")
    - General Comments names ≥2 specific strengths before listing concerns; name clarity or readability as a strength only where the Presentation items that apply to the article type support it
    - At most 1 typo/grammar Minor Comment, only if in formal section or systematic
 10. **SR-MA-specific QC** (if Phase 2A applied): Confirm the P0 internal-consistency gate was run before any fabrication claim. For each probe used that makes a study-level factual claim (extraction, eligibility, an included study's design), verify the corresponding Major comment cites source PMID + source page/table reference + verbatim quote; a synthesis-method finding (e.g. P20) cites the manuscript location and the methodological reason instead. Check that no probe lead was promoted to a finding without source confirmation (leads-vs-findings discipline). Reviews citing extraction errors without source-page reference are not actionable for authors.
-11. **Radiomics-reproducibility QC** (if Phase 2C applied): If an acquisition-parameter sweep predicts an outcome from its own grid axes (R1 design-grid circularity) or the substantive result is a cross-domain failure framed as success (R3), confirm the recommendation reflects design-level severity and is not softened to a reporting fix. Where a model × threshold/cohort grid yields a few p < 0.05, confirm the multiplicity / expected-false-positive count is named (R4), not deferred to "statistical review needed."
+11. **Radiomics-reproducibility QC** (if Phase 2C applied): If an acquisition-parameter sweep predicts an outcome from its own grid axes (R1 design-grid circularity) or the substantive result is a cross-domain failure framed as success (R3), confirm the recommendation reflects design-level severity (Phase 2F, Reject included) and is not softened to a reporting fix. Where a model × threshold/cohort grid yields a few p < 0.05, confirm the multiplicity / expected-false-positive count is named (R4), not deferred to "statistical review needed."
 12. **Review-article QC** (if Phase 2D applied): Confirm RV1–RV9 are reflected — in particular that novelty/value-add (RV1) is raised for a saturated topic and that gap-filling (RV8) is present, not just error-spotting. Verify SANRA is used as an appraisal aid, not over-enforced as a reporting guideline (no PRISMA demand on a narrative review; only RV3 is SANRA-aligned and phrased as a suggestion). Verify every suggested addition uses "consider adding" phrasing (no "must cite"), is source-confirmed, and that preprints are labeled as preprints (not equated with peer-reviewed guidelines). Confirm Phase 2F was run for the recommendation: when RV1 novelty is a Major in a saturated space with no distinct contribution, the recommendation is escalated toward Reject (the contribution IS the product — weak novelty is unfixable-in-current-form), not defaulted to the revision/Reconsider tier.
 13. **AI/method/review priority QC**: Before a Major Revision (or reconsider-tier) recommendation, confirm Phase 2F
-    was run. If novelty and clinical/research utility are both weak, the recommendation must reflect that
-    contribution-level concern rather than treating all issues as fixable reporting defects. When fixable and
+    was run, with novelty and clinical/research value answered separately. If either is too weak for the
+    journal and this revision cannot repair it, the recommendation must reflect that contribution-level
+    concern rather than treating all issues as fixable reporting defects. For a Reject, confirm each
+    Phase 2F condition is answered with evidence and the Reject follows from them. When fixable and
     unfixable defects coexist, confirm the unfixable class governs the tier, and that the Confidential
     Comments contain no Reject-grade language (including value-judgment deferral to the board) left
     inconsistent with a softer recommendation.
-14. **Observational-confounding QC** (if Phase 2E applied): For a covariate imbalanced by exposure in Table 1 but absent from the adjustment set (O1) that the comment argues is a confounder on the study's causal structure (not a mediator or collider), confirm the comment requests a concrete extended-adjustment sensitivity model, not a vague "adjust for more confounders." Confirm a selection/collider structure (O3) or an undisclosed complete-case collapse from a structural-zero dose covariate (O5) is raised at design-level severity, and that any E-value request (O6) targets the declared primary estimate rather than a supporting one.
+14. **Observational-confounding QC** (if Phase 2E applied): Check O1 and O7 (an outcome consequence or mediator wrongly adjusted) against the manuscript's own Table 1. For a covariate imbalanced by exposure in Table 1 but absent from the adjustment set (O1) that the comment argues is a confounder on the study's causal structure (not a mediator or collider), confirm the comment requests a concrete extended-adjustment sensitivity model, not a vague "adjust for more confounders." Confirm a selection/collider structure (O3) or an undisclosed complete-case collapse from a structural-zero dose covariate (O5) is raised at design-level severity, and that any E-value request (O6) targets the declared primary estimate rather than a supporting one.
 15. **Verify-your-own-criticism** (all reviews): For each Major framed as a technical inaccuracy or a citation–claim mismatch, confirm the reviewer's own assertion was checked against a current authoritative source (full paper, CrossRef, arXiv). Downgrade unverified technical claims to a hedged "Please verify…"; keep confirmed ones firm. Watch for status drift (a "preprint" since published; a method since adapted) before asserting the manuscript is wrong. **This extends to any assertion of arithmetic or statistical *impossibility* derived from the manuscript's own summary statistics** — the highest-embarrassment class, asserted with certainty and trivially falsified by the authors. Any claim containing *requires / cannot / impossible / must / contradicts* must be restated as an explicit premise→conclusion pair and stress-tested for a counterexample before submission. Two recurring traps: **a quantile or IQR statement does not determine the tail values**, and **an agreement coefficient (κ, ICC) generally does not determine the marginal distribution**; check the specific constraint before asserting impossibility. A third: before alleging that a recomputed estimate disagrees with the paper, ask which estimator and conventions the authors used, since implementations differ (`references/domain-probes/sr_ma.md` P0). Separately, for a **reviewer-requested** new statistic that appears Resolved at revision, re-derive it from the manuscript's own cells before accepting when the reported inputs suffice, and otherwise check the stated analysis set and method and note what stays unverifiable — its existence is not evidence of its correctness. The same holds for the response letter's own "we added / we changed" claims: verify each against the revised body before marking it resolved.
     - **Claims about the manuscript's own artifacts.** The external-source check above does not reach sentences in which you describe the paper itself, and those are the ones authors rebut most easily. Before submission, check each against the artifact it describes: a statement about a table's analysis unit ("not patient-wise", "per sequence") against that table's caption and averaging statement; a statement in your rationale or scorecard about code, weights or data against what the manuscript gives, distinguishing a stated release, access on request, a placeholder ("XXX", "will be shared", "TBD"), and an artifact you could actually inspect; and an attribution of a result to one factor ("the gap is driven by sequence X") against the paper's own stratified numbers. Removing a stratum and recomputing shows how much the summary moves without it, not that the stratum causes the difference, so keep causal wording for what the design supports. A quoted span is checked character for character against the rendered page, capitalisation included; a span you shortened or corrected is not put in quotation marks. In a marked-up manuscript, struck-through text extracts as ordinary text, so quote only what survives acceptance of all changes; when the final wording cannot be established, give the location without a quotation or ask for a clean copy.
     - **Absence and unavailability claims, including about the review packet.** Before a Major says something is not reported, not available or cannot be reconstructed, open what the manuscript points to: the supplement, the repository, the DOI. Statements about the files you received need the same care: name the packet version, the files and the locations you checked, render the relevant pages or open the figure files, and describe only what you observed. A cited file missing from the packet is a question for the editor; an analysis the Methods say was done but whose result is not reported is a reporting omission; one the protocol planned is a question about whether it was run; anything else, including support a claim lacks, is a request you are making, not something the authors withheld.
@@ -360,33 +361,25 @@ Fix all issues found, then present to user.
 
 ### Phase 6: Pre-Submission QC
 
-- [ ] No recommendation words in Comments to Authors
-- [ ] All cited numbers match the manuscript
-- [ ] Major comments ranked by impact (Task formulation flaw, if present, as Major #1)
-- [ ] All suggestions feasible with existing data
-- [ ] `check_review_length.py --review <draft> --tier N --strict` exits 0; per-item table read and no Major over budget; tier identified (Tier 1 ≤700w / Tier 2 700-1000w ★ default / Tier 3 1000-1400w); Tier 3 justified + ≤20% rolling frequency
-- [ ] Reference-baseline ratio (`wc / 545w`) reported; ratio > 2.0 reviewed for trimming
-- [ ] Hard cap 1400 words not exceeded
-- [ ] AI pattern density within thresholds (em-dash ≤2/1000w; structural rule-of-three ≤2/Major; significance inflation 0/Major; hedged Minor ≥50%)
-- [ ] `check_review_boxes.py --review <draft> --strict` exits 0 — recommendation confined to the editor's block, the two blocks not duplicates of each other
-- [ ] `check_review_request_types.py --review <draft> --strict` exits 0 — every Major's ask classified disclosure vs computation; no subset-vs-parent-cohort P value requested; computation requests justified (the gate checks this only for asks that are not also new-data requests, so check a computation request inside a new-data ask yourself) and estimators named; no new-data request, unless the decision invites a new submission, in which case the gate is run with `--recommendation reject-and-resubmit` and the new-data requests are listed for the resubmission
-- [ ] Impossibility claims (requires/cannot/impossible/must/contradicts) restated as premise→conclusion + counterexample-tested; reviewer-requested new statistics re-derived from the manuscript's own cells (correctness ≠ presence)
+Phase 5 edits can undo what Phase 4 cleared, so repeat these on the final text. The rules are in Phase 4.
+
+- [ ] The three draft gates pass again on the Markdown version: `check_review_length.py --review {manuscript_id}_review_final.md --tier N --strict`, and `check_review_boxes.py` and `check_review_request_types.py` with the same `--review` and `--strict`. Resolve `MAJOR_OVERLONG` and `ESTIMATOR_UNNAMED` too, although they do not fail the run. The two blocks in `{manuscript_id}_submission.md` carry the same text. If the decision invites a new submission, run the last one with `--recommendation reject-and-resubmit` and list the new-data requests for the resubmission. It does not check a computation request inside a new-data ask, so read those yourself
+- [ ] Every Phase 4 check that a later edit could affect repeated on the changed sentences: numbers, quotations and locations, impossibility claims, AI-pattern limits, the Phase 3 disclosure/computation sorting of any request added or reworded, order of the Major comments
 - [ ] Finding inventory reconciled: every verified finding from the working draft (one line each, with its source) is still in the submission text or recorded as a deliberate drop with a reason — a shortening or tone pass deletes findings, not just words
-- [ ] Fatal flaw hierarchy stated in Confidential Comments (if applicable)
-- [ ] Reject recommendations (if used): each Phase 2F condition (design/validity flaw, speculative value, weak novelty) answered with evidence, and the Reject follows from Phase 2F (conditions 2 and 3 both hold, or an unfixable defect governs the tier)
-- [ ] AI/method/review Major Revision (or reconsider-tier) recommendations: Phase 2F contribution/value gate checked; weak novelty + weak utility not silently softened; for review articles, weak-novelty/no-distinct-contribution treated as unfixable-in-current-form (escalate toward Reject); unfixable defects govern tier over fixable list; confidential note carries no Reject-grade language left inconsistent with a softer recommendation
+- [ ] Recommendation, confidential comments and the Phase 2F answers agree with each other and with the final text; a fatal flaw, if any, is named in Confidential Comments
+- [ ] No recommendation words in Comments to Authors, read by eye as well as by the gate, and the two boxes not transposed in the compiled proof
 
 ## Tone and Calibration
 
 - **Default**: Developmental, constructive, partner-voice (not gatekeeper-voice)
 - **Watling 2021 patterns** (`references/aczel_2021_reviewer2_patterns.md`): avoid attitude markers ("reject," "absurd," "oblivious"), boosters, personal attacks on authors, vague dismissals, and typo nitpicking; prefer first-person rapport ("I appreciate," "I stumbled over"), hedged suggestions ("I'd suggest," "could," "would help"), and critique aimed at the work rather than the people. Apply throughout drafting, not just QC.
 - **Escalate tone** only when: clinical validity threatened, patient safety concern, severe data leakage, or reference standard fundamentally flawed
-- **Default recommendation**: Major Revision (unless issues are purely reporting/clarity → Minor Revision)
-- **Fatal flaw signal**: State in Confidential Comments which issue(s) represent fundamental design limitations, rather than recommending Reject directly
+- **Default recommendation (first round)**: Major Revision (unless issues are purely reporting/clarity → Minor Revision). For a revised manuscript, see *Revised manuscripts* in the Phase 2F file
+- **Fatal flaw signal**: State in Confidential Comments which issue(s) represent fundamental design limitations. If one undercuts the main claim and cannot be repaired in this submission, the recommendation reflects it (Phase 2F), Reject included
 - **Contribution/priority override**: For original AI or method papers, a manuscript can be technically
-  analyzable and still below the journal's priority bar. When weak novelty and weak clinical/research
-  utility both hold, surface that in Confidential Comments and calibrate the recommendation upward from the
-  default Major Revision tier.
+  analyzable and still below the journal's priority bar. When novelty or clinical/research value,
+  judged separately, is too weak to justify publication in this journal and this revision cannot repair it,
+  say so in Confidential Comments and recommend the journal's stronger option (Phase 2F).
 - **Length proportionality**: the Phase 3 tier budgets govern (a Minor Revision review sits in Tier 1). Length signals difficulty — a Minor Revision review longer than the manuscript itself reads as Reviewer 2.
 
 ## Signature Review Patterns
@@ -400,15 +393,7 @@ Recurring high-yield checks — apply to every manuscript:
 5. **Overclaiming**: Language should match evidence level (CI overlap, small test sets, single-center)
 6. **Reproducibility**: Preprocessing, hyperparameters, segmentation protocols reported
 
-For survival / prognostic-model manuscripts, also apply the Phase 2B S1–S9 audit (conditioning, censoring, competing risks, cutoff optimism, comparator horizon alignment, C-index variant transparency, calibration beyond discrimination, estimand provenance, panel-data / multistate variance).
-
-For radiomic feature-reproducibility / phantom parameter-sweep / reliability-filtering manuscripts, also apply the Phase 2C 4-probe audit (design-grid circularity, construct validity / proxy-target gap, transportability framing with Reject-escalate calibration, multiplicity).
-
-For Review / narrative / primer / state-of-the-art manuscripts, apply the Phase 2D 9-probe audit (novelty/value-add, scope/aims, evidence-gathering transparency, technical/medical accuracy, taxonomy/synthesis coherence, balance/currency/citation accuracy, load-bearing figures/tables, constructive gap-filling, curated-base circularity) in place of the original-research probes — error-spotting plus proportionate gap-filling, with SANRA used as an appraisal aid only.
-
-For observational studies whose central claim is an adjusted exposure–outcome association, also apply the Phase 2E 18-probe audit (confounding completeness, adjustment-set provenance, selection/collider bias, exposure measurement validity, missing-data / complete-case collapse, residual-confounding E-value, over-adjustment, analysis-unit/clustering, outcome construct validity, overlapping-subset gradient, complex-survey design & weighting, data-driven threshold mining, cross-sectional mediation, interaction scale, selection on modality/procedure availability, serial-imaging lesion-tracking, many-exposure agnostic-scan multiplicity, pseudoreplication in multi-rater agreement), with O1 (a measured covariate imbalanced by exposure in Table 1 yet absent from the adjustment set) and O7 (an outcome consequence/mediator wrongly adjusted) checked against the manuscript's own Table 1.
-
-For cross-modality image-synthesis manuscripts (MRI→PET / MRI→CT / non-contrast→contrast / low-dose→full-dose) that claim functional/molecular information or a substitute for the unavailable target modality, also apply the Phase 2K 4-probe audit (IS1 determinism/information-ceiling vs a source→label baseline, IS2 target-derived-preprocessing/slice-selection leakage, IS3 global vs lesion-level quantitative agreement, IS4 mechanistic/proxy-signal plausibility); IS2 and IS4 are typically unfixable-in-current-form and govern the recommendation per Phase 2F.
+Manuscript-type audits are selected from the Phase 2 module table, not from this list.
 
 ## Journal-Specific Formatting
 
@@ -455,7 +440,7 @@ If a journal has no profile yet, use the generic format from Phase 3. A new prof
 
 ## Anti-Hallucination
 
-- **Never fabricate manuscript content.** All cited numbers, methods, and findings must come from the actual manuscript.
+- **Never fabricate manuscript content.** All cited numbers, methods, and findings must come from the actual manuscript. Label a number you calculated yourself as your own calculation and name its inputs.
 - **Never invent journal scoring criteria.** If uncertain about a journal's format, ask the user or use the generic format.
 - **Never generate references from memory.** Use `/search-lit` if citations are needed for reviewer comments.
 - If a reporting guideline item is uncertain, flag it as `[CHECK]` rather than asserting compliance.

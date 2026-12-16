@@ -122,7 +122,12 @@ and writes no TSV and no `library.bib`.
   first author does not establish the rest of the list. Plain-text / TSV inputs, and lists that
   cannot be parsed confidently, degrade to the first-author check (skipped if even that is
   empty). A PubMed title-only match is `OK` only when the matched record's esummary authors were
-  compared with the cited ones and agree; otherwise it stays `UNVERIFIED`. A declared
+  compared with the cited ones and agree; otherwise it stays `UNVERIFIED`. A group in the cited list
+  or in CrossRef's ("for the CONSORT Group") is left out and the named people are still compared; a
+  BibTeX list shorter than the source's is then noted in `evidence`, not flagged. The comparison is
+  skipped, with a note, when one of those lists names no people, or when a plain-text entry does not
+  open with a surname and initials. A reference cited only by its
+  issuing body also keeps `OK` on a title-only match. A declared
   truncation — BibTeX `and others`, or a `_audit_truncated = <N>` field — turns a
   shorter-than-source count into a note; citing more authors than the source is always flagged.
 - Gate 5: verbatim PMID or normalized-DOI duplicates in the reference list are MAJOR findings in

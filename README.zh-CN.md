@@ -25,6 +25,19 @@ MedSci Skills 是一套面向临床研究的 [Agent Skills](https://agentskills.
 它面向在 Claude Code、Codex、Cursor 或 GitHub Copilot 中工作的医生，以及生物医学和医学工程研究人员。
 技能负责起草和核查，随附的脚本会重新计算能够重新计算的内容；所有输出仍须由合格的研究人员审阅。它不是诊断工具，也不是自主撰写论文的作者。
 
+## 核查能发现什么
+
+下面以一段虚构的稿件文字和参考文献为例，展示两项核查如何发现预先放入的错误。结果摘自 v6.7.0 脚本的实际输出。
+
+| 稿件中的内容 | 核查结果 |
+|---|---|
+| "Of 4,252 eligible participants, 583 were excluded for missing covariates, leaving 3,667" | `CASCADE_SUM` Major：4,252 - 583 = 3,669，但正文写的是 3,667 |
+| "148 events occurred during 21,480 person-years (incidence rate 8.6 per 1,000 person-years)" | `RATE_BACKCALC` Major：重新计算为每 1,000 人年 6.89 |
+| 一篇真实的 1988 年 ROC 曲线比较论文，作者写错 | `MISMATCH`：引文的第一作者写成 Hanley，原论文为 DeLong |
+| 一篇看似合理但并不存在的 *Radiology* 论文 | `FABRICATED`：该 DOI 在任何注册机构中都不存在 |
+
+前两项由 `/self-review` 发现，后两项由 `/verify-refs` 发现。这些是脚本计算和检索的结果，不是模型的意见；这样设计的原因见[设计预印本](https://arxiv.org/abs/2606.09500)（英文）。没有发现问题，只表示这些核查没有查出问题，不表示稿件正确。
+
 ## 安装
 
 **无需终端**（Windows 或 macOS）：下载 [classroom 安装包](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/install.md#classroom-installer-no-terminal)，解压后双击其中的安装程序。它还会开启更新提醒，并在桌面放置 **Update MedSci Skills** 图标。如果还没有安装 Claude Code、Python 或 Node，可按 Mac 和 Windows 的[安装指南](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/setup/README.md)（英文）逐步操作。
@@ -48,6 +61,16 @@ npx medsci-skills install
 - **`/check-reporting`**：按 49 项报告规范和偏倚风险工具（STROBE、STARD、CONSORT、PRISMA 2020、TRIPOD+AI 等）逐条核查稿件，给出 PRESENT / PARTIAL / MISSING / N/A 结果和修改清单。
 - **`/analyze-stats`**：读取去标识化的数据文件（CSV、Excel 或 TSV）和研究问题，先给出分析计划供你确认，再运行 Python（或 R）代码，输出表格、图和 manifest。
 - **`/verify-refs`**：在 PubMed、CrossRef 和 OpenAlex 中查找每条参考文献，标记为 OK、MISMATCH、UNVERIFIED 或 FABRICATED，写入 `qc/reference_audit.json`；只报告，从不修改你的参考文献。
+
+**卡在其他阶段？**
+
+| 当前阶段 | 可以这样说 | 得到什么 |
+|---|---|---|
+| 正在设计研究 | [`/calc-sample-size`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/calc-sample-size.md) "比较两个 AUC 需要多少患者？" | 合适的检验、R 或 Python 代码，以及供 IRB 使用的说明段落 |
+| 开始系统综述 | [`/meta-analysis`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/meta-analysis.md) "针对这个问题设计一项诊断准确性荟萃分析" | 方案、检索策略、筛选和提取表，随后是合并分析和 PRISMA 报告 |
+| 即将投稿 | [`/self-review`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/self-review.md) "像审稿人一样审阅这份初稿" | 可能出现的 Major 和 Minor 意见及修改方法，包括数值和引用核查 |
+| 选择期刊 | [`/find-journal`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/find-journal.md) "这篇摘要适合投哪里？" | 按收稿范围匹配程度排序的期刊及其 AI 使用披露政策；影响因子和发表费用请自行核实 |
+| 收到审稿意见 | [`/revise`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/revise.md) "回复这些审稿意见" | 编号的意见、逐条回复初稿，以及标出修改之处的稿件 |
 
 更长的流程（投稿前审核、从数据到稿件、系统综述）见 [docs/workflows.md](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/workflows.md)；基于公开数据集的五个完整示例见 [docs/demos.md](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/demos.md)。
 

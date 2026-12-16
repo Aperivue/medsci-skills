@@ -5,7 +5,7 @@ search/answer-engine-friendly summary of what it is and is not.
 
 ## What is MedSci Skills?
 
-MedSci Skills is an open-source Claude Code skill collection for **clinical
+MedSci Skills is an open-source Agent Skills collection (Claude Code, Codex, Cursor, GitHub Copilot) for **clinical
 manuscript preparation**. It helps physician-researchers and biomedical
 investigators move from literature search, study design, statistics, and figures to
 reporting-guideline compliance, citation/reference auditing, numerical-consistency
@@ -80,16 +80,18 @@ for how to switch, and what to do when a plain-language request starts no skill 
 
 ## Is it free and open-source?
 
-Yes — MIT licensed (see [`LICENSE`](../LICENSE); note any per-file carve-outs noted
-in the file headers).
+Yes — MIT licensed (see [`LICENSE`](../LICENSE)). Some bundled guideline templates, citation
+styles and checklist summaries keep their own terms, including CC BY-NC, which restricts
+commercial use; [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) lists them.
 
 ## How widely adopted is it?
 
-It has **early community adoption signals** (stars, forks, and a few named uses) for
+It has **early community adoption signals** (stars, forks, and preprints that cite the methods paper) for
 a niche biomedical-workflow repository — not widespread adoption. The honest,
 continuously updated record is in [`IMPACT.md`](../IMPACT.md).
 
 ## How do I cite MedSci Skills?
 
 Use [`CITATION.cff`](../CITATION.cff) or the archived Zenodo DOI listed in the
-[README](../README.md).
+[README](../README.md), with the version you used. The design is described in the preprint
+[arXiv:2606.09500](https://arxiv.org/abs/2606.09500).

@@ -55,13 +55,34 @@ Output JSON:
       },
       "cascade_arithmetic": {
         "round1_to_round2": {"excluded": 238, "checked": true},
-        "round2_to_round3": {"excluded": 133, "checked": true}
+        "round2_to_round3": {"excluded": 133, "checked": true},
+        "round3_unadjudicated": {"count": 0, "checked": true}
       },
       "manuscript_drift": [
         {"stage": "round3_include", "computed": 42, "manuscript": 43,
          "manuscript_line": 67}
       ]
     }
+
+Excluded counts come from each file's own decision rows (the same total as
+`round1_total`: rows with a non-empty decision). `round1_include` and
+`round2_include` are INCLUDE plus MAYBE; EXCLUDE does not proceed.
+
+- `round1_to_round2.excluded` = `round1_total - round1_include`
+  (458 - 220 = 238).
+- `round2_to_round3.excluded` = round 2's own row total minus
+  `round2_include`. Round 2 is not assumed to be only the round-1 keeps.
+  When the file lists those keeps (220 rows, 87 INCLUDE or MAYBE), excluded
+  is 133. When round 2 re-screens every round-1 record, as `/meta-analysis`
+  does (`round2_tag` is EXCLUDE only when both reviewers exclude), the file
+  has one row per round-1 record and INCLUDE plus MAYBE can exceed
+  `round1_include`. A 458-row re-screen with 250 INCLUDE or MAYBE excludes
+  208, not `round1_include - round2_include` (that difference is -30).
+- `round3_unadjudicated.count` = `round2_include - (round3_include +
+  round3_exclude)`: round-2 keeps with no round-3 INCLUDE or EXCLUDE. The
+  example is 87 - (42 + 45) = 0. A positive count is a missing adjudication,
+  which `/meta-analysis` treats as a P0, not an exclusion. The field is
+  reported and does not by itself change `submission_safe`.
 
 When --manuscript is supplied but none of the stage phrases is found in it,
 the drift check could not run: `manuscript_check` is "unverifiable",
@@ -178,11 +199,15 @@ def build_report(
 
     cascade: dict[str, dict] = {
         "round1_to_round2": {
-            "excluded": stage_counts["round1_total"] - stage_counts["round2_include"],
+            "excluded": stage_counts["round1_total"] - stage_counts["round1_include"],
             "checked": True,
         },
         "round2_to_round3": {
-            "excluded": (
+            "excluded": r2.get("_total", 0) - stage_counts["round2_include"],
+            "checked": True,
+        },
+        "round3_unadjudicated": {
+            "count": (
                 stage_counts["round2_include"]
                 - (stage_counts["round3_include"] + stage_counts["round3_exclude"])
             ),

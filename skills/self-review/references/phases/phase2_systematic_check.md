@@ -84,6 +84,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/check_scope_coherence.py" \
 | Hardware/software | Inference environment, software versions, code availability? |
 | Scanner/protocol info | For imaging studies: scanner model, sequence parameters, contrast protocol? |
 | Data/code availability | Is a data availability statement included? Code shared or reason for not sharing stated? |
+| Origin of the shared and plotted values | Can every column of each data file that will be submitted or deposited, and every plotted value, be traced through documented steps to an original record or export, or to a generation step the manuscript reports? Do the printed n, mean, SD and P recompute from the analysis data? Search the analysis and figure code for random-number calls that create or fill data columns: a placeholder that was never replaced is Major. Simulation, imputation and noise added for de-identification belong in the Methods, plotting jitter in the figure legend. |
 
 ## F. Reporting Completeness
 

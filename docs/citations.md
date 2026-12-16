@@ -26,9 +26,11 @@ With your permission, it will be added below.
 
 ## Peer-reviewed / preprint citations
 
-| Date found | Work (authors, year) | Venue | How it uses MedSci Skills | Link |
+| Date found | Work (authors, year) | Venue | How it cites or uses MedSci Skills | Link |
 |---|---|---|---|---|
 | 2026-07-13 | Chen, Wang & Qu (2026), *Recursive Self-Improvement in AI: From Bounded Self-Refinement to Autonomous Research Loops* | arXiv:2607.07663 (survey of 1,250 papers, 2024–2026) | Cites the project's methods paper (arXiv:2606.09500) **twice**, as the reference for what fails when an AI audits its own scientific output: in §5.3 (the self-confirming loop) — *"AI scientists whose self-critique 'inherits the blind spots that produce confident fabrication'"* — and in §6.3, *"In regulated domains, **deterministic integrity gates are interposed** because 'self-critique inherits the blind spots that produce confident fabrication'"*. The toolkit's approach is named as the remedy. | [arXiv](https://arxiv.org/abs/2607.07663) |
+| 2026-09-15 | Girda & Groza (2026), *Review Before Trust: Source-Grounded Integrity Gates for AI-Assisted Personal Health Records* | arXiv:2608.29965 (preprint) | Cites the methods paper once (ref. 12), in the related-work discussion of abstention and deterministic gates: *"Deterministic integrity gates have also been applied to LLM-assisted manuscript production, where failed checks stop transitions between workflow stages"*. The authors then say what their own setting adds (persistent patient records, purpose-specific reuse, preserved refusals). Cites the paper; does not report using the toolkit. | [arXiv](https://arxiv.org/abs/2608.29965) |
+| 2026-12-15 | Chejarla (2026), *Anchor and Check: Deterministic Cross-Prompt, Cross-Model Reconciliation for Auditable LLM Decisions* | arXiv:2611.25818 (preprint) | Cites the methods paper once, together with one other paper, in the related-work paragraph "Deterministic guardrails", as work that places *"deterministic acceptance checks around LLM judges and pipeline stages"*. Cites the paper; does not report using the toolkit. | [arXiv](https://arxiv.org/abs/2611.25818) |
 
 ---
 
