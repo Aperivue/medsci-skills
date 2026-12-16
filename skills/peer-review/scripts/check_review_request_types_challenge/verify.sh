@@ -37,6 +37,29 @@ verbs="$(python3 "$DET" --review fixture/computation_verbs.md)"
 [ "$(printf '%s\n' "$verbs" | grep -c "COMPUTATION_UNJUSTIFIED")" -eq 5 ] \
   || { echo "FAIL: 'compute', 'derive' and bare 'computing time/power ...' must still be computation requests:" >&2; printf '%s\n' "$verbs" >&2; pass=0; }
 
+# --- Added reading of existing cases ------------------------------------------------------------
+# "who has not seen the AI output" and "blinded to the AI output" describe the same reader and must
+# get the same verdict when asked to re-read the same cases: REREAD_SCOPE (MINOR). An ask that wants
+# anything more stays NEW_DATA_REQUESTED. Asks that decline the reading, or ask what was done, stay clean.
+for rf in reread_same_cases reread_noun; do
+rr="$(python3 "$DET" --review "fixture/$rf.md" --strict)" && rrc=0 || rrc=$?
+[ "$rrc" -eq 0 ] && [ "$(printf '%s\n' "$rr" | grep -c '^\[MINOR\] REREAD_SCOPE')" -eq 2 ] \
+  && ! printf '%s\n' "$rr" | grep 'MAJOR' >/dev/null \
+  || { echo "FAIL: $rf: both asks should be REREAD_SCOPE only (exit 0):" >&2; printf '%s\n' "$rr" >&2; pass=0; }
+done
+rn="$(python3 "$DET" --review fixture/reread_new_data.md --strict)" && rnc=0 || rnc=$?
+[ "$rnc" -eq 1 ] && [ "$(printf '%s\n' "$rn" | grep -c '^\[MAJOR\] NEW_DATA_REQUESTED')" -eq 21 ] \
+  && ! printf '%s\n' "$rn" | grep 'REREAD_SCOPE' >/dev/null \
+  || { echo "FAIL: all twenty-one asks should stay NEW_DATA_REQUESTED (exit 1):" >&2; printf '%s\n' "$rn" >&2; pass=0; }
+rd2="$(python3 "$DET" --review fixture/reread_declined.md --strict)" && rdc=0 || rdc=$?
+[ "$rdc" -eq 0 ] && printf '%s\n' "$rd2" | grep '^== OK ==' >/dev/null \
+  && ! printf '%s\n' "$rd2" | grep -E 'REREAD_SCOPE|NEW_DATA_REQUESTED' >/dev/null \
+  || { echo "FAIL: declined or already-done readings should be clean:" >&2; printf '%s\n' "$rd2" >&2; pass=0; }
+# Under reject-and-resubmit the output is what it was before REREAD_SCOPE existed.
+python3 "$DET" --review fixture/reread_same_cases.md --recommendation reject-and-resubmit --json \
+  | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(not (d["findings"]==[] and [f["kind"] for f in d["exempted"]]==["NEW_DATA_REQUESTED"]))' \
+  || { echo "FAIL: reread under reject-and-resubmit should be one exempted NEW_DATA_REQUESTED, as before" >&2; pass=0; }
+
 # --- Recommendation tier -----------------------------------------------------------------------
 # `--recommendation reject-and-resubmit` (the reviewer's explicit statement that the decision
 # invites a new submission) changes exactly two finding types, both to INFO under `exempted`:
