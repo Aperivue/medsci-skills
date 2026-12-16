@@ -25,6 +25,19 @@ MedSci Skills는 임상 연구를 위한 [Agent Skills](https://agentskills.io) 
 Claude Code, Codex, Cursor, GitHub Copilot에서 일하는 의사와 의생명·의공학 연구자를 위해 만들었습니다.
 스킬은 초안을 쓰고 점검하며, 함께 들어 있는 스크립트는 다시 계산할 수 있는 것을 직접 다시 계산합니다. 그래도 모든 결과물은 자격을 갖춘 연구자가 검토해야 합니다. 진단 도구가 아니며, 스스로 논문을 쓰는 저자도 아닙니다.
 
+## 점검이 잡아내는 것
+
+일부러 오류를 넣은 가상의 원고 문장과 참고문헌에 두 가지 점검을 실행한 예입니다. 결과는 v6.7.0 스크립트의 실제 출력을 줄여 옮긴 것입니다.
+
+| 원고에 적힌 내용 | 점검 결과 |
+|---|---|
+| "Of 4,252 eligible participants, 583 were excluded for missing covariates, leaving 3,667" | `CASCADE_SUM` Major: 4,252 - 583 = 3,669인데 본문은 3,667 |
+| "148 events occurred during 21,480 person-years (incidence rate 8.6 per 1,000 person-years)" | `RATE_BACKCALC` Major: 다시 계산하면 1,000 person-years당 6.89 |
+| ROC curve 비교를 다룬 실제 1988년 논문의 저자를 잘못 적음 | `MISMATCH`: 첫 저자를 Hanley로 적었지만 원문은 DeLong |
+| 그럴듯하지만 존재하지 않는 *Radiology* 논문 | `FABRICATED`: 어느 등록처에도 없는 DOI |
+
+앞의 두 건은 `/self-review`, 뒤의 두 건은 `/verify-refs`가 찾았습니다. 모델의 의견이 아니라 스크립트의 계산과 조회 결과이며, 이렇게 만든 이유는 [설계 preprint](https://arxiv.org/abs/2606.09500)(영문)에 있습니다. 아무것도 나오지 않았다면 이 점검에서 찾은 것이 없다는 뜻이고, 원고가 맞다는 뜻은 아닙니다.
+
 ## 설치
 
 **터미널 없이**(Windows, macOS): [classroom 설치 파일](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/install.md#classroom-installer-no-terminal)을 내려받아 압축을 풀고 안에 있는 설치 파일을 더블클릭하세요. 업데이트 알림도 함께 켜지고, 바탕화면에 **Update MedSci Skills** 아이콘이 생깁니다. Claude Code, Python, Node를 아직 설치하지 않았다면 Mac·Windows [설치 안내](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/setup/README.md)(영문)를 차례대로 따라 하면 됩니다.
@@ -48,6 +61,16 @@ agent를 다시 시작하고 `/orchestrate`를 입력한 뒤 하려는 일을 �
 - **`/check-reporting`**: 원고를 49개 reporting guideline과 risk-of-bias 도구(STROBE, STARD, CONSORT, PRISMA 2020, TRIPOD+AI 등)에 비춰 항목별로 점검하고, PRESENT / PARTIAL / MISSING / N/A 판정과 수정 목록을 줍니다.
 - **`/analyze-stats`**: 비식별화한 데이터 파일(CSV, Excel, TSV)과 연구 질문을 받아 분석 계획을 먼저 확인받은 뒤, Python(또는 R) 코드를 실행해 표, figure, manifest를 만듭니다.
 - **`/verify-refs`**: 참고문헌마다 PubMed, CrossRef, OpenAlex를 조회해 OK, MISMATCH, UNVERIFIED, FABRICATED로 표시하고 `qc/reference_audit.json`에 기록합니다. 보고만 하고 참고문헌을 고치지는 않습니다.
+
+**다른 단계에서 막혔다면**
+
+| 지금 상황 | 이렇게 말해 보세요 | 받는 것 |
+|---|---|---|
+| 연구를 계획하는 중 | [`/calc-sample-size`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/calc-sample-size.md) "두 AUC를 비교하려면 환자가 몇 명 필요해?" | 알맞은 검정, R 또는 Python 코드, IRB용 근거 문단 |
+| Systematic review를 시작할 때 | [`/meta-analysis`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/meta-analysis.md) "이 질문으로 진단정확도 메타분석을 계획해 줘" | Protocol, 검색 전략, 선별·추출 양식, 이어서 통합 분석과 PRISMA 보고 |
+| 투고 직전 | [`/self-review`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/self-review.md) "리뷰어처럼 이 초안을 검토해 줘" | 예상되는 Major·Minor 지적과 수정 방법, 수치와 인용 점검 |
+| 저널을 고를 때 | [`/find-journal`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/find-journal.md) "이 초록은 어디에 내면 좋을까?" | 게재 범위가 잘 맞는 순으로 정리한 저널 후보와 AI 사용 고지 정책. Impact factor와 게재료는 직접 확인하세요 |
+| 리뷰어 의견을 받았을 때 | [`/revise`](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/skills/revise.md) "이 리뷰어 의견에 답해 줘" | 번호를 매긴 의견, 항목별 답변 초안, 수정 내용을 표시한 원고 |
 
 더 긴 흐름(투고 전 점검, 데이터에서 원고까지, systematic review)은 [docs/workflows.md](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/workflows.md)에, 공개 데이터셋으로 처음부터 끝까지 돌려 본 예제 다섯 개는 [docs/demos.md](https://github.com/Aperivue/medsci-skills/blob/v6.7.0/docs/demos.md)에 있습니다.
 
