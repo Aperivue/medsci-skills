@@ -5,18 +5,23 @@
 # Produces SROC curve with confidence and prediction regions, paired forest
 # plots, pooled accuracy measures, summary LR/DOR derived from the bivariate
 # fit, between-study variance components, and Deeks' funnel plot test.
-# With any zero cell, also fits the bivariate binomial GLMM (exact binomial
-# likelihood), which should then be reported as the primary analysis.
+# Primary analysis: bivariate binomial GLMM (exact binomial likelihood). The
+# Reitsma model approximates each study by a normal distribution, which pulls
+# Se/Sp towards 0.5 and makes the CI miss the true value too often when Se or Sp
+# is high or studies are small, with or without zero cells (shown for pooling one
+# proportion by Hamza et al. 2008, doi:10.1016/j.jclinepi.2007.03.016). It is kept for the SROC plot and as a
+# sensitivity analysis.
 #
 # Requires: mada (>=0.5.11), meta (>=7.0-0), metafor (>=4.0-0);
-#           lme4 for the binomial GLMM (only needed when a cell is zero)
+#           lme4 for the primary binomial GLMM
 # Install: install.packages(c("mada", "meta", "metafor", "lme4"))
 #
-# Alternative: If mada is unavailable, bivariate model can be fitted
-# with metafor::rma.mv() using a bivariate random-effects structure.
+# Without mada: fit_glmm() below needs only lme4. metafor::rma.mv() with a
+# bivariate structure can replace the Reitsma model, not the GLMM.
 #
 # Input CSV columns: study_label, TP, FP, FN, TN
-#   Optional: subgroup, threshold
+#   Subgroups and covariates are not analysed here. They need a separate glmer()
+#   model in which the covariate interacts with both se and sp.
 #
 # Usage:
 #   Rscript dta_meta_analysis.R --input dta_studies.csv --output dta_results
@@ -42,9 +47,7 @@ CONFIG <- list(
   input_file    = "dta_studies.csv",
   output_dir    = ".",
   output_prefix = "dta_meta",
-  alpha         = 0.05,
-  # Subgroup column name in CSV (NA to skip)
-  subgroup_col  = NA
+  alpha         = 0.05
 )
 
 # Command-line flags override CONFIG (see Usage above)
@@ -68,8 +71,7 @@ example_data <- data.frame(
   TP = c(85, 120, 45, 95, 78, 60, 110, 55),
   FP = c(12, 18,  8, 15, 10,  9,  14,  7),
   FN = c( 5,  8,  3,  7,  4,  5,   6,  3),
-  TN = c(98, 154, 44, 83, 108, 76, 170, 35),
-  subgroup = c("A", "A", "A", "A", "B", "B", "B", "B")
+  TN = c(98, 154, 44, 83, 108, 76, 170, 35)
 )
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -115,7 +117,7 @@ spec_est <- 1 - co["false pos. rate", "Estimate"]
 spec_lo  <- 1 - co["false pos. rate", "95%ci.ub"]
 spec_hi  <- 1 - co["false pos. rate", "95%ci.lb"]
 
-cat("\n─── Pooled Estimates ─────────────────────────────────────────────────\n")
+cat("\n─── Reitsma Estimates (normal approximation) ─────────────────────────\n")
 cat(sprintf("  Pooled Sensitivity: %.3f (95%% CI: %.3f – %.3f)\n", sens_est, sens_lo, sens_hi))
 cat(sprintf("  Pooled Specificity: %.3f (95%% CI: %.3f – %.3f)\n", spec_est, spec_lo, spec_hi))
 
@@ -130,45 +132,80 @@ cat(sprintf("  Negative LR: %.3f (95%% CI: %.3f – %.3f)\n", lr_neg["Median"], 
 cat(sprintf("  Diagnostic OR: %.1f (95%% CI: %.1f – %.1f)\n", dor["Median"], dor["2.5%"], dor["97.5%"]))
 
 # ══════════════════════════════════════════════════════════════════════════════
-# ZERO CELLS — bivariate binomial GLMM (exact within-study likelihood)
+# PRIMARY MODEL — bivariate binomial GLMM (exact within-study likelihood)
 # ══════════════════════════════════════════════════════════════════════════════
 
-glmm <- NULL
-if (has_zero) {
-  cat("\n═══ ZERO CELLS: BIVARIATE BINOMIAL GLMM ═══════════════════════════════\n")
-  cat("  At least one 2x2 cell is zero. The normal approximation with a 0.5\n",
-      "  correction biases Se/Sp towards 0.5; report this GLMM as the primary\n",
-      "  analysis and the Reitsma fit as a sensitivity analysis (Chu & Cole 2006).\n", sep = "")
-  if (requireNamespace("lme4", quietly = TRUE)) {
-    k <- nrow(df)
-    long <- rbind(
-      data.frame(study = seq_len(k), se = 1, sp = 0, true = df$TP, n = df$TP + df$FN),
-      data.frame(study = seq_len(k), se = 0, sp = 1, true = df$TN, n = df$TN + df$FP)
-    )
-    g <- lme4::glmer(cbind(true, n - true) ~ 0 + se + sp + (0 + se + sp | study),
-                     data = long, family = binomial,
-                     control = lme4::glmerControl(optimizer = "bobyqa"))
-    b <- lme4::fixef(g); v <- sqrt(diag(as.matrix(vcov(g))))
-    glmm <- list(
-      sens = plogis(b["se"] + c(0, -1.96, 1.96) * v["se"]),
-      spec = plogis(b["sp"] + c(0, -1.96, 1.96) * v["sp"])
-    )
-    cat(sprintf("  GLMM Sensitivity: %.3f (95%% CI: %.3f – %.3f)\n", glmm$sens[1], glmm$sens[2], glmm$sens[3]))
-    cat(sprintf("  GLMM Specificity: %.3f (95%% CI: %.3f – %.3f)\n", glmm$spec[1], glmm$spec[2], glmm$spec[3]))
-    print(lme4::VarCorr(g))
-    if (lme4::isSingular(g)) {
-      cat("  Note: singular fit (a variance or the correlation is at its boundary).\n")
-    }
-  } else {
-    cat("  Package lme4 is not installed: install.packages(\"lme4\") and re-run.\n")
+cat("\n═══ PRIMARY MODEL: BIVARIATE BINOMIAL GLMM ═════════════════════════════\n")
+
+fit_glmm <- function(d) {
+  empty <- colSums(d[, c("TP", "FP", "FN", "TN")]) == 0
+  if (any(empty)) {
+    stop(sprintf("%s is 0 in every study, so the model has no finite estimate", names(empty)[empty][1]))
   }
+  k <- nrow(d)
+  long <- rbind(
+    data.frame(study = seq_len(k), se = 1, sp = 0, true = d$TP, n = d$TP + d$FN),
+    data.frame(study = seq_len(k), se = 0, sp = 1, true = d$TN, n = d$TN + d$FP)
+  )
+  g <- lme4::glmer(cbind(true, n - true) ~ 0 + se + sp + (0 + se + sp | study),
+                   data = long, family = binomial,
+                   control = lme4::glmerControl(optimizer = "bobyqa"))
+  b <- lme4::fixef(g)
+  V <- as.matrix(vcov(g))
+  if (g@optinfo$conv$opt != 0 || any(!is.finite(V)) || any(diag(V) <= 0) ||
+      any(grepl("numerically singular|negative eigenvalue", unlist(g@optinfo$conv$lme4$messages)))) {
+    stop("the binomial GLMM did not converge")
+  }
+  v <- sqrt(diag(V))
+  # LR and DOR from the same fit: draws of (logit Se, logit Sp) from its sampling distribution
+  z <- matrix(rnorm(2e5), ncol = 2) %*% chol(V)
+  se <- plogis(b["se"] + z[, 1]); sp <- plogis(b["sp"] + z[, 2])
+  q <- function(x) unname(quantile(x, c(0.5, 0.025, 0.975)))
+  list(fit = g,
+       sens = unname(plogis(b["se"] + c(0, -1.96, 1.96) * v["se"])),
+       spec = unname(plogis(b["sp"] + c(0, -1.96, 1.96) * v["sp"])),
+       lr_pos = q(se / (1 - sp)), lr_neg = q((1 - se) / sp),
+       dor = q(se * sp / ((1 - se) * (1 - sp))))
+}
+
+glmm <- NULL
+if (requireNamespace("lme4", quietly = TRUE)) {
+  glmm <- tryCatch(fit_glmm(df), error = function(e) {
+    cat(sprintf("  WARNING: %s; the Reitsma estimates are reported instead.\n", conditionMessage(e)))
+    NULL
+  })
+} else {
+  cat("  WARNING: package lme4 is not installed, so the Reitsma estimates are reported instead.\n",
+      "  Run install.packages(\"lme4\") and re-run.\n", sep = "")
+}
+if (!is.null(glmm)) {
+  cat(sprintf("  Pooled Sensitivity: %.3f (95%% CI: %.3f – %.3f)\n", glmm$sens[1], glmm$sens[2], glmm$sens[3]))
+  cat(sprintf("  Pooled Specificity: %.3f (95%% CI: %.3f – %.3f)\n", glmm$spec[1], glmm$spec[2], glmm$spec[3]))
+  cat(sprintf("  Positive LR: %.2f (95%% CI: %.2f – %.2f)\n", glmm$lr_pos[1], glmm$lr_pos[2], glmm$lr_pos[3]))
+  cat(sprintf("  Negative LR: %.3f (95%% CI: %.3f – %.3f)\n", glmm$lr_neg[1], glmm$lr_neg[2], glmm$lr_neg[3]))
+  cat(sprintf("  Diagnostic OR: %.1f (95%% CI: %.1f – %.1f)\n", glmm$dor[1], glmm$dor[2], glmm$dor[3]))
+  cat("  Between-study SDs of logit(Se) and logit(Sp), and their correlation:\n")
+  print(lme4::VarCorr(glmm$fit))
+  for (cell in c("TP", "FP", "FN", "TN")) {
+    if (sum(df[[cell]]) < 10) {
+      cat(sprintf("  CAUTION: %s totals %d over all studies. %s rests on these few patients; report the\n    study-level counts with it.\n",
+                  cell, as.integer(sum(df[[cell]])), if (cell %in% c("TP", "FN")) "Sensitivity" else "Specificity"))
+    }
+  }
+  if (lme4::isSingular(glmm$fit)) {
+    cat("  Note: singular fit (a variance or the correlation is at its boundary).\n")
+  }
+} else if (has_zero) {
+  cat("  At least one 2x2 cell is zero: the Reitsma estimates rest on a 0.5 correction, which\n",
+      "  biases Se/Sp towards 0.5. Do not report them as the main result. If a cell is zero in\n",
+      "  every study, report the study-level counts with exact intervals instead.\n", sep = "")
 }
 
 # ══════════════════════════════════════════════════════════════════════════════
 # HETEROGENEITY AND THRESHOLD EFFECT
 # ══════════════════════════════════════════════════════════════════════════════
 
-cat("\n═══ HETEROGENEITY (bivariate variance components) ═══════════════════════\n")
+cat("\n═══ HETEROGENEITY (variance components of the Reitsma model) ════════════\n")
 
 # Univariate I² for Se and Sp is not the DTA heterogeneity summary: it ignores
 # threshold effects. Report the between-study SDs (logit scale), their
@@ -211,11 +248,12 @@ draw_sroc <- function() {
   plot(fit, sroclwd = 2, predict = TRUE, predlty = 2,
        main = "SROC Curve (Bivariate Model)")
   points(fpr(df), sens(df), pch = 2, cex = 0.8)
+  if (!is.null(glmm)) points(1 - glmm$spec[1], glmm$sens[1], pch = 18, cex = 1.4)
   legend("bottomright",
-         c("SROC curve", "Summary point", "95% confidence region",
-           "95% prediction region", "Studies"),
-         lty = c(1, NA, 1, 2, NA), lwd = c(2, NA, 1, 1, NA),
-         pch = c(NA, 1, NA, NA, 2), bty = "n")
+         c("SROC curve (Reitsma)", "Summary point (Reitsma)", "95% confidence region (Reitsma)",
+           "95% prediction region (Reitsma)", "Studies", if (!is.null(glmm)) "Summary point (GLMM, primary)"),
+         lty = c(1, NA, 1, 2, NA, if (!is.null(glmm)) NA), lwd = c(2, NA, 1, 1, NA, if (!is.null(glmm)) NA),
+         pch = c(NA, 1, NA, NA, 2, if (!is.null(glmm)) 18), bty = "n")
 }
 
 sroc_file <- file.path(CONFIG$output_dir,
@@ -319,15 +357,24 @@ loo_results <- data.frame(
 
 for (i in 1:nrow(df)) {
   df_loo <- df[-i, ]
-  fit_loo <- tryCatch(fit_reitsma(df_loo), error = function(e) NULL)
-  if (!is.null(fit_loo)) {
-    co_loo <- summary(fit_loo)$coefficients
-    loo_results <- rbind(loo_results, data.frame(
-      Study_removed = df$study_label[i],
-      Pooled_Sens   = round(co_loo["sensitivity", "Estimate"], 3),
-      Pooled_Spec   = round(1 - co_loo["false pos. rate", "Estimate"], 3)
-    ))
-  }
+  # the same model as the primary analysis, so the rows compare with the pooled result
+  se_sp <- tryCatch({
+    if (is.null(glmm)) {
+      co_loo <- summary(fit_reitsma(df_loo))$coefficients
+      c(co_loo["sensitivity", "Estimate"], 1 - co_loo["false pos. rate", "Estimate"])
+    } else {
+      g_loo <- fit_glmm(df_loo)
+      c(g_loo$sens[1], g_loo$spec[1])
+    }
+  }, error = function(e) {
+    cat(sprintf("  Without %s: %s\n", df$study_label[i], conditionMessage(e)))
+    c(NA, NA)
+  })
+  loo_results <- rbind(loo_results, data.frame(
+    Study_removed = df$study_label[i],
+    Pooled_Sens   = round(se_sp[1], 3),
+    Pooled_Spec   = round(se_sp[2], 3)
+  ))
 }
 
 print(loo_results, row.names = FALSE)
@@ -382,51 +429,48 @@ cat(sprintf("\nSaved: %s\n", loo_file))
 # RESULTS SUMMARY
 # ══════════════════════════════════════════════════════════════════════════════
 
-summary_df <- data.frame(
+reitsma_est <- list(sens = c(sens_est, sens_lo, sens_hi), spec = c(spec_est, spec_lo, spec_hi),
+                    lr_pos = unname(lr_pos[c("Median", "2.5%", "97.5%")]),
+                    lr_neg = unname(lr_neg[c("Median", "2.5%", "97.5%")]),
+                    dor = unname(dor[c("Median", "2.5%", "97.5%")]))
+est_rows <- function(e, model) {
+  metric <- c("Sensitivity", "Specificity", "Positive LR", "Negative LR", "Diagnostic OR")
+  data.frame(
+    Metric = paste0(rep(metric, each = 3), c("", " 95% CI lower", " 95% CI upper")),
+    Value = c(round(e$sens, 3), round(e$spec, 3), round(e$lr_pos, 2), round(e$lr_neg, 3), round(e$dor, 1)),
+    Model = model
+  )
+}
+primary <- if (is.null(glmm)) {
+  est_rows(reitsma_est, if (has_zero) "Reitsma, 0.5 correction (no GLMM estimate; not a main result)" else
+    "Reitsma (binomial GLMM not available)")
+} else {
+  # between-study part of the same model; the sign of the correlation is turned to FPR
+  vc <- lme4::VarCorr(glmm$fit)$study
+  sds <- unname(attr(vc, "stddev"))
+  rbind(est_rows(glmm, "Binomial GLMM (primary)"),
+        data.frame(Metric = c("Between-study SD logit(Se)", "Between-study SD logit(FPR)",
+                              "Correlation logit(Se)-logit(FPR)"),
+                   Value = round(c(sds, if (min(sds) < 1e-4) NA else -attr(vc, "correlation")[1, 2]), 3),
+                   Model = "Binomial GLMM (primary)"),
+        est_rows(reitsma_est, "Reitsma (sensitivity analysis)"))
+}
+summary_df <- rbind(primary, data.frame(
   Metric = c(
-    "Pooled Sensitivity",
-    "Sensitivity 95% CI lower",
-    "Sensitivity 95% CI upper",
-    "Pooled Specificity",
-    "Specificity 95% CI lower",
-    "Specificity 95% CI upper",
-    "Positive LR", "Positive LR 95% CI lower", "Positive LR 95% CI upper",
-    "Negative LR", "Negative LR 95% CI lower", "Negative LR 95% CI upper",
-    "Diagnostic OR", "Diagnostic OR 95% CI lower", "Diagnostic OR 95% CI upper",
     "Between-study SD logit(Se)",
     "Between-study SD logit(FPR)",
     "Correlation logit(Se)-logit(FPR)",
     "SROC partial AUC (observed FPR range)",
     "Deeks' test P (NA if k < 10)",
-    "Any zero cell (1 = yes; report GLMM as primary)",
+    "Any zero cell (1 = yes)",
+    "Total FN over all studies",
+    "Total FP over all studies",
     "N studies"
   ),
-  Value = c(
-    round(sens_est, 3),
-    round(sens_lo, 3),
-    round(sens_hi, 3),
-    round(spec_est, 3),
-    round(spec_lo, 3),
-    round(spec_hi, 3),
-    round(lr_pos[c("Median", "2.5%", "97.5%")], 2),
-    round(lr_neg[c("Median", "2.5%", "97.5%")], 3),
-    round(dor[c("Median", "2.5%", "97.5%")], 1),
-    round(tau_sens, 3),
-    round(tau_fpr, 3),
-    round(rho, 3),
-    round(auc$pAUC, 3),
-    round(deeks_p, 3),
-    as.integer(has_zero),
-    nrow(df)
-  )
-)
-if (!is.null(glmm)) {
-  summary_df <- rbind(summary_df, data.frame(
-    Metric = c("GLMM Sensitivity", "GLMM Sensitivity 95% CI lower", "GLMM Sensitivity 95% CI upper",
-               "GLMM Specificity", "GLMM Specificity 95% CI lower", "GLMM Specificity 95% CI upper"),
-    Value = round(c(glmm$sens, glmm$spec), 3)
-  ))
-}
+  Value = c(round(tau_sens, 3), round(tau_fpr, 3), round(rho, 3), round(auc$pAUC, 3),
+            round(deeks_p, 3), as.integer(has_zero), sum(df$FN), sum(df$FP), nrow(df)),
+  Model = c(rep(if (is.null(glmm)) "Reitsma" else "Reitsma (sensitivity analysis)", 3), "Reitsma", "Deeks", "", "", "", "")
+))
 
 results_file <- file.path(CONFIG$output_dir,
                            paste0(CONFIG$output_prefix, "_summary.csv"))

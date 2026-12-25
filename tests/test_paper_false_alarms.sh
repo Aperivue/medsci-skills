@@ -210,6 +210,17 @@ CASES = [
      "CROSS_SECTIONAL_PROGNOSTIC",
      conclusion("The score has prognostic value.", "We excluded studies with a cross-sectional design."),
      conclusion("The score has prognostic value.", "We excluded children from this cross-sectional study.")),
+    ("group sizes in a third header row", SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Cohort | Cohort | Cohort |", "|---|---|---|", "|  | Arms | Arms |", "|  | A, N=400 | B, N=300 |",
+           "| Male sex | 220 (55.0%) | 150 (50.0%) |", "| Diabetes | 100 (25.0%) | 60 (20.0%) |",
+           "| Stroke | 2 (0.5%) | 1 (0.3%) |", "| Smoker | 90 (22.5%) | 81 (27.0%) |"),
+     table("| Characteristic | A (N=400) | B (N=300) |", "|---|---|---|", "| Male sex | 220 (55.0%) | 150 (50.0%) |",
+           "| Diabetes | 100 (28.0%) | 60 (20.0%) |")),
+    ("events among those at risk", SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("|  | Clinic A | Clinic B |", "|---|---|---|", "| Total N | 1000 | 800 |", "| Male | 550 (55.0%) | 400 (50.0%) |",
+           "| N at risk | 900 | 700 |", "| Heart failure | 27 (3.0%) | 35 (5.0%) |", "| Stroke | 45 (5.0%) | 14 (2.0%) |"),
+     table("|  | Clinic A | Clinic B |", "|---|---|---|", "| Total N | 1000 | 800 |", "| Male | 550 (55.0%) | 400 (50.0%) |",
+           "| N at risk | 900 | 700 |", "| Heart failure | 27 (3.0%) | 35 (5.0%) |", "| Stroke | 45 (7.0%) | 14 (2.0%) |")),
 ]
 
 
@@ -356,6 +367,20 @@ STILL_REPORTED = [
      paper(rest="The authors acknowledge ChatGPT (OpenAI). The authors used this tool for proofreading.")),
     (SELF + "check_citation_order.py", "REFERENCE_ORDER",
      paper("It improved by about 7% [6-8].", "Adults were enrolled [1,2]. It agrees [3-5].")),
+    # One wrong band in a section that adds up, in a table that states no denominator.
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Site | N |", "|---|---|", "| Age, years | |", "| 18-39 | 210 (21%) |", "| 40-59 | 400 (43%) |", "| 60-79 | 340 (34%) |",
+           "| 80 or older | 50 (5%) |", "| Condition | |", "| Hypertension | 620 (62%) |", "| Diabetes | 240 (24%) |", "| Stroke | 3 (0%) |")),
+    # Cells that cannot be checked are named.
+    (SELF + "check_table_percentages.py", "PERCENT_DENOM_UNKNOWN",
+     table("| Site | N |", "|---|---|", "| Age, years | |", "| 18-39 | 210 (21%) |", "| 40-59 | 400 (40%) |", "| 60-79 | 340 (34%) |",
+           "| 80 or older | 50 (5%) |", "| Condition | |", "| Hypertension | 620 (62%) |", "| Diabetes | 240 (24%) |", "| Stroke | 3 (0%) |")),
+    # A mean (SD) in the column is not evidence against its count sum.
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Characteristic | Value |", "|---|---|", "| Age, mean (SD) | 62 (11) |", "| BMI, mean (SD) | 27 (5) |", "| Pressure, mean (SD) | 136 (18) |", "| Never | 5000 (50%) |", "| Former | 3000 (36%) |", "| Current | 2000 (20%) |")),
+    # Two percentages swapped in a partition that adds up to 100.
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Characteristic | Value |", "|---|---|", "| Stage I | 40 (40%) |", "| Stage II | 35 (25%) |", "| Stage III | 25 (35%) |")),
 ]
 
 # More correct texts, each flagged at some point while the fixes were written.
@@ -440,6 +465,29 @@ STILL_SILENT = [
      paper("See Fig. 1 and 25 patients; then Fig. 2 and Fig. 3.")),
     (SELF + "check_citation_order.py", "REFERENCE_",
      paper("We enrolled adults [1,2].", "It agrees [3]. Agreement was found in 65 (96% [89-100]) of 68.")),
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Site | N |", "|---|---|", "| Age, years | |", "| 18-39 | 210 (21%) |", "| 40-59 | 400 (40%) |", "| 60-79 | 340 (34%) |",
+           "| 80 or older | 50 (5%) |", "| Condition | |", "| Hypertension | 620 (62%) |", "| Diabetes | 240 (24%) |", "| Stroke | 3 (0%) |")),
+    # Two small rows that fit a sum by chance do not make it the denominator (here 1847).
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Reading | Breasts |", "|---|---|", "| Category 5 | 61 (3%) |", "| Benign | 1470 (80%) |",
+           "| Suspicious | 377 (20%) |", "| Density | |", "| Dense | 1108 (60%) |", "| Family history | 555 (30%) |",
+           "| Implant | 92 (5%) |")),
+    # Rows that follow a section but are not part of it.
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Characteristic | Value |", "|---|---|", "| Smoking |  |", "| Never | 440 (45%) |", "| Former | 295 (30%) |", "| Current | 245 (25%) |", "| Missing | 20 (2%) |", "| Sex | |", "| Male | 550 (55%) |", "| Female | 450 (45%) |", "| History | |", "| Hypertension | 620 (62%) |", "| Diabetes | 240 (24%) |")),
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Characteristic | Value |", "|---|---|", "| Diabetes type |  |", "| None | 800 (80%) |", "| Type 2 | 180 (18%) |", "| Type 1 | 20 (2%) |", "| On insulin pump | 5 (25%) |", "| Sex | |", "| Male | 550 (55%) |", "| Female | 450 (45%) |", "| History | |", "| Hypertension | 620 (62%) |", "| Diabetes | 240 (24%) |")),
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Characteristic | Value |", "|---|---|", "| Smoking |  |", "| Never | 500 (50%) |", "| Former | 300 (30%) |", "| Current | 200 (20%) |", "| BMI, kg/m2, mean (SD) | 27 (5) |", "| Sex | |", "| Male | 550 (55%) |", "| Female | 450 (45%) |", "| History | |", "| Hypertension | 620 (62%) |", "| Diabetes | 240 (24%) |")),
+    # "0 (0%)" fits any denominator.
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Characteristic | Value |", "|---|---|", "| Nausea | 12 (12%) |", "| Rash | 8 (8%) |", "| Fatigue | 20 (20%) |", "| Hepatitis | 0 (0%) |", "| Colitis | 0 (0%) |", "| Death | 0 (0%) |")),
+    # Twenty of 1000 patients have no recorded smoking status, and no row says so.
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Characteristic | Value |", "|---|---|", "| Smoking | |", "| Never | 440 (44%) |", "| Former | 295 (30%) |",
+           "| Current | 245 (25%) |", "| Condition | |", "| Hypertension | 620 (62%) |", "| Diabetes | 240 (24%) |",
+           "| Prior stroke | 31 (3%) |")),
 ]
 
 

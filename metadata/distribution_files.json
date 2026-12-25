@@ -223,8 +223,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/health_economic_evaluation.md",
-      "size": 5362,
-      "sha256": "a6f223cf060b1a3b472df82660a11c006c5ea2e72e231b730ce326b00a11044a"
+      "size": 5553,
+      "sha256": "4b986db18b9a3ee791e0060b17b36c2c9d56688f07db0fd78597ff8c4ef9ff44"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/mediation.md",
@@ -233,13 +233,13 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/mendelian_randomization.md",
-      "size": 5369,
-      "sha256": "57090d09151db48264139fc30fc832e915aa9e9d5995155227948b76672e0b38"
+      "size": 5695,
+      "sha256": "5e62832f237b2225b1a2ca6716b4e96e79195178ced856134fc7e62476b7d173"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/meta_analysis.md",
-      "size": 5894,
-      "sha256": "98a3a700679e6c02a6163974d1da2a4c376c4c70b4b41ba3765471842f54c9aa"
+      "size": 6632,
+      "sha256": "0114628822b7a4a61516f6e05f625824bcb04b66df13c29f44c50d4e9e6d8fc5"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/missing_data.md",
@@ -283,8 +283,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/survey_weighted.md",
-      "size": 16737,
-      "sha256": "6fed4c91534f41efda7694a5354b4408ee68d814353e6280c1569e5da4e1bf24"
+      "size": 17587,
+      "sha256": "9ba576a0289475b0930cba8fa90c90008511b1dce0e2ec45a14e90b5ab695214"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/survival.md",
@@ -413,8 +413,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/dta_meta_analysis.R",
-      "size": 23926,
-      "sha256": "053106de58d85b06e6a3d716699b44b5d1b66567a7e831173102595187d265d8"
+      "size": 27165,
+      "sha256": "43ff9a471cd8a9822ca9b377e74c94a11fa35304c933ebadce568bfe32adb171"
     },
     {
       "path": "skills/analyze-stats/references/templates/forest_plot.py",
@@ -458,8 +458,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/survey_weighted_analysis.py",
-      "size": 18425,
-      "sha256": "bdc68a43e0015101c301dbb01b729a5086814a2a30eaa9f635b21a7379c8d645"
+      "size": 19909,
+      "sha256": "f3af86ead6484836346ebbe0af53e754b5382101d32ae3997610120f12dfa626"
     },
     {
       "path": "skills/analyze-stats/references/templates/survival_analysis.py",
@@ -3073,8 +3073,8 @@
     },
     {
       "path": "skills/meta-analysis/SKILL.md",
-      "size": 38411,
-      "sha256": "0f58a904418223970865fe613c5d62d6f282006143135df89a4657d7b26d04e6"
+      "size": 38465,
+      "sha256": "2fd10da8680f8cad4f80165772a0beecd390024a0bcd8881ef9b7992e3e836bd"
     },
     {
       "path": "skills/meta-analysis/references/LICENSES.md",
@@ -3168,8 +3168,8 @@
     },
     {
       "path": "skills/meta-analysis/references/phase6_statistical_synthesis.md",
-      "size": 17185,
-      "sha256": "ebc461a5c4d1d0bb97efbfb6df4f52e8a4f27b8bda84aeebf7c1d13d4de3c4a8"
+      "size": 18208,
+      "sha256": "3bc0c9b5ec965ddeddfad50b62c3bc4eab5045091bbbe38a97326d6fa56efe3e"
     },
     {
       "path": "skills/meta-analysis/references/phase9_circulation.md",
@@ -3183,8 +3183,8 @@
     },
     {
       "path": "skills/meta-analysis/references/r_templates.md",
-      "size": 7108,
-      "sha256": "b8180049e6b743e07f5b372c683408a4ad63e26942276ce39b1867b41216ced9"
+      "size": 7980,
+      "sha256": "4c538c2f2bfddfab886ef5c356aafd3cf809c6733ae5f7b9c87208a7dd49dff1"
     },
     {
       "path": "skills/meta-analysis/references/review_orchestration.md",
@@ -4018,8 +4018,8 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/mendelian_randomization.md",
-      "size": 11244,
-      "sha256": "197cfaa4bdcfe223a0ebfb69c229ccb3852160ab76870ade914eb8997ab684c5"
+      "size": 11236,
+      "sha256": "8d6f1d80ac791c08c2a60af05ee23a294bbf29a4ea23239a1e1359bdff3c963b"
     },
     {
       "path": "skills/peer-review/references/domain-probes/mllm_evaluation.md",
@@ -5433,8 +5433,8 @@
     },
     {
       "path": "skills/self-review/SKILL.md",
-      "size": 51066,
-      "sha256": "74bdeb820612e28c041bdde45526b7fdde07b548948e8b6957520692d0aebcef"
+      "size": 51126,
+      "sha256": "2322e52c3d6bba27927ab29a160a3a487d15574283b80f04d18418b1ad868626"
     },
     {
       "path": "skills/self-review/references/domain-probes/ai_overclaiming.md",
@@ -5473,8 +5473,8 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/mendelian_randomization.md",
-      "size": 11244,
-      "sha256": "197cfaa4bdcfe223a0ebfb69c229ccb3852160ab76870ade914eb8997ab684c5"
+      "size": 11236,
+      "sha256": "8d6f1d80ac791c08c2a60af05ee23a294bbf29a4ea23239a1e1359bdff3c963b"
     },
     {
       "path": "skills/self-review/references/domain-probes/mllm_evaluation.md",
@@ -6333,8 +6333,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages.py",
-      "size": 20972,
-      "sha256": "f7fbc3a89c124ce37f4372b33dff8ae45fb56c8b26dc4a261c0019405c2d956b"
+      "size": 25388,
+      "sha256": "2dbe9c31287718e906b6b865e889a12c629b84708653d128f6e39b34f1159a50"
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages_challenge/expected/bad.txt",
@@ -6343,8 +6343,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages_challenge/expected/ok.txt",
-      "size": 112,
-      "sha256": "2fb34506bf65909fdb040acf085c4c18810b52497b6b1a53a2e08509a4465fd8"
+      "size": 121,
+      "sha256": "50d096e4b7c778c4d602a178eae91686560c4d4427942e2328f308f5fbde8129"
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages_challenge/expected/precision.txt",
@@ -6363,8 +6363,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages_challenge/expected/precision_ok.txt",
-      "size": 122,
-      "sha256": "e6fcf68c2df0d82bdad20db00eb08bb6b7b7b77f68b0603f6cc3587179c8b98d"
+      "size": 131,
+      "sha256": "292b7be4f0b6933951aaf785b0d31257fce48dc67b2bc078a1e0c3a0fdd098ce"
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages_challenge/fixture/table_bad.md",
