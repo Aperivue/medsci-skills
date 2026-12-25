@@ -30,6 +30,8 @@
 
 ### Fixed
 
+- `diagnostic_accuracy.py`, `agreement_analysis.py` and `table1_demographics.py` no longer stop while printing
+  their table when the optional package `tabulate` is not installed.
 - **The plugins no longer carry a top-level `bin/` folder.** Claude's documentation says claude.ai and
   Cowork refuse to install a plugin that has one, and every MedSci plugin contained the npm launcher there.
   The launcher is now `cli/medsci-skills.js`; `npx medsci-skills` works as before.
@@ -96,6 +98,40 @@
   the ROC and multi-reader ROC figures the AUC box covered
   the legend. The AUC is now printed once, in the legend, together with any ΔAUC. No curve or value
   changed.
+- **`/analyze-stats` mixed models no longer assume that every patient changes at the same rate. Re-run
+  `repeated_measures.py` if you used `method = "lmm"` with three or more visits.** The default had a
+  random intercept only, which makes the CIs for time and time x group too narrow when patients
+  change at different rates: in a simulation with no true difference, the time x group test was
+  positive in 12-21% of studies, against 6-7% with a random slope.
+  Standard errors now come from the fitted covariance, the method lme4 uses, because those of statsmodels can be
+  several times too large when a variance is close to zero. The default is now a random intercept and slope. The
+  mixed model also stopped whenever an outcome was missing, yet the script reported that it was
+  complete; it now uses every observed visit, prints how many rows were left out, and exits with an
+  error if no model could be fitted. Repeated-measures ANOVA works with current versions of pingouin.
+- **`/analyze-stats` weighted kappa uses the whole scale. Re-run `agreement_analysis.py` if a category
+  of your ordinal scale was never used.** The weights were built from the categories that appeared in the
+  data, so with no 4s on a 1-5 scale a 3-versus-5 disagreement counted as one step. In a 12-item
+  example linear kappa was 0.724 instead of 0.684. List the scale in the new `ORDINAL_LEVELS`; without
+  it, every whole number between the lowest and highest rating counts. Text scales now need it.
+- **`/analyze-stats` applies `POSITIVE_LABEL`. Re-run `diagnostic_accuracy.py` if your reference standard
+  is not coded 0/1.** The setting was ignored: with 1/2 coding and no score column the script reported a
+  sensitivity of 100% whatever the predictions were, if they used the 1/2 coding too. Missing predictions or reference results now stop with
+  an explanation.
+- **`/analyze-stats` diagnostic and agreement templates no longer print an interval of 1.000-1.000.** An AUC of exactly 1 (or 0)
+  now gets Newcombe's interval, for example 0.816-1.000 with 10 positive and 12 negative cases.
+  With several rows per patient, a value that no resample changes, such as a sensitivity of 100%, gets an interval
+  based on the number of patients. The interval for kappa and ICC at perfect agreement is reported as "not estimable".
+  The ROC figure now shows the same patient-level interval as the table when `CLUSTER_COL` is set;
+  it showed the narrower one that treats every row as a separate patient.
+- **`/model-scaffold` repositories allow patient-level confidence intervals and evaluate the model
+  that was trained. Regenerate a repository made with an earlier version, or copy the changes over.**
+  Prediction files for segmentation, classification, detection and fine-tuning now carry the patient
+  ID and the reference label or boxes, detection writes the boxes and scores
+  (up to 300 per image, no score threshold) instead of a count, which FROC and mAP need, and
+  segmentation adds the overlap and reference voxel counts, which Dice needs. Detection keeps the epoch with
+  the lowest validation loss, not the last one. Fine-tuning keeps the pretrained BatchNorm
+  statistics, which training overwrote even while the backbone was frozen, and `evaluate.py` rebuilds the
+  same backbone, so it can load the checkpoint.
 - **Edge cases in the same figures.** Long group names in a `/make-figures` Kaplan-Meier figure now
   wrap instead of being cut off (a name with `$...$` math does not wrap; add your own line break), and
   its legend goes where it covers least of the curves.

@@ -73,12 +73,16 @@ CONFIG = {
     "method": "lmm",
 
     # Time in the fixed effects: False = linear in time; True = one mean per visit
-    # (categorical time, MMRM-style), no linearity assumption -- preferred for a few
-    # fixed visits (Fitzmaurice, Laird & Ware, Applied Longitudinal Analysis)
+    # (categorical time), no linearity assumption -- preferred for a few fixed visits
+    # (Fitzmaurice, Laird & Ware, Applied Longitudinal Analysis). This is not an MMRM: that
+    # needs an unstructured within-subject covariance (R mmrm::mmrm or nlme::gls)
     "time_as_factor": False,
 
-    # LMM options
-    "random_effects": "intercept",  # "intercept" or "intercept_slope"
+    # LMM options: "intercept_slope" or "intercept". A random intercept alone assumes every
+    # subject changes at the same rate; when they do not, the time and time x group CIs are
+    # too narrow (Schielzeth & Forstmeier 2009, doi:10.1093/beheco/arn145). With two visits
+    # a slope variance cannot be separated from the residual, so the intercept model is used.
+    "random_effects": "intercept_slope",
 
     # GEE options: "gaussian" (continuous), "binomial" (0/1), "poisson" (counts)
     "gee_family": "gaussian",
@@ -231,7 +235,7 @@ def run_rm_anova(df_long, id_col, time_col, outcome_col, group_col):
     if not spher_result:
         print("  → Greenhouse-Geisser correction applied (see eps column)")
 
-    # Post-hoc pairwise comparisons
+    # Post-hoc pairwise comparisons (pingouin 0.6+ writes p_unc / p_corr for p-unc / p-corr)
     if group_col and group_col in df_long.columns:
         print(f"\n--- Post-hoc: Time within each group ---")
         for grp in df_long[group_col].unique():
@@ -241,7 +245,9 @@ def run_rm_anova(df_long, id_col, time_col, outcome_col, group_col):
                 subject=id_col, padjust="bonf"
             )
             print(f"\nGroup: {grp}")
-            print(pw[["Contrast", "A", "B", "T", "p-unc", "p-corr"]].to_string(index=False))
+            pw = pw.rename(columns={"p-unc": "p_unc", "p-corr": "p_corr"})
+            shown = [c for c in ["Contrast", "A", "B", "T", "p_unc", "p_corr"] if c in pw.columns]
+            print(pw[shown].to_string(index=False))
 
     return aov
 
@@ -255,12 +261,41 @@ def fixed_effects(time_col, group_col, covariates, columns, time_as_factor):
     return parts + list(covariates)
 
 
+def gls_covariance(model, result):
+    """Covariance of the fixed effects, (sum X' V^-1 X)^-1 at the estimated variance components.
+
+    statsmodels takes its SEs from the inverse Hessian over ALL parameters. Near a zero variance
+    that is unstable: the same fit can then print an SE several times too large or too small.
+    """
+    info = 0
+    for x, z in zip(model.exog_li, model.exog_re_li):
+        v = z @ np.asarray(result.cov_re) @ z.T + result.scale * np.eye(len(z))
+        info = info + x.T @ np.linalg.solve(v, x)
+    return np.linalg.inv(info)
+
+
 def run_lmm(df_long, id_col, time_col, outcome_col, group_col, random_effects, covariates,
             time_as_factor=False):
     """Run Linear Mixed Model."""
     print(f"\n{'='*60}")
     print("LINEAR MIXED MODEL")
     print(f"{'='*60}")
+
+    # A likelihood-based LMM uses every OBSERVED row, so a missed visit costs that row and
+    # not the subject. mixedlm does not drop incomplete rows itself: it stops with an error.
+    used = [id_col, time_col, outcome_col] + list(covariates)
+    if group_col and group_col in df_long.columns:
+        used.append(group_col)
+    n_rows, n_subj = len(df_long), df_long[id_col].nunique()
+    n_no_outcome = int(df_long[outcome_col].isna().sum())
+    df_long = df_long.dropna(subset=used)
+    n_dropped = n_rows - len(df_long)
+    if n_dropped:
+        print(f"Rows used: {len(df_long)}/{n_rows}; subjects: {df_long[id_col].nunique()}/{n_subj}. "
+              f"Left out: {n_no_outcome} with no outcome, {n_dropped - n_no_outcome} with an "
+              "outcome but no ID, time, group or covariate value.")
+        print("  Missing outcomes are handled under MAR; rows lost to a missing group or "
+              "covariate are a complete-case loss (see analysis_guides/missing_data.md).")
 
     # Build formula
     fixed_parts = fixed_effects(time_col, group_col, covariates, df_long.columns,
@@ -270,56 +305,75 @@ def run_lmm(df_long, id_col, time_col, outcome_col, group_col, random_effects, c
     print(f"Formula: {formula}")
 
     # Random effects
+    if random_effects == "intercept_slope" and not pd.api.types.is_numeric_dtype(df_long[time_col]):
+        print(f"⚠ {time_col} holds labels, not numbers, so a random slope over time cannot be "
+              "fitted; using a random intercept. Give the visit times as numbers to fit it.")
+        random_effects = "intercept"
+    elif random_effects == "intercept_slope" and df_long[time_col].nunique() < 3:
+        print("Two visits: a random slope cannot be separated from the residual; "
+              "using a random intercept.")
+        random_effects = "intercept"
     if random_effects == "intercept_slope":
-        re_formula = f"~{time_col}"
-        print(f"Random effects: intercept + slope")
+        # The random slope runs over time rescaled to 0-1. That is the same model, but with raw
+        # days or months the optimizer can stop at a wrong solution, report convergence, and give
+        # SEs many times too large. Fixed effects stay in the original time unit.
+        t_min, t_max = df_long[time_col].min(), df_long[time_col].max()
+        df_long = df_long.assign(time_0to1=(df_long[time_col] - t_min) / (t_max - t_min))
+        re_formula = "~time_0to1"
+        print(f"Random effects: intercept + slope (slope variance per {t_max - t_min:g} units of "
+              f"{time_col}, the whole follow-up)")
     else:
         re_formula = "~1"
         print(f"Random effects: intercept only")
+        if df_long[time_col].nunique() >= 3:
+            print("⚠ This assumes every subject changes at the same rate. If they do not, the "
+                  "time and time x group CIs are too narrow and P values too small.")
 
     # Fit model
     try:
         model = smf.mixedlm(formula, data=df_long, groups=df_long[id_col],
                              re_formula=re_formula)
-        result = model.fit(reml=True)
-        print(f"\n{result.summary()}")
+        # Near a zero variance the gradient optimizers can stop early and still report success.
+        # Fit with each one (powell needs no gradient) and keep the highest converged likelihood.
+        fits = [model.fit(reml=True, method=m) for m in ("bfgs", "lbfgs", "cg", "powell")]
+        result = max(fits, key=lambda f: f.llf if f.converged and np.isfinite(f.llf) else -np.inf)
+        if not result.converged or not np.isfinite(result.llf):
+            raise RuntimeError("the model did not converge")
+        print(f"\nObservations: {model.nobs}; subjects: {model.n_groups}; method: REML")
+
+        fe = result.fe_params
+        se = np.sqrt(np.diag(gls_covariance(model, result)))
+        z = stats.norm.ppf(0.975)
+        fe_table = pd.DataFrame({
+            "Variable": fe.index, "Coefficient": fe.values, "SE": se,
+            "CI_lower": fe.values - z * se, "CI_upper": fe.values + z * se,
+            "P_value": 2 * stats.norm.sf(np.abs(fe.values / se)),
+        })
 
         # Extract key results
         print(f"\n--- Fixed Effects ---")
-        for name, coef in result.fe_params.items():
-            ci = result.conf_int().loc[name]
-            p = result.pvalues[name]
-            print(f"  {name}: β = {coef:.3f} (95% CI: {ci[0]:.3f} to {ci[1]:.3f}), P = {p:.3f}")
+        for r in fe_table.itertuples():
+            p = "P < 0.001" if r.P_value < 0.001 else f"P = {r.P_value:.3f}"
+            print(f"  {r.Variable}: β = {r.Coefficient:.3f} (95% CI: {r.CI_lower:.3f} to "
+                  f"{r.CI_upper:.3f}), {p}")
 
         # Random effects variance
         print(f"\n--- Random Effects ---")
-        print(f"  Group variance: {result.cov_re.iloc[0, 0]:.4f}")
+        print(f"  Between-subject variance at the first visit: {result.cov_re.iloc[0, 0]:.4f}")
         print(f"  Residual variance: {result.scale:.4f}")
-        print(f"  ICC (approx): {result.cov_re.iloc[0, 0] / (result.cov_re.iloc[0, 0] + result.scale):.3f}")
+        print(f"  ICC at the first visit (approx): {result.cov_re.iloc[0, 0] / (result.cov_re.iloc[0, 0] + result.scale):.3f}")
 
         # Model fit
-        print(f"\nAIC: {result.aic:.1f}")
-        print(f"BIC: {result.bic:.1f}")
-        print(f"Log-likelihood: {result.llf:.1f}")
-
-        # Save results (fixed effects only: conf_int()/pvalues also carry the
-        # variance-component rows, which made this table fail to build)
-        fe = result.fe_params.index
-        ci = result.conf_int().loc[fe]
-        fe_table = pd.DataFrame({
-            "Variable": fe,
-            "Coefficient": result.fe_params.values,
-            "CI_lower": ci[0].values,
-            "CI_upper": ci[1].values,
-            "P_value": result.pvalues.loc[fe].values
-        })
+        print(f"\nREML log-likelihood: {result.llf:.1f}")
 
         return result, fe_table
 
     except Exception as e:
         if random_effects == "intercept_slope":
-            print(f"⚠ Model with random slope failed to converge: {e}")
-            print("  Falling back to random intercept only...")
+            print(f"⚠ Model with random slope failed: {e}")
+            print("  Falling back to random intercept only. Check the result against GEE "
+                  '(method = "gee"), whose robust SE does not need this assumption, and report '
+                  "the simplification.")
             return run_lmm(df_long, id_col, time_col, outcome_col,
                            group_col, "intercept", covariates, time_as_factor)
         else:
@@ -450,9 +504,10 @@ def main():
             config["random_effects"], config.get("covariates", []),
             config.get("time_as_factor", False)
         )
-        if fe_table is not None:
-            fe_table.to_csv(os.path.join(output_dir, "lmm_results.csv"), index=False)
-            print(f"Saved: lmm_results.csv")
+        if fe_table is None:
+            sys.exit(1)
+        fe_table.to_csv(os.path.join(output_dir, "lmm_results.csv"), index=False)
+        print(f"Saved: lmm_results.csv")
     elif method == "gee":
         result = run_gee(
             df_long, id_col, time_col, outcome_col, group_col,

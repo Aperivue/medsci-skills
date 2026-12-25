@@ -203,8 +203,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/agreement_reliability.md",
-      "size": 9159,
-      "sha256": "6220f6f675730dbd8d40fe02756a2df03f4709b287022a0afdf18f0cef1a643e"
+      "size": 9505,
+      "sha256": "ad41b9d32e1f229aca74bc3605aa5e82885d4dc24b8df2e0cbe684db0219e1f4"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/burden_decomposition_forecasting.md",
@@ -218,8 +218,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/diagnostic_accuracy.md",
-      "size": 10081,
-      "sha256": "2e12ee00a5f644e74240ff680cf9dc62e02306772fcb688086d6e2888f4c1b88"
+      "size": 10884,
+      "sha256": "ef48a20c35bf7dce4912c5704b39276c39d07bf8036234604ad72197484dbe7c"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/health_economic_evaluation.md",
@@ -278,8 +278,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/repeated_measures.md",
-      "size": 5631,
-      "sha256": "06bfa329a30e94abbd2cdc9924ef430cb7bfcd5036d835a6ceaf9d2cfbac9b43"
+      "size": 6790,
+      "sha256": "576c80cbb16c5a1e7d4eeed3f5db7ccfc2fcf455b1f897799cb9360984bce10a"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/survey_weighted.md",
@@ -398,8 +398,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/agreement_analysis.py",
-      "size": 17420,
-      "sha256": "b79143c043d1505cf976ffaf1243ddc1004c383f7fc8d8c12fd9120181a121e3"
+      "size": 20713,
+      "sha256": "3f79b216aa8d4fd8333b9b89a205249e6037a318eb83434df0dd8832c0d594fe"
     },
     {
       "path": "skills/analyze-stats/references/templates/dca_plot.R",
@@ -408,8 +408,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/diagnostic_accuracy.py",
-      "size": 19271,
-      "sha256": "6fe7c5012925695737a4257f2e8c76441313afaac34c1bc0fe474cbc5d6c0498"
+      "size": 25637,
+      "sha256": "f460570f7191b87a6634ee9185459ab56f47925a6c5ac3eeebd027885166decf"
     },
     {
       "path": "skills/analyze-stats/references/templates/dta_meta_analysis.R",
@@ -443,8 +443,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/repeated_measures.py",
-      "size": 17414,
-      "sha256": "341454daca87a1a122ce44bd7f3af88d4c8e8bfd7494baf2108d536cdccd4c95"
+      "size": 21500,
+      "sha256": "7fd7e9f7266b139242537f960279517aabcaa5c7ae8623356f933e05100730e0"
     },
     {
       "path": "skills/analyze-stats/references/templates/sample_size.R",
@@ -463,8 +463,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/table1_demographics.py",
-      "size": 11293,
-      "sha256": "bcdb4e3506c720d3d173e0f52ce8d3f14937e08503055cc5710d1d948af51cd4"
+      "size": 11291,
+      "sha256": "a3e601c888910d0a46ab2a98c4807f2863b626d5da64e8ab9daaf5fe79e416d7"
     },
     {
       "path": "skills/analyze-stats/scripts/analysis_run_challenge/README.md",
@@ -3718,18 +3718,18 @@
     },
     {
       "path": "skills/model-scaffold/references/finetuning_guide.md",
-      "size": 6194,
-      "sha256": "137d762d41b2627389c16fc56e68c8deff8f0d84cff3c9d6f2f57253335c3ecc"
+      "size": 6665,
+      "sha256": "56ca796210d63486dfa7980d2647374c7d462f07767ca7277211a82745a2f48b"
     },
     {
       "path": "skills/model-scaffold/references/mlops_guide.md",
-      "size": 5276,
-      "sha256": "7c8b00e4c7c682d3579f24572d3bb012c90b1dde5b95f56eaf3aa2c2137568c7"
+      "size": 5352,
+      "sha256": "14a9ee5366df99a85309cdd47741490677f03de47bc62fbac3a1c75268b8df10"
     },
     {
       "path": "skills/model-scaffold/references/training_guide.md",
-      "size": 2948,
-      "sha256": "6882bc842a6f6c46174bf1b61e93178720b6bbc62193db6d5ad7021ba5db9ee4"
+      "size": 3034,
+      "sha256": "e1efe5d46ef4e918de1ff5564163978f0f210d2bfb60ad8527a983819bf054cb"
     },
     {
       "path": "skills/model-scaffold/scripts/check_training_hygiene.py",
@@ -3738,8 +3738,8 @@
     },
     {
       "path": "skills/model-scaffold/scripts/scaffold.py",
-      "size": 79128,
-      "sha256": "9d77517933cfd157ebbfb8331db7a400ee9ad3428c45fe3fb457380959e209b7"
+      "size": 84182,
+      "sha256": "db054f5086d4fa33fca2c97e48bf22605d121db28e41e3b72c5cabaf28a63373"
     },
     {
       "path": "skills/model-scaffold/scripts/scaffold_challenge/expected/split_assignment.csv",
