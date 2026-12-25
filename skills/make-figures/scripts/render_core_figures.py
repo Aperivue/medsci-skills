@@ -37,6 +37,11 @@ from matplotlib.patches import Polygon  # noqa: E402
 
 
 # --------------------------------------------------------------------------- KM
+def _time_label(t: float) -> str:
+    """The time as given, not rounded: a count at 1095.75 must not be labelled "1096"."""
+    return np.format_float_positional(round(t, 10), trim="-")
+
+
 def _label_ticks_that_fit(fig: plt.Figure, ax: plt.Axes, times: list[float]) -> None:
     """Keep a mark at every time, but drop a label that would touch the one before it."""
     fig.canvas.draw()
@@ -46,7 +51,7 @@ def _label_ticks_that_fit(fig: plt.Figure, ax: plt.Axes, times: list[float]) -> 
         if box.x0 > right + 4:
             labelled.append(t)
             right = box.x1
-    ax.set_xticks(labelled)
+    ax.set_xticks(labelled, labels=[_time_label(t) for t in labelled])
     ax.set_xticks([t for t in times if t not in labelled], minor=True)
     ax.tick_params(axis="x", which="minor", length=plt.rcParams["xtick.major.size"],
                    width=plt.rcParams["xtick.major.width"])
@@ -87,7 +92,7 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
                     if 0 <= tt <= max_follow_up})
     if times:
         times = sorted({*times, float(max_follow_up)})
-        ax.set_xticks(times)
+        ax.set_xticks(times, labels=[_time_label(t) for t in times])
     ax.set_ylabel("Survival probability")
     ax.set_title(title or "Kaplan–Meier survival")
     ax.legend(loc="lower left", frameon=False)
@@ -165,7 +170,8 @@ def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | No
                         probability axes unless a = 0 and b = 1.
       citl:             calibration-in-the-large (slope fixed at 1). Annotated only: it does
                         not belong to the fitted curve. Do not pass it as ``intercept``.
-    Without ``intercept`` no fitted curve is drawn.
+    Without ``intercept`` no fitted curve is drawn. The curve spans the observed points
+    (``pred_mean``) only: beyond them it would be extrapolation.
     """
     if intercept is None and citl is None:
         raise AssertionError("calibration: pass intercept (joint model) and/or citl")
@@ -184,7 +190,8 @@ def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | No
         ax.plot(pred_mean, obs_freq, marker="o", label="Observed")
     # fitted logistic recalibration curve (logit-scale coefficients, probability axes)
     if intercept is not None:
-        xs = np.linspace(0.001, 0.999, 400)
+        lo, hi = np.clip([np.nanmin(pred_mean), np.nanmax(pred_mean)], 0.001, 0.999)
+        xs = np.linspace(lo, hi, 400)
         ax.plot(xs, logistic_recalibration(xs, slope, intercept), color="crimson",
                 label=CALIBRATION_FIT_LABEL)
     ax.set_xlim(0, 1)

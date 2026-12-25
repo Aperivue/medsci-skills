@@ -28,7 +28,8 @@ elements are present:
 - **Calibration** — identity (y = x) line, slope + intercept annotation,
   predicted-vs-observed axes, and a fitted curve that follows the logit-scale model
   `logit(y) = intercept + slope * logit(p)`. Calibration-in-the-large (`citl`) is annotated
-  only; without the joint-model `intercept`, no curve is drawn.
+  only; without the joint-model `intercept`, no curve is drawn. The curve ends at the first and
+  last observed points.
 - **Decision curve** — model + treat-all + treat-none strategies, the treat-none
   (net benefit = 0) reference, a net-benefit y-axis.
 - **Forest** — a per-study CI whisker for every study, the null reference line, and the

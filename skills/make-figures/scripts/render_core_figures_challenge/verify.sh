@@ -59,6 +59,9 @@ fig = r.calibration_plot(d["pred_mean"], d["obs_freq"], slope=d["slope"],
                          intercept=d["intercept"], citl=d["citl"])
 r.assert_structure(fig)
 line = fits(fig)[0]
+# no extrapolation: the curve ends at the first and last observed points
+span = [line.get_xdata()[0], line.get_xdata()[-1]]
+assert r.np.allclose(span, [min(d["pred_mean"]), max(d["pred_mean"])]), span
 # hand-computed: p = 0.5 has logit 0, so the curve passes through expit(intercept) there
 import math
 at_half = float(r.np.interp(0.5, line.get_xdata(), line.get_ydata()))
@@ -123,11 +126,14 @@ for n in (1, 2, 5):
         ticks = {t.get_text(): t.get_window_extent() for t in ax.get_xticklabels()}
         assert list(ticks) == [str(t) for t in groups[0]["at_risk"]["time"]], ticks
         cells = [(t.get_text(), t.get_window_extent()) for t in table.texts]
-        for time, count in [tc for g in groups for tc in zip(*g["at_risk"].values())]:
-            tick = ticks[str(time)]
-            mid = (tick.x0 + tick.x1) / 2
-            assert any(text == str(count) and abs((box.x0 + box.x1) / 2 - mid) < 1.5
-                       for text, box in cells), f"KM: {count} is not under {time}"
+        for g in groups:  # each count is in its own group's row, below its own time
+            row = next(box for text, box in cells if text == g["name"])
+            for time, count in zip(*g["at_risk"].values()):
+                tick = ticks[str(time)]
+                mid = (tick.x0 + tick.x1) / 2
+                assert any(text == str(count) and abs((box.x0 + box.x1) / 2 - mid) < 1.5
+                           and abs((box.y0 + box.y1) / 2 - (row.y0 + row.y1) / 2) < 3
+                           for text, box in cells), f"KM: {g['name']} {count} is not under {time}"
         no_overlap(cells + list(ticks.items()) + shown(ax, [ax.xaxis.label]))
         r.plt.close(fig)
 
@@ -153,6 +159,9 @@ quarters = list(range(0, 1801, 90))
 assert len(km_labels(quarters, quarters, end=1825)) >= 5
 late = [0, 1, 3, 6, 12, 24, 36, 48, 59]
 assert km_labels(late, late, end=60)[-1] == "59"
+# a label is the exact time, never a rounded one
+years = [0, 365.25, 730.5, 1095.75]
+assert km_labels(years, years, end=1095.75) == ["0", "365.25", "730.5", "1095.75"]
 
 m = d["mrmc_roc"]
 for fig, auc in (
