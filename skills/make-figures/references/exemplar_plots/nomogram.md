@@ -43,11 +43,17 @@ show* and the errors to avoid; not an image to copy, no real citations. Pairs `c
   estimate that accounts for the competing event — via either a Fine–Gray subdistribution model or
   cause-specific hazard models combined into a cumulative incidence function — label the axis as
   cumulative incidence, and justify the estimand choice (probes S3, S8; `cumulative_incidence.md`).
+- **Do not force combined cause-specific hazards onto a single Total Points axis**: the cumulative
+  incidence depends on one linear predictor per cause. Show a points total per cause with a joint
+  read-out, or provide a calculator; one axis is enough only when the competing-event model has no
+  covariates. Publish the coefficients for every cause and the baseline hazards over time up to
+  the horizon, not only their values at the horizon. A Fine–Gray model has a single linear
+  predictor and fits the standard layout.
 - **Do not ship an unshrunk, small-event-count, or stepwise-selected fit without disclosing
-  optimism**: extreme weights exaggerate predicted risks. State shrinkage/penalization and publish
-  the full regression equation (coefficients + intercept or baseline survival / cumulative baseline
-  hazard at each horizon) in the supplement so predictions are reproducible beyond ruler reading
-  (probe T4).
+  optimism**: overfitted weights make predictions too extreme in both directions. State
+  shrinkage/penalization and publish the full regression equation (coefficients + intercept or
+  baseline survival / cumulative baseline hazard at each horizon) in the supplement so predictions
+  are reproducible beyond ruler reading (probe T4).
 - **Do not extrapolate outcome horizons beyond supported follow-up** (probes S5, S6) or let dense
   category ticks collide at print width.
 
