@@ -373,8 +373,8 @@
     },
     {
       "path": "skills/analyze-stats/references/table-standards/table-types/reader_study.md",
-      "size": 6781,
-      "sha256": "4d0e49e894ede8566491c45c491501304a8bc80bd63ecc2ba3a74e0088d587c7"
+      "size": 6766,
+      "sha256": "04e5962a800fc7e1a63ee921a6db2c06066699d01873d305765bacae63ad355a"
     },
     {
       "path": "skills/analyze-stats/references/table-standards/table-types/regression_results.md",
@@ -433,8 +433,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/mrmc_analysis.R",
-      "size": 22223,
-      "sha256": "11b8c203c377a3b6a0cbbb387ac4408cf9ee1368072857c4a6c34cc256d4bc4e"
+      "size": 23058,
+      "sha256": "fed5742317f8bb01ee9305ff2ef497d88c85e3e49a632b47ee17e6f3d175c31d"
     },
     {
       "path": "skills/analyze-stats/references/templates/propensity_score.py",

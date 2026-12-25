@@ -211,10 +211,12 @@ analyse <- function(metric) {
     v <- covariance[est$test == t, est$test == t]
     sqrt((mean(diag(v)) + (nrow(v) - 1) * max(mean(v[row(v) != col(v)]), 0)) / nrow(v))
   }, 0)
-  narrow <- !zero_se & means$StdErr < 0.9 * se_cases
+  half_t <- function(se, df) qt((1 + CONF_LEVEL) / 2, df) * se
+  half_cases <- function(se) qnorm((1 + CONF_LEVEL) / 2) * se
+  narrow <- !zero_se & half_t(means$StdErr, means$df) < 0.9 * half_cases(se_cases)
   if (any(narrow)) {
     note("CAUTION, ", metric, ": the reader-average interval for ", paste(condition_order[narrow], collapse = ", "),
-         " is narrower than case sampling alone would give, so it may be too narrow. This is common with few readers.")
+         " is narrower than case sampling alone would give, so it may be too narrow. This is not rare with few readers.")
   }
   cond <- data.frame(metric = metric, condition = condition_order, estimate = means$Estimate,
                      ci_lower = ifelse(zero_se, NA, means$CI[, 1]), ci_upper = ifelse(zero_se, NA, means$CI[, 2]),
@@ -231,15 +233,16 @@ analyse <- function(metric) {
     stop("Direction check failed: MRMCaov differences do not match condition - reference", call. = FALSE)
   }
   no_test <- !is.finite(pairs$StdErr) | pairs$StdErr < TINY_SE
-  # Standard error from case sampling alone, readers held fixed. Allowing for readers should not make it
-  # smaller; when it does, the readers' differences happened to agree more closely than chance predicts.
+  # Standard error from case sampling alone, readers held fixed. Allowing for readers should not make the
+  # interval narrower than this gives; when it does, the readers' differences happened to agree more closely than chance predicts.
   vcomp <- setNames(s$vcov_comps$Estimate, rownames(s$vcov_comps))
   se_fixed <- sqrt(2 / length(readers) * (vcomp[["Error"]] - vcomp[["Cov1"]] +
                                           (length(readers) - 1) * max(vcomp[["Cov2"]] - vcomp[["Cov3"]], 0)))
-  if (any(!no_test & pairs$StdErr < 0.9 * se_fixed)) {
-    note("CAUTION, ", metric, ": the standard error of the difference (", sprintf("%.4f", min(pairs$StdErr)),
-         ") is smaller than case sampling alone would give (", sprintf("%.4f", se_fixed),
-         "). This is common with few readers, but the interval, P value and any non-inferiority verdict may be too optimistic; ask a statistician before relying on them.")
+  too_narrow <- !no_test & half_t(pairs$StdErr, pairs$df) < 0.9 * half_cases(se_fixed)
+  if (any(too_narrow)) {
+    note("CAUTION, ", metric, ": the interval for the difference (+/- ", sprintf("%.3f", min(half_t(pairs$StdErr, pairs$df))),
+         ") is narrower than case sampling alone would give (+/- ", sprintf("%.3f", half_cases(se_fixed)),
+         "). This is not rare with few readers, but the interval, P value and any non-inferiority verdict may be too optimistic; ask a statistician before relying on them.")
   }
   lower <- ifelse(no_test, NA, pairs$CI[, 1])
   p <- ifelse(no_test, NA, pairs$`p-value`)
@@ -250,7 +253,7 @@ analyse <- function(metric) {
                      p_holm = if (k > 2) p.adjust(p, "holm") else NA_real_,
                      ni_margin = margin,
                      non_inferior = if (is.na(margin)) NA else lower > -margin,
-                     se_cases_only = se_fixed)
+                     se_cases_only = se_fixed, caution = too_narrow)
   if (any(no_test)) note(metric, ": the estimated standard error of the difference is zero, because the readers' differences are all equal. ",
                        "That is not evidence of a precise result, so no interval or P value is given.")
 
@@ -315,6 +318,15 @@ for (v in c(if (has_rating) "rating", if (has_call) "call")) for (cn in conditio
     note("CAUTION: in ", cn, " all readers gave the same ", v, " on every case. If this is a standalone AI result copied to each reader, this analysis does not apply.")
   }
 }
+if (has_call) {
+  se_rows <- readers_out[readers_out$metric == "Sensitivity", ]
+  sp_rows <- readers_out[readers_out$metric == "Specificity", ]  # same reader x condition order
+  worse <- unique(se_rows$reader[se_rows$estimate + sp_rows$estimate < 1])
+  if (length(worse)) {
+    note("CAUTION, sensitivity + specificity below 1 (worse than chance) for reader ", paste(worse, collapse = ", "),
+         ": check that call and truth are both coded 1 = positive.")
+  }
+}
 if (length(readers) < 5) note("Only ", length(readers), " readers: the claim about readers in general rests on a very small sample.")
 if (k > 2) note("Holm-adjusted P values cover the ", k - 1, " comparisons with the reference within each metric, not across metrics. ",
                 "Confidence intervals and non-inferiority verdicts are not adjusted for multiple comparisons.")
@@ -364,13 +376,14 @@ for (m in metrics) {
   out <- c(out, "", paste("##", m, "(95% CI)"), "",
            md_row("Reader", shown, paste(others, "minus", reference)),
            md_row(rep("---", 1 + k + k - 1)), body, "",
-           sprintf("%s: %s%s%s", cp$comparison, p_text(cp$p_value),
+           sprintf("%s: %s%s%s%s", cp$comparison, p_text(cp$p_value),
                    if (k > 2) paste0(" (Holm ", p_text(cp$p_holm), ")") else "",
                    ifelse(is.na(cp$ni_margin), "",
                           sprintf("; margin -%g: %s", cp$ni_margin,
                                   ifelse(is.na(cp$non_inferior), "not assessable",
                                          ifelse(cp$non_inferior, "non-inferior (lower 95% limit above the margin)",
-                                                "non-inferiority not shown"))))))
+                                                "non-inferiority not shown")))),
+                   ifelse(cp$caution, "; see CAUTION below", "")))
 }
 out <- c(out, "", "Reader-average rows: Obuchowski-Rockette analysis, random readers and random cases, Hillis degrees of freedom, jackknife covariances.",
          "Single-reader rows describe that reader only (cases random); they do not generalise to other readers.",

@@ -13,7 +13,7 @@ T="$HERE/../references/templates/mrmc_analysis.R"
 PASS=0; FAIL=0; SKIPPED=0
 ok()  { echo "  PASS: $1"; PASS=$((PASS+1)); }
 bad() { echo "  FAIL: $1"; FAIL=$((FAIL+1)); }
-RUNTIME_CHECKS=30
+RUNTIME_CHECKS=31
 
 if ! command -v Rscript >/dev/null 2>&1 || ! Rscript -e 'quit(status = !requireNamespace("MRMCaov", quietly = TRUE))' >/dev/null 2>&1; then
   echo "  SKIPPED $RUNTIME_CHECKS runtime checks: Rscript/MRMCaov missing"
@@ -43,10 +43,11 @@ eq$call <- as.integer((eq$truth == 1 & (eq$case + 7 * eq$reader) %% 40 < 28) |
 save(eq, "equal")
 eq$call[eq$reader == 3 & eq$condition == "AI" & (eq$case + 21) %% 40 == 34 & eq$truth == 1] <- 1L; save(eq, "near")
 set.seed(2)
-tw <- expand.grid(case = 1:80, reader = 1:2, condition = c("A", "B")); tw$truth <- as.integer(tw$case <= 40)
-tw$call <- as.integer(unlist(lapply(c(28, 29, 30, 33), function(k) c(sample(rep(1:0, c(k, 40 - k))), rbinom(40, 1, .2)))))
+tw <- expand.grid(case = 1:80, reader = 1:4, condition = c("A", "B")); tw$truth <- as.integer(tw$case <= 40)
+tw$call <- as.integer(unlist(lapply(c(28, 29, 28, 29, 30, 33, 31, 32), function(k) c(sample(rep(1:0, c(k, 40 - k))), rbinom(40, 1, .2)))))
 save(tw, "twins")
 x <- vd; x$call <- NULL; x$rating[x$condition == "SE"] <- as.integer(x$case[x$condition == "SE"]) %% 2; save(x, "binary")
+x <- vd; x$rating <- NULL; x$call <- 1 - x$call; save(x, "revcall")
 x <- vd; names(x)[names(x) == "call"] <- "rating"; save(x, "twocols")
 x <- vd; x$rating[x$reader == "R1"] <- -x$rating[x$reader == "R1"]; save(x, "reversed")
 x <- vd; x$rating[x$condition == "SE"] <- as.integer(x$case[x$condition == "SE"]) %% 7; save(x, "standalone")
@@ -104,7 +105,8 @@ R
   expr_ok "Equal gains for every reader: no P value in the comparison or the components file" equal \
     '{v <- g("mrmc_variance_components.csv"); s <- cmp$metric == "Sensitivity"; is.na(cmp$p_value[s]) && near(cmp$difference[s], 0.15) && is.na(v$estimate[v$metric == "Sensitivity" & v$component == "global P"])}'
   run near --reference "no AI"
-  grep -q "CAUTION, Sensitivity: the standard error" "$W/near.log" && ok "Warns when the SE is below the case-only SE" || bad "Warns when the SE is below the case-only SE"
+  grep -q "P = .*see CAUTION below" "$W/near.log" && grep -q "CAUTION, Sensitivity: the interval for the difference" "$W/near.log" \
+    && ok "Warns when the interval is narrower than case sampling allows" || bad "Warns when the interval is narrower than case sampling allows"
   grep -q "CAUTION" "$W/perfect.log" "$W/shuffled.log" && bad "No caution on the published example" || ok "No caution on the published example"
   # MRMCaov User Guide, fixed-reader analysis of the same data: SE 0.01871748
   expr_ok "Case-only SE equals the published fixed-reader SE" shuffled 'near(cmp$se_cases_only[1], 0.01871748)'
@@ -113,7 +115,7 @@ R
   expr_ok "Condition averages carry the case-only SE" shuffled \
     '{raw <- read.csv(file.path(dirname(a[1]), "vd.csv")); m <- with(subset(raw, truth == 1 & condition == "CINE"), tapply(call, case, mean)); m <- m[!is.na(m)]
       near(cond$se_cases_only[cond$metric == "Sensitivity" & cond$condition == "CINE"], sqrt(var(m) / length(m)))}'
-  # Two readers with nearly equal averages: the reader-average interval is narrower than case sampling allows
+  # Four readers with nearly equal averages: the reader-average interval is narrower than case sampling allows
   run twins --reference A
   grep -q "CAUTION, Sensitivity: the reader-average interval for" "$W/twins.log" && ok "Warns when a condition average is too narrow" || bad "Warns when a condition average is too narrow"
   grep -q "CAUTION: in SE all readers gave the same call" "$W/same.log" && ! grep -q "gave the same" "$W/perfect.log" "$W/shuffled.log" \
@@ -125,6 +127,8 @@ R
   if ! Rscript "$T" --input "$W/raw/mrmc_readers.csv" --reference CINE --output-dir "$W/raw" >/dev/null 2>&1 \
      && cmp -s "$W/vd.csv" "$W/raw/mrmc_readers.csv"; then ok "Never deletes or overwrites the input file"
   else bad "Never deletes or overwrites the input file"; fi
+  run revcall --reference CINE
+  grep -q "CAUTION, sensitivity + specificity below 1" "$W/revcall.log" && ok "Flags calls coded the wrong way round" || bad "Flags calls coded the wrong way round"
   run reversed --reference CINE
   grep -q "CAUTION, AUC below 0.5 for reader R1:" "$W/reversed.log" && ok "Names a reader whose scale looks reversed" || bad "Names a reader whose scale looks reversed"
   refuses "Refuses a standalone score copied to every reader" standalone "every reader gave every case the same rating"

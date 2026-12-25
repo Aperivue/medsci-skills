@@ -83,8 +83,9 @@ Rscript "${CLAUDE_SKILL_DIR}/references/templates/mrmc_analysis.R" \
   positive, for example, or all readers changed by exactly the same amount. Report the counts; do not
   write P = 1 or P < 0.001.
 - Read the notes under the table. A `CAUTION` line marks a result to resolve before reporting: an
-  interval clearly narrower (standard error more than 10% smaller) than case sampling alone would give, which is common with few readers and
-  makes a false positive more likely; identical calls from every reader; or a reader whose AUC is below 0.5, which usually means a reversed scale.
+  interval more than 10% narrower than case sampling alone would give, which is not rare with few
+  readers and makes a false positive more likely; identical ratings or calls from every reader; or a
+  reader who does worse than chance, which usually means reversed coding.
 - Near 0 or 1 the t interval is approximate, and the script says when it had to cut one at the limit.
 - The analysis cannot see reading order, washout or how readers were recruited. State them.
 
