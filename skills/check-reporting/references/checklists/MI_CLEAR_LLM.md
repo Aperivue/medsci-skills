@@ -20,8 +20,8 @@ used (4)** — were prompted by the growth of API access and self-managed (often
 **Scope:** Studies evaluating the accuracy of LLMs in healthcare tasks (diagnosis, triage, clinical decision
 support, medical question answering, information extraction, report generation, etc.). This is NOT for
 disclosing LLM use in manuscript *writing* — for that, see ICMJE/COPE policies and the write-paper skill's LLM
-disclosure feature. MI-CLEAR-LLM supplements, and does not replace, a primary reporting guideline (STARD /
-STARD-AI, CLAIM 2024, or TRIPOD+AI) chosen for the study design.
+disclosure feature. MI-CLEAR-LLM supplements, and does not replace, a primary reporting guideline (TRIPOD-LLM,
+with STARD-AI or CLAIM 2024 where they apply) chosen for the study design.
 
 Verification: all 8 item categories were compared, by name and order, against Table 1 of the
 published statement (Europe PMC full text, PMC12683746); 8/8 match. The wording below stays our
@@ -125,6 +125,7 @@ must be discussed.
 - **"GPT-4" is insufficient (item 1)** — require the exact version (e.g., gpt-4-0613, gpt-4-turbo-2024-04-09)
   and the access date. **Single-run studies (item 7)** are PARTIAL at best. **Published exam questions (item
   8)** demand an explicit contamination discussion.
-- **Co-application:** use MI-CLEAR-LLM alongside STARD/STARD-AI (diagnostic accuracy against a reference
-  standard), CLAIM 2024 (an LLM processing medical images), or TRIPOD+AI (an LLM used as a prediction model).
+- **Co-application:** use MI-CLEAR-LLM alongside TRIPOD-LLM (the LLM study itself, including an LLM used for
+  prediction), adding STARD-AI (diagnostic accuracy against a reference standard) and CLAIM 2024 (an LLM
+  processing medical images) where they apply.
   The 8 items here supplement — they do not replace — the primary reporting guideline.
