@@ -100,7 +100,7 @@ NOT_A_COUNT = (r"(?!\d+(?:\.\d+)?\s*(?:%|\(\d|(?:of\s+(?:the\s+)?\d+\s+)?(?:[a-z
 # comma / ampersand / en-dash / hyphen / "and". Captures the kind word + the list.
 MENTION_RE = re.compile(
     r"(?<!Extended Data )\b(Tables?(?=\s)|Figures?(?=\s)|Figs?\.|Figs?(?=\s))\s*"
-    r"(S?\d+" + PANEL + r"(?:\s*(?:(?:,\s*and|,)\s*" + NOT_A_COUNT + r"|(?:&|–|-|and)\s*)S?\d+" + PANEL + r")*)"
+    r"(S?\d+" + PANEL + r"(?:\s*(?:(?:,\s*and|,|&|and)\s*" + NOT_A_COUNT + r"|(?:–|-)\s*)S?\d+" + PANEL + r")*)"
     r"(?!\s+(?:of|in|from)\s+(?:(?-i:[A-Z])[\w-]+\s+(?:et\s+al|and\s+colleagues)|the\s+(?:paper|study|article|work)\s+(?:by|of)\b|ref\b|\[\d))", re.IGNORECASE)
 
 # One citation token inside a numlist: optional S-prefix, a number, and an optional
@@ -160,7 +160,7 @@ def _is_interval(text: str, m: "re.Match") -> bool:
     value = re.search(r"(?<![\w.-])(\d+(?:\.\d+)?)\s?(?:%|years?|months?|weeks?|days?|hours?|min(?:utes)?|[mcµμ]?m|[kmµμ]?g|m[Ll]|points?)?(?:(?<=\d)\s?|\s)$", line)
     # In a table cell the interval stands beside its estimate, with the unit in the row label.
     # In text a P value or an n may follow it: "62 [55-70] (P = .03)".
-    if value and (line.lstrip().startswith("|") or line.endswith("% ") or re.match(r"\s*\(\s*(?:[Pn]\s*[=<>]|range|IQR)", text[m.end():], re.I)) and int(ends.group(1)) <= float(value.group(1)) <= int(ends.group(2)):
+    if value and (line.lstrip().startswith("|") or re.search(r"\(\s*[\d.]+% $", line) or re.match(r"\s*\(\s*(?:[Pn]\s*[=<>]|range|IQR)", text[m.end():], re.I)) and int(ends.group(1)) <= float(value.group(1)) <= int(ends.group(2)):
         return True
     # The estimate lies inside its own interval; "after 2020 [3-5]" does not.
     return bool(value and int(ends.group(1)) <= float(value.group(1)) <= int(ends.group(2))

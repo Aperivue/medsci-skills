@@ -135,7 +135,8 @@ OWN_CLAIM = re.compile(
     r"\b(?:we|our|ours|this\s+study|present\s+study|these\s+(?:results|findings|data)|should|can|could|may|might|must|the\s+present|"
     r"the\s+(?:\w+\s+)?(?:model|nomogram|score|index)\s+(?:showed|predicts?|has|had|is|was)|"
     r"recommend\w*|support\w*|suggest\w*|useful|enables?|allows?|"
-    r"(?:consistent|concordant|agreement|line|keeping|accordance)\s+with|similar\s+to|as\s+(?:in|others|previously|reported))\b",
+    r"(?:consistent|concordant|agreement|line|keeping|accordance)\s+with|similar\s+to|as\s+(?:in|others|previously|reported)|"
+    r"in\s+contrast\s+(?:to|with)|contrary\s+to|unlike|confirming|extending|(?:al)?though\b[^,]*,\s+\w+)\b",
     re.IGNORECASE)
 # The words that make a cited sentence a report of earlier work. They count only before the match,
 # because "is a prognostic marker, extending previous work [12]" is the paper's own claim.
@@ -161,7 +162,8 @@ def _own_cross_sectional(text: str) -> bool:
     for m in DESIGN_CROSS_SECTIONAL.finditer(text):
         before = re.split(r"[.\n]", text[max(0, m.start() - 800):m.start()])[-1]
         if not re.search(r"\bexclu(?:ded?|ding)\s+(?:\w+\s+){0,2}(?:studies|articles|reports|papers|publications)\b"
-                         r"(?!.*\b(?:this|our|we|was|is)\b)(?!.*(?:,\s*an?\s+(?:\w+\s+)?$|\b(?:entered|analy[sz]ed)\b))", before, re.I):
+                         r"(?!.*\b(?:this|our|we|was|is)\b)(?!.*(?:,\s*an?\s+(?:\w+\s+)?$|\b(?:entered|analy[sz]ed)\b|"
+                         r"\b\d[\d,]*\s+(?:\w+\s+)?(?:patients|adults|participants|women|men|children)\s+(?:remained|underwent|were|had|completed)\b))", before, re.I):
             return True
     return False
 

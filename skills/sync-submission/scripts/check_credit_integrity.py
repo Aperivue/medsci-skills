@@ -370,7 +370,9 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
         def named_in_full(o: str, ini: str) -> bool:
             """The section names this author by full name, by surname, or by hyphenated initials."""
             o = without_accents(o)
-            return (o in body_plain or (o[0], o.split()[-1]) in credited
+            # "JK: design. ML: writing. J. Kim is the guarantor.": initials without points are not listed above.
+            undotted = not used_initials and re.search(rf"\b{re.escape(ini.replace('.', ''))}\b", body_plain)
+            return (o in body_plain or bool(undotted) or (o[0], o.split()[-1]) in credited
                     # "Samira Luisa" is what byline_names reads of "Samira Luisa Apóstolos-Pereira".
                     or any(o in n and re.search(rf"\b{re.escape(i)}.*\b{re.escape(s)}\b", n)
                            for n in author_line for i, s in credited)

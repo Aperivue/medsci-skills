@@ -83,7 +83,7 @@ METHODS_ALIASES = {
 
 # "Primary outcomes were compared using Cox regression" names no outcome.
 _NOT_ONLY_ANALYSED = (r"(?!(?:\w+ly\s+|then\s+|also\s+|not\s+)*(?:analy[sz]|compar|assess|evaluat|model|test|adjust|"
-                      r"summar|report|collect|examin|record|obtain|retriev|extract|ascertain|adjudicat|pre-?specif|follow|blind|mask|investigat|measur|calculat|censor|missing|good|poor|excellent|favou?rable|comparable|similar|better|worse))")
+                      r"summar|report|collect|examin|record|obtain|retriev|extract|ascertain|adjudicat|pre-?specif|follow|blind|mask|investigat|measur|calculat|censor|express|present|stratif|dichotomi|availab|explorator|tabulat|missing|good|poor|excellent|favou?rable|comparable|similar|better|worse))")
 # Methods must say what the model predicts.
 OUTCOME_DECL_RE = re.compile(
     r"\b(?:"
@@ -119,8 +119,11 @@ REFSTD_DECL_RE = re.compile(
     r"(?:served|used|regarded|considered)\s+as\s+(?:the\s+)?reference(?!\s+(?:group|categor|level))|"
     r"final\s+diagnos[ei]s|"
     r"(?:with|against|to)\s+the\s+(?:\w+['’]s?\s+)?(?:clinical|histolog\w+|histopatholog\w+|patholog\w+)\s+(?:\w+\s+)?diagnos[ei]s|"
-    r"(?:expected|predicted)\s+(?:\w+\s+){0,3}(?:to|and|versus|vs\.?|against|with)\s+(?:the\s+)?observed|"
-    r"observed\s+(?:\w+\s+){0,3}(?:to|and|versus|vs\.?|against|with)\s+(?:the\s+)?(?:expected|predicted)|"
+    # Not the expected and observed frequencies of a chi-square test.
+    r"(?:expected|predicted)\s+(?!(?:cell\s+)?(?:frequenc|counts?\b))(?:\w+\s+){0,3}(?:to|and|versus|vs\.?|against|with)\s+"
+    r"(?:the\s+)?observed(?!\s+(?:cell\s+)?(?:frequenc|counts?\b))|"
+    r"observed\s+(?!(?:cell\s+)?(?:frequenc|counts?\b))(?:\w+\s+){0,3}(?:to|and|versus|vs\.?|against|with)\s+"
+    r"(?:the\s+)?(?:expected|predicted)(?!\s+(?:cell\s+)?(?:frequenc|counts?\b))|"
     r"observed\s+(?:outcome|event|risk|proportion)s?|"
     r"predicted\s+(?:versus|vs\.?|against)\s+observed|"
     r"against\s+the\s+observed|"
@@ -149,6 +152,8 @@ def _borrowed_labels(text: str) -> set[str]:
     """T labels that the text uses for an MRI sequence, a tumour stage or a vertebra."""
     text = re.sub(r"[ \t]{2,}", " ", text)
     out = {g.upper() for m in MRI_LABEL_RE.finditer(text) for g in m.groups() if g}
+    if re.search(r"\b(?:tertiles?|tiers?)\s*[(:,]?\s*T[1-3]\b", text, re.I):
+        out = set()  # "tertiles T1, T2 and T3" in a paper that also has T1-weighted images
     if VERTEBRA_RE.search(text):
         out |= {f"T{i}" for i in range(1, 10)}
     return out | ({"T1", "T2", "T3", "T4"} if TUMOUR_STAGE_RE.search(text) and not re.search(r"\btertiles?\b|\btiers?\b", text, re.I)

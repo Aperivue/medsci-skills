@@ -342,6 +342,20 @@ STILL_REPORTED = [
                 "After excluding studies with motion artefact, 200 scans entered a cross-sectional analysis.")),
     (SYNC + "check_disclosure_availability.py", "ai_disclosure_tokens",
      paper(rest="We used an AI-powered tool to correct grammar and spelling. The tool was ChatGPT (OpenAI).")),
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC", conclusion("In contrast to earlier studies, plaque was a prognostic marker of stroke [14].")),
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC", conclusion("Although previous studies disagreed, plaque burden is a prognostic marker [4].")),
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
+     conclusion("The score is a prognostic marker of stroke.",
+                "After excluding incomplete reports, 300 adults remained for cross-sectional analysis.")),
+    (SELF + "check_analysis_definitions.py", "MODEL_OUTCOME_UNDEFINED",
+     paper("Outcomes were expressed as mean (SD). Logistic regression was used.",
+           "In logistic regression, age had an odds ratio of 1.4 (95% CI 1.1 to 1.8).")),
+    (SELF + "check_analysis_definitions.py", "REFERENCE_STANDARD_UNDEFINED",
+     paper("A chi-square test compared expected with observed frequencies.", "The C-statistic was 0.81.")),
+    (SYNC + "check_disclosure_availability.py", "ai_disclosure_tokens",
+     paper(rest="The authors acknowledge ChatGPT (OpenAI). The authors used this tool for proofreading.")),
+    (SELF + "check_citation_order.py", "REFERENCE_ORDER",
+     paper("It improved by about 7% [6-8].", "Adults were enrolled [1,2]. It agrees [3-5].")),
 ]
 
 # More correct texts, each flagged at some point while the fixes were written.
@@ -417,6 +431,15 @@ STILL_SILENT = [
      "# T\n\n- Jane Doe, MD\n- John Smith, MD\n\n## Author Contributions\n\nJ. Doe and J. Smith: Conceptualization.\n"),
     (SELF + "check_citation_order.py", "REFERENCE_",
      paper("We enrolled adults [1,2].", "It agrees [3]. Follow-up was 24 months [18-36] (n = 120).")),
+    (SYNC + "check_credit_integrity.py", "AUTHOR_UNLISTED",
+     "# T\n\nJane Kim^1^, Mary Lee^1^, Alan Park^1^\n\n## Author Contributions\n\n"
+     "JK: design. ML: writing. AP: data. J. Kim is the guarantor.\n"),
+    (SYNC + "check_disclosure_availability.py", "ai_disclosure_tokens",
+     paper("We evaluated ChatGPT as an aid for patients. The model was used to check the grammar of 100 leaflets.")),
+    (SELF + "check_citation_order.py", "CITATION_ORDER",
+     paper("See Fig. 1 and 25 patients; then Fig. 2 and Fig. 3.")),
+    (SELF + "check_citation_order.py", "REFERENCE_",
+     paper("We enrolled adults [1,2].", "It agrees [3]. Agreement was found in 65 (96% [89-100]) of 68.")),
 ]
 
 
