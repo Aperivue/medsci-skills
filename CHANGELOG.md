@@ -45,8 +45,8 @@
   studies, with intervals that miss the true value too often. **Re-run earlier DTA meta-analyses**: the
   summary CSV now has a `Model` column. When a cell is zero in every study there is no finite
   estimate, and the script says so instead of presenting one. The unused `subgroup_col` setting is removed.
-- `/analyze-stats` guides: nutrition variables linked with other KNHANES variables take `wt_tot`, not
-  `wt_ntr`, and several KNHANES years need the integrated weight; KCHS is a two-stage design; I²_GX measures
+- `/analyze-stats` guides: KNHANES has a separate weight (`wt_tot`) in published analyses that link
+  nutrition with other variables, and the guide now sends you to the KDCA user guide for the weight to use; KCHS is a two-stage design; I²_GX measures
   dilution bias in MR-Egger, not heterogeneity (also corrected in the peer-review and
   self-review probes); the Korean discount rate is 4.5%.
 - **The plugins no longer carry a top-level `bin/` folder.** Claude's documentation says claude.ai and

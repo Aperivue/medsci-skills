@@ -35,7 +35,7 @@ non-representative point estimates.
 
 | Dataset | Strata variable | Cluster/PSU variable | Weight variable | Notes |
 |---------|----------------|---------------------|-----------------|-------|
-| **KNHANES** | `kstrata` | `psu` | `wt_itvex` (interview+exam), `wt_ntr` (nutrition survey only) or `wt_tot` (nutrition together with interview/exam) | Years may be non-consecutive (PHQ-9 only in certain cycles) |
+| **KNHANES** | `kstrata` | `psu` | `wt_itvex` (interview+exam), `wt_ntr` (nutrition), `wt_tot` (published use: nutrition together with interview/exam). Check the KDCA user guide of your cycle | Years may be non-consecutive (PHQ-9 only in certain cycles) |
 | **NHANES** | `SDMVSTRA` | `SDMVPSU` | `WTMEC2YR` (exam) or `WTINT2YR` (interview); subsample weights such as `WTSAF2YR` (fasting); 2017–March 2020 pre-pandemic files: `WTMECPRP` / `WTINTPRP` / `WTSAFPRP` | 2-year cycles; combine cycles with the NCHS rules below |
 | **KCHS** | varies by year | varies by year | `wt` | Annual community survey; stratified two-stage design (PSU = Tong/Ban/Ri, then households; [Kang 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4551141)). Take the variable names from the codebook of your year |
 
@@ -52,10 +52,11 @@ non-representative point estimates.
     weight in the component file. Check each component's documentation. The standard
     biochemistry profile (`LBXSGL`, `LBXSTR`) is drawn regardless of fasting status and is not a
     fasting value.
-  - KNHANES: nutrition variables alone (e.g. mean sodium intake) take `wt_ntr`; an analysis that
-    links nutrition with interview or exam variables takes the association weight `wt_tot`.
-- **Several KNHANES years**: use the integrated weight described in the KDCA analysis guide for those
-  years, not the single-year weight as released. Do not copy the NHANES rule (divide by the number
+  - KNHANES: published analyses use `wt_ntr` for nutrition variables alone (e.g. mean sodium intake) and
+    `wt_tot` when nutrition is linked with interview or exam variables. **Confirm this in the KDCA user
+    guide of your survey cycle** (knhanes.kdca.go.kr): this guide was written without access to it.
+- **Several KNHANES years**: look up in the same KDCA user guide how to build the weight for the
+  combined years. Do not copy the NHANES rule (divide by the number
   of cycles) unchecked: survey years have not all had the same number of PSUs.
 - **Multi-cycle NHANES** (NCHS weighting tutorial):
   - 2001–2002 onward: divide each 2-year weight by the number of 2-year cycles combined
@@ -385,7 +386,7 @@ associated" into a template.
 1. Survey weights not applied (unweighted analysis of survey data)
 2. Strata/cluster variables not specified (incorrect SE estimation)
 3. Wrong weight variable used (interview weight for lab variables; MEC weight for a fasting- or
-   other subsample variable; KNHANES `wt_ntr` when nutrition is linked with exam variables)
+   other subsample variable; KNHANES weight not checked against the KDCA user guide of the cycle)
 4. Multi-cycle NHANES weights not combined by the NCHS rules (divide by the number of 2-year
    cycles from 2001–2002 on; 4-year weights for 1999–2002; 3.2/total years for 2017–March 2020)
 5. Data pooled across countries instead of analyzed separately
