@@ -70,7 +70,7 @@ _CHANGED = re.compile(
 _RESULT_HELD = re.compile(
     r"\b(?:results?|findings?|estimat(?:es?|ions?)|associations?|effects?|(?:odds|hazard|risk) ratios?|conclusions?)\b"
     r"[^,;]{0,150}?\b(?:remained (?:\w+ ){0,2}(?:the same|similar|stable|significant|positive|negative|null|associated)|persisted|"
-    r"unchanged|robust|similar|consistent|(?:did|does) not (?:\w+ )?(?:change|alter|affect|differ))\b", re.I)
+    r"unchanged|robust|(?:similar|consistent)(?! (?:in|between|across|among|for) (?:the )?(?:\w+ )?(?:arms?|groups?))|(?:did|does) not (?:\w+ )?(?:change|alter|affect|differ))\b", re.I)
 _BRACKETED = re.compile(r"\([^()]*\)|\[[^\[\]]*\]")
 
 
@@ -83,9 +83,9 @@ def _reports_stability(text: str) -> bool:
 # downstream) but still anchored to the analysis name.
 PROMISED = {
     "multiple imputation": (r"multiple imputation|\bm\s*=\s*\d+\s*imput|imputed using",
-                            r"imput-|imputation|imputed|complete[-\s]case (?:\w+ )?analys[ie]s|missing (?:not )?at random"),
+                            r"imput-|imputation|imputed|complete[-\s]case (?:\w+ )?analys[ie]s|departures? from missing at random|missing not at random"),
     "sensitivity analysis": (r"sensitivity analys[ie]s",
-                             r"sensitivity (?:and [\w-]+ )?analys[ie]s"),
+                             r"sensitivity (?:and (?!specificity)[\w-]+ )?analys[ie]s"),
     "leave-one-out": (r"leave[-\s]one[-\s]out", r"leave[-\s]one[-\s]out"),
     "interaction": (r"interaction (?:term|test|analys|effect)|tested? for interaction|"
                     r"p[-\s]?(?:for[-\s])?interaction",
@@ -93,10 +93,10 @@ PROMISED = {
                     r"\bmodif(?:y|ied|ies) the (?:association|effect)"),
     "subgroup": (r"subgroup analys",
                  r"sub-?group|heterogeneity of (?:the )?treatment effects?|"
-                 r"\banalys[ie]s (?:\w+ ){0,2}(?:included only|restricted to|limited to)\b"
+                 r"\b(?<!primary )(?<!main )analys[ie]s (?:\w+ ){0,2}(?:included only|restricted to|limited to)\b"
                  r"[^.;\n]{0,200}\b(?:associat\w+|effects?|estimates?|ratios?|OR|HR|RR|higher|lower)\b|"
                  r"\bstratified analys[ie]s|\b(?:associations?|effects?|estimates?|(?:odds|hazard|risk) ratios?)\b"
-                 r"[^.;\n]{0,200}\bstratified by\b"),
+                 r"(?:(?!\bmodels?\b)[^.;\n]){0,200}\bstratified by\b"),
     "mediation": (r"mediation (?:analys|model)", r"mediation|mediat"),
     "competing risk": (r"competing[-\s]risk|fine(?:[-\s]?|\s+(?:and|&)\s+)gray|subdistribution",
                        r"competing[-\s]risk|fine(?:[-\s]?|\s+(?:and|&)\s+)gray|subdistribution|cumulative incidence"),

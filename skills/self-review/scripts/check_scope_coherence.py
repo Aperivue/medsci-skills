@@ -158,15 +158,17 @@ def _is_background(concl: str, m: "re.Match") -> bool:
 
 
 REVIEW_TITLE = re.compile(r"systematic review|scoping review|umbrella review|meta-?analys[ie]s", re.IGNORECASE)
-# Sections that describe other people's studies. A design named there is the paper's own only when
-# the sentence says so ("this cross-sectional study cannot ...").
+# Sections that also describe other people's studies. A design named there is another study's when it
+# is plural ("cross-sectional studies"), cited, or called earlier, other or future work.
 OTHER_STUDIES_SECTION = re.compile(r"[\W\d]*(?:introduction|background|discussion)\b", re.IGNORECASE)
+PLURAL_AFTER = re.compile(r"(?:[\s-]+\w+){0,2}?\s+(?:studies|surveys|trials|analyses|designs|reports|investigations|literature|evidence)\b",
+                          re.IGNORECASE)
+OTHER_WORK = re.compile(r"\b(?:previous|prior|earlier|other|others|future|existing|et al|another|one)\b|\[@?\w[^\]]*\]",
+                        re.IGNORECASE)
 REFERENCE_SECTION = re.compile(r"[\W\d]*(?:references|bibliography)\b", re.IGNORECASE)
 OWN_STUDY_BEFORE = re.compile(
     r"\b(?:this|our|the (?:present|current)|we (?:\w+ )?(?:performed|conducted|undertook|did|designed|carried out|used|report|present|describe|analy[sz]ed))\s+"
     r"(?:[\w-]+,?\s+){0,4}$", re.IGNORECASE)
-OWN_DESIGN_AFTER = re.compile(r"\s*(?:design|nature)\b", re.IGNORECASE)
-OWN_STUDY_WAS = re.compile(r"\bthe (?:study|survey|data|design|analysis)(?: design)? (?:is|was|are|were) (?:\w+ )?$", re.IGNORECASE)
 # "Absolute agreement and single measurement" is the type of an intraclass correlation.
 ICC_BEFORE = re.compile(r"\b(?:ICCs?|intra-?class|absolute agreement|consistency)\b[^.\n]{0,60}$", re.IGNORECASE)
 
@@ -184,9 +186,11 @@ def _describes_another_study(text: str, headings: list, m: "re.Match") -> bool:
             if REFERENCE_SECTION.match(h.group(2)):
                 return True
             if OTHER_STUDIES_SECTION.match(h.group(2)):
-                before = text[max(0, m.start() - 80):m.start()]
-                return not (OWN_STUDY_BEFORE.search(before) or OWN_STUDY_WAS.search(before)
-                            or OWN_DESIGN_AFTER.match(text, m.end()))
+                if OWN_STUDY_BEFORE.search(text[max(0, m.start() - 80):m.start()]):
+                    return False
+                start = max(text.rfind(". ", 0, m.start()), text.rfind("\n", 0, m.start())) + 1
+                end = re.search(r"\.(?:\[[^\]]*\])?(?=\s|$)|\n|$", text[m.end():]).end() + m.end()
+                return bool(PLURAL_AFTER.match(text, m.end()) or OTHER_WORK.search(text[start:end]))
     return False
 
 
@@ -195,10 +199,12 @@ def _own_cross_sectional(text: str, own_only: bool = False) -> bool:
     With own_only, neither is one named in a review or for another study."""
     headings = list(re.finditer(r"^(#{1,6})\s+(.*)$", text, re.MULTILINE)) if own_only else []
     title = headings[0].group(2) if headings else ""
-    if REVIEW_TITLE.search(title) and not DESIGN_CROSS_SECTIONAL.search(title):
-        return False
+    review = REVIEW_TITLE.search(title) and not DESIGN_CROSS_SECTIONAL.search(title)
     for m in DESIGN_CROSS_SECTIONAL.finditer(text):
         if own_only and _describes_another_study(text, headings, m):
+            continue
+        if review and (PLURAL_AFTER.match(text, m.end())
+                       or not OWN_STUDY_BEFORE.search(text[max(0, m.start() - 80):m.start()])):
             continue
         before = re.split(r"[.\n]", text[max(0, m.start() - 800):m.start()])[-1]
         if not re.search(r"\bexclu(?:ded?|ding)\s+(?:\w+\s+){0,2}(?:studies|articles|reports|papers|publications)\b"
@@ -269,6 +275,11 @@ CLOSING_SENTENCE = re.compile(r"\s*(?:In (?:conclusion|summary)|To (?:conclude|s
                               re.IGNORECASE)
 
 
+# A bold label ("**Funding:**"), rule, image, comment or table.
+NOT_PROSE = re.compile(r"\s*(?:\*\*[^*\n]{2,40}\*\*|[-*_]{3,}\s*$|!\[|<!--|\|)")
+LIMITATIONS_PARAGRAPH = re.compile(r"[^.]{0,200}\blimitations?\b", re.IGNORECASE)
+
+
 def _closing_paragraphs(discussion: str) -> list[str]:
     """The paragraphs that conclude a Discussion: those that open with "In conclusion" and the last one
     outside the limitations, future-work and back-matter subsections."""
@@ -278,9 +289,9 @@ def _closing_paragraphs(discussion: str) -> list[str]:
         if first.startswith("#"):
             skip = bool(NOT_CONCLUDING_SUBSECTION.match(first))
             p = rest
-        if p.strip() and not re.match(r"\s*\*\*[^*\n]{2,40}\*\*", p):
+        if p.strip() and not NOT_PROSE.match(p):
             paragraphs.append((skip, p))
-    main = [p for skip, p in paragraphs if not skip]
+    main = [p for skip, p in paragraphs if not skip and not LIMITATIONS_PARAGRAPH.match(p)]
     return [p for _, p in paragraphs if CLOSING_SENTENCE.match(p)] + main[-1:]
 
 
@@ -294,7 +305,7 @@ def prognostic_region(text: str) -> str:
     headings = [m.start() for m in re.finditer(r"^#{1,4}\s", text, re.MULTILINE)]
     spans = [text[m.end():next((h for h in headings if h > m.end()), len(text))] for m in own]
     spans += _inline_conclusions(text)
-    discussion = re.search(r"^(#{1,4})\s*[\d.]*\s*Discussion\b.*$", text, re.IGNORECASE | re.MULTILINE)
+    discussion = re.search(r"^(#{1,4})\s*[\d.]*\s*\*{0,2}Discussion\b.*$", text, re.IGNORECASE | re.MULTILINE)
     if discussion:
         end = re.search(rf"^#{{1,{len(discussion.group(1))}}}\s", text[discussion.end():], re.MULTILINE)
         body = text[discussion.end():discussion.end() + end.start()] if end else text[discussion.end():]

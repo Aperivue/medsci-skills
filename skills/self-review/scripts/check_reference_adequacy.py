@@ -249,19 +249,21 @@ def _finding(subtype, severity, location, description, fix):
 
 NOT_BODY = re.compile(
     r"^(?:.*\babstract|summary|key[- ]points?|references|bibliography|notes|article information|funding|acknowledge?ments?|"
-    r"supplement|supporting information|appendix|author|authors|contributors|conflicts?|competing|declarations?|disclosures?|"
-    r"ethics|data (?:availability|sharing)|code availability|abbreviations)", re.I)
+    r"supplement(?:s|ary|al)?(?: (?:information|materials?|data|content|files?))?$|supporting information|appendix|"
+    r"authors?'?(?: contributions?| information| affiliations?)?$|contributors|conflicts? of interest|competing interests?|"
+    r"declarations?|disclosures?|ethics|data (?:availability|sharing)(?: statement)?$|code availability|abbreviations)", re.I)
 
 
 def body_words(manuscript: str) -> int:
     """Words of the main text, without abstract, tables, references and back matter."""
-    words, skip_level = 0, 0
+    words, skip_level, title = 0, 0, True
     for line in manuscript.splitlines():
         m = re.match(r"(#{1,6})\s+(.*)$", line)
         if m:
             level = len(m.group(1))
             if not skip_level or level <= skip_level:
-                skip_level = level if NOT_BODY.match(re.sub(r"[*_`]", "", m.group(2)).strip()) else 0
+                skip_level = level if not title and NOT_BODY.match(re.sub(r"[*_`]", "", m.group(2)).strip()) else 0
+            title = False
         elif not skip_level and not line.lstrip().startswith("|"):
             words += len(line.split())
     return words
