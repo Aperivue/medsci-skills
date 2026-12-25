@@ -38,9 +38,11 @@ from matplotlib.patches import Polygon  # noqa: E402
 
 
 # --------------------------------------------------------------------------- KM
-def _wrapped(name: str, width: int = 24) -> str:
-    """Break a long group name over lines, so the legend and the table stay in the figure."""
-    return "\n".join(textwrap.fill(line, width) for line in str(name).split("\n"))
+def _wrapped(name: str, width: int) -> str:
+    """Break a long group name at spaces, so the legend and the table stay in the figure.
+    A line with mathtext is left alone: a break inside $...$ would print the raw markup."""
+    return "\n".join(line if "$" in line else textwrap.fill(line, width)
+                     for line in str(name).split("\n"))
 
 
 def _time_label(t: float) -> str:
@@ -75,17 +77,17 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
     ``time_unit`` (e.g. "months") goes in the x-axis label. Without it the axis reads
     "Time": the unit is never guessed.
     """
-    names = [_wrapped(g["name"]) for g in groups]
+    names = [_wrapped(g["name"], 24) for g in groups]  # table; the legend has more room
     name_lines = max(name.count("\n") + 1 for name in names)
     # inches: one table row per group + header
     curve_h, risk_h = 4.2, 0.2 * name_lines * (len(groups) + 1)
     fig, (ax, ax_risk) = plt.subplots(
         2, 1, figsize=(6.4, curve_h + risk_h), gridspec_kw={"height_ratios": [curve_h, risk_h]}
     )
-    for g, name in zip(groups, names):
+    for g in groups:
         t = np.asarray(g["time"], float)
         s = np.asarray(g["surv"], float)
-        line, = ax.step(t, s, where="post", label=name)
+        line, = ax.step(t, s, where="post", label=_wrapped(g["name"], 36))
         # censor tick marks on the step curve
         for ct in g.get("censor_times", []):
             idx = np.searchsorted(t, ct, side="right") - 1
@@ -102,7 +104,7 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
         ax.set_xticks(times, labels=[_time_label(t) for t in times])
     ax.set_ylabel("Survival probability")
     ax.set_title(title or "Kaplan–Meier survival")
-    ax.legend(loc="lower left", frameon=False)
+    ax.legend(loc="best", frameon=False)   # where it covers the least of the curves
 
     # number-at-risk table on the lower axes
     ax_risk.axis("off")

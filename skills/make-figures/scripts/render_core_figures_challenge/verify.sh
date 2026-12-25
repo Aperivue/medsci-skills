@@ -181,6 +181,10 @@ for box in [ax.get_legend().get_window_extent(), *(b for _, b in rows)]:
     assert box.x0 >= 0 and box.x1 <= fig.bbox.x1, "KM: a group name runs off the figure"
 assert ax.get_legend().get_window_extent().x1 <= ax.get_window_extent().x1, "KM: legend leaves the axes"
 r.plt.close(fig)
+math = r"Tumour SUV $\mathrm{max} \geq 10$ group"
+fig = r.km_curve([dict(base[0], name=math)], 24)
+assert fig.axes[0].get_legend().get_texts()[0].get_text() == math, "KM: mathtext broken over lines"
+r.plt.close(fig)
 
 m = d["mrmc_roc"]
 for fig, auc in (
