@@ -5728,8 +5728,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_artifact_coverage.py",
-      "size": 22644,
-      "sha256": "15e7e3d1a0923a906d6d0a7ae833f1056538d673fb9e058ccca3b416da1078bc"
+      "size": 22647,
+      "sha256": "c9c2c8ad58e881a8424f3b4f8ade91a55a230cd392aaa4b360d1f93dc4118783"
     },
     {
       "path": "skills/self-review/scripts/check_baseline_drift.py",
@@ -6323,8 +6323,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_scope_coherence.py",
-      "size": 31697,
-      "sha256": "667d3b166f9db099ba2d61ce086984177e26baba7bd41de5bea2a062a4186d1f"
+      "size": 32633,
+      "sha256": "2d305d017919cc28899b5b4400984bad54250a4bfe6688e7fd3aa904ee545b73"
     },
     {
       "path": "skills/self-review/scripts/check_supplement_hygiene.py",

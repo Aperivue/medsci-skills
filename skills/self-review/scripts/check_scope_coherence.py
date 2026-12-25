@@ -163,8 +163,12 @@ REVIEW_TITLE = re.compile(r"systematic review|scoping review|umbrella review|met
 OTHER_STUDIES_SECTION = re.compile(r"[\W\d]*(?:introduction|background|discussion)\b", re.IGNORECASE)
 PLURAL_AFTER = re.compile(r"(?:[\s-]+\w+){0,2}?\s+(?:studies|surveys|trials|analyses|designs|reports|investigations|literature|evidence)\b",
                           re.IGNORECASE)
-OTHER_WORK = re.compile(r"\b(?:previous|prior|earlier|other|others|future|existing|et al|another|one)\b|\[@?\w[^\]]*\]",
+OTHER_WORK = re.compile(r"\bet al\b|\[@?\w[^\]]*\]|\b(?:previous|prior|earlier|other|future|existing|another|one)\s+(?:[\w-]+\s+){0,3}?"
+                        r"(?:stud(?:y|ies)|surveys?|works?|authors?|groups?|cohorts?|trials?|reports?)\b",
                         re.IGNORECASE)
+OWN_LIMITATION = re.compile(r"\blimitations?\b[^.]*\b(?:the|its)\s+$", re.IGNORECASE)
+# In a review with its own data: "a cross-sectional survey of the Korean population", "analysis was performed".
+OWN_DATA_AFTER = re.compile(r"\s+(?:study|survey|analysis)\s+(?:(?:of|from|in)\s|was\s+(?:performed|conducted))", re.IGNORECASE)
 REFERENCE_SECTION = re.compile(r"[\W\d]*(?:references|bibliography)\b", re.IGNORECASE)
 OWN_STUDY_BEFORE = re.compile(
     r"\b(?:this|our|the (?:present|current)|we (?:\w+ )?(?:performed|conducted|undertook|did|designed|carried out|used|report|present|describe|analy[sz]ed))\s+"
@@ -190,6 +194,8 @@ def _describes_another_study(text: str, headings: list, m: "re.Match") -> bool:
                     return False
                 start = max(text.rfind(". ", 0, m.start()), text.rfind("\n", 0, m.start())) + 1
                 end = re.search(r"\.(?:\[[^\]]*\])?(?=\s|$)|\n|$", text[m.end():]).end() + m.end()
+                if OWN_LIMITATION.search(text[start:m.start()]):
+                    return False
                 return bool(PLURAL_AFTER.match(text, m.end()) or OTHER_WORK.search(text[start:end]))
     return False
 
@@ -204,7 +210,8 @@ def _own_cross_sectional(text: str, own_only: bool = False) -> bool:
         if own_only and _describes_another_study(text, headings, m):
             continue
         if review and (PLURAL_AFTER.match(text, m.end())
-                       or not OWN_STUDY_BEFORE.search(text[max(0, m.start() - 80):m.start()])):
+                       or not (OWN_STUDY_BEFORE.search(text[max(0, m.start() - 80):m.start()])
+                               or OWN_DATA_AFTER.match(text, m.end()))):
             continue
         before = re.split(r"[.\n]", text[max(0, m.start() - 800):m.start()])[-1]
         if not re.search(r"\bexclu(?:ded?|ding)\s+(?:\w+\s+){0,2}(?:studies|articles|reports|papers|publications)\b"
@@ -271,12 +278,14 @@ OWN_CONCLUSION_HEADINGS = re.compile(
 NOT_CONCLUDING_SUBSECTION = re.compile(
     r"[\W\d]*(?:(?:strengths? and |study )?limitations?|strengths?|future|further|funding|acknowledg|conflicts?|competing|"
     r"data|author|ethic|supplement)", re.IGNORECASE)
-CLOSING_SENTENCE = re.compile(r"\s*(?:In (?:conclusion|summary)|To (?:conclude|summari[sz]e)|Overall|Taken together)\b",
+CLOSING_SENTENCE = re.compile(r"\s*(?:In (?:conclusion|summary)|To (?:conclude|summari[sz]e)|(?:Despite|Notwithstanding|Within) (?:these|its|the|this|our)\b[^.,]{0,40}\blimitations?|Overall|Taken together)\b",
                               re.IGNORECASE)
 
 
 # A bold label ("**Funding:**"), rule, image, comment or table.
-NOT_PROSE = re.compile(r"\s*(?:\*\*[^*\n]{2,40}\*\*|[-*_]{3,}\s*$|!\[|<!--|\|)")
+NOT_PROSE = re.compile(r"\s*(?:\*\*[^*\n]{2,40}\*\*|[-*_]{3,}\s*$|!\[|<!--|\||"
+                       r"(?:Acknowledge?ments?|Funding|Conflicts? of interest|Competing interests|Data availability|Author contributions)\s*[:.])",
+                       re.IGNORECASE)
 LIMITATIONS_PARAGRAPH = re.compile(r"[^.]{0,200}\blimitations?\b", re.IGNORECASE)
 
 
@@ -291,7 +300,7 @@ def _closing_paragraphs(discussion: str) -> list[str]:
             p = rest
         if p.strip() and not NOT_PROSE.match(p):
             paragraphs.append((skip, p))
-    main = [p for skip, p in paragraphs if not skip and not LIMITATIONS_PARAGRAPH.match(p)]
+    main = [p for skip, p in paragraphs if not skip and not LIMITATIONS_PARAGRAPH.match(p) or not skip and CLOSING_SENTENCE.match(p)]
     return [p for _, p in paragraphs if CLOSING_SENTENCE.match(p)] + main[-1:]
 
 
