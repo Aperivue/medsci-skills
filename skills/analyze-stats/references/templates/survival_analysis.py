@@ -161,7 +161,7 @@ def km_analysis(df, time_col, event_col, group_col=None,
                        transform=ax_km.transAxes, fontsize=8,
                        va="center", ha="right")
             print(f"\n  Log-rank test: χ² = {lr.test_statistic:.3f}, P = {lr.p_value:.4f}")
-        else:
+        elif n_groups > 2:
             mlr = multivariate_logrank_test(
                 df[time_col], df[group_col], df[event_col]
             )
@@ -169,6 +169,8 @@ def km_analysis(df, time_col, event_col, group_col=None,
             ax_km.text(0.98, 0.5, f"Log-rank {p_str}",
                        transform=ax_km.transAxes, fontsize=8,
                        va="center", ha="right")
+        else:
+            print("\n  Log-rank test: skipped, only one group")
     else:
         # Single-group KM
         kmf = KaplanMeierFitter()
