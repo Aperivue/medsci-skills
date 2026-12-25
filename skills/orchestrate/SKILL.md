@@ -134,11 +134,14 @@ below); N1–N11 are defined in `${CLAUDE_SKILL_DIR}/references/dialogue_nodes.m
 | **Data ready, need cleaning first** | `clean-data` -> `analyze-stats` -> `make-figures` -> `write-paper` | N6, N3, N4 |
 | **Full submission chain** | `write-paper` -> `self-review` -> `check-reporting` -> `find-journal` -> `write-paper` (Phase 8+ cover letter) -> `manage-project checklist` | N4, N8 (if recovery triggered), N9 (on re-entry) |
 | **Post-rejection resubmission** | `find-journal` (exclude rejected journal) -> `write-paper` (Phase 8+ new cover letter) | N4 |
-| **Imaging AI study, training a model** | `design-study` -> `imaging-data` (profile first if the data are already in hand) -> `calc-sample-size` -> `model-selection` -> `model-scaffold` -> `model-assessment` (split gate, before training) -> (user trains) -> `model-assessment` (metrics) -> `analyze-stats` -> `make-figures` -> `write-paper` (AI validation) -> `check-reporting` (CLAIM, plus STARD-AI or TRIPOD+AI by claim; this overrides the guideline N3 names) | N6, N3, N4 |
-| **Imaging AI study, validating an existing model** | `design-study` -> `model-selection` (vet the checkpoint: licence, version, benchmark overlap) -> `calc-sample-size` -> `model-assessment` -> `analyze-stats` -> `make-figures` -> `write-paper` (AI validation) -> `check-reporting` (as above) | N6, N3, N4 |
-| **Radiomics or tabular clinical ML study** | `design-study` -> `calc-sample-size` -> `radiomics-ml` -> `analyze-stats` -> `make-figures` -> `write-paper` -> `check-reporting` (CLEAR for radiomics; TRIPOD+AI for a prediction model) | N6, N3 (option 6), N4 |
-| **LLM/MLLM evaluation, or AI rated by experts** | `design-ai-benchmarking` (expert panel, rubric) and/or `mllm-eval` (LLM/MLLM output) -> `calc-sample-size` -> `analyze-stats` -> `write-paper` -> `check-reporting` (LLM: TRIPOD-LLM, plus MI-CLEAR-LLM when accuracy is an outcome; other AI: STARD-AI, CLAIM or TRIPOD+AI) | N6, N4 |
+| **Imaging AI study, training a model** | `design-study` -> `imaging-data` (profile first if the data are already in hand) -> `calc-sample-size` -> `model-selection` -> `model-scaffold` -> `model-assessment` (split gate, before training) -> **stop: the user trains** -> `model-assessment` (metrics) -> `analyze-stats` -> `make-figures` -> `write-paper` (AI validation) -> `check-reporting` (CLAIM, plus STARD-AI or TRIPOD+AI by claim; this overrides the guideline N3 names) | N6, N3 (option 6 for prediction, option 1 for diagnostic accuracy; skip for segmentation or detection), N4 |
+| **Imaging AI study, validating an existing model** | `design-study` -> `model-selection` (vet the checkpoint: licence, version, benchmark overlap) -> `imaging-data` (profile the new cohort, normaliser-domain check) -> `calc-sample-size` -> **stop: the user runs inference** -> `model-assessment` -> `analyze-stats` -> `make-figures` -> `write-paper` (AI validation) -> `check-reporting` (as above) | N6, N3 (as above), N4 |
+| **Radiomics or tabular clinical ML study** | `design-study` -> `calc-sample-size` (Test 12 on the planned number of candidate features; repeat after outcome-blind reduction) -> `radiomics-ml` -> `analyze-stats` -> `make-figures` -> `write-paper` -> `check-reporting` (CLEAR for radiomics, plus TRIPOD+AI when it is a prediction model) | N6, N3 (option 6), N4 |
+| **LLM/MLLM evaluation, or AI rated by experts** | `design-ai-benchmarking` (expert panel, rubric) and/or `mllm-eval` (LLM/MLLM output) -> `calc-sample-size` -> **stop: the user runs the model and collects the ratings** -> `analyze-stats` -> `write-paper` -> `check-reporting` (LLM: TRIPOD-LLM, plus MI-CLEAR-LLM when accuracy is an outcome; other AI: STARD-AI, CLAIM or TRIPOD+AI) | N6, N4 |
 | **Case report pipeline** | `search-lit` (similar cases) -> `write-paper` (case-report mode) -> `self-review` -> `check-reporting` (CARE) -> `find-journal` | N2 (option 2), N4 |
+
+A **stop** in a chain also applies under `--e2e`: the user does that step, and the chain resumes only
+when its output files exist.
 
 **Panel mode (`/self-review --panel`) is opt-in, never automatic.** The chains above use
 single-pass `self-review`. Add `--panel` only when the user asks for a high-stakes final pass,
@@ -225,8 +228,9 @@ When `--e2e` is passed (or the user says "end-to-end", "Arm A", or "fully autono
    `default` (from `dialogue_nodes.md`) and log the choice to `qc/_pipeline_log.md` as:
    `[orchestrate] N{id}: defaulted to option {n} ({label}) — {autonomous_rationale}`.
 6. DO still respect data-safety gates (PHI Safety Gate / node N6): if PHI status is
-   unknown, HALT the autonomous run with a single prompt. After pre-flight passes, two
-   things can interrupt autonomous mode: PHI, and registration on a systematic-review chain.
+   unknown, HALT the autonomous run with a single prompt. After pre-flight passes, three
+   things can interrupt autonomous mode: PHI, registration on a systematic-review chain, and a
+   **stop** written in a chain.
    `/meta-analysis` writes the protocol, then HALTs with `REGISTRATION_PENDING` before the
    search unless the project records a registration submission date or the user's own choice
    to proceed without one (its Phase 2 entry check). The
