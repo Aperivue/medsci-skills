@@ -31,6 +31,21 @@
 | Poster presentation | 150 | 200 | Lower is acceptable for large-format prints |
 | Screen/web only | 72 | 150 | Not for print submission |
 
+### What publishers ask for in graphs (checked 2026-12-25)
+
+A graph sent as vector (EPS, PDF, AI) has no resolution to meet. The dpi applies when it is sent as an
+image. `render_core_figures.py` sets ticks and legends at 7 pt, axis labels
+at 8 pt and titles at 9 pt: adjust them for a journal with other limits (Springer at least 8 pt, *Nature*
+at most 7 pt). Check the target journal's page again before submission.
+
+| Publisher | Graph as an image | Vector | Width | Text |
+|-----------|-------------------|--------|-------|------|
+| [RSNA, *Radiology*](https://pubs.rsna.org/page/radiology/author-instructions) | 1200 dpi TIFF; PNG not accepted | EPS, AI | images 3 to 7 in | -- |
+| [Springer](https://www.springer.com/11604/submission-guidelines) (*Jpn J Radiol* page) | 1200 dpi (600 with halftone) | EPS preferred, fonts embedded | 84 or 174 mm; height ≤ 234 mm | 8–12 pt |
+| Elsevier ([type](https://www.elsevier.com/about/policies-and-standards/author/artwork-and-media-instructions/artwork-types), [size](https://www.elsevier.com/authors/policies-and-guidelines/artwork-and-media-instructions/artwork-sizing)) | 1000 dpi TIFF (500 with halftone) | EPS, fonts embedded | 90, 140 or 190 mm | 7 pt; 6 pt for sub- and superscripts |
+| [*Nature*](https://nature.com/documents/nature-final-artwork.pdf) | not accepted (JPEG, TIFF, PNG) | PDF, EPS, AI | 89 or 183 mm | 5–7 pt |
+| [*JAMA Network Open*](https://jamanetwork.com/pages/jama-network-open-instructions-for-authors) | not accepted at revision | EPS, PDF, AI, EMF, WMF, XLS | -- | -- |
+
 Screen captures (e.g., HyperSnap): set the capture DPI to the journal requirement, compose the
 figure in PPT at high zoom, capture at the target DPI, save as TIFF/PNG, and verify the final
 dimensions match the journal's column width.
@@ -42,7 +57,7 @@ dimensions match the journal's column width.
 | Journal | Preferred Format | Accepted Formats | Notes |
 |---------|-----------------|------------------|-------|
 | AJR | TIFF | TIFF, EPS, PDF, JPEG | TIFF LZW compression; JPEG only for photos |
-| Radiology | TIFF | TIFF, EPS, PDF, PNG | EPS for vector; TIFF for raster |
+| Radiology | EPS or AI (graphs), TIFF (images) | TIFF, EPS, AI, PSD; PowerPoint for graphs | PNG not accepted; PDF not listed |
 | Radiology: AI | PDF | PDF, TIFF, EPS, PNG | PDF preferred for vector graphics |
 | European Radiology | TIFF | TIFF, EPS, PDF | EPS or PDF for line art |
 | KJR | TIFF | TIFF, JPEG, PPT | PPT accepted but not recommended |

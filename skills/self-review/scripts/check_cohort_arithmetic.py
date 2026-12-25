@@ -375,6 +375,32 @@ def _parse_md_tables(text: str) -> list[list[list[str]]]:
     return tables
 
 
+# What a table counts. "Total lesions" covers every row, also the one that is only called "Indeterminate".
+COUNTED_THINGS = {"total", "overall", "patient", "participant", "subject", "lesion", "nodule", "case", "women", "men",
+                  "person", "people", "individual", "image", "scan", "exam", "examination", "event", "study", "studie",
+                  "sample", "group", "cohort", "number", "stage", "with", "tumor", "tumour", "eye", "breast", "node", "risk"}
+
+
+def _subtotal_rows(rows, label_of, value_of, total_row, tot) -> list:
+    """The rows that a qualified total adds up: "All validation cohorts" leaves out the training row.
+
+    Only when the total's label shares a word with each of those rows and with none of the others,
+    and they add up to it. Otherwise all rows, so a missing or extra stratum is still reported.
+    """
+    words = {w.rstrip("s") for w in re.findall(r"[a-z]{4,}", label_of(total_row).lower())} - COUNTED_THINGS
+    named = [r for r in rows if words & {w.rstrip("s") for w in re.findall(r"[a-z]{4,}", label_of(r).lower())}]
+    vals = [value_of(r) for r in named]
+    if 2 <= len(named) < len(rows) and tot is not None and None not in vals and abs(sum(vals) - tot) < 1:
+        return named
+    return rows
+
+
+def _alternatives(vals: list[float], tot: float) -> bool:
+    """Four or more rows that together count everyone twice or more: overlapping selections, such as
+    eligibility under each of several criteria, or several characteristics. Not one partition."""
+    return len(vals) >= 4 and sum(vals) >= 2 * tot > 0 and max(vals) <= tot
+
+
 def _partition_from_rows(label_of, n_of, ev_of, rows, source: str) -> list[dict]:
     claims = []
     body, total_row = [], None
@@ -399,7 +425,8 @@ def _partition_from_rows(label_of, n_of, ev_of, rows, source: str) -> list[dict]
                 "where": source,
             })
             return claims
-        if tot_n is not None and abs(sum(ns) - tot_n) >= 1:
+        ns = [x for x in map(n_of, _subtotal_rows(body, label_of, n_of, total_row, tot_n)) if x is not None]
+        if tot_n is not None and abs(sum(ns) - tot_n) >= 1 and not _alternatives(ns, tot_n):
             claims.append({
                 "verdict": "PARTITION_OVERLAP",
                 "severity": "Major",
@@ -409,10 +436,12 @@ def _partition_from_rows(label_of, n_of, ev_of, rows, source: str) -> list[dict]
                 "where": source,
             })
         # events partition
-        evs = [ev_of(r) for r in body]
-        evs = [x for x in evs if x is not None]
         tot_ev = ev_of(total_row)
-        if len(evs) >= 2 and tot_ev is not None and abs(sum(evs) - tot_ev) >= 1:
+        evs = [ev_of(r) for r in _subtotal_rows(body, label_of, ev_of, total_row, tot_ev)]
+        evs = [x for x in evs if x is not None]
+        is_partition = tot_n is not None and abs(sum(ns) - tot_n) < 1
+        if (len(evs) >= 2 and tot_ev is not None and abs(sum(evs) - tot_ev) >= 1
+                and (is_partition or not _alternatives(evs, tot_ev))):
             claims.append({
                 "verdict": "PARTITION_OVERLAP",
                 "severity": "Major",

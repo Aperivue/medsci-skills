@@ -340,8 +340,9 @@ history.
 
 Save final outputs to `analysis/figures/` (`analysis/figures/*.pdf`, `analysis/figures/*.png`):
 - **PDF** (vector format, preferred for journal submission)
-- **PNG** (300 DPI raster, for review and presentation)
-- **TIFF** (if the journal requires it, 300 DPI LZW compression) — produce it with
+- **EPS** (vector, where the journal does not list PDF for graphs, as *Radiology* does not)
+- **PNG** (300 DPI raster, for review and presentation; 600 DPI for graphs)
+- **TIFF** (if the journal requires it: 300 DPI for images, 1000–1200 DPI for graphs, LZW compression) — produce it with
   `export_portal_tiff.py`, not a raw `magick ... output.tiff`: that keeps the alpha channel
   (transparent regions print **black** on many production pipelines) and stays uncompressed (a
   600-dpi RGBA TIFF blows past a portal's 25 MB cap). The script white-flattens RGBA→RGB,

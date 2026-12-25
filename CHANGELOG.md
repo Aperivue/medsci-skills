@@ -27,9 +27,37 @@
   steps for four kinds of study: training an imaging model, validating an existing one, radiomics or
   tabular machine learning, and LLM or expert-panel evaluation. `/write-paper` and `/analyze-stats`
   name the skill that covers a missing model-evaluation step, where they named none.
+- **`/make-figures` core figures come out at print size and in the formats journals accept.** They are one
+  column wide (3.27 in; the Manhattan plot and the timeline 6.83 in) with 7 to 9 pt text, instead of
+  larger with text that became too small when reduced. `width_in` in the input sets another width. Each
+  is saved as PDF, EPS and a 600-dpi PNG; it was a 120-dpi PNG. For a journal
+  that wants a 1200-dpi TIFF, use `--dpi 1200` and convert the PNG with `export_portal_tiff.py`. Legends
+  that could cover data moved below the plot, long names wrap, forest-plot axes show plain numbers
+  (0.5, 1, 2), and timeline labels no longer overlap.
 
 ### Fixed
 
+- **`check_table_percentages` no longer guesses a denominator from a column that does not add up.** The
+  sum of a column's counts is used only when it explains at least half of the cells, or a section's sum
+  when it explains all of its rows but one. An "N at risk" row is read as the denominator of the rows
+  below it. Cells left without a denominator are reported as **not checked** (`PERCENT_DENOM_UNKNOWN`,
+  INFO), and the report says how many columns that concerns.
+- **Seven checks no longer flag twelve more wordings that recur in published papers, and
+  `check_analysis_definitions` now asks instead of accusing.** Its findings on models, outcomes and
+  reference standards are prompts to confirm (`CONFIRM DEFINITIONS`, Minor), so `--strict` no longer
+  fails on them: in 30 published papers, all 19 that were read were false alarms.
+  - `check_analysis_definitions`: accepts more ways to state an outcome or reference standard, and skips
+    the models of reviewed studies, MRI sequences ("T1-weighted"), tumour stages and vertebrae.
+  - `check_citation_order`: reads "Fig 1A", "Fig. 1" and "Figs. 1 and 2", so a wrong order written that
+    way is now reported, and "[18]:" and "[27] (see" are citations.
+  - `check_cohort_arithmetic`: "All validation cohorts" leaves out the training row, and overlapping
+    selections of one cohort are not strata.
+  - `check_table_percentages`: uses a denominator given in a body row ("Lesion count") or a second header row.
+  - `check_scope_coherence`: cited background, evidence that is still needed and a cross-sectional design
+    that was an exclusion criterion are not the paper's own claim.
+  - `check_credit_integrity`: reads "Y.-R.J.W.", "M.P. Amato" and full names.
+  - `check_disclosure_availability`: a paper about language models is not an AI-use disclosure, and
+    "Sources of Support", "Funded by" and "support received from" count as funding statements.
 - `diagnostic_accuracy.py`, `agreement_analysis.py` and `table1_demographics.py` no longer stop while printing
   their table when the optional package `tabulate` is not installed.
 - **Survey-weighted analysis works for continuous outcomes.** `effect_measure = "beta"` in
@@ -155,6 +183,8 @@
   `/analyze-stats` skips the log-rank test when there is only one group, where it printed "P = nan". A
   calibration figure given an `intercept` but only one distinct predicted value now stops with a
   message, because its fitted curve would be invisible; pass more bins, or `citl` without `intercept`.
+- The `/make-figures` journal table said *Radiology* accepts PNG. It does not; the table now follows the
+  author instructions, and a new one lists what five publishers ask for in graphs, with links.
 
 ## [6.8.0] - 2026-12-16
 
