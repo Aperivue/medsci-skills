@@ -2,7 +2,7 @@
 name: analyze-stats
 description: Use when data needs statistical analysis. Runs reproducible Python/R code for Table 1, diagnostic accuracy, agreement, regression, survival, propensity score, survey-weighted and repeated-measures models, with publication tables. Sample size is /calc-sample-size; pooling studies is /meta-analysis.
 metadata:
-  triggers: "statistics, statistical analysis, analyze data, run stats, table 1, demographics table, ROC curve, agreement analysis, ICC, kappa, survival analysis, Kaplan-Meier, group comparison, logistic regression, linear regression, regression, propensity score, PSM, IPTW, SIPTW, overlap weighting, repeated measures, mixed model, GEE, longitudinal, survey weighted, KNHANES, NHANES, NHIS cohort, complex survey, wOR, weighted odds ratio, claims-based, ICD-10"
+  triggers: "statistics, statistical analysis, analyze data, run stats, table 1, demographics table, ROC curve, reader study, MRMC, agreement analysis, ICC, kappa, survival analysis, Kaplan-Meier, group comparison, logistic regression, linear regression, regression, propensity score, PSM, IPTW, SIPTW, overlap weighting, repeated measures, mixed model, GEE, longitudinal, survey weighted, KNHANES, NHANES, NHIS cohort, complex survey, wOR, weighted odds ratio, claims-based, ICD-10"
 ---
 
 # Statistical Analysis Skill
@@ -370,7 +370,7 @@ Before generating code for any row, read the files listed for it (paths relative
 | Table 1 (demographics) | `references/table-standards/table-types/table1_demographics.md` | `references/templates/table1_demographics.py` |
 | Diagnostic accuracy (Se, Sp, PPV, NPV, AUC) | `references/analysis_guides/diagnostic_accuracy.md` | `references/templates/diagnostic_accuracy.py` |
 | Added value beyond a baseline model (ΔAUC, NRI/IDI, net benefit) | `references/table-standards/table-types/incremental_value.md` | — |
-| Reader study (MRMC) | `references/table-standards/table-types/reader_study.md` | — |
+| Reader study (MRMC): AUC, Se, Sp with vs without AI, or modality A vs B | `references/table-standards/table-types/reader_study.md` | `references/templates/mrmc_analysis.R` (fully crossed designs) |
 | Prediction model (outputs a risk used for a decision) | `references/analysis_guides/calibration.md` | — |
 | Inter-rater agreement (kappa, ICC, Bland–Altman) | `references/analysis_guides/agreement_reliability.md`, `references/table-standards/table-types/agreement.md` | `references/templates/agreement_analysis.py` |
 | Meta-analysis (pairwise, single-arm proportion, DTA) | `references/analysis_guides/meta_analysis.md` | `references/templates/dta_meta_analysis.R` (DTA) |

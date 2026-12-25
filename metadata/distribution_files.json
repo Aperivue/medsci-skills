@@ -198,8 +198,8 @@
     },
     {
       "path": "skills/analyze-stats/SKILL.md",
-      "size": 30081,
-      "sha256": "a18ba009585f7e52e5708af3d7fa1aa4a5b2f0a484634c2adaf890225c482a90"
+      "size": 30212,
+      "sha256": "15e6f4dc0f984e3b99e4c6aef5137e28da9e0c2d2f016125bf0e7def24e0eaff"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/agreement_reliability.md",
@@ -373,8 +373,8 @@
     },
     {
       "path": "skills/analyze-stats/references/table-standards/table-types/reader_study.md",
-      "size": 3875,
-      "sha256": "ef64779f29a957b55dd1ae7c1a1aca1ff32b03ac300cc2563e8f497e01e6547a"
+      "size": 6266,
+      "sha256": "9c7698f9a80c98da42e714df408ca2efc3b2e29bedbd9774303fd1a754e5d2d7"
     },
     {
       "path": "skills/analyze-stats/references/table-standards/table-types/regression_results.md",
@@ -430,6 +430,11 @@
       "path": "skills/analyze-stats/references/templates/meta_analysis.R",
       "size": 20312,
       "sha256": "ce7b313485b47fca3be9e6ed93b0ac7523b05a0f3b82124e8edc506a85925629"
+    },
+    {
+      "path": "skills/analyze-stats/references/templates/mrmc_analysis.R",
+      "size": 17621,
+      "sha256": "6161952c29705b5f1c78f900277cb681aaea73fb228c3adafb77d42db65a5102"
     },
     {
       "path": "skills/analyze-stats/references/templates/propensity_score.py",

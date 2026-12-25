@@ -4,6 +4,12 @@
 
 ### Added
 
+- **`/analyze-stats` analyses multi-reader multi-case (MRMC) reader studies.** The new template
+  `mrmc_analysis.R` compares AUC, sensitivity and specificity between reading conditions, such as without
+  and with AI, treating both readers and cases as random. It covers fully crossed designs, takes
+  prespecified non-inferiority margins, and stops on absent or repeated reads. Split-plot, localisation
+  (FROC) and standalone-AI-against-readers designs are not covered; the reader-study guide says what to use
+  for them. It needs R with the `MRMCaov` package.
 - **`/make-figures` ROC figures show the AUC with its 95% CI and compare several models.** Pass
   `auc_ci` for one model, or `models` for several; each gets its own colour and line style, so they stay
   apart in greyscale. `comparisons` prints a paired test of the AUC difference (such as DeLong) under the
