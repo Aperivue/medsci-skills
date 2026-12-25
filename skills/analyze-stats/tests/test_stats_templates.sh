@@ -52,7 +52,7 @@ present dca_plot.R 'net_intervention_avoided' "ST-20 dca: interventions avoided 
 
 echo "--- runtime (python) ---"
 SKIPPED=0
-PY_RUNTIME_CHECKS=23
+PY_RUNTIME_CHECKS=32
 if python3 -c "import numpy, pandas, scipy, sklearn, matplotlib, statsmodels" 2>/dev/null; then
   WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
   OUT="$(python3 - "$T" "$WORK" <<'PY' 2>&1
@@ -162,6 +162,22 @@ d = pd.DataFrame({f"r{i}": np.where(r.rand(120) < 0.8, truth, r.choice([1, 2, 3]
 res = quiet(ag.analyze_categorical, d, ["r0", "r1", "r2"], WORK)
 check(res[0]["Metric"] == "Fleiss' kappa" and res[0]["95% CI"].startswith("(0."),
       "ST-23 agreement: Fleiss' kappa carries a CI")
+# Nobody used category 4 of a 1-5 scale. R: psych::cohen.kappa(table over levels 1:5, w = linear /
+# quadratic weights) -> 0.684211 / 0.797980; on the observed labels only it would be 0.724 / 0.857
+k1 = [1, 1, 2, 2, 3, 5, 5, 3, 2, 1, 5, 3]; k2 = [1, 2, 2, 3, 3, 5, 3, 3, 2, 1, 5, 5]
+sc = [1, 2, 3, 4, 5]
+check(close(ag.cohens_weighted_kappa(k1, k2, "linear", sc), 0.684211, 1e-5)
+      and close(ag.cohens_weighted_kappa(k1, k2, "quadratic", sc), 0.797980, 1e-5)
+      and ag.ordinal_levels(k1 + k2) == sc,
+      "TB-1 agreement: weighted kappa uses the whole scale, not only the categories observed")
+try:
+    ag.ordinal_levels(["mild", "none", "severe"]); refused = False
+except ValueError:
+    refused = True
+same2 = quiet(ag.analyze_categorical, pd.DataFrame(dict(a=k1, b=k1)), ["a", "b"], WORK)
+same3 = quiet(ag.analyze_ordinal, pd.DataFrame(dict(a=k1, b=k1)), ["a", "b"], WORK)
+check(refused and all(x["95% CI"] in ("", "not estimable") for x in same2 + same3),
+      "TB-1 agreement: text scale needs its order declared; perfect agreement has no zero-width CI")
 
 # --- diagnostic_accuracy.py (ST-13, ST-14) ---
 dx_src = open(f"{T}/diagnostic_accuracy.py").read()
@@ -185,6 +201,32 @@ boot = dx.cluster_bootstrap_ci(yt, yp, None, dd["patient_id"].values, n_boot=500
 check(boot[1] - boot[0] > wil[2] - wil[1],
       "ST-14 diagnostic: patient-level bootstrap CI wider than the row-level Wilson CI")
 
+# Newcombe 2006 method 5; reference values from the CRAN package auRoc
+nc = [dx.newcombe_auc_ci(*q) for q in [(1, 10, 12), (1, 30, 70), (0.9, 20, 40)]]
+check(all(close(a, b, 1e-5) for g, w in zip(nc, [(0.815917, 1), (0.952738, 1), (0.773578, 0.956932)])
+          for a, b in zip(g, w))
+      and dx.delong_ci(np.r_[np.ones(10), np.zeros(12)], np.r_[np.ones(10), np.zeros(12)])[1] < 0.82,
+      "TB-2 diagnostic: an AUC of 1 gets the Newcombe interval, not 1.000-1.000")
+one = np.r_[np.ones(10), np.zeros(12)].astype(int)
+cb = dx.cluster_bootstrap_ci(one, one, one.astype(float), np.repeat(np.arange(11), 2), n_boot=50)
+half = np.tile([1, 0], 40); ht = np.repeat([1, 0], 40)    # every patient: one of two rows right
+hb = dx.cluster_bootstrap_ci(ht, np.where(ht == 1, half, 1 - half), None, np.repeat(np.arange(40), 2), n_boot=50)
+check(hb["Sensitivity"][1] - hb["Sensitivity"][0] > 0.3
+      and close(cb["Sensitivity"][0], 0.565518, 1e-5) and 0 < cb["AUC"][0] < nc[0][0],
+      "TB-2 diagnostic: cluster CI without resampling variance uses the number of patients (5/5 -> 0.566)")
+truth12 = np.where(one == 1, 2, 1)
+def refuses(fn, *a):
+    try: fn(*a)
+    except ValueError: return True
+    return False
+check(dx.recode_truth(truth12, 2).tolist() == one.tolist()
+      and dx.recode_predictions(truth12, truth12, 2).tolist() == one.tolist()
+      and dx.recode_predictions(one, truth12, 2).tolist() == one.tolist()
+      and refuses(dx.recode_truth, truth12, 1.5)
+      and refuses(dx.recode_predictions, np.ones(22), truth12, 2)
+      and refuses(dx.recode_predictions, np.r_[np.nan, one[1:]], one, 1),
+      "TB-3 diagnostic: POSITIVE_LABEL is applied; ambiguous coding and missing predictions stop")
+
 # --- table1_demographics.py (ST-15): Welch ANOVA equals R oneway.test ---
 t1 = load("table1_demographics")
 r = np.random.RandomState(8)
@@ -206,6 +248,36 @@ res, tab = quiet(rm.run_lmm, long, "subject_id", "time", "score", "group", "inte
 check(tab is not None and close(res.fe_params["time"], 0.482955, 1e-4)
       and close(res.fe_params["time:group"], 0.335885, 1e-4),
       "ST-33 repeated measures: slope per unit time equals lme4; results table builds")
+check(rm.CONFIG["random_effects"] == "intercept_slope", "TB-4 repeated measures: random slope is the default")
+r = np.random.RandomState(12); rows = []
+for i in range(40):
+    b0, b1 = r.normal(0, 2), r.normal(0, 0.8)
+    for wk in range(4):
+        rows.append(dict(subject_id=i, group=i % 2, time=wk, score=50 + b0 + b1 * wk + r.normal(0, 1)))
+ms = pd.DataFrame(rows); ms.loc[r.choice(160, 12, replace=False), "score"] = np.nan
+res, tab = quiet(rm.run_lmm, ms, "subject_id", "time", "score", "group", "intercept_slope", [])
+two, _ = quiet(rm.run_lmm, ms[ms["time"] < 2], "subject_id", "time", "score", "group", "intercept_slope", [])
+# R: lmer(score ~ time * group + (time | subject_id)) on the 148 observed rows -> time:group
+#    0.049027, SE 0.308254 [lme4 1.1.35.1]
+check(tab is not None and res.nobs == 148 and close(res.fe_params["time:group"], 0.049027, 1e-3)
+      and close(tab["SE"].iloc[-1], 0.308254, 1e-3) and two.cov_re.shape == (1, 1),
+      "TB-4 repeated measures: missing outcomes keep the subject and equal lme4; two visits drop the slope")
+off = []
+for seed in range(6):       # the time unit must not change the answer: days against a 0-1 scale
+    r = np.random.RandomState(seed); b = r.normal(0, 2, 60); u = r.normal(0, 1.5 * (seed % 2), 60)
+    d = pd.DataFrame([dict(subject_id=i, group=i % 2, time=t, score=50 + b[i] + u[i] * t / 365 + r.normal(0, 2))
+                      for i in range(60) for t in (0, 90, 180, 365)])
+    fit = [quiet(rm.run_lmm, d.assign(time=d["time"] / k), "subject_id", "time", "score", "group",
+                 "intercept_slope", [])[1]["SE"].iloc[-1] for k in (1, 365)]
+    off.append(abs(fit[0] * 365 / fit[1] - 1))
+r = np.random.RandomState(2); b = r.normal(0, 2, 20); r.normal(0, 0, 20)     # no slope variance
+d = pd.DataFrame([dict(subject_id=i, group=i % 2, time=t, score=50 + b[i] + r.normal(0, 2))
+                  for i in range(20) for t in range(4)])
+d.loc[r.choice(80, 8, replace=False), "score"] = np.nan
+_, tab = quiet(rm.run_lmm, d, "subject_id", "time", "score", "group", "intercept_slope", [])
+# R: lmer(score ~ time * group + (time | subject_id)) -> SE 0.4937; MixedLM's Hessian gives 1.4-2.0
+check(close(tab["SE"].iloc[-1], 0.4937, 0.01), "TB-4 repeated measures: SE equals lme4 near a zero slope variance")
+check(max(off) < 0.01, "TB-4 repeated measures: visits in days give the same SE as visits in years")
 
 # --- AS-2: known-answer cases for the templates no test exercised before ---
 # Every reference value below was computed on 2026-10-04 with R 4.3.3 and the package

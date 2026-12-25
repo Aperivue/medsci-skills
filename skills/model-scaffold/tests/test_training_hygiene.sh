@@ -214,6 +214,73 @@ check "imported split with an unknown split label exits 2" pm_bad label \
 check "missing --preprocessing-manifest file exits 2" bash -c \
   "python3 '$SCAFFOLD' --manifest '$WORK/m.csv' --preprocessing-manifest '$WORK/nope.json' --out '$WORK/nope' --quiet >/dev/null 2>&1; test \$? -eq 2"
 
+# (l) the generated code must allow a valid analysis: a patient ID in every prediction file (for
+#     patient-level CIs), the detector's checkpoint chosen on val, and a finetune evaluate.py that
+#     rebuilds the trained architecture. Read from the source, so no torch is needed.
+check "seg/cls/det/finetune evaluate.py write the patient ID and the reference" python3 - "$WORK" <<'PY'
+import ast, sys
+for t in ("clean", "classification", "detection", "finetune"):
+    tree = ast.parse(open(f"{sys.argv[1]}/{t}/evaluate.py").read())
+    rows = [n for n in ast.walk(tree) if isinstance(n, ast.Dict)
+            and any(isinstance(k, ast.Name) and k.id == "ID_COL" for k in n.keys)]
+    assert rows and "case_id" in ast.dump(rows[0]), t
+    src = open(f"{sys.argv[1]}/{t}/evaluate.py").read()
+    ref = {"clean": '"ref_positive_voxels": int(ref[c].sum())', "detection": '"ref_" + k: targets[0][k]'}
+    assert ref.get(t, '"label": y[0].tolist()') in src, t
+PY
+printf 'index,image,label\nP1,a,0\nP2,b,1\nP3,c,0\nP4,d,1\n' > "$WORK/idx.csv"
+python3 "$SCAFFOLD" --manifest "$WORK/idx.csv" --id-col index --out "$WORK/idx" --quiet >/dev/null 2>&1
+check "an ID column named like an output column exits 2" test "$?" -eq 2
+check "dataset.case_id returns the stripped manifest ID" python3 - "$WORK/ws" "$WORK/ws.csv" <<'PY'
+import sys, types, importlib.util
+repo, man = sys.argv[1], sys.argv[2]
+torch = types.ModuleType("torch"); tud = types.ModuleType("torch.utils.data")
+tud.Dataset = object; torch.utils = types.ModuleType("torch.utils"); torch.utils.data = tud
+sys.modules.update({"torch": torch, "torch.utils": torch.utils, "torch.utils.data": tud})
+spec = importlib.util.spec_from_file_location("ds", f"{repo}/dataset.py")
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+d = m.ScaffoldDataset(man, repo, "test")
+ids = [d.case_id(i) for i in range(len(d.rows))]
+assert ids and all(i == i.strip() for i in ids) and len(set(ids)) * 2 == len(ids), ids
+PY
+check "detection saves best.pt only when the val loss improves" python3 - "$WORK/detection/train.py" <<'PY'
+import ast, sys
+tree = ast.parse(open(sys.argv[1]).read())
+is_save = lambda n: isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "save"
+saves = [n for n in ast.walk(tree) if is_save(n)]
+guarded = [n for i in ast.walk(tree) if isinstance(i, ast.If) and "best_val" in ast.dump(i.test)
+           for n in ast.walk(i) if is_save(n)]
+assert len(saves) == len(guarded) == 1, (len(saves), len(guarded))
+PY
+check "finetune evaluate.py rebuilds the pretrained architecture without downloading weights" python3 - "$WORK/finetune/evaluate.py" <<'PY'
+import ast, sys
+call = next(n for n in ast.walk(ast.parse(open(sys.argv[1]).read()))
+            if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "build_model")
+assert {k.arg: k.value.value for k in call.keywords} == {"pretrained": True, "load_weights": False}
+PY
+check "finetune keeps the pretrained BatchNorm layers in eval mode while training" python3 - "$WORK/finetune/model.py" <<'PY'
+import sys, types
+class BN:
+    training = True
+    def eval(self): self.training = False
+class Module:
+    def __init__(self): pass
+    def train(self, mode=True):
+        self.backbone.bn.training = mode
+        return self
+nn = types.ModuleType("torch.nn"); nn.Module = Module
+nn.modules = types.SimpleNamespace(batchnorm=types.SimpleNamespace(_BatchNorm=BN))
+torch = types.ModuleType("torch"); torch.nn = nn
+sys.modules.update({"torch": torch, "torch.nn": nn})
+ns = {"__name__": "model"}
+exec(compile(open(sys.argv[1]).read(), "model.py", "exec"), ns)
+for pretrained in (True, False):
+    m = ns["FineTuneModel"].__new__(ns["FineTuneModel"])
+    bn = BN(); m.pretrained = pretrained
+    m.backbone = types.SimpleNamespace(bn=bn, modules=lambda bn=bn: [bn])
+    assert m.train() is m and bn.training is (not pretrained), pretrained
+PY
+
 # (k) hygiene counts only code a run reaches, resolves inline/positional/wrapped split
 #     arguments, and never clears a script it did not find. Each positive has a clean twin.
 G="$WORK/hyg"; mkdir -p "$G"

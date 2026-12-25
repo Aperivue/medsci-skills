@@ -46,6 +46,11 @@ RATER_COLS = []                   # Column names for each rater (wide format)
 # 3 = indeterminate is nominal even though it is stored as integers, and weighted kappa
 # or an ICC on it would be meaningless. There is deliberately no "auto".
 DATA_TYPE = None
+# Ordinal only: every category of the scale from lowest to highest, INCLUDING those nobody
+# used, e.g. [1, 2, 3, 4, 5] or ["none", "mild", "moderate", "severe"]. The weights are
+# distances on this scale. None = whole-number ratings only: every whole number between the
+# lowest and the highest observed rating counts as a category.
+ORDINAL_LEVELS = None
 BOOTSTRAP_N = 1000                # Number of bootstrap iterations for CIs
 ALPHA = 0.05                      # Significance level
 # ==============================================
@@ -101,10 +106,38 @@ def cohens_kappa(r1: np.ndarray, r2: np.ndarray) -> float:
 
 
 def cohens_weighted_kappa(r1: np.ndarray, r2: np.ndarray,
-                          weights: str = "linear") -> float:
-    """Weighted Cohen's kappa for ordinal data."""
+                          weights: str = "linear", levels: list = None) -> float:
+    """Weighted Cohen's kappa for ordinal data.
+
+    `levels` is the full ordered scale. Without it scikit-learn builds the weights from
+    the ranks of the OBSERVED labels, so when nobody used category 4 a 3-versus-5
+    disagreement counts as one step instead of two, and kappa comes out wrong.
+    """
     from sklearn.metrics import cohen_kappa_score
-    return cohen_kappa_score(r1, r2, weights=weights)
+    if levels is None:
+        levels = ordinal_levels(np.concatenate([r1, r2]))
+    rank = {lv: i for i, lv in enumerate(levels)}
+    return cohen_kappa_score([rank[v] for v in r1], [rank[v] for v in r2],
+                             weights=weights, labels=list(range(len(levels))))
+
+
+def ordinal_levels(values, declared: list = None) -> list:
+    """The full ordered scale: `declared` if given, else the whole numbers spanning the data."""
+    observed = pd.Series(np.asarray(values, dtype=object)).dropna().unique().tolist()
+    if declared:
+        unknown = [v for v in observed if v not in declared]
+        if unknown or len(set(declared)) != len(declared):
+            raise ValueError(f"ORDINAL_LEVELS {declared} must list each category once and cover "
+                             f"every rating; not covered: {unknown}")
+        return list(declared)
+    try:
+        whole = all(float(v) == int(float(v)) for v in observed)
+    except (TypeError, ValueError):
+        whole = False
+    if not whole or any(isinstance(v, str) for v in observed):
+        raise ValueError("Set ORDINAL_LEVELS to the full scale from lowest to highest; the order "
+                         f"and spacing cannot be read from these ratings: {observed[:12]}")
+    return list(range(int(min(observed)), int(max(observed)) + 1))
 
 
 def fleiss_kappa(rating_matrix: np.ndarray) -> float:
@@ -171,6 +204,10 @@ def compute_icc(df: pd.DataFrame, cols: list,
     return icc
 
 
+def ci_text(lo: float, hi: float) -> str:
+    return "not estimable" if np.isnan(lo) or np.isnan(hi) else f"({lo:.3f}-{hi:.3f})"
+
+
 def bootstrap_ci(data: pd.DataFrame, cols: list, metric_func,
                  n_bootstrap: int = 1000, alpha: float = 0.05,
                  **kwargs) -> tuple:
@@ -192,6 +229,12 @@ def bootstrap_ci(data: pd.DataFrame, cols: list, metric_func,
         return (np.nan, np.nan)
 
     boot_values = np.array(boot_values)
+    if np.ptp(boot_values) < 1e-9:
+        # Perfect agreement in the sample: every resample repeats it. An interval of zero
+        # width would claim certainty the sample does not give.
+        print("  ⚠ Every bootstrap resample gives the same value, so the bootstrap cannot give "
+              "a CI; reported as not estimable.")
+        return (np.nan, np.nan)
     ci_lo = np.percentile(boot_values, 100 * alpha / 2)
     ci_hi = np.percentile(boot_values, 100 * (1 - alpha / 2))
     return (ci_lo, ci_hi)
@@ -254,13 +297,13 @@ def _fleiss_for_bootstrap(data, cols, categories=()):
     return fleiss_kappa(rating_counts(data, cols, list(categories)))
 
 
-def _wkappa_for_bootstrap(data, cols, weights="linear"):
+def _wkappa_for_bootstrap(data, cols, weights="linear", levels=None):
     """Wrapper for weighted kappa to use with bootstrap_ci."""
     r1, r2 = data[cols[0]].values, data[cols[1]].values
     mask = ~(pd.isna(r1) | pd.isna(r2))
     if mask.sum() < 2:
         return np.nan
-    return cohens_weighted_kappa(r1[mask], r2[mask], weights=weights)
+    return cohens_weighted_kappa(r1[mask], r2[mask], weights=weights, levels=levels)
 
 
 def _kappa_for_bootstrap_2raters(data, cols):
@@ -292,7 +335,7 @@ def analyze_categorical(df: pd.DataFrame, cols: list, output_dir: str) -> list:
         results.append({
             "Metric": "Cohen's kappa",
             "Value": f"{kappa:.3f}",
-            "95% CI": f"({ci_lo:.3f}-{ci_hi:.3f})",
+            "95% CI": ci_text(ci_lo, ci_hi),
             "Interpretation": interpret_kappa(kappa),
             "n_items": int(mask.sum()),
             "n_raters": 2,
@@ -321,7 +364,7 @@ def analyze_categorical(df: pd.DataFrame, cols: list, output_dir: str) -> list:
         results.append({
             "Metric": "Fleiss' kappa",
             "Value": f"{fk:.3f}",
-            "95% CI": f"({ci_lo:.3f}-{ci_hi:.3f})",
+            "95% CI": ci_text(ci_lo, ci_hi),
             "Interpretation": interpret_kappa(fk),
             "n_items": len(complete),
             "n_raters": n_raters,
@@ -348,7 +391,7 @@ def analyze_continuous(df: pd.DataFrame, cols: list, output_dir: str) -> list:
         results.append({
             "Metric": labels[type_],
             "Value": f"{icc:.3f}",
-            "95% CI": f"({ci_lo:.3f}-{ci_hi:.3f})",
+            "95% CI": ci_text(ci_lo, ci_hi),
             "Interpretation": interpret_icc(icc),
             "Quality": type_,
             "n_items": len(complete),
@@ -362,10 +405,13 @@ def analyze_continuous(df: pd.DataFrame, cols: list, output_dir: str) -> list:
         ba = bland_altman_plot(r1[mask], r2[mask], cols[0], cols[1], output_dir)
         n_ba = int(mask.sum())
         half = stats.t.ppf(1 - ALPHA / 2, n_ba - 1) * ba["sd_diff"] / np.sqrt(n_ba)
+        if ba["sd_diff"] < 1e-12:    # identical differences: an interval would have no width
+            half = np.nan
         results.append({
             "Metric": "Bland-Altman bias (mean difference)",
             "Value": f"{ba['mean_diff']:.3f}",
-            "95% CI": f"({ba['mean_diff'] - half:.3f} to {ba['mean_diff'] + half:.3f}); "
+            "95% CI": "not estimable" if np.isnan(half) else
+                      f"({ba['mean_diff'] - half:.3f} to {ba['mean_diff'] + half:.3f}); "
                       f"LoA {ba['loa_lower']:.3f} to {ba['loa_upper']:.3f}",
             "Interpretation": "",
             "n_items": n_ba,
@@ -378,6 +424,13 @@ def analyze_continuous(df: pd.DataFrame, cols: list, output_dir: str) -> list:
 def analyze_ordinal(df: pd.DataFrame, cols: list, output_dir: str) -> list:
     """Run agreement analysis for ordinal data (weighted kappa + ICC)."""
     results = []
+    levels = ordinal_levels(pd.concat([df[c] for c in cols]), ORDINAL_LEVELS)
+    print(f"  Ordinal scale, lowest to highest: {levels}")
+    if not ORDINAL_LEVELS:
+        unused = [lv for lv in levels if not (df[cols] == lv).any().any()]
+        if unused:
+            print(f"  ⚠ Nobody used {unused}; counted as categories of the scale. If the scale "
+                  "does not have them, set ORDINAL_LEVELS.")
 
     if len(cols) == 2:
         r1 = df[cols[0]].values
@@ -386,19 +439,22 @@ def analyze_ordinal(df: pd.DataFrame, cols: list, output_dir: str) -> list:
         r1_clean, r2_clean = r1[mask], r2[mask]
 
         for weight in ["linear", "quadratic"]:
-            wk = cohens_weighted_kappa(r1_clean, r2_clean, weights=weight)
+            wk = cohens_weighted_kappa(r1_clean, r2_clean, weights=weight, levels=levels)
             ci_lo, ci_hi = bootstrap_ci(df, cols, _wkappa_for_bootstrap,
                                         n_bootstrap=BOOTSTRAP_N, alpha=ALPHA,
-                                        weights=weight)
+                                        weights=weight, levels=levels)
             results.append({
                 "Metric": f"Weighted kappa ({weight})",
                 "Value": f"{wk:.3f}",
-                "95% CI": f"({ci_lo:.3f}-{ci_hi:.3f})",
+                "95% CI": ci_text(ci_lo, ci_hi),
                 "Interpretation": interpret_kappa(wk),
                 "n_items": int(mask.sum()),
                 "n_raters": 2,
             })
 
+    if any(isinstance(lv, str) for lv in levels):   # ICC on the ranks of a text scale
+        df = df.assign(**{c: df[c].map({lv: i + 1 for i, lv in enumerate(levels)}) for c in cols})
+        print("  ICC and Bland-Altman use the category ranks (1 = lowest).")
     results.extend(analyze_continuous(df, cols, output_dir))
     return results
 

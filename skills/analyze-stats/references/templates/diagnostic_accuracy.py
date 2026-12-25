@@ -49,7 +49,10 @@ THRESHOLD = None
 CLUSTER_COL = None
 N_BOOTSTRAP = 2000
 COMPARE_MODELS = False            # True to run DeLong test between models
-POSITIVE_LABEL = 1                # Value representing positive class
+# Value of TRUTH_COL that means "disease present". Prediction columns may use the same two
+# values as TRUTH_COL, or 0/1 with 1 = positive. If TRUTH_COL is itself 0/1, predictions are read
+# with ITS coding, so POSITIVE_LABEL = 0 means a prediction of 0 is positive.
+POSITIVE_LABEL = 1
 # ==============================================
 
 
@@ -78,13 +81,70 @@ def delong_auc_variance(y_true: np.ndarray, y_score: np.ndarray) -> float:
     return var_auc
 
 
+def recode_truth(values, positive=1) -> np.ndarray:
+    """Reference standard as 1 = positive, 0 = negative."""
+    s = pd.Series(values)
+    if s.isna().any():
+        raise ValueError(f"{int(s.isna().sum())} row(s) have no reference standard. Decide how "
+                         "they are handled and report the number; they are not dropped silently.")
+    labels = s.unique().tolist()
+    if positive not in labels or len(labels) != 2:
+        raise ValueError(f"The reference standard must hold two values, one of them "
+                         f"POSITIVE_LABEL = {positive!r}; found {labels}.")
+    return (s == positive).astype(int).to_numpy()
+
+
+def recode_predictions(values, truth_values, positive=1) -> np.ndarray:
+    """Predictions as 1 / 0. They may use the coding of the reference standard or 0/1."""
+    s = pd.Series(values)
+    if s.isna().any():
+        raise ValueError(
+            f"{int(s.isna().sum())} case(s) have no prediction (indeterminate, failed or not "
+            "run). Leaving them out usually biases accuracy. Decide how they count, e.g. "
+            "once as positive and once as negative, and report the number (FDA 2007 "
+            "Statistical Guidance on Reporting Results from Studies Evaluating Diagnostic Tests).")
+    seen, truth_labels = set(s.unique()), set(pd.Series(truth_values).unique())
+    as_truth, as_binary = seen <= truth_labels, seen <= {0, 1}
+    if as_truth and as_binary and truth_labels != {0, 1}:
+        raise ValueError(f"Predictions hold only {sorted(seen)}, which could be the coding of the "
+                         "reference standard or 0/1. Recode them to 0/1.")
+    if as_truth:
+        return (s == positive).astype(int).to_numpy()
+    if as_binary:
+        return s.astype(int).to_numpy()
+    raise ValueError(f"Predictions hold {sorted(seen, key=str)}; expected the values of the "
+                     f"reference standard {sorted(truth_labels, key=str)} or 0/1.")
+
+
+def newcombe_auc_ci(auc: float, m: int, n: int, alpha: float = 0.05) -> tuple:
+    """Score-type AUC interval (Newcombe 2006, method 5, doi:10.1002/sim.2324) for m
+    positives and n negatives. Unlike DeLong it keeps a width when the AUC is 0 or 1."""
+    from scipy.optimize import brentq
+
+    z2 = stats.norm.ppf(1 - alpha / 2) ** 2
+    k = (m + n) / 2 - 1
+
+    def gap(t):
+        var = t * (1 - t) * (1 + k * (1 - t) / (2 - t) + k * t / (1 + t)) / (m * n)
+        return (auc - t) ** 2 - z2 * var
+
+    eps = 1e-12
+    lo = 0.0 if auc <= 0 else brentq(gap, eps, min(auc, 1 - eps))
+    hi = 1.0 if auc >= 1 else brentq(gap, max(auc, eps), 1 - eps)
+    return lo, hi
+
+
 def delong_ci(y_true: np.ndarray, y_score: np.ndarray,
               alpha: float = 0.05) -> tuple:
-    """AUC with DeLong 95% CI."""
+    """AUC with DeLong 95% CI. When the DeLong variance is zero (AUC of exactly 0 or 1, or
+    one score for every case) its interval would have no width however few the cases, so
+    the Newcombe interval is returned there."""
     from sklearn.metrics import roc_auc_score
 
     auc = roc_auc_score(y_true, y_score)
     var = delong_auc_variance(y_true, y_score)
+    if auc in (0.0, 1.0) or var < 1e-15:
+        return (auc, *newcombe_auc_ci(auc, int(np.sum(y_true == 1)), int(np.sum(y_true == 0)), alpha))
     se = np.sqrt(var)
     z = stats.norm.ppf(1 - alpha / 2)
     ci_low = max(0.0, auc - z * se)
@@ -166,9 +226,15 @@ def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray,
 
 
 def cluster_bootstrap_ci(y_true: np.ndarray, y_pred: np.ndarray, y_score, groups,
-                         n_boot: int = 2000, seed: int = 42, alpha: float = 0.05) -> dict:
+                         n_boot: int = 2000, seed: int = 42, alpha: float = 0.05,
+                         fallbacks: list = None) -> dict:
     """Percentile CIs for every metric, resampling clusters (patients) with all
-    their rows (Genders et al. 2012, doi:10.1148/radiol.12120509)."""
+    their rows (Genders et al. 2012, doi:10.1148/radiol.12120509).
+
+    When every resample gives the same value (always so for a metric of exactly 0 or 1)
+    the percentile interval has no width. The interval then comes from the number of
+    PATIENTS behind the metric (Wilson; Newcombe for the AUC), as if each gave one row:
+    conservative. The names of those metrics are appended to `fallbacks`."""
     from sklearn.metrics import roc_auc_score
 
     rng = np.random.default_rng(seed)
@@ -192,7 +258,25 @@ def cluster_bootstrap_ci(y_true: np.ndarray, y_pred: np.ndarray, y_score, groups
         if y_score is not None and len(np.unique(yt)) == 2:
             draws["AUC"].append(roc_auc_score(yt, y_score[idx]))
     q = [100 * alpha / 2, 100 * (1 - alpha / 2)]
-    return {k: tuple(np.percentile(v, q)) if v else (np.nan, np.nan) for k, v in draws.items()}
+    ci = {k: tuple(np.percentile(v, q)) if v else (np.nan, np.nan) for k, v in draws.items()}
+
+    pos, neg = y_true == 1, y_true == 0
+    call_pos, call_neg = y_pred == 1, y_pred == 0
+    denominators = {"Sensitivity": (pos, call_pos), "Specificity": (neg, call_neg),
+                    "PPV": (call_pos, pos), "NPV": (call_neg, neg),
+                    "Accuracy": (pos | neg, y_pred == y_true)}
+    flat = []
+    for k, (rows, hit) in denominators.items():
+        if draws[k] and np.ptp(draws[k]) < 1e-9:
+            flat.append(k)
+            ci[k] = wilson_ci(float(hit[rows].mean()), len(np.unique(groups[rows])), alpha)
+    if y_score is not None and draws["AUC"] and np.ptp(draws["AUC"]) < 1e-9:
+        flat.append("AUC")
+        ci["AUC"] = newcombe_auc_ci(roc_auc_score(y_true, y_score), len(np.unique(groups[pos])),
+                                    len(np.unique(groups[neg])), alpha)
+    if fallbacks is not None:
+        fallbacks.extend(flat)
+    return ci
 
 
 def plot_roc(y_true: np.ndarray, score_dict: dict, output_dir: str) -> None:
@@ -366,7 +450,8 @@ if __name__ == "__main__":
     df = pd.read_csv(INPUT_FILE)
     print(f"\nLoaded: {INPUT_FILE} ({df.shape[0]} rows, {df.shape[1]} columns)")
 
-    y_true = df[TRUTH_COL].values
+    y_true = recode_truth(df[TRUTH_COL], POSITIVE_LABEL)
+    print(f"Positive class: {TRUTH_COL} == {POSITIVE_LABEL!r}")
 
     # Prevalence
     prev = y_true.mean()
@@ -377,6 +462,9 @@ if __name__ == "__main__":
     pred_dict = {}
     notes = {}
     groups = df[CLUSTER_COL].values if CLUSTER_COL else None
+    if groups is not None and pd.isna(groups).any():
+        raise ValueError(f"{int(pd.isna(groups).sum())} row(s) have no {CLUSTER_COL}, so they cannot "
+                         "be assigned to a patient. Fill in the ID or exclude them and report it.")
     if groups is None:
         print("CIs: Wilson (proportions) and DeLong (AUC) assume every row is an independent "
               "patient. If patients contribute several rows, set CLUSTER_COL.")
@@ -390,13 +478,18 @@ if __name__ == "__main__":
         print(f"\n--- {name} ---")
         y_score = df[score_col].values if score_col in df.columns else None
         if y_score is not None:
+            if pd.isna(y_score).any():
+                raise ValueError(f"{int(pd.isna(y_score).sum())} case(s) have no {score_col}. Decide "
+                                 "how they are handled and report the number.")
             score_dict[name] = y_score
 
         # Operating point: prespecified predictions or threshold; Youden only on request
         notes[name] = {}
         if pred_col in df.columns:
-            y_pred = df[pred_col].values
-            print(f"Predictions: column '{pred_col}' (prespecified labels)")
+            y_pred = recode_predictions(df[pred_col], df[TRUTH_COL], POSITIVE_LABEL)
+            same = set(df[pred_col].unique()) <= set(df[TRUTH_COL].unique())
+            print(f"Predictions: column '{pred_col}' (prespecified labels), positive = "
+                  f"{POSITIVE_LABEL if same else 1!r}")
         elif y_score is None:
             raise ValueError(f"Neither prediction column '{pred_col}' nor "
                              f"score column '{score_col}' found.")
@@ -421,10 +514,18 @@ if __name__ == "__main__":
         pred_dict[name] = y_pred
         metrics = compute_metrics(y_true, y_pred, y_score)
         if groups is not None:
-            boot = cluster_bootstrap_ci(y_true, y_pred, y_score, groups, N_BOOTSTRAP)
+            flat = []
+            boot = cluster_bootstrap_ci(y_true, y_pred, y_score, groups, N_BOOTSTRAP, fallbacks=flat)
             for k, (lo, hi) in boot.items():
                 metrics[k] = (metrics[k][0], lo, hi)
             notes[name]["CI_method"] = f"cluster bootstrap over {CLUSTER_COL}"
+            if flat:
+                notes[name]["CI_method"] += (f"; for {', '.join(flat)}, where every resample gives "
+                                             "the same value, Wilson (AUC: Newcombe method 5) on "
+                                             "the number of patients")
+        elif y_score is not None and delong_auc_variance(y_true, y_score) < 1e-15:
+            notes[name]["CI_method"] = ("Wilson; AUC by Newcombe method 5, because the DeLong "
+                                        "interval has no width here")
         all_results[name] = metrics
 
     # ROC curve

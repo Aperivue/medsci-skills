@@ -203,8 +203,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/agreement_reliability.md",
-      "size": 9159,
-      "sha256": "6220f6f675730dbd8d40fe02756a2df03f4709b287022a0afdf18f0cef1a643e"
+      "size": 9505,
+      "sha256": "ad41b9d32e1f229aca74bc3605aa5e82885d4dc24b8df2e0cbe684db0219e1f4"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/burden_decomposition_forecasting.md",
@@ -218,8 +218,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/diagnostic_accuracy.md",
-      "size": 10081,
-      "sha256": "2e12ee00a5f644e74240ff680cf9dc62e02306772fcb688086d6e2888f4c1b88"
+      "size": 10884,
+      "sha256": "ef48a20c35bf7dce4912c5704b39276c39d07bf8036234604ad72197484dbe7c"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/health_economic_evaluation.md",
@@ -278,8 +278,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/repeated_measures.md",
-      "size": 5631,
-      "sha256": "06bfa329a30e94abbd2cdc9924ef430cb7bfcd5036d835a6ceaf9d2cfbac9b43"
+      "size": 6527,
+      "sha256": "d29f1da2dc425adad709018c9f37f6a74ce7467fa4da64cbc106a85129d67c21"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/survey_weighted.md",
@@ -398,8 +398,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/agreement_analysis.py",
-      "size": 17420,
-      "sha256": "b79143c043d1505cf976ffaf1243ddc1004c383f7fc8d8c12fd9120181a121e3"
+      "size": 20708,
+      "sha256": "da3f9c0b3a645a10481dde67c80d270ef43fddda0cb525e3122ab697056315ff"
     },
     {
       "path": "skills/analyze-stats/references/templates/dca_plot.R",
@@ -408,8 +408,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/diagnostic_accuracy.py",
-      "size": 19126,
-      "sha256": "64e13b7f0461f4836c52f5df39477698d5a645b404299991e24f3d533b75732f"
+      "size": 24064,
+      "sha256": "ced17e7f0539e0dba44627cff8d7c6b69a0baccd104673cfe154895e83da4e59"
     },
     {
       "path": "skills/analyze-stats/references/templates/dta_meta_analysis.R",
@@ -443,8 +443,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/repeated_measures.py",
-      "size": 17414,
-      "sha256": "341454daca87a1a122ce44bd7f3af88d4c8e8bfd7494baf2108d536cdccd4c95"
+      "size": 20893,
+      "sha256": "50c42424f33086c8245744ef8ce40f971fcec9779dc8629a8e36cf5f2b1b9764"
     },
     {
       "path": "skills/analyze-stats/references/templates/sample_size.R",
@@ -3718,18 +3718,18 @@
     },
     {
       "path": "skills/model-scaffold/references/finetuning_guide.md",
-      "size": 6194,
-      "sha256": "137d762d41b2627389c16fc56e68c8deff8f0d84cff3c9d6f2f57253335c3ecc"
+      "size": 6665,
+      "sha256": "56ca796210d63486dfa7980d2647374c7d462f07767ca7277211a82745a2f48b"
     },
     {
       "path": "skills/model-scaffold/references/mlops_guide.md",
-      "size": 5276,
-      "sha256": "7c8b00e4c7c682d3579f24572d3bb012c90b1dde5b95f56eaf3aa2c2137568c7"
+      "size": 5329,
+      "sha256": "b2dfb5d5bed4160034452a03fa5d1060579f74012cad825f7c2ac99ff79125d2"
     },
     {
       "path": "skills/model-scaffold/references/training_guide.md",
-      "size": 2948,
-      "sha256": "6882bc842a6f6c46174bf1b61e93178720b6bbc62193db6d5ad7021ba5db9ee4"
+      "size": 3034,
+      "sha256": "e1efe5d46ef4e918de1ff5564163978f0f210d2bfb60ad8527a983819bf054cb"
     },
     {
       "path": "skills/model-scaffold/scripts/check_training_hygiene.py",
@@ -3738,8 +3738,8 @@
     },
     {
       "path": "skills/model-scaffold/scripts/scaffold.py",
-      "size": 79128,
-      "sha256": "9d77517933cfd157ebbfb8331db7a400ee9ad3428c45fe3fb457380959e209b7"
+      "size": 83516,
+      "sha256": "ac36eba4336a620c9c8d5d9d586cb83f80c2ab4061e3956ad48f91735de10a99"
     },
     {
       "path": "skills/model-scaffold/scripts/scaffold_challenge/expected/split_assignment.csv",
