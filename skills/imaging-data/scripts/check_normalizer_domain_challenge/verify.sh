@@ -16,7 +16,7 @@
 #
 # Near-misses built at run time from the two profiles: the arbitrary-unit MR split under a z-score
 # contract (nothing assumes Hounsfield units), and CT whose floor varies by scanner (-870 to the
-# -3024 padding value). Neither may raise anything.
+# -3024 padding value) or that is partly cropped to soft tissue. None may raise anything.
 #
 # The third case this card guards is the contract loader: an unreadable contract must FAIL rather
 # than score as "assumes arbitrary" and return OK. A gate that passes on input it could not read
@@ -56,6 +56,12 @@ ct = json.load(open(src + "/profile_hu.json"))
 for i, c in enumerate(ct["cases"]):
     c["intensity"]["min"] = (-1024.0, -998.0, -870.0, -3024.0)[i % 4]
 json.dump(ct, open(dst + "/ct_floors.json", "w"))
+for i, c in enumerate(ct["cases"]):
+    c["intensity"]["min"] = (-120.0, -95.0, -1024.0)[i % 3]
+json.dump(ct, open(dst + "/ct_cropped.json", "w"))
+for i, c in enumerate(ct["cases"]):
+    c["intensity"]["min"] = (0.0, -4.0)[i % 2]
+json.dump(ct, open(dst + "/undershoot.json", "w"))
 PY
 near() {  # label profile contract
   python3 "$DET" --profile "$2" --contract "$3" --out "$TMP/r.json" --strict >/dev/null 2>&1 \
@@ -64,6 +70,10 @@ near() {  # label profile contract
 }
 near "MR under a z-score contract" "$TMP/mr.json" "$TMP/zscore.json"
 near "CT with scanner-dependent floors" "$TMP/ct_floors.json" "$HERE/fixture/plan_ct.json"
+near "CT partly cropped to soft tissue" "$TMP/ct_cropped.json" "$HERE/fixture/plan_ct.json"
+# interpolation undershoot around zero is not Hounsfield units
+python3 "$DET" --profile "$TMP/undershoot.json" --contract "$HERE/fixture/plan_ct.json" --strict >/dev/null 2>&1 && rc_us=0 || rc_us=$?
+[ "$rc_us" -eq 1 ] || { echo "FAIL: a cohort with minima of 0 and -4 should exit 1 (got $rc_us)" >&2; ok=0; }
 
 if [ "$ok" -eq 1 ]; then
   echo "PASS: the gate clears its own CT domain, flags an arbitrary-unit cohort and a mixed split, and refuses an unreadable contract."

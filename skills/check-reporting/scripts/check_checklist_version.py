@@ -44,7 +44,7 @@ JSON_BLOCK_RE = re.compile(r"```json\s*(\{.*?\})\s*```", re.DOTALL)
 
 def manuscript_identity(path: Path, explicit_version: str | None) -> dict:
     data = path.read_bytes()
-    sha = hashlib.sha256(data).hexdigest()[:12]
+    sha = hashlib.sha256(data).hexdigest()
     version = None
     if explicit_version:
         m = re.search(r"\d+", explicit_version)
@@ -52,7 +52,24 @@ def manuscript_identity(path: Path, explicit_version: str | None) -> dict:
     if version is None:
         m = FILENAME_VERSION_RE.search(path.name)
         version = int(m.group(1)) if m else None
-    return {"file": path.name, "version": version, "sha256": sha}
+    return {"file": path.name, "version": version, "sha256": sha[:12], "sha256_full": sha,
+            "folders": [p for p in path.parent.parts if p not in (".", "..", path.anchor)]}
+
+
+def same_content(recorded: str, current: dict) -> bool:
+    """The contract records the first 12 hex characters; a longer prefix or the full hash of the
+    same bytes is also the same content."""
+    r = str(recorded).strip().lower()
+    return len(r) >= 12 and current["sha256_full"].startswith(r)
+
+
+def same_file(target: str, current: dict, content_checked: bool) -> bool:
+    """The target names the current file. Its folder is compared only when the current path also
+    has one and no matching content hash has already settled the question."""
+    want = [p for p in re.split(r"[\\/]", target.strip()) if p not in ("", ".", "..")]
+    have = [*current["folders"], current["file"]]
+    n = 1 if content_checked else min(len(want), len(have))
+    return bool(want) and want[-n:] == have[-n:]
 
 
 def parse_checklist(path: Path) -> dict:
@@ -100,7 +117,7 @@ def evaluate(current: dict, checklist: dict) -> list[dict]:
     ck_ver = checklist.get("target_version")
     ck_file = checklist.get("target_manuscript")
 
-    if ck_sha and current["sha256"] and ck_sha != current["sha256"]:
+    if ck_sha and current["sha256"] and not same_content(ck_sha, current):
         findings.append({
             "type": "checklist_content_stale", "severity": "stale",
             "detail": f"checklist source_sha256 {ck_sha} != current {current['sha256']} "
@@ -109,7 +126,7 @@ def evaluate(current: dict, checklist: dict) -> list[dict]:
         findings.append({
             "type": "checklist_version_stale", "severity": "stale",
             "detail": f"checklist targets v{ck_ver} but current is v{current['version']}"})
-    elif ck_file and ck_file != current["file"]:
+    elif ck_file and not same_file(str(ck_file), current, content_checked=bool(ck_sha)):
         findings.append({
             "type": "checklist_file_mismatch", "severity": "stale",
             "detail": f"checklist targets '{ck_file}' but current is '{current['file']}'"})
@@ -146,7 +163,7 @@ def main(argv: list[str] | None = None) -> int:
     findings = evaluate(current, checklist)
     safe = not findings
 
-    report = {"submission_safe": safe, "current": current,
+    report = {"submission_safe": safe, "current": {k: v for k, v in current.items() if k not in ("sha256_full", "folders")},
               "checklist": checklist, "findings": findings}
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
