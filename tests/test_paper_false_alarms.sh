@@ -380,6 +380,28 @@ STILL_REPORTED = [
     # A mean (SD) in the column is not evidence against its count sum.
     (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
      table("| Characteristic | Value |", "|---|---|", "| Age, mean (SD) | 62 (11) |", "| BMI, mean (SD) | 27 (5) |", "| Pressure, mean (SD) | 136 (18) |", "| Never | 5000 (50%) |", "| Former | 3000 (36%) |", "| Current | 2000 (20%) |")),
+    # The same four alert types still report a real error.
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
+     conclusion("Plaque was a prognostic marker of stroke.", "We examined 900 adults once.").replace(
+         "## Methods", "## Introduction\n\nWe therefore conducted a cross-sectional study.\n\n## Methods")),
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
+     conclusion("Plaque was a prognostic marker of stroke.", "We examined 900 adults once.").replace(
+         "## Conclusion", "## Discussion\n\n### Limitations\n\nThis cross-sectional study has limits.\n\n## Conclusion")),
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
+     "# Title\n\n## Abstract\n\n### Conclusion\n\nPlaque was common.\n\n## Methods\n\nThis was a cross-sectional study.\n\n"
+     "## Discussion\n\nWe found plaque.\n\nOur results support surveillance every two years.\n\n## References\n\n1. A.\n"),
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC", conclusion("Adults should be re-screened after two years.")),
+    (SELF + "check_artifact_coverage.py", "PROMISED_ABSENT | Minor",
+     paper("We performed sensitivity analyses.", "After removal of 40 duplicates, 90 records remained. Groups were similar.")),
+    (SELF + "check_artifact_coverage.py", "PROMISED_ABSENT | Minor",
+     paper("We performed subgroup analyses.", "Table 1 shows characteristics stratified by sex.")),
+    (SELF + "check_artifact_coverage.py", "PROMISED_ABSENT | Major", paper("A landmark analysis at 6 months was planned.")),
+    (SELF + "check_reference_adequacy.py", "[minor] methods_named_method_uncited",
+     paper("Adults were enrolled [1].\n\n### Statistical Analysis\n\nAUCs were compared with the DeLong test.")),
+    (SELF + "check_reference_adequacy.py", "[major] methods_named_method_uncited",
+     paper("Adults were enrolled [1].\n\n### Statistical Analysis\n\nWe fitted a Fine-Gray model.")),
+    (SELF + "check_reference_adequacy.py", "[major] below_article_type_target",
+     paper("Adults were enrolled [1,2]. " + "They were examined twice. " * 400, rest="It agrees [3-8].")),
     # Two percentages swapped in a partition that adds up to 100.
     (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
      table("| Characteristic | Value |", "|---|---|", "| Stage I | 40 (40%) |", "| Stage II | 35 (25%) |", "| Stage III | 25 (35%) |")),
@@ -490,6 +512,29 @@ STILL_SILENT = [
      table("| Characteristic | Value |", "|---|---|", "| Smoking | |", "| Never | 440 (44%) |", "| Former | 295 (30%) |",
            "| Current | 245 (25%) |", "| Condition | |", "| Hypertension | 620 (62%) |", "| Diabetes | 240 (24%) |",
            "| Prior stroke | 31 (3%) |")),
+    # The four alert types never judged right in the December 2026 measurement on 80 papers.
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
+     conclusion("Plaque was a prognostic marker of stroke.", "We followed adults for ten years.")
+     + "\n## References\n\n1. Plaque and age: a cross-sectional study. J Test. 2020.\n"),
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
+     conclusion("Plaque was a prognostic marker of stroke.", "The ICC used absolute agreement and single measurement.")),
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
+     conclusion("Plaque was a prognostic marker of stroke.", "We included cohort and cross-sectional studies.")
+     .replace("# Title", "# Plaque and stroke: a systematic review", 1)),
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
+     conclusion("Plaque was common.").replace(
+         "## Conclusion", "## Discussion\n\nSurveillance of plaque is routine.\n\n## Conclusion")),
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC", conclusion("More adults are screened each year.")),
+    (SELF + "check_artifact_coverage.py", "PROMISED_ABSENT",
+     paper("We performed sensitivity analyses.", "The estimate remained similar (OR, 1.2) after removing 3 outliers.")),
+    (SELF + "check_artifact_coverage.py", "PROMISED_ABSENT",
+     paper("We performed subgroup analyses.", "The association with stroke was larger when stratified by sex.")),
+    (SELF + "check_artifact_coverage.py", "PROMISED_ABSENT",
+     paper("A sensitivity analysis used multiple imputation.", "The sensitivity analysis gave the same result.")),
+    (SELF + "check_reference_adequacy.py", "[major] methods_named_method_uncited",
+     paper("Adults were enrolled [1].\n\n### Statistical Analysis\n\nAUCs were compared with the DeLong test.")),
+    (SELF + "check_reference_adequacy.py", "[major] below_article_type_target",
+     paper("Adults were enrolled [1,2].", rest="It agrees [3-8].")),
 ]
 
 

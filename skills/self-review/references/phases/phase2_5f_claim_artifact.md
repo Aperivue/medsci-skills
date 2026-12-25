@@ -80,7 +80,10 @@ analysis completeness, and imputation-input integrity are separate subchecks (ru
 
    `PROMISED_ABSENT` (an analysis named in Methods that never reaches Results) and
    `DISK_UNREPORTED` (an analysis output on disk — an added-value DeLong CSV, a calibration
-   table — never mentioned in the manuscript) are Anticipated Major Comments. The reverse
+   table — never mentioned in the manuscript) are Anticipated Major Comments where the script says
+   Major. Its Minor `PROMISED_ABSENT` (multiple imputation, sensitivity, subgroup, interaction) is a
+   question, because Results often reports these under another name: read Results and drop the finding
+   when the outcome is there; raise it to Major when it is not. The reverse
    direction matters because a run-but-unreported result can be the one that undercuts the
    headline. When an `_analysis_outputs.md` manifest exists the gate uses it as the source of
    truth; otherwise it globs `--analysis-dir` and only escalates analysis-bearing file names.

@@ -178,10 +178,11 @@ python3 "${CLAUDE_SKILL_DIR}/../self-review/scripts/check_reference_adequacy.py"
 Parse `qc/reference_adequacy.json` and act:
 
 1. **Methods citation completeness (blocking).** Any `methods_zero_citations: true` (for an
-   original/AI-validation/meta-analysis paper) **or** any `methods_named_method_uncited`
-   (statistical tier) finding is a reference-acquisition blocker. **Interactive:** loop
+   original/AI-validation/meta-analysis paper) **or** any **major** `methods_named_method_uncited`
+   finding is a reference-acquisition blocker. A minor one (DeLong, bootstrap, multiple imputation and
+   other routine methods) gets a citation when one is at hand and does not block. **Interactive:** loop
    `/search-lit` (Manuscript Paper Reference Pool mode) → `/lit-sync` → `/verify-refs --strict`,
-   then re-run this gate until the named-method gap clears. **`--autonomous` mode** (where
+   then re-run this gate until the major named-method gap clears. **`--autonomous` mode** (where
    `/lit-sync` needs the Zotero GUI and cannot run unattended): do **not** infinite-loop — record
    `SEARCH_LIT_REQUIRED` plus the uncited-method list in `qc/_pipeline_log.md`, surface it to the
    owner, and continue producing the draft (the same deferral Phase 0 applies to unresolved
