@@ -55,13 +55,21 @@ Template: `references/templates/meta_analysis.R` (OR/RR/MD/SMD).
 
 Template: `references/templates/dta_meta_analysis.R`.
 
-- **Bivariate model** (Reitsma): `mada::reitsma()` — recommended over separate pooling of Se/Sp,
-  because it accounts for the correlation between sensitivity and specificity; produces the SROC
-  curve with confidence + prediction regions (`plot(fit, predict = TRUE)` — the prediction
-  region is off by default). With any zero cell, fit the bivariate binomial GLMM (exact
-  likelihood, `lme4::glmer`) as primary; the template does this.
+- **Primary: bivariate binomial GLMM** (exact likelihood, `lme4::glmer`; the template fits it).
+  Se and Sp are modelled together because they are correlated; pool them separately
+  only if too few studies leave the joint model unfittable, and say so.
+- **Reitsma model** (`mada::reitsma()`) as the sensitivity analysis and for the SROC curve with
+  confidence + prediction regions (`plot(fit, predict = TRUE)` — the prediction region is off by
+  default). It replaces the binomial with a normal distribution, which pulls Se/Sp towards 0.5 even
+  without zero cells when accuracy is high or studies are small (Hamza et al. 2008,
+  doi:10.1016/j.jclinepi.2007.03.016, for pooling one proportion; Chu and Cole 2006,
+  doi:10.1016/j.jclinepi.2006.06.011, for the bivariate model). The difference is large at a Se or Sp
+  near 0.95 and small near 0.85.
+- **A cell that is zero in every study** (for example no false negative anywhere) leaves the GLMM
+  without a finite estimate, and the 0.5 correction then decides the Reitsma result. Report the
+  study-level counts with exact intervals; the template says so.
 - **Key outputs**: pooled Se/Sp (95% CI); positive/negative LR and DOR with 95% CIs derived from
-  the bivariate fit (`SummaryPts()`), never pooled separately; SROC curve (partial AUC over the
+  the bivariate fit (never pooled separately; `SummaryPts()` for a Reitsma fit); SROC curve (partial AUC over the
   observed FPR range if an AUC is quoted).
 - **Heterogeneity**: between-study SDs of logit(Se) and logit(FPR), their correlation, and the
   95% prediction region — not univariate I² for Se and Sp, which ignores threshold effects
@@ -81,4 +89,5 @@ Template: `references/templates/dta_meta_analysis.R`.
   (OR/RR) with `method.tau = "REML"`, `method.random.ci = "HK"`, `adhoc.hakn.ci = "se"`;
   secondary `metaprop(..., sm = "PLOGIT", method = "GLMM")` for a single-arm pooled proportion.
 - **Small studies (k < 10)**: the bivariate model may not converge; consider narrative synthesis.
-- **Alternative**: if `mada` is unavailable, use `metafor::rma.mv()` with a bivariate structure.
+- **Without `mada`**: the primary GLMM needs only `lme4`. `metafor::rma.mv()` with a bivariate structure
+  replaces the Reitsma model, not the GLMM.

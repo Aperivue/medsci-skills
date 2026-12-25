@@ -52,7 +52,7 @@ present dca_plot.R 'net_intervention_avoided' "ST-20 dca: interventions avoided 
 
 echo "--- runtime (python) ---"
 SKIPPED=0
-PY_RUNTIME_CHECKS=33
+PY_RUNTIME_CHECKS=37
 if python3 -c "import numpy, pandas, scipy, sklearn, matplotlib, statsmodels" 2>/dev/null; then
   WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
   OUT="$(python3 - "$T" "$WORK" <<'PY' 2>&1
@@ -113,20 +113,38 @@ for h in range(12):
 d = pd.DataFrame(rows)
 svy = load("survey_weighted_analysis")
 design = {"w": d["wt"], "h": d["kstrata"].astype(str),
-          "c": d["kstrata"].astype(str) + "|" + d["psu"].astype(str),
-          "group_domain": pd.Series(True, index=d.index)}
+          "c": d["kstrata"].astype(str) + "|" + d["psu"].astype(str)}
 full = pd.Series(True, index=d.index)
-row = svy.svy_logistic(d, design, "y", "x", ["age", "income"], full, ["income"], {}).iloc[0]
+row = svy.svy_regression(d, design, "y", "x", ["age", "income"], full, ["income"], {}).iloc[0]
 # R: svyglm(y ~ x + age + factor(income), svydesign(~psu, strata = ~kstrata, weights = ~wt, nest = TRUE))
 check(close(row.wOR, 1.702863, 1e-4) and close(row.CI_lower, 1.236736, 1e-4)
       and close(row.CI_upper, 2.344673, 1e-4) and close(row.P, 0.002487, 1e-5)
       and row.design_df == 19, "ST-4 survey: wOR, CI, P and design df equal svyglm")
 dom = d["sex"] == 1
-row = svy.svy_logistic(d, dict(design, group_domain=dom), "y", "x", ["age", "income"], dom,
+row = svy.svy_regression(d, design, "y", "x", ["age", "income"], dom,
                        ["income"], {}).iloc[0]
 check(close(row.wOR, 1.601775, 1e-4) and close(row.CI_lower, 0.984197, 1e-4)
       and close(row.CI_upper, 2.606878, 1e-4) and close(row.P, 0.057199, 1e-5),
       "ST-4 survey: subgroup equals svyglm on subset(design, sex == 1)")
+# linear model on a continuous outcome; R: svyglm(z ~ x + age + factor(income), family = gaussian())
+d["z"] = 120 + 3 * d["x"] + 0.2 * d["age"] + np.random.RandomState(12).normal(0, 8, len(d))
+row = svy.svy_regression(d, design, "z", "x", ["age", "income"], full, ["income"], {}, "beta").iloc[0]
+check(close(row.beta, 2.958324, 1e-4) and close(row.CI_lower, 1.583903, 1e-4)
+      and close(row.CI_upper, 4.332744, 1e-4) and close(row.P, 0.000242, 1e-5),
+      "survey: beta for a continuous outcome equals svyglm(family = gaussian())")
+try:
+    svy.svy_regression(d.assign(y12=d["y"] + 1), design, "y12", "x", ["age"], full, [], {})
+    msg = ""
+except ValueError as e:
+    msg = str(e)
+check("must be coded 0/1" in msg, "survey: an outcome coded 1/2 stops with the reason")
+a01 = svy.weighted_smd(d["age"], d["x"], d["wt"])
+check(close(svy.weighted_smd(d["age"], d["x"] + 1, d["wt"]), a01, 1e-12)
+      and np.isnan(svy.weighted_smd(d["age"], d["income"], d["wt"])),
+      "survey: SMD does not depend on the exposure coding, and is empty for more than two groups")
+rcode = svy.generate_r_code(dict(svy.CONFIG, effect_measure="beta"))
+check("gaussian()" in rcode and "quasibinomial" not in rcode and "exp(" not in rcode,
+      "survey: the R code for beta is a linear model without exponentiation")
 
 # --- propensity_score.py (ST-9, ST-16): equals MatchIt + sandwich ---
 r = np.random.RandomState(5); n = 600
@@ -474,6 +492,25 @@ if command -v Rscript >/dev/null 2>&1 && Rscript -e 'quit(status = !requireNames
 else
   echo "  SKIPPED 3 runtime checks: Rscript/dcurves missing (ST-20 dca)"
   SKIPPED=$((SKIPPED + 3))
+fi
+
+echo "--- runtime (R dta GLMM) ---"
+# fit_glmm() is taken out of the template, so this needs lme4 but not mada.
+if command -v Rscript >/dev/null 2>&1 && Rscript -e 'quit(status = !requireNamespace("lme4", quietly = TRUE))' >/dev/null 2>&1; then
+  # Reference: maximum of the marginal likelihood integrated on a 61 x 61 grid, computed without lme4.
+  Rscript -e 'for (x in parse(commandArgs(TRUE)[1])) if (length(x) == 3 && identical(x[[2]], as.name("fit_glmm"))) eval(x)
+    d <- data.frame(TP = c(20, 48, 18, 38, 27, 60, 22, 24, 55, 25), FN = c(0, 2, 6, 14, 1, 3, 0, 9, 12, 2),
+                    TN = c(40, 45, 33, 80, 30, 70, 38, 52, 60, 47), FP = c(3, 20, 0, 9, 12, 6, 14, 1, 30, 3))
+    set.seed(42); f <- fit_glmm(d); r <- c(0.9103173, 0.8867893)
+    lr <- f$sens[1] / (1 - f$spec[1])
+    quit(status = !(all(abs(c(f$sens[1], f$spec[1]) - r) < 0.004) && abs(f$lr_pos[1] / lr - 1) < 0.05
+      && f$sens[2] < f$sens[1] && f$sens[3] > f$sens[1]
+      && inherits(try(fit_glmm(transform(d, FN = 0)), silent = TRUE), "try-error")))' "$T/dta_meta_analysis.R" >/dev/null 2>&1 \
+    && ok "dta: pooled Se/Sp of the binomial GLMM equal the numerically integrated likelihood; a cell empty in every study stops" \
+    || bad "dta: binomial GLMM does not reproduce the numerically integrated likelihood"
+else
+  echo "  SKIPPED 1 runtime check: Rscript/lme4 missing (dta GLMM)"
+  SKIPPED=$((SKIPPED + 1))
 fi
 
 echo "--- runtime (R sample_size) ---"

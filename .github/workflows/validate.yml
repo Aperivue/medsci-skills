@@ -435,6 +435,7 @@ jobs:
         run: |
           bash skills/analyze-stats/tests/test_survival_template.sh
           bash skills/analyze-stats/tests/test_stats_templates.sh
+          bash skills/analyze-stats/tests/test_mrmc_template.sh
           python3 skills/analyze-stats/tests/test_analysis_run.py
           bash skills/analyze-stats/scripts/analysis_run_challenge/verify.sh
 

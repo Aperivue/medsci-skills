@@ -19,11 +19,22 @@ library(metafor)
 
 ```r
 # data: one row per study with columns TP, FN, FP, TN
-# Bivariate model (Reitsma et al.); with ANY zero cell, report the bivariate
-# binomial GLMM as primary (analyze-stats dta_meta_analysis.R fits both)
+# Primary: bivariate binomial GLMM (exact likelihood); single zero cells need no correction.
+# If one cell is zero in every study (no FN anywhere, say), stop: the estimate is not finite and the
+# CI is meaningless. Report the study-level counts with exact intervals instead.
+# analyze-stats dta_meta_analysis.R fits it and derives the LRs and DOR from it.
+library(lme4)
+long <- rbind(data.frame(study = seq_len(nrow(data)), se = 1, sp = 0, true = data$TP, n = data$TP + data$FN),
+              data.frame(study = seq_len(nrow(data)), se = 0, sp = 1, true = data$TN, n = data$TN + data$FP))
+g <- glmer(cbind(true, n - true) ~ 0 + se + sp + (0 + se + sp | study), data = long, family = binomial)
+b <- fixef(g); v <- sqrt(diag(as.matrix(vcov(g))))
+round(plogis(cbind(estimate = b, lower = b - 1.96 * v, upper = b + 1.96 * v)), 3)   # rows se, sp
+VarCorr(g)                 # between-study SDs; the correlation is Se-Sp, not Se-FPR
+
+# Reitsma model (normal approximation): sensitivity analysis and SROC plot
 fit <- reitsma(data, formula = cbind(tsens, tfpr) ~ 1, correction.control = "single")
 summary(fit)               # rows "sensitivity" / "false pos. rate": back-transformed CIs
-summary(SummaryPts(fit))   # LR+, LR-, DOR with CIs derived from the bivariate fit
+summary(SummaryPts(fit))   # LR+, LR-, DOR of the Reitsma fit (the template gives those of the GLMM)
 
 # SROC curve with confidence and prediction regions (predict = FALSE by default)
 plot(fit, sroclwd = 2, predict = TRUE, predlty = 2, main = "SROC Curve")

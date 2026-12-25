@@ -4,6 +4,12 @@
 
 ### Added
 
+- **`/analyze-stats` analyses multi-reader multi-case (MRMC) reader studies.** The new template
+  `mrmc_analysis.R` compares AUC, sensitivity and specificity between reading conditions, such as without
+  and with AI, treating both readers and cases as random. It covers fully crossed designs, takes
+  prespecified non-inferiority margins, and stops on absent or repeated reads. Split-plot, localisation
+  (FROC) and standalone-AI-against-readers designs are not covered; the reader-study guide says what to use
+  for them. It needs R with the `MRMCaov` package.
 - **`/make-figures` ROC figures show the AUC with its 95% CI and compare several models.** Pass
   `auc_ci` for one model, or `models` for several; each gets its own colour and line style, so they stay
   apart in greyscale. `comparisons` prints a paired test of the AUC difference (such as DeLong) under the
@@ -65,6 +71,23 @@
     "Sources of Support", "Funded by" and "support received from" count as funding statements.
 - `diagnostic_accuracy.py`, `agreement_analysis.py` and `table1_demographics.py` no longer stop while printing
   their table when the optional package `tabulate` is not installed.
+- **Survey-weighted analysis works for continuous outcomes.** `effect_measure = "beta"` in
+  `survey_weighted_analysis.py` was offered but ignored, and the script stopped with "Singular matrix". It
+  now fits a weighted linear model, equal to R `svyglm`, and writes the matching R code. An outcome that is
+  not 0/1 stops with the reason, and an exposure coded 1/2 or with more than two levels no longer crashes
+  Table 1. Earlier wOR results change only if a PSU has no complete case: the design df now leaves it out,
+  as R does.
+- **Pooled sensitivity and specificity come from the exact binomial model.** `dta_meta_analysis.R` used it
+  only when a study had a zero cell. It now reports it for every meta-analysis, takes the likelihood ratios
+  and DOR from it, and uses it for leave-one-out; the Reitsma model stays for the SROC curve and as a
+  sensitivity analysis. The normal approximation pulls high sensitivity or specificity towards 0.5 in small
+  studies, with intervals that miss the true value too often. **Re-run earlier DTA meta-analyses**: the
+  summary CSV now has a `Model` column. When a cell is zero in every study there is no finite
+  estimate, and the script says so instead of presenting one. The unused `subgroup_col` setting is removed.
+- `/analyze-stats` guides: KNHANES has a separate weight (`wt_tot`) in published analyses that link
+  nutrition with other variables, and the guide now sends you to the KDCA user guide for the weight to use; KCHS is a two-stage design; I²_GX measures
+  dilution bias in MR-Egger, not heterogeneity (also corrected in the peer-review and
+  self-review probes); the Korean discount rate is 4.5%.
 - **The plugins no longer carry a top-level `bin/` folder.** Claude's documentation says claude.ai and
   Cowork refuse to install a plugin that has one, and every MedSci plugin contained the npm launcher there.
   The launcher is now `cli/medsci-skills.js`; `npx medsci-skills` works as before.
