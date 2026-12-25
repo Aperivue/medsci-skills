@@ -58,9 +58,8 @@ numbers, so it has no synthetic generator.)
   curve is replaced by a straight `intercept + slope * p` line → the negative cases in `verify.sh` confirm the
   gate actually fails when it should.
 
-- Layout: the KM time axis is labelled, each count sits under its own time (labelled when all
-  groups are counted at the same times), and no label covers
-  another; the ROC figures print the AUC once, clear of the legend.
+- Layout: the KM time axis is labelled, every reported time has a tick with its count below it,
+  and no axis, table or legend label covers another; the ROC figures print the AUC once.
 
 Requires matplotlib + numpy (already make-figures runtime deps); the verifier skips with
 a clear message if matplotlib is unavailable, so it never hard-fails a minimal host.

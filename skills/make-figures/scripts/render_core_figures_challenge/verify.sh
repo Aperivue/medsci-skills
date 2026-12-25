@@ -131,21 +131,27 @@ for n in (1, 2, 5):
         no_overlap(cells + list(ticks.items()) + shown(ax, [ax.xaxis.label]))
         r.plt.close(fig)
 
-def km_labels(*at_risk):
-    fig = r.km_curve([dict(copy.deepcopy(g), at_risk=a, name=g["name"] + "\n(treated)")
-                      for g, a in zip(base, at_risk)], 24)
+def km_labels(*at_risk_times, end=24):
+    fig = r.km_curve([dict(copy.deepcopy(g), at_risk={"time": t, "n": [9] * len(t)},
+                           name=g["name"] + "\n(treated)")
+                      for g, t in zip(base, at_risk_times)], end)
     fig.canvas.draw()
     ax, table = fig.axes
-    no_overlap(shown(ax, ax.get_xticklabels()))
-    no_overlap([(t.get_text(), t.get_window_extent()) for t in table.texts])
-    return [t.get_text() for t in ax.get_xticklabels()]
+    labels = shown(ax, ax.get_xticklabels())
+    no_overlap(labels)
+    no_overlap([(t.get_text(), t.get_window_extent()) for t in table.texts if t.get_text() != "9"])
+    marks = {*ax.get_xticks(), *ax.get_xticks(minor=True)}
+    assert marks >= {t for ts in at_risk_times for t in ts}, "KM: a reported time has no tick"
+    return [text for text, _ in labels]
 
-early = {"time": [0, 6, 12], "n": [200, 170, 140]}
-assert km_labels(early, early) == ["0", "6", "12", "24"], "KM: end of follow-up not labelled"
-near = {"time": [0, 6.1, 12.2], "n": [180, 150, 118]}
-assert len(km_labels(early, near)) >= 3, "KM: axis lost its numbers"
-empty = {"time": [], "n": []}
-assert len(km_labels(empty, empty)) >= 3, "KM: axis lost its numbers"
+assert km_labels([0, 6, 12], [0, 6, 12]) == ["0", "6", "12", "24"], "end of follow-up not labelled"
+assert km_labels([0, 6, 12, 18, 24], [0, 6, 12, 18]) == ["0", "6", "12", "18", "24"]
+assert len(km_labels([0, 6, 12], [0, 6.1, 12.2])) == 4
+assert len(km_labels([], [])) >= 3, "KM: axis lost its numbers"
+quarters = list(range(0, 1801, 90))
+assert len(km_labels(quarters, quarters, end=1825)) >= 5
+late = [0, 1, 3, 6, 12, 24, 36, 48, 59]
+assert km_labels(late, late, end=60)[-1] == "59"
 
 m = d["mrmc_roc"]
 for fig, auc in (

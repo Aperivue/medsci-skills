@@ -37,6 +37,21 @@ from matplotlib.patches import Polygon  # noqa: E402
 
 
 # --------------------------------------------------------------------------- KM
+def _label_ticks_that_fit(fig: plt.Figure, ax: plt.Axes, times: list[float]) -> None:
+    """Keep a mark at every time, but drop a label that would touch the one before it."""
+    fig.canvas.draw()
+    labelled, right = [], -np.inf
+    for t, label in zip(times, ax.get_xticklabels()):
+        box = label.get_window_extent()
+        if box.x0 > right + 4:
+            labelled.append(t)
+            right = box.x1
+    ax.set_xticks(labelled)
+    ax.set_xticks([t for t in times if t not in labelled], minor=True)
+    ax.tick_params(axis="x", which="minor", length=plt.rcParams["xtick.major.size"],
+                   width=plt.rcParams["xtick.major.width"])
+
+
 def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None = None,
              title: str = "") -> plt.Figure:
     """Kaplan–Meier step curve(s) with a number-at-risk table and censor marks.
@@ -66,14 +81,11 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
     ax.set_xlim(0, max_follow_up)          # no extrapolation past follow-up
     ax.set_ylim(0, 1.02)
     ax.set_xlabel(f"Time ({time_unit})" if time_unit else "Time")
-    # Label the times the table reports, so each count sits under its own tick. Groups counted
-    # at different times keep the automatic ticks: a union could print labels over each other.
-    reported = {tuple(sorted(tt for tt in g["at_risk"]["time"] if 0 <= tt <= max_follow_up))
-                for g in groups}
-    times = list(reported.pop()) if len(reported) == 1 else []
-    if len(times) > 1:
-        if max_follow_up - times[-1] >= min(np.diff(times)):
-            times.append(max_follow_up)  # the table stops early; still label the end of follow-up
+    # every time the table reports gets a tick, so each count can be traced to the axis
+    times = sorted({float(tt) for g in groups for tt in g["at_risk"]["time"]
+                    if 0 <= tt <= max_follow_up})
+    if times:
+        times = sorted({*times, float(max_follow_up)})
         ax.set_xticks(times)
     ax.set_ylabel("Survival probability")
     ax.set_title(title or "Kaplan–Meier survival")
@@ -95,6 +107,8 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
                 ax_risk.text(tt, y, str(int(nn)), ha="center", va="center", fontsize=8)
         ax_risk.annotate(g["name"], (0, y), fontsize=8, **left)
     fig.tight_layout()
+    if times:
+        _label_ticks_that_fit(fig, ax, times)
     fig._mf_kind = "km"  # tag for assert_structure
     fig._mf_max_follow_up = max_follow_up
     return fig
