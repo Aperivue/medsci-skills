@@ -39,8 +39,9 @@ from matplotlib.patches import Polygon  # noqa: E402
 from matplotlib.ticker import EngFormatter  # noqa: E402
 
 # Figures are drawn at the size they are printed, so a journal does not have to shrink them.
-# Publishers' column widths: Nature 89/183 mm, Elsevier 90/190 mm, Springer 84/174 mm.
-SINGLE_COLUMN, DOUBLE_COLUMN = 3.5, 7.0                               # inches
+# The narrowest columns in references/figure_specs.md (83 and 173.5 mm), so they fit every
+# journal there without shrinking.
+SINGLE_COLUMN, DOUBLE_COLUMN = 3.27, 6.83                               # inches
 TEXT_PT, LABEL_PT, TITLE_PT = 7, 8, 9
 plt.rcParams.update({
     "font.family": "sans-serif",
@@ -55,9 +56,28 @@ plt.rcParams.update({
 
 def _figure_width(width: float) -> float:
     """Refuse a width no journal page has, such as millimetres given as inches."""
-    if not 3 <= width <= 7.5:
-        raise AssertionError(f"width_in = {width}: a printed figure is 3 to 7.5 inches wide")
+    if not isinstance(width, (int, float)) or not 3 <= width <= 7.5:
+        raise AssertionError(f"width_in = {width!r}: a printed figure is 3 to 7.5 inches wide")
     return float(width)
+
+
+def _ratio_ticks(low: float, high: float) -> list[float]:
+    """Ticks for a log axis that read as plain numbers (0.5, 1, 2), few enough to stay apart."""
+    decades = range(int(np.floor(np.log10(low))), int(np.ceil(np.log10(high))) + 1)
+    for steps in ((1, 2, 5), (1, 3), (1,)):
+        ticks = [float(f"{m}e{d}") for d in decades for m in steps if low <= m * 10.0 ** d <= high]
+        if len(ticks) <= 6:
+            break
+    ticks = ticks[::len(ticks) // 7 + 1]
+    if len(ticks) >= 3:
+        return ticks
+    # a narrow range: multiples of the widest round step that gives three, so 1 stays among them
+    for step in (float(f"{m}e{d}") for d in range(5, -8, -1) for m in (5, 2, 1)):
+        ticks = [float(f"{k * step:.10g}")
+                 for k in range(int(np.ceil(low / step)), int(np.floor(high / step)) + 1)]
+        if len(ticks) >= 3:
+            break
+    return ticks
 
 
 def _chars(inches: float, points: float) -> int:
@@ -162,7 +182,7 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
     """
     width = _figure_width(width)
     # table; the legend has more room
-    names = [_wrapped(g["name"], min(24, _chars(0.3 * width, TEXT_PT))) for g in groups]
+    names = [_wrapped(g["name"], min(24, _chars(0.34 * width, TEXT_PT))) for g in groups]
     name_lines = max(name.count("\n") + 1 for name in names)
     # inches: one table row per group + header
     curve_h, risk_h = min(0.8 * width, 4.2), 0.16 * name_lines * (len(groups) + 1)
@@ -506,6 +526,9 @@ def forest_plot(studies: list[dict], pooled: dict, *, null_value: float = 1.0,
     ax.set_ylim(-1, n + 1)
     if log_x:
         ax.set_xscale("log")
+        ticks = _ratio_ticks(*ax.get_xlim())
+        ax.set_xticks(ticks, labels=[np.format_float_positional(t, trim="-") for t in ticks])
+        ax.set_xticks([], minor=True)
     ax.set_xlabel(_wrapped(effect_label, _chars(0.55 * width, LABEL_PT)))
     ax.set_title(_wrapped(title or "Meta-analysis forest plot", _chars(0.7 * width, TITLE_PT)))
     fig.tight_layout()
@@ -613,7 +636,9 @@ def manhattan(x, neglogp, threshold: float, *, labels=None,
         for xi, yi, lab in zip(x, y, labels):
             if lab and yi >= threshold:
                 ax.annotate(lab, (xi, yi),
-                            xytext=(0, 4), textcoords="offset points", ha="center")
+                            xytext=(0, 4), textcoords="offset points",
+                            ha="left" if xi < x.min() + 0.2 * np.ptp(x) else
+                               "right" if xi > x.max() - 0.2 * np.ptp(x) else "center")
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     ax.set_title(_wrapped(title or "Manhattan plot", _chars(0.7 * width, TITLE_PT)))
@@ -645,7 +670,7 @@ def clinical_timeline(events: list[dict], *, time_unit: str = "days from admissi
     for i, e in enumerate(events):
         t, up = times[i], 1 if i % 2 == 0 else -1
         word = max((len(w) for w in str(e["label"]).split()), default=1)
-        text = ax.text(t, 0, _wrapped(e["label"], max(room, word)), ha="center", zorder=3,
+        text = ax.text(t, 0, _wrapped(e["label"], min(max(room, word), _chars(inner, TEXT_PT))), ha="center", zorder=3,
                        va="bottom" if up > 0 else "top",
                        bbox=dict(facecolor="white", edgecolor="none", pad=0.5))
         box = text.get_window_extent(renderer)

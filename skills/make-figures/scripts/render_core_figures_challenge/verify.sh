@@ -33,7 +33,7 @@ def pixels(path):  # width and height from the PNG header
     return int.from_bytes(head[:4], "big"), int.from_bytes(head[4:], "big")
 for kind in inputs:
     width, height = pixels(tmp / "out" / f"{kind}.png")
-    assert width in (2100, 4200) and height <= 9.1 * 600, (kind, width, height)
+    assert width in (1962, 4098) and height <= 9.1 * 600, (kind, width, height)
     pdf = (tmp / "out" / f"{kind}.pdf").read_bytes()
     assert b"/FontFile2" in pdf and b"/Type3" not in pdf, f"{kind}: PDF fonts not embedded as TrueType"
     eps = tmp / "out" / f"{kind}.eps"
@@ -42,7 +42,7 @@ r.render_all({k: dict(v, width_in=5.0) for k, v in inputs.items()}, tmp / "wide"
 for kind in inputs:
     assert pixels(tmp / "wide" / f"{kind}.png")[0] == 500, f"{kind}: width_in ignored"
     # no text below 6 pt at the printed size, none cut off, at any width a journal uses
-    for size in (3.0, 3.5, 7.0):
+    for size in (3.0, 3.27, 6.83):
         fig = {}
         keep, r.save_figure = r.save_figure, lambda f, *_: fig.update(f=f)
         close, r.plt.close = r.plt.close, lambda *_: None
@@ -56,12 +56,24 @@ for kind in inputs:
                  if t.get_text().strip() and t.get_fontsize() < 6]
         assert not small, (kind, small)
         close("all")
-try:
-    r.km_curve(inputs["km"]["groups"], 24, width=89)                  # millimetres
-except AssertionError as e:
-    assert "inches" in str(e), e
-else:
-    sys.exit("a width in millimetres was NOT caught")
+for wrong in (89, "3.5"):                                             # millimetres, text
+    try:
+        r.km_curve(inputs["km"]["groups"], 24, width=wrong)
+    except AssertionError as e:
+        assert "inches" in str(e), e
+    else:
+        sys.exit(f"width {wrong!r} was NOT caught")
+# odds-ratio axes: plain numbers that do not run into each other
+for lo, hi in ((0.2, 5), (0.3, 3), (0.85, 1.2), (0.01, 90), (1e-4, 1e5), (1.1, 1.9), (0.8, 2.2), (0.97, 1.02)):
+    est = (lo * hi) ** 0.5
+    fig = r.forest_plot([dict(name="Study", est=est, lo=lo, hi=hi)], dict(est=est, lo=lo, hi=hi), width=3.0)
+    fig.canvas.draw()
+    labels = fig.axes[0].get_xticklabels()
+    assert 3 <= len(labels) <= 7 and all(float(t.get_text()) for t in labels), (lo, hi, labels)
+    assert not lo < 1 < hi or "1" in [t.get_text() for t in labels], ("forest: no tick at 1", lo, hi)
+    boxes = [t.get_window_extent() for t in labels]
+    assert not any(a.overlaps(b) for a, b in zip(boxes, boxes[1:])), ("forest ticks collide", lo, hi)
+    r.plt.close(fig)
 names = ["Normal", "Pneumonia", "Tuberculosis", "Nodule", "Effusion"]
 fig = r.confusion_matrix([[9] * 5] * 5, names)
 fig.canvas.draw()
@@ -71,7 +83,7 @@ r.plt.close("all")
 ba, dca, scan = (inputs[k] for k in ("bland_altman", "dca", "manhattan"))
 long_name = "Clinical, radiomics and deep learning combined model"
 study = dict(est=1.3, lo=0.9, hi=1.9)
-for width in (3.0, 3.5, 7.0):
+for width in (3.0, 3.27, 6.83):
     figs = [r.bland_altman(ba["mean_vals"], ba["diff_vals"], bias=-1234.5, sd_diff=400, width=width),
             r.decision_curve(dca["thresholds"], dca["net_benefit_model"], dca["prevalence"],
                              model_label=long_name, width=width),
@@ -86,6 +98,8 @@ for width in (3.0, 3.5, 7.0):
         assert drawn.x0 >= -0.01 and drawn.x1 <= width + 0.01 and drawn.y0 >= -0.01, (fig._mf_kind, width, drawn)
         assert not legend or not legend.get_window_extent().overlaps(fig.axes[0].get_window_extent()), \
             (fig._mf_kind, "legend covers data")
+        ticks = [t.get_window_extent() for t in fig.axes[0].get_xticklabels()]
+        assert not any(a.overlaps(b) for a, b in zip(ticks, ticks[1:])), (fig._mf_kind, "x labels collide")
         rows = [t.get_window_extent() for t in fig.axes[0].get_yticklabels()]
         assert not any(a.overlaps(b) for i, a in enumerate(rows) for b in rows[i + 1:]), fig._mf_kind
     # events close together: every label readable and inside the figure

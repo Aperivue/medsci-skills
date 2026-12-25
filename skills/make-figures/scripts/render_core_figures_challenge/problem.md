@@ -65,9 +65,9 @@ numbers, so it has no synthetic generator.)
   curve is replaced by a straight `intercept + slope * p` line → the negative cases in `verify.sh` confirm the
   gate actually fails when it should.
 
-- Print size: figures are one column wide (3.5 in; the Manhattan plot and the timeline 7.0 in), or
+- Print size: figures are one column wide (3.27 in; the Manhattan plot and the timeline 6.83 in), or
   `width_in` inches when the input gives it. The PNG has 600 dpi (`--dpi`), the PDF and EPS keep
-  embedded text, no text is below 6 pt, and nothing is cut off at 3.0, 3.5 or 7.0 in.
+  embedded text, no text is below 6 pt, and nothing is cut off at 3.0, 3.27 or 6.83 in.
 - Layout: the KM time axis is labelled, every reported time has a tick with its count below it,
   and axis and row-name labels do not cover each other; the ROC figures print the AUC
   once. Counts are never dropped, so times spaced closer than a count is wide still collide.

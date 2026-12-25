@@ -17,11 +17,11 @@
 ### Changed
 
 - **`/make-figures` core figures come out at print size and in the formats journals accept.** They are one
-  column wide (3.5 in; the Manhattan plot and the timeline 7.0 in) with 7 to 9 pt text, instead of
+  column wide (3.27 in; the Manhattan plot and the timeline 6.83 in) with 7 to 9 pt text, instead of
   larger with text that became too small when reduced. `width_in` in the input sets another width. Each
   is saved as PDF, EPS and a 600-dpi PNG; it was a 120-dpi PNG. For a journal that
   wants a 1200-dpi TIFF, use `--dpi 1200` and convert the PNG with `export_portal_tiff.py`. Legends that
-  could cover data moved below the plot, long names wrap, and timeline labels no longer overlap.
+  could cover data moved below the plot, long names wrap, forest-plot axes show plain numbers (0.5, 1, 2), and timeline labels no longer overlap.
 - `/analyze-stats` ROC figures from `diagnostic_accuracy.py` give each model its own line style as well as
   its own colour.
 

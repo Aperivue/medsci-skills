@@ -2413,8 +2413,8 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/README.md",
-      "size": 12868,
-      "sha256": "7f8c2d06e1ae54e4084ffef1fdbbed02d26b92ab930c883d2042f4054c2db5a4"
+      "size": 12870,
+      "sha256": "4a7e76f2a3ffaee0058ac7ee3b73e1e00173706f796f11bc2bde29a086607f08"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/ai_assistance_effect.md",
@@ -2543,8 +2543,8 @@
     },
     {
       "path": "skills/make-figures/references/figure_specs.md",
-      "size": 15263,
-      "sha256": "b9c6309c391e67f2833c1e67a6af29a560652dee04054e23d60fe0535e8df868"
+      "size": 15399,
+      "sha256": "78bdd8fcbaf129834f3625ec5e1f7c170c76a86751425c0db3a985fbc50ba9a7"
     },
     {
       "path": "skills/make-figures/references/flow_diagram_lessons.md",
@@ -2668,8 +2668,8 @@
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures.py",
-      "size": 52243,
-      "sha256": "2b079a489752a9b617feaef46db27c293d10408fe8ff2b972a55ef9334887aa8"
+      "size": 53577,
+      "sha256": "420a476f916dd065509bb156baaac3d453051506b403e0a930bccd68c946e464"
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/fixture/synthetic_inputs.json",
@@ -2678,13 +2678,13 @@
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/problem.md",
-      "size": 5205,
-      "sha256": "6d847c412783dcffe41a900b331cec9d490f8db46ec1b3fa9b30fe10edf84e78"
+      "size": 5209,
+      "sha256": "f36fee1993a4e25b43d825292d2cfc3b78b796416af6a36e137d12bdacd2f608"
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/verify.sh",
-      "size": 21753,
-      "sha256": "898bf4ec632d0c24eabdfb65e8f69df9e9af6a7c43ac60ad05999ba54dad7d86"
+      "size": 22775,
+      "sha256": "1725fc7d0d4b39f6b8db2d9370c43779e3794101a83a67097cd5f54f6dab24da"
     },
     {
       "path": "skills/make-figures/scripts/validate_pptx_mac_compat.py",
