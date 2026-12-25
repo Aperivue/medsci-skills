@@ -110,6 +110,8 @@ def roc_curve(fpr, tpr, auc: float, *, operating_point: dict | None = None,
 
 # ------------------------------------------------------------------ calibration
 CALIBRATION_FIT_LABEL = "Logistic calibration fit"
+# Papers often use "calibration intercept" for the slope-fixed-at-1 estimate, so say which it is.
+JOINT_INTERCEPT_LABEL = "intercept (fitted with slope)"
 
 
 def logistic_recalibration(p, slope: float, intercept: float) -> np.ndarray:
@@ -160,7 +162,7 @@ def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | No
     ax.set_title(title or "Calibration")
     stats = [f"slope = {slope:.2f}"]
     if intercept is not None:
-        stats.append(f"intercept = {intercept:.2f}")
+        stats.append(f"{JOINT_INTERCEPT_LABEL} = {intercept:.2f}")
     if citl is not None:
         stats.append(f"calibration-in-the-large = {citl:.2f}")
     ax.text(0.05, 0.95, "\n".join(stats), fontsize=10, va="top",
@@ -438,7 +440,7 @@ def assert_structure(fig: plt.Figure) -> list[str]:
         assert identity, "Calibration: identity y=x line missing"
         passed.append("Calibration identity line present")
         slope, intercept, citl = getattr(fig, "_mf_calibration")
-        printed = [("slope", slope), ("intercept", intercept),
+        printed = [("slope", slope), (JOINT_INTERCEPT_LABEL, intercept),
                    ("calibration-in-the-large", citl)]
         printed = [(name, value) for name, value in printed if value is not None]
         for name, value in printed:

@@ -2428,8 +2428,8 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/calibration_plot.md",
-      "size": 2758,
-      "sha256": "a46132b26d06272c717f75425318d09d9b9328e2020007dde0c24c8fd757b2f1"
+      "size": 2919,
+      "sha256": "4f0c6dd04aa0ad687347c36e0af4ac2c4e06b73e59e9e8cfc48802dfd441b79a"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/clinical_timeline.md",
@@ -2668,8 +2668,8 @@
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures.py",
-      "size": 32727,
-      "sha256": "fce8488cba60a47d77fedcf57696f7c900e65b09e6e9407b64ab9dfde645bd92"
+      "size": 32905,
+      "sha256": "110ff15890cce5be17546cac7e592d20df2a083fe237a40a2d10a1d93f23901f"
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/fixture/synthetic_inputs.json",

@@ -12,8 +12,10 @@ TRIPOD+AI / `exemplar_plots/roc_pr.md` discrimination side.
   handful of binned points — binning into deciles hides shape and is sensitive to the cut-points.
 - **Calibration slope and intercept** reported in the panel: slope < 1 signals overfitting
   (extreme predictions too extreme). **Calibration-in-the-large** is the intercept estimated with
-  the slope fixed at 1; a value ≠ 0 signals systematic over/under-prediction. It is not the
-  intercept estimated together with the slope: say which one is printed. Both are on the logit
+  the slope fixed at 1 (the linear predictor enters as an offset); a value ≠ 0 signals systematic
+  over/under-prediction. Papers often call this the "calibration intercept" (Van Calster et al.
+  2016, doi:10.1016/j.jclinepi.2015.12.005). It is not the intercept estimated together with the
+  slope: say which one is printed. Both are on the logit
   scale, so a fitted line drawn from the joint slope and intercept is curved on these axes.
 - A **distribution of predicted risks** (rug/histogram under the axis), so the reader sees where
   the data actually live — calibration in a region with no patients is uninformative.
