@@ -90,11 +90,18 @@ BACK_MATTER_RE = re.compile(
     r"(figure\s+legends?|figure\s+captions?|table\s+legends?|table\s+captions?|"
     r"tables?|supplementary|supplement|references|bibliography)\b")
 
-# A "Table(s)/Figure(s) <numlist>" mention. numlist = S?<digits> tokens joined by
+# The panel letters that may follow a number: "1A", "1a-c", "1A, B", "1A and B".
+PANEL = r"(?:[A-Z]\b(?:\s*(?:,\s*and|,|&|–|-|and)\s*[A-Z]\b)*)?"
+# "In Figure 2A, 12 patients had": after a comma, a number that counts people or things is not a figure.
+NOT_A_COUNT = (r"(?!\d+(?:\.\d+)?\s*(?:%|\(\d|(?:of\s+(?:the\s+)?\d+\s+)?(?:[a-z-]+\s+)?(?:patients|participants|subjects|"
+               r"women|men|children|infants|adults|people|individuals|cases|controls|lesions|nodules|tumou?rs|studies|scans|"
+               r"images|eyes|samples|readers|events|deaths|years|months|weeks|days|hours|minutes|mm|cm)\b))")
+# A "Table(s)/Figure(s)/Fig(s). <numlist>" mention. numlist = S?<digits> tokens joined by
 # comma / ampersand / en-dash / hyphen / "and". Captures the kind word + the list.
 MENTION_RE = re.compile(
-    r"\b(Tables?|Figures?)\s+"
-    r"(S?\d+(?:\s*(?:,|&|–|-|and)\s*S?\d+)*)", re.IGNORECASE)
+    r"(?<!Extended Data )\b(Tables?(?=\s)|Figures?(?=\s)|Figs?\.|Figs?(?=\s))\s*"
+    r"(S?\d+" + PANEL + r"(?:\s*(?:(?:,\s*and|,)\s*" + NOT_A_COUNT + r"|(?:&|–|-|and)\s*)S?\d+" + PANEL + r")*)"
+    r"(?!\s+(?:of|in|from)\s+(?:(?-i:[A-Z])[\w-]+\s+(?:et\s+al|and\s+colleagues)|ref\b|\[\d))", re.IGNORECASE)
 
 # One citation token inside a numlist: optional S-prefix, a number, and an optional
 # "A–B" range tail. Ranges MUST be expanded before ordering/gap analysis — an
@@ -131,7 +138,9 @@ def _expand_numlist(numlist: str):
 # so it never matches). Only the bracketed Vancouver form is scanned — parenthetical
 # "(1)" is left alone: it is indistinguishable from equation, panel, group-size and
 # CI-bound numbers.
-REF_CITE_RE = re.compile(r"(?<![\[!])\[(\d[\d\s,;&–—-]*)\](?!\s*[:(\[])")
+# "[18]: the authors" and "[27] (see below)" are citations, and so are "[5] [6]".
+REF_CITE_RE = re.compile(r"(?<![\[!])\[(\d[\d\s,;&–—-]*)\](?!\((?:https?:|www\.|[#/.]|[^\s()]*[./#])[^\s()]*\))"
+                         r"(?!:\s*(?:<|https?:|www\.|[#/]))")
 # A numbered entry in the reference list ("1. …", "[1] …", "1) …").
 REF_LIST_ITEM_RE = re.compile(r"(?m)^\s{0,3}(?:\[(\d+)\]|(\d+)[.)])\s+\S")
 # Below this many distinct in-text reference numbers there is too little signal to tell
@@ -149,13 +158,23 @@ def _is_interval(text: str, m: "re.Match") -> bool:
         return False
     line = text[text.rfind("\n", 0, m.start()) + 1:m.start()]
     value = re.search(r"(?<![\w.-])(\d+(?:\.\d+)?)\s?$", line)
+    # In a table cell the interval stands beside its estimate, with the unit in the row label.
+    # In text a P value or an n may follow it: "62 [55-70] (P = .03)".
+    if value and (line.lstrip().startswith("|") or re.match(r"\s*\(\s*[Pn]\s*[=<>]", text[m.end():], re.I)) and int(ends.group(1)) <= float(value.group(1)) <= int(ends.group(2)):
+        return True
     # The estimate lies inside its own interval; "after 2020 [3-5]" does not.
     return bool(value and int(ends.group(1)) <= float(value.group(1)) <= int(ends.group(2))
                 and INTERVAL_WORD_RE.search(line[-160:]))
 
 
+# "**Fig. 3.** Survival": a caption set between the paragraphs, not a citation.
+FIG_CAPTION_RE = re.compile(r"\s{0,3}[*_]*Figs?\.?\s*S?\d+[a-z]?(?:\s*[.:|]|\s*[*_]{1,2}(?:\s|$)|\s+(?-i:[A-Z]))", re.I)
+
 # "supplementary table 5", "Supplementary Table 5": the supplement's own series, like "Table S5".
-SUPP_BEFORE_RE = re.compile(r"\b(?:supplement(?:ary|al)|suppl\.?|online|appendix)[ \t]+$", re.I)
+SUPP_BEFORE_RE = re.compile(r"\b(?:supplement(?:ary|al)(?:[ \t]+(?:material|appendix|data|file|information)s?)?|suppl\.?|online|(?:data[ \t]+)?supplement|appendix)[ \t]+$|"
+                            r"\b(?:supplement(?:ary|al)[ \t]+(?:material|appendix|data|file|information)s?|data[ \t]+supplement|online[ \t]+resource[ \t]+\d+),?[ \t]+$", re.I)
+
+SUPP_AFTER_RE = re.compile(r"\s*(?:in|of)\s+(?:the\s+)?(?:(?:online|data|electronic)\s+)*(?:supplement|appendix)", re.I)
 
 SERIES_LABEL = {
     ("table", False): "Table",
@@ -229,13 +248,27 @@ def _body(text: str, include_back_matter: bool) -> str:
     return text[: m.start()] if m else text
 
 
+def _own_numbers(text: str, m: "re.Match") -> str:
+    """The numbers that belong to the mention. After one "Fig. 2" or "Table 2", a comma starts a new
+    phrase ("Fig. 2, 14 had a recurrence") unless the next number ends the list or carries a panel."""
+    if m.group(1).lower().rstrip(".").endswith("s"):
+        return m.group(2)
+    for c in re.finditer(r",\s*S?\d+", m.group(2)):
+        if not re.match(r"[A-Za-z]\b|\s*(?:[,;:.)\]&]|and\b|$)", text[m.start(2) + c.end():m.start(2) + c.end() + 8]):
+            return m.group(2)[:c.start()]
+    return m.group(2)
+
+
 def _first_appearance(text: str):
     """Return {series_label: [numbers in order of first appearance]} for the body."""
     seen: dict[str, dict[int, int]] = {}  # label -> {number: first_position}
     for m in MENTION_RE.finditer(text):
+        if FIG_CAPTION_RE.match(text, text.rfind("\n", 0, m.start()) + 1, m.end() + 4):
+            continue
         kind = "table" if m.group(1).lower().startswith("table") else "figure"
-        named_supp = bool(SUPP_BEFORE_RE.search(text[max(0, m.start() - 20):m.start()]))
-        for supp, num, off in _expand_numlist(m.group(2)):
+        named_supp = bool(SUPP_BEFORE_RE.search(text[max(0, m.start() - 32):m.start()])
+                          or SUPP_AFTER_RE.match(text, m.end()))
+        for supp, num, off in _expand_numlist(_own_numbers(text, m)):
             label = SERIES_LABEL[(kind, supp or named_supp)]
             seen.setdefault(label, {})
             # keep the EARLIEST position for each number

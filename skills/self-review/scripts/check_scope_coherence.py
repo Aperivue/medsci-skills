@@ -123,6 +123,48 @@ ANTIPATTERN_LABEL = re.compile(
     r"(?:prognostic|surveillance|longitudinal)\s+(?:overclaim|overreach|fallacy|error)",
     re.IGNORECASE)
 
+# "To clarify the prognostic importance, cohort studies are needed": the text asks for the evidence.
+# Read the words directly before the match, so "predicts stroke, although studies are needed" is still a claim.
+EVIDENCE_NEEDED = re.compile(
+    r"\b(?:stud(?:y|ies)|trials?|research|work|evidence|data|cohorts?)\b[^.;]{0,60}"
+    r"\b(?:needed|required|warranted|necessary)\s+(?:to|before)\s+(?:\w+\s+){0,2}"
+    r"(?:clarif|determin|establish|assess|evaluat|confirm|examin|investigat|test|defin|understand|explor)\w*\s+"
+    r"(?:[\w-]+\s+){0,5}$", re.IGNORECASE)
+# What marks a sentence as the paper's own claim or advice, even when it carries a citation.
+OWN_CLAIM = re.compile(
+    r"\b(?:we|our|ours|this\s+study|present\s+study|these\s+(?:results|findings|data)|should|can|could|may|might|must|"
+    r"recommend\w*|support\w*|suggest\w*|useful|enables?|allows?|"
+    r"(?:consistent|concordant|agreement|line|keeping|accordance)\s+with|similar\s+to|as\s+(?:in|others|previously|reported))\b",
+    re.IGNORECASE)
+# The words that make a cited sentence a report of earlier work. They count only before the match,
+# because "is a prognostic marker, extending previous work [12]" is the paper's own claim.
+REPORTED = re.compile(
+    r"\b(?:(?:has|have)\s+been\s+(?:\w+\s+)?(?:associated|linked|related|correlated|connected|shown|reported)|(?:previous|prior|earlier|growing|recent)\s+(?:stud|work|evidence|research|report)\w*|"
+    r"reported(?!\s+here)|showed|et\s+al|stud(?:y|ies)\s+(?:have|has|of|in))\b", re.IGNORECASE)
+CITED_NEXT = re.compile(r"[^.;\[]{0,80}\[\d[\d,\s–-]*\]")
+
+
+def _is_background(concl: str, m: "re.Match") -> bool:
+    """The match is what earlier work found ("has been linked to disease progression [5,11]"), or
+    evidence that the text asks for."""
+    start = max(concl.rfind(". ", 0, m.start()), concl.rfind("\n", 0, m.start())) + 1
+    if EVIDENCE_NEEDED.search(concl[start:m.start()]):
+        return True
+    cited = CITED_NEXT.match(concl, m.end())
+    sentence = concl[start:cited.end()] if cited else ""
+    return bool(cited and REPORTED.search(concl[start:m.start()]) and not OWN_CLAIM.search(sentence))
+
+
+def _own_cross_sectional(text: str) -> bool:
+    """A cross-sectional design named only as a reason to exclude studies is not the paper's design."""
+    for m in DESIGN_CROSS_SECTIONAL.finditer(text):
+        before = re.split(r"[.\n]", text[max(0, m.start() - 800):m.start()])[-1]
+        if not re.search(r"\bexclu(?:ded?|ding)\s+(?:\w+\s+){0,2}(?:studies|articles|reports|papers|publications)\b"
+                         r"(?!.*\b(?:this|our|we|was|is)\b)(?!.*,\s*an?\s+(?:\w+\s+)?$)", before, re.I):
+            return True
+    return False
+
+
 DIRECTIVE_VERB = re.compile(
     r"\bdefer(?:ral|red|ring)?\b|\bwithhold\b|\bforgo\b|\binitiat(?:e|ed|ion)\b|"
     r"\bdiscontinu(?:e|ed|ation)\b|start(?:ing)?\s+(?:statin|therapy|treatment|pharmacotherapy)|"
@@ -277,7 +319,7 @@ def check(text: str) -> list[dict]:
             "where": region[max(0, m.start() - 30):m.end() + 40].replace("\n", " ").strip()[:160],
         })
 
-    if DESIGN_CROSS_SECTIONAL.search(text):
+    if _own_cross_sectional(text):
         # Fire only on a prognostic/surveillance token that is NOT inside a
         # negation/deferral frame; iterate all matches so a real claim later in the
         # conclusion still fires even if an earlier mention was a disclaimer.
@@ -286,7 +328,7 @@ def check(text: str) -> list[dict]:
             if pm.group(0).lower().startswith("longitudinal") and ABSENCE_BEFORE.search(concl[:pm.start()]):
                 continue
             if (PROGNOSTIC_DISCLAIMER.search(window) or META_DOC_FRAME.search(window)
-                    or ANTIPATTERN_LABEL.search(window)):
+                    or ANTIPATTERN_LABEL.search(window) or _is_background(concl, pm)):
                 continue
             claims.append({
                 "verdict": "CROSS_SECTIONAL_PROGNOSTIC",
@@ -308,7 +350,7 @@ def check(text: str) -> list[dict]:
             "where": concl[max(0, dm.start() - 40):dm.end() + 40].strip()[:160],
         })
 
-    if DESIGN_CROSS_SECTIONAL.search(text):
+    if _own_cross_sectional(text):
         # "Detection rate of the sign" is ordinary diagnostic-accuracy wording. It reads as screening
         # performance only in a paper that is about screening.
         screening = re.search(r"\bscreening\b(?!\s+(?:log|visit|failure|for\s+eligib))|"

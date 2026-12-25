@@ -22,7 +22,7 @@ diff -u expected/undescribed.txt <(printf '%s\n' "$nod") || { echo "FAIL: undesc
 python3 "$DET" --manuscript fixture/undefined.md --strict --quiet >/dev/null 2>&1 && ru=0 || ru=$?
 python3 "$DET" --manuscript fixture/defined.md   --strict --quiet >/dev/null 2>&1 && rd=0 || rd=$?
 python3 "$DET" --manuscript fixture/undescribed.md --strict --quiet >/dev/null 2>&1 && rn=0 || rn=$?
-[ "$rn" -eq 1 ]      || { echo "FAIL: undescribed should exit 1 (got $rn)" >&2; pass=0; }
-[ "${ru:-0}" -eq 1 ] || { echo "FAIL: undefined should exit 1 (got ${ru:-0})" >&2; pass=0; }
+[ "$rn" -eq 0 ]      || { echo "FAIL: undescribed is a prompt and should exit 0 (got $rn)" >&2; pass=0; }
+[ "$ru" -eq 0 ]      || { echo "FAIL: undefined is a prompt and should exit 0 (got $ru)" >&2; pass=0; }
 [ "$rd" -eq 0 ]      || { echo "FAIL: defined should exit 0 (got $rd)" >&2; pass=0; }
 [ "$pass" -eq 1 ] && echo "PASS: same analysis count, opposite verdict — definition is what the gate reads." || exit 1

@@ -71,6 +71,12 @@ AI_AUTHORIAL_USE = re.compile(
     r"no (?:generative )?ai (?:tools? )?(?:was|were) used",
     re.IGNORECASE,
 )
+# The writing purposes above, which disclose AI use even when the tool is named in another sentence.
+AI_WRITING_USE = re.compile(
+    r"\b(?:used|employed|utili[sz]ed)\b[^.\n]{0,60}\b(?:to (?:draft|edit|polish|refine|(?:translate|proofread|rephrase) (?:the|this|our) (?:\w+ )?(?:draft|manuscript|text|paper|article)|(?:improve|assist|help)\b[^.\n]{0,40}\b(?:readab|language|grammar|writing|english|"
+    r"text|manuscript|clarity|wording))|for (?:language|writing|editing|drafting))|writing assistance|language editing|"
+    r"\b(?:helped|assisted) (?:us|the authors) (?:to )?(?:write|draft|edit|polish|refine|translate|proofread)|"
+    r"(?:during|in) (?:the )?preparation of (?:this|the) (?:manuscript|work)|no (?:generative )?ai (?:tools? )?(?:was|were) used", re.IGNORECASE)
 PLACEHOLDER = re.compile(r"\[(?:version|date|tool|name|model|n)\]|\bTODO\b|XXXX|\bTBD\b", re.IGNORECASE)
 
 REASONABLE_REQUEST = re.compile(r"available (?:from the (?:corresponding )?author )?on (?:reasonable )?request", re.IGNORECASE)
@@ -86,7 +92,8 @@ RESOLVABLE = re.compile(r"https?://|doi\.org/|\bgithub\.com\b|\bzenodo\b|\bosf\.
 SECTION_LABELS = {
     "data_availability": r"data availability|availability of data|data sharing",
     "code_availability": r"code availability|availability of code|software availability",
-    "funding": r"(?:study |research )funding(?=\W*(?:$|[:.*]))|funding|financial support|grant support",
+    "funding": r"(?:study |research )funding(?=\W*(?:$|[:.*]))|funding|financial support|grant support|"
+                r"sources? of (?:financial )?(?:support|funding)(?=\W*(?:$|[:.*]))",
     "coi": (r"conflicts? of interest|competing interests?|"
             r"declarations? of (?:competing |conflicting )?interests?|disclosures?"),
 }
@@ -97,7 +104,14 @@ STATEMENT_SENTENCES = {
     "funding": re.compile(
         r"\b(?:this|the|our)\s+(?:present\s+)?(?:study|work|research|trial|project)\s+(?:was|is|has\s+been)\s+"
         r"(?:(?:\w+\s+){0,2}(?:funded|sponsored|financed)\s+by\b|(?:\w+\s+){0,2}supported\s+by\b[^.\n]{0,160}?"
-        r"\b(?:grants?|funds?|funding|foundation|institutes?|council|award|ministry|fellowship)\b|not\s+funded\b(?!\s+by\s+(?:the\s+)?(?:industry|commercial)))",
+        r"\b(?:grants?|funds?|funding|foundation|institutes?|council|award|ministry|fellowship)\b|not\s+funded\b(?!\s+by\s+(?:the\s+)?(?:industry|commercial)))|"
+        # "Funded by the ...", as a line of its own.
+        r"(?m:(?:\A|(?<=\n\n))\W*(?:funded|(?:financially\s+)?supported)\s+by\b)[^.\n]{0,200}?"
+        r"\b(?:grants?|funds?|foundation(?!\s+models?)|institutes?|council|award|ministry|fellowship|program(?:me)?)\b|"
+        # "is grateful for the support received from the ... Program (no. 1234)"
+        r"(?:\bfinancial\s+support|\b(?<!technical\s)(?<!statistical\s)(?<!editorial\s)(?<!administrative\s)(?<!recruited with\s)(?<!\bno\s)support)\s+"
+        r"(?:received\s+)?from\s+(?:the\s+)?[^.\n]{0,120}?\b(?:grants?|foundation|council|ministry|program(?:me)?|fund)\b"
+        r"[^.\n]{0,40}\((?:grant\s+)?(?:nos?\.|numbers?|award)\s*(?=[\w-]*\d{3})",
         re.IGNORECASE),
     "data_availability": re.compile(
         r"\bdata\s+(?:that\s+)?(?:support(?:ing)?|underlying)\s+[^.\n]{0,60}?"
@@ -166,7 +180,12 @@ def ai_disclosure_block(text: str) -> str | None:
     # Study-component AI and editorial-writing AI are different disclosures governed by different
     # rules, and only the second one owes these four tokens.
     for para in re.split(r"\n\s*\n", text):
-        if AI_TRIGGER.search(para) and AI_AUTHORIAL_USE.search(para):
+        if not AI_TRIGGER.search(para):
+            continue
+        # The tool and its use belong in one sentence. "We used axial images. [...] Large language
+        # models could help." is a paper about AI, not a disclosure.
+        if AI_WRITING_USE.search(para) or any(
+                AI_TRIGGER.search(s) and AI_AUTHORIAL_USE.search(s) for s in re.split(r"(?<=[.!?])(?<!i\.e\.)(?<!e\.g\.)(?<!Inc\.)\s+(?=[A-Z])", para)):
             return para.strip()
     return None
 

@@ -125,7 +125,10 @@ IMG_LINK_RE = re.compile(r"!\[[^\]]*\]\([^)]+\)")
 FIGURE_CAPTION_RE = re.compile(r"^\s*\**\s*(?:Figure|Fig\.?)\s*\d+\b", re.M | re.I)
 CODE_AVAIL_RE = re.compile(r"^#{1,6}\s*\*{0,2}\s*Code Availability", re.M | re.I)
 # "J.D.", "Y.N.", "A.B.C." — the form contributions sections are written in.
-INITIALS_RE = re.compile(r"\b(?:[A-Z]\.){2,4}")
+# "Y.-R.J.W." is one author with a hyphenated first name, not "R.J.W.".
+INITIALS_RE = re.compile(r"\b(?<!\.-)[A-Z]\.(?:-?[A-Z]\.){1,4}")
+# "R. Cortese", "M.P. Amato", "Y. Lai": initials with the surname written out.
+SURNAME_STYLE_RE = re.compile(r"\b(?:[A-Z]\.[-\s]?){1,3}\s?((?:(?:de|van|von|der|den|di|da|la|le|el)\s+)*[^\W\d_][\w'’-]+)")
 # A byline name: "Jane Doe", "Jane A. Doe", "Mary Anne Roe" — two to four capitalised words,
 # optionally carrying a superscript/affiliation marker.
 NAME_RE = re.compile(r"\b([A-Z][a-z]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][a-z]+){1,2})\b")
@@ -179,9 +182,43 @@ def byline_names(md: str) -> list[str]:
     out: list[str] = []
     for m in NAME_RE.finditer(head):
         n = re.sub(r"\s+", " ", m.group(1)).strip()
-        if n.split()[0] in stop or n in out:
+        if n.split()[0] in stop or n in out or n.endswith((" Group", " Consortium", " Investigators")):
             continue
         out.append(n)
+    return out
+
+
+def byline_block(md: str) -> str:
+    """The head that byline_names reads, without the title."""
+    head = md[: md.index("\n## ")] if "\n## " in md else md[:1500]
+    return re.sub(r"^#\s+.*$", "", head, count=1, flags=re.M)
+
+
+def author_names(md: str) -> list[str]:
+    """The names on the author line, the first line with two capitalised names. Affiliations below it
+    ("Republic of Korea") are not names."""
+    lines = [re.split(r"[,;]|\band\b|&", re.sub(r"[*_`^~†‡§¶\d]", " ", x)) for x in byline_block(md).splitlines()]
+    return next((x for x in lines if sum(bool(re.match(r"\s*[^\W\d_a-z]\S*\s+(?:\S+\s+)*[^\W\d_a-z]", n))
+                                         for n in x) >= 2), [])
+
+
+def possible_initials(md: str) -> dict[str, set[str]]:
+    """Every way the byline's names shorten, without dots, and whose they are: "Yan-Ran (Joyce) Wang"
+    to YRW and YRJW.
+
+    byline_names skips names it cannot read with confidence, such as hyphenated or accented ones.
+    Initials that fit one of those names are not left over from a deleted author.
+    """
+    out: dict[str, set[str]] = {}
+    for name in author_names(md):
+        words = [w for w in re.split(r"[\s\-‐‑.]+", name) if w.strip("()")]
+        if not 2 <= len(words) <= 7:
+            continue
+        for skip_nick in (True, False):
+            for skip_particles in (True, False):
+                short = "".join(w.strip("()")[0].upper() for w in words
+                                if not (skip_nick and w.startswith("(")) and not (skip_particles and w[0].islower()))
+                out.setdefault(short, set()).add(" ".join(name.split()))
     return out
 
 
@@ -276,13 +313,28 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
 
     # --- 2/3. initials <-> byline
     names = byline_names(md)
-    used_initials = sorted(set(INITIALS_RE.findall(body)))
-    if len(names) >= 2 and used_initials:
+    # In "M.P. Amato: ..." the surname says who it is; a surname that the byline lacks is kept as initials.
+    byline = byline_block(md)
+    author_line, shortened = author_names(md), possible_initials(md)
+    by_surname = [m for m in SURNAME_STYLE_RE.finditer(body)
+                  if m.group(1).split()[-1][0].isupper()
+                  and re.search(rf"\b{re.escape(m.group(0)[0])}[^,;\n]*\b{re.escape(m.group(1))}\b", byline)]
+    # "J. Kim" says who it is only when one author fits: not with Jane Kim and John Kim in the byline.
+    credited = {(m.group(0)[0], m.group(1)) for m in by_surname
+                if len(re.findall(rf"\b{re.escape(m.group(0)[0])}[^,;\n]*?\b{re.escape(m.group(1))}\b", ", ".join(author_line))) == 1}
+    spans = [m.span() for m in by_surname]
+    used_initials = sorted({m.group(0) for m in INITIALS_RE.finditer(body)
+                            if not any(a <= m.start() < b for a, b in spans)})
+    # "Yan-Ran Wang" is read as "Ran Wang" from the byline, so "Y.-R.W." credits R.W. as well.
+    hyphen_tails = {re.sub(r"^[A-Z]\.-?", "", i) for i in used_initials
+                    if len(shortened.get(re.sub(r"\W", "", i), ())) == 1}
+    if len(names) >= 2 and (used_initials or by_surname):
         by_init: dict[str, list[str]] = {}
         for n in names:
             by_init.setdefault(initials_of(n), []).append(n)
         for ini in used_initials:
             owners = by_init.get(ini, [])
+            owners = owners or sorted(shortened.get(re.sub(r"\W", "", ini), ()))
             if len(owners) == 1:
                 continue
             findings.append({
@@ -297,8 +349,20 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
                     + ". A byline edit leaves initials behind that still read as valid."
                 ),
             })
+
+        def named_in_full(o: str, ini: str) -> bool:
+            """The section names this author by full name, by surname, or by hyphenated initials."""
+            return (o in body or (o[0], o.split()[-1]) in credited
+                    # "Samira Luisa" is what byline_names reads of "Samira Luisa Apóstolos-Pereira".
+                    or any(o in n and re.search(rf"\b{re.escape(i)}.*\b{re.escape(s)}\b", n)
+                           for n in author_line for i, s in credited)
+                    or (ini in hyphen_tails and bool(re.search(rf"-{re.escape(o)}\b", byline))))
+
         for ini, owners in sorted(by_init.items()):
             if ini in used_initials:
+                continue
+            owners = [o for o in owners if not named_in_full(o, ini)]
+            if not owners:
                 continue
             findings.append({
                 "verdict": "CREDIT_AUTHOR_UNLISTED",
@@ -353,7 +417,7 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
         "byline_authors": names,
         "initials_used": used_initials,
         "credit_terms_claimed": sorted(claimed),
-        "bijection_checked": bool(len(names) >= 2 and used_initials),
+        "bijection_checked": bool(len(names) >= 2 and (used_initials or by_surname)),
         "findings": findings,
     }
 
