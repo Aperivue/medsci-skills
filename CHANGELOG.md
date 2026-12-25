@@ -24,9 +24,16 @@
 
 - `/analyze-stats` ROC figures from `diagnostic_accuracy.py` give each model its own line style as well as
   its own colour.
+- **Imaging AI work is easier to follow from skill to skill.** `/orchestrate` now has an order of
+  steps for four kinds of study: training an imaging model, validating an existing one, radiomics or
+  tabular machine learning, and LLM or expert-panel evaluation. `/write-paper` and `/analyze-stats`
+  name the skill that covers a missing model-evaluation step, where they named none.
 
 ### Fixed
 
+- **The plugins no longer carry a top-level `bin/` folder.** Claude's documentation says claude.ai and
+  Cowork refuse to install a plugin that has one, and every MedSci plugin contained the npm launcher there.
+  The launcher is now `cli/medsci-skills.js`; `npx medsci-skills` works as before.
 - **Eleven more checks no longer flag wording that published papers use correctly.**
   - `check_claim_artifact`: a primary outcome that *is* a change ("the change in blood pressure"), or a
     post hoc subgroup analysis of it, is not a reassigned primary.

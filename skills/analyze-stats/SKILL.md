@@ -394,6 +394,11 @@ Comparing models: use a paired DeLong test for two separate scores on the same p
 nested "baseline + new term" model fitted and evaluated on the same data, DeLong is not the
 added-value test — test the term (likelihood ratio) and report ΔAUC with its CI.
 
+**Imaging or ML model output.** For a trained imaging model, `/model-assessment` comes first: it
+checks split leakage and writes the per-case results this skill analyses. A radiomics or tabular ML
+model still to be built or audited belongs to `/radiomics-ml`, and the evaluation design for an LLM
+to `/mllm-eval`. If those steps are already done, continue here.
+
 The rules below have no separate guide.
 
 ### Survey/Likert
