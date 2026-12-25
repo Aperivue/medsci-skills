@@ -2,8 +2,8 @@
 # Test scripts/check_asset_anonymization.py — the A2 asset-anonymization gate.
 # Synthetic, PII-free fixtures: a figure script with a generic institution token,
 # a docx with a (synthetic) author metadata, a --names-file name hit, and clean
-# counterparts. Stdlib-only; does not require poppler (PDF paths are exercised
-# only opportunistically).
+# counterparts. Stdlib-only. The PDF section needs poppler: without it the section is
+# skipped with a notice, except in CI, where a missing poppler is a failure.
 set -u
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -464,6 +464,44 @@ while IFS= read -r line; do
   esac
 done <<< "$sec9"
 [ "$sec9_rc" -eq 0 ] && ok "section 9 harness ran to the end" || bad "section 9 harness crashed (exit $sec9_rc)"
+
+# 10. PDFs: author metadata, and a figure whose rendered text carries an institution and a name.
+if command -v pdfinfo >/dev/null 2>&1 && command -v pdftotext >/dev/null 2>&1; then
+  python3 - "$WORK" <<'PY'
+import os, sys
+work = sys.argv[1]
+def pdf(path, author, text):
+    stream = f"BT /F1 12 Tf 20 100 Td ({text}) Tj ET" if text else ""
+    objs = ["<</Type/Catalog/Pages 2 0 R>>", "<</Type/Pages/Kids[3 0 R]/Count 1>>",
+            "<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 200]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>",
+            f"<</Length {len(stream)}>>\nstream\n{stream}\nendstream",
+            "<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>", f"<</Author({author})>>"]
+    out, offs = "%PDF-1.4\n", []
+    for i, o in enumerate(objs, 1):
+        offs.append(len(out)); out += f"{i} 0 obj\n{o}\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objs)+1}\n0000000000 65535 f \n" + "".join(f"{o:010d} 00000 n \n" for o in offs)
+    out += f"trailer<</Size {len(objs)+1}/Root 1 0 R/Info 6 0 R>>\nstartxref\n{xref}\n%%EOF\n"
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, "w").write(out)
+pdf(f"{work}/pdfleak/figures/flow.pdf", "Alex P. Investigator", "Recruited at General Hospital, Mercy Riverside Clinic cohort")
+pdf(f"{work}/pdfclean/figures/flow.pdf", "LaTeX", "")
+pdf(f"{work}/pdfclean/manuscript.pdf", "", "Recruited at one tertiary centre")
+PY
+  types() { python3 -c 'import json,sys; print(" ".join(sorted(f["severity"]+":"+f["type"] for f in json.load(open(sys.argv[1]))["findings"])))' "$1"; }
+  python3 "$SCRIPT" --dir "$WORK/pdfleak" --names-file "$WORK/names.txt" --out "$WORK/pdf.json" --quiet >/dev/null 2>&1
+  [ $? -eq 1 ] && ok "PDF author and name leak -> exit 1" || bad "leaking PDF should exit 1"
+  got="$(types "$WORK/pdf.json")"
+  [ "$got" = "leak:figure_text_name leak:pdf_metadata_author review:figure_rendered_text review:figure_text_institution" ] \
+    && ok "all four PDF findings, each once" || bad "PDF findings: $got"
+  python3 "$SCRIPT" --dir "$WORK/pdfclean" --names-file "$WORK/names.txt" --out "$WORK/pdf2.json" --strict --quiet >/dev/null 2>&1
+  [ $? -eq 0 ] && [ -z "$(types "$WORK/pdf2.json")" ] \
+    && ok "tool author, textless figure, plain manuscript PDF -> no finding" || bad "clean PDFs flagged: $(types "$WORK/pdf2.json")"
+elif [ -n "${CI:-}" ]; then
+  bad "poppler missing in CI: the PDF findings were not tested"
+else
+  echo "  SKIP: poppler not installed, PDF findings not tested"
+fi
 
 echo ""
 echo "test_asset_anonymization: $PASS passed, $FAIL failed"

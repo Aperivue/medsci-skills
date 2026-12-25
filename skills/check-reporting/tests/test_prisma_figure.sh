@@ -117,4 +117,15 @@ else
   bad "masked mismatch rc=$rc (expected 2 + both action items)"
 fi
 
+# 10. Near-miss: a thousands separator in the figure and unrelated counts ahead of the flow text (the first match
+#     per count wins) are not a mismatch.
+sed 's/^1000 /1,000 /' "$CLEAN" > "$WORK/comma.md"
+{ printf 'The 150 included studies enrolled 12,400 patients; 35 reports came from one registry.\n\n'; cat "$BODY"; } > "$WORK/morecounts.md"
+python3 "$SCRIPT" --md "$WORK/morecounts.md" --figure "$WORK/comma.md" --out "$WORK/o10.json" >/dev/null 2>&1; rc=$?
+if [[ $rc -eq 0 ]] && grep -q '^1,000 ' "$WORK/comma.md"; then
+  pass "1,000 vs 1000 plus unrelated counts -> exit 0"
+else
+  bad "near-miss counts rc=$rc (expected 0)"
+fi
+
 if [[ $fail -eq 0 ]]; then echo "  OK"; exit 0; else echo "  $fail check(s) failed"; exit 1; fi

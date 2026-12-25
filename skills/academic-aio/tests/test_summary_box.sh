@@ -269,6 +269,11 @@ ck "research_in_context sub-heading in last sub-block: verdict" "ADVISORY soft s
 printf '## Research in context\n**Evidence before this study** a.\n**Added value of this study** b.\n**Implications of all the available evidence**\n\n## Introduction\nText.\n' > "$TMP/ric_last_empty_heading.md"
 ck "research_in_context empty last sub-block before heading fails" 1 "$(run --manuscript "$TMP/ric_last_empty_heading.md" --journal lancet-digital-health --strict)"
 
+# 31) a bullet that packs two claims -> soft one_claim_per_bullet; a single claim with decimals stays silent
+printf '## Key Points\n- The model improved sensitivity; specificity was unchanged.\n- Reading time fell by 1.5 minutes (P = .003).\n- External validation is still required.\n' > "$TMP/kp_two.md"
+ck "key_points two claims in one bullet: exit" 0 "$(run --manuscript "$TMP/kp_two.md" --journal radiology)"
+ck "key_points two claims in one bullet: verdict" "ADVISORY soft one_claim_per_bullet" "$(verdict)"
+
 echo "----"
 echo "test_summary_box: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

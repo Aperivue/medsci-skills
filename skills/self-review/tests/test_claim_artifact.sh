@@ -170,5 +170,23 @@ python3 "$SCRIPT" --manuscript "$BR" --out "$OUT" --strict >/dev/null 2>&1
 check "the same sentence in the body still fires (P0 preserved)" test "$?" -eq 1
 check "PRIMARY_REASSIGNED detected in body" has_verdict PRIMARY_REASSIGNED
 
+# Primary outcome vs pre-registration: structured fields with a moderate overlap ask the reader to
+# confirm (ESTIMAND_CONFIRM), and a protocol with no primary statement is itself reported.
+PRED="$(mktemp -d -t ca_pre_XXXX)"
+echo 'The primary outcome was incident hypertension at five years in adults with elevated uric acid.' > "$PRED/m.md"
+printf 'primary_exposure: serum uric acid quartile\nprimary_outcome: incident hypertension, office reading\n' > "$PRED/partial.yaml"
+printf 'primary_exposure: elevated uric acid\nprimary_outcome: incident hypertension at five years, adults\n' > "$PRED/same.yaml"
+echo 'Cohort protocol. Adults will be followed for five years.' > "$PRED/none.md"
+est() { python3 "$SCRIPT" --manuscript "$PRED/m.md" --prereg "$PRED/$1" --out "$OUT" --strict >/dev/null 2>&1
+    python3 -c "
+import json
+v=[c['verdict'] for c in json.load(open('$OUT'))['claims'] if c['claim_id']=='EST-primary']
+assert v==['$2'], v
+"; }
+check "partly matching prereg fields -> ESTIMAND_CONFIRM" est partial.yaml ESTIMAND_CONFIRM
+check "same outcome worded as fields -> OK (no drift alleged)" est same.yaml OK
+check "protocol without a primary statement -> FLAG_NO_PREREG_PRIMARY" est none.md FLAG_NO_PREREG_PRIMARY
+rm -rf "$PRED"
+
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"
