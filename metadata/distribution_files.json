@@ -5713,8 +5713,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_analysis_definitions_challenge/verify.sh",
-      "size": 1994,
-      "sha256": "8aadeb4b7fe23ac5cd67d482c128a88527ba07562f8b9529ad712c67122b7787"
+      "size": 2185,
+      "sha256": "bde9efabc1bfd7e573802c87db0250791030c37694502d829e01286b7aed1b38"
     },
     {
       "path": "skills/self-review/scripts/check_aphorism_density.py",
@@ -5868,8 +5868,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_dta_denominators_challenge/verify.sh",
-      "size": 2069,
-      "sha256": "b0c1b143806e137acf57e15718ea1c9ffd9bcfc3b08f56a6fbcd796c2771ef79"
+      "size": 2071,
+      "sha256": "9e7a9c1b79eb01201d151ca0e44df08fde977c489ccbac155e4551859c2e12c7"
     },
     {
       "path": "skills/self-review/scripts/check_editorial_impression.py",

@@ -6,7 +6,7 @@
 #                Results report specificity 14/15 and sensitivity 13/18; grand totals
 #                still agree (33) -> 2x DTA_DENOMINATOR_MISMATCH + GRAND_TOTAL_AGREES.
 #   dta_ok.md  — Results 14/14 and 13/19 match the table -> OK.
-#   stage_ok.md — near-miss: every numerator differs from the table counts and three staging
+#   stage_ok.md — near-miss: each numerator differs from its own class total and three staging
 #                counts each carry "of 33", but the denominators and the sum are right -> OK.
 #   stage_bad.md — the same text with 4 understaged: 22 + 5 + 4 = 31, not 33 -> STAGE_ROWSUM.
 set -euo pipefail
