@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the four highest-yield clinical figures as tested, deterministic generators.
+"""Render ten high-yield clinical figures as tested, deterministic generators.
 
 This is the *render* layer for the canonical figure anatomies described in prose under
 ``references/exemplar_plots/`` (km_curve / roc_pr / calibration_plot / decision_curve).
@@ -29,6 +29,7 @@ import argparse
 import json
 import sys
 import textwrap
+import warnings
 from pathlib import Path
 
 import matplotlib
@@ -100,7 +101,8 @@ def _legend_below(fig: plt.Figure, ax: plt.Axes, handles: list, title: str, widt
     """Fixed plot size in inches, with the legend under it, where it cannot cover the data.
     The figure grows with the title, ``text_lines`` printed above the axes, an optional
     ``strip`` axes under the plot, and the measured legend."""
-    plot, gap, left = _plot_side(width), 0.45, 0.55
+    plot, gap = _plot_side(width), 0.45
+    left = max(0.55, (width - plot) / 2)
     strip_h, strip_gap = (0.5, 0.14) if strip else (0.0, 0.0)
     line = 1.25 * TEXT_PT                                             # points
     title = _wrapped(title, _chars(plot, TITLE_PT))
@@ -169,7 +171,7 @@ def _label_ticks_that_fit(fig: plt.Figure, ax: plt.Axes, times: list[float]) -> 
 
 
 def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None = None,
-             title: str = "", width: float = SINGLE_COLUMN) -> plt.Figure:
+             title: str = "", width: float | None = None) -> plt.Figure:
     """Kaplan–Meier step curve(s) with a number-at-risk table and censor marks.
 
     groups: [{name, time:[...], surv:[0..1], censor_times:[...],
@@ -179,8 +181,9 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
     At-risk entries past ``max_follow_up`` are not drawn, for the same reason.
     ``time_unit`` (e.g. "months") goes in the x-axis label. Without it the axis reads
     "Time": the unit is never guessed.
+    Without ``width`` the figure takes one column, or two when the counts would touch in one.
     """
-    width = _figure_width(width)
+    given, width = width, _figure_width(SINGLE_COLUMN if width is None else width)
     # table; the legend has more room
     names = [_wrapped(g["name"], min(24, _chars(0.34 * width, TEXT_PT))) for g in groups]
     name_lines = max(name.count("\n") + 1 for name in names)
@@ -219,16 +222,27 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
     left = dict(xytext=(-14, 0), textcoords="offset points", ha="right", va="center",
                 xycoords=ax_risk.get_yaxis_transform())
     ax_risk.annotate("No. at risk", (0, len(groups) + 0.5), fontweight="bold", **left)
+    counts = []
     for row, g in enumerate(groups):
         risk = g["at_risk"]
         y = len(groups) - row - 0.5
         for tt, nn in zip(risk["time"], risk["n"]):
             if 0 <= tt <= max_follow_up:
-                ax_risk.text(tt, y, str(int(nn)), ha="center", va="center")
+                counts.append(ax_risk.text(tt, y, str(int(nn)), ha="center", va="center"))
         ax_risk.annotate(names[row], (0, y), **left)
     fig.tight_layout()
     if times:
         _label_ticks_that_fit(fig, ax, times)
+    rows: dict[float, list] = {}
+    for cell in counts:
+        rows.setdefault(cell.get_position()[1], []).append(cell.get_window_extent(fig.canvas.get_renderer()))
+    for row in rows.values():
+        row.sort(key=lambda box: box.x0)
+    if any(a.x1 + 2 > b.x0 for row in rows.values() for a, b in zip(row, row[1:])):
+        if given is None:
+            plt.close(fig)
+            return km_curve(groups, max_follow_up, time_unit=time_unit, title=title, width=DOUBLE_COLUMN)
+        warnings.warn("KM: the numbers at risk touch each other; give fewer times or a larger width_in")
     fig._mf_kind = "km"  # tag for assert_structure
     fig._mf_max_follow_up = max_follow_up
     return fig
@@ -571,7 +585,7 @@ def confusion_matrix(matrix, labels, *, title: str = "",
     if m.shape[0] != m.shape[1] or k != len(labels):
         raise AssertionError("confusion matrix must be square and match the label count")
     fig, ax = plt.subplots(figsize=(_figure_width(width), width))
-    ax.imshow(m, cmap="Blues", interpolation="none")                 # else EPS holds a huge resampled image
+    ax.imshow(m, cmap="Blues", interpolation="none", vmin=0)                 # else EPS holds a huge resampled image
     thresh = m.max() / 2.0 if m.max() else 0.5
     for i in range(k):
         for j in range(k):
@@ -643,6 +657,7 @@ def manhattan(x, neglogp, threshold: float, *, labels=None,
                             xytext=(0, 4), textcoords="offset points",
                             ha="left" if xi < x.min() + 0.2 * np.ptp(x) else
                                "right" if xi > x.max() - 0.2 * np.ptp(x) else "center")
+    ax.set_ylim(top=1.12 * max(y.max(), threshold))                   # room for a label on the top hit
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     ax.set_title(_wrapped(title or "Manhattan plot", _chars(0.7 * width, TITLE_PT)))
@@ -959,7 +974,8 @@ def render_all(inputs: dict, out_dir: Path, dpi: int = 600) -> dict:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Render + structurally verify core clinical figures.")
-    ap.add_argument("--inputs", required=True, help="JSON with km/roc/calibration/dca inputs")
+    ap.add_argument("--inputs", required=True, help="JSON with one entry per figure (km, roc, calibration, "
+                    "...); width_in in an entry sets its width in inches")
     ap.add_argument("--out-dir", required=True, help="directory for the PDF, EPS and PNG files")
     ap.add_argument("--dpi", type=int, default=600, help="PNG resolution (default 600). For a journal "
                     "that wants a 1200-dpi TIFF, use 1200 and convert with export_portal_tiff.py")

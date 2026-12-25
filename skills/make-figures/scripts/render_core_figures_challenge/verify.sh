@@ -89,6 +89,36 @@ for names, slanted in ((["Normal", "Pneumonia", "Tuberculosis", "Nodule", "Effus
 many = [dict(name=f"Hernandez et al. 20{i:02d}a", est=1.2, lo=0.8, hi=1.9) for i in range(30)]
 assert r.forest_plot(many, dict(est=1.2, lo=1.0, hi=1.4)).get_figheight() < 9, "forest: taller than a page"
 r.plt.close("all")
+# numbers at risk that would touch in one column take two; a fixed width is kept, with a warning
+import warnings
+times = list(range(0, 37, 3))
+dense = [dict(name=n, time=[0, 12, 36], surv=[1, .8, .6], at_risk=dict(time=times, n=[4200 - 140 * i for i in range(13)]))
+         for n in ("Arm A", "Arm B")]
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always")
+    fig = r.km_curve(dense, 36)
+    assert not caught and abs(fig.get_figwidth() - r.DOUBLE_COLUMN) < 1e-9, "KM: dense table left in one column"
+    fig.canvas.draw()
+    cells = [t.get_window_extent() for t in fig.axes[1].texts if t.get_text().isdigit()]
+    assert len(cells) == 26 and not any(a.overlaps(b) for i, a in enumerate(cells) for b in cells[i + 1:])
+    assert abs(r.km_curve(dense, 36, width=3.27).get_figwidth() - 3.27) < 1e-9
+    assert any("numbers at risk" in str(w.message) for w in caught), "KM: touching counts without a warning"
+# near-equal counts stay readable: dark cell under white text, and the reverse
+fig = r.confusion_matrix([[45, 40], [42, 48]], ["No", "Yes"])
+image = fig.axes[0].images[0]
+for t in fig.axes[0].texts:
+    x, y = t.get_position()
+    shade = sum(image.to_rgba([[image.get_array()[int(y), int(x)]]])[0, 0, :3]) / 3
+    assert (t.get_color() == "white") == (shade < 0.7), "confusion: count hidden by its cell"
+# a long label on the top hit stays below the title; a wide ROC plot is centred
+fig = r.manhattan(range(1, 21), [1] * 19 + [8], 3, labels=[""] * 19 + ["Perfluorooctanoic acid"], width=3.27)
+fig.canvas.draw()
+assert not any(t.get_window_extent().overlaps(fig.axes[0].title.get_window_extent()) for t in fig.axes[0].texts)
+roc = inputs["roc"]
+fig = r.roc_curve(roc["fpr"], roc["tpr"], roc["auc"], operating_point=roc["operating_point"], width=7.5)
+box = fig.axes[0].get_position()
+assert abs(box.x0 + box.x1 - 1) < 0.01, "ROC: plot off-centre in a wide figure"
+r.plt.close("all")
 # long names: nothing cut off, and the legend stays off the data
 ba, dca, scan = (inputs[k] for k in ("bland_altman", "dca", "manhattan"))
 long_name = "Clinical, radiomics and deep learning combined model"
