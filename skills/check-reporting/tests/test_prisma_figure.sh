@@ -150,10 +150,12 @@ python3 "$SCRIPT" --md "$BODY" --figure "$WORK/other.md" --out "$WORK/o12.json" 
 n=0
 for l in "1,000 records identified from databases and registers, of which 200 records identified from registers" \
          "1,000 records identified through database searching, including 200 records identified from registers" \
+         "1,000 records identified from databases (200 records identified from registers)" \
+         $'1000 records identified\n900 records identified from databases\n60 records identified from registers\n40 records identified from websites' \
          $'200 records identified from registers\n1,000 records identified from databases and registers'; do
   { echo "$l"; sed 1d "$CLEAN"; } > "$WORK/comb.md"
   python3 "$SCRIPT" --md "$BODY" --figure "$WORK/comb.md" --out "$WORK/o13.json" >/dev/null 2>&1 && n=$((n+1))
 done
-[[ $n -eq 3 ]] && pass "a combined count is not added to its own part" || bad "combined count: $n of 3 passed"
+[[ $n -eq 5 ]] && pass "a combined or stated total is not added to its own parts" || bad "combined count: $n of 5 passed"
 
 if [[ $fail -eq 0 ]]; then echo "  OK"; exit 0; else echo "  $fail check(s) failed"; exit 1; fi

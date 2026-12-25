@@ -53,11 +53,11 @@ SOURCE_RE = re.compile(
 SOURCE_BEFORE_RE = re.compile(
     r"(database|regist|other source|citation search|website|organi[sz]ation)\w*\s*[:=]\s*$", re.I)
 
-# "databases and registers" is one combined count; "of which 200" is part of the count before it.
+# "databases and registers" is one combined count; "of which 200" or "(200" is part of the count before it.
 _BOTH = r"(?:databases?\s*(?:and|&|/|,)\s*(?:\w+\s+)?regist\w+|regist\w+\s*(?:and|&|/|,)\s*(?:\w+\s+)?databases?)"
 COMBINED_RE = re.compile(rf"\s*(?:from|through|via|in|by)\s+(?:\w+\s+){{0,2}}?{_BOTH}", re.I)
 COMBINED_BEFORE_RE = re.compile(rf"{_BOTH}\s*[:=]\s*$", re.I)
-PART_OF_RE = re.compile(r"\b(?:including|comprising|of (?:which|these|them))\s*,?\s*$", re.I)
+PART_OF_RE = re.compile(r"\b(?:including|comprising|of (?:which|these|them))\s*,?\s*$|\(\s*$", re.I)
 
 
 def _identified_total(text: str) -> int | None:
@@ -79,7 +79,9 @@ def _identified_total(text: str) -> int | None:
             nums.append(n)
     databases, registers, plain = by_source["database"], by_source["regist"], by_source[""]
     if len(databases) == 1 and len(registers) == 1:
-        return databases[0] + registers[0]
+        # A total stated beside them is the count to use: it may include the other methods.
+        stated = [p for p in plain if p > max(databases + registers)]
+        return stated[0] if stated else databases[0] + registers[0]
     if len(plain) > 2 and max(plain) == sum(plain) - max(plain):
         return max(plain)           # unnamed parts and their total are all stated
     return None

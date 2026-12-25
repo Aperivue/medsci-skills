@@ -147,8 +147,16 @@ def _reference_counts(text: str) -> list[tuple[int, int]]:
     before generic present/absent rows, which are used only when nothing else is there. The sum
     over every row is the last candidate (a standard split over cohorts or label styles), and the
     only one when no group has both sides. Empty when no row matches."""
-    rows = _category_rows(text)
-    rows = [r[1:] for r in rows if not r[0]] or [r[1:] for r in rows]
+    all_rows = _category_rows(text)
+    rows = [r[1:] for r in all_rows if not r[0]] or [r[1:] for r in all_rows]
+    # "Benign (stable on MRI)" beside "Benign at biopsy" is a composite reference standard, so a
+    # table that keeps some rows is also offered with all of them.
+    kept_tables = {r[1] for r in rows}
+    whole_tables: dict[tuple, list[int]] = {}
+    for _, _, table, label, side, cnt in all_rows:
+        family = _label_group(label)[0]
+        if table in kept_tables and family != "presence":
+            whole_tables.setdefault((table, family), [0, 0])[side] += cnt
     groups: dict[tuple, list[int]] = {}
     seen_rows: set[tuple] = set()
     named_ref: set[tuple] = set()
@@ -177,7 +185,7 @@ def _reference_counts(text: str) -> list[tuple[int, int]]:
         # must not clear a wrong denominator. The one that says so goes first, else the earlier.
         if not any(k[2] == key[2] and sum(groups[k]) == sum(groups[key]) for k in kept):
             kept.append(key)
-    return [tuple(groups[k]) for k in kept] + [tuple(total)]
+    return [tuple(groups[k]) for k in kept] + [tuple(w) for w in whole_tables.values() if all(w)] + [tuple(total)]
 
 
 def _stage_count(m: re.Match, text: str) -> int | None:
@@ -200,9 +208,9 @@ def _stage_rowsum(text: str) -> str | None:
     # a total in the breakdown's own paragraphs or with the first total of the whole text.
     lo = text.rfind("\n\n", 0, min(m.start() for m in terms)) + 1
     hi = text.find("\n\n", max(m.end() for m in terms))
-    local, whole = ([t for t in (int(m.group(1)) for m in STAGE_N_RE.finditer(scope)) if t > max(parts)]
-                    for scope in (text[lo: hi if hi != -1 else len(text)], text))
     s = sum(parts)
+    local, whole = ([t for t in (int(m.group(1)) for m in STAGE_N_RE.finditer(scope)) if t > max(parts) or t == s]
+                    for scope in (text[lo: hi if hi != -1 else len(text)], text))
     if not whole or s in local or s == whole[0]:
         return None
     tot = max(local) if local else whole[0]
