@@ -1,0 +1,6 @@
+== DENOMINATOR MISMATCH ==  fixture/composite_bad.md
+mismatches=3
+[MAJOR] DTA_DENOMINATOR_MISMATCH  sensitivity denominator 19 (disease-positive) ≠ reference-standard positive count 18 from the characteristics table
+[MAJOR] DTA_DENOMINATOR_MISMATCH  specificity denominator 14 (disease-negative) ≠ reference-standard negative count 15 from the characteristics table
+[MAJOR] STAGE_ROWSUM  correctly 33 + over 0 + under 1 = 34 ≠ n=33
+[INFO ] GRAND_TOTAL_AGREES  grand totals agree (15+18 = 19+14 = 33), so a totals-only check passes — the split-level mismatch is the defect

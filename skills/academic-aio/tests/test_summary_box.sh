@@ -274,6 +274,18 @@ printf '## Key Points\n- The model improved sensitivity; specificity was unchang
 ck "key_points two claims in one bullet: exit" 0 "$(run --manuscript "$TMP/kp_two.md" --journal radiology)"
 ck "key_points two claims in one bullet: verdict" "ADVISORY soft one_claim_per_bullet" "$(verdict)"
 
+# 32) abbreviations before a digit or a capital are not a second claim; a real second sentence is
+printf '## Key Points\n- Specificity vs. 2D models was 0.90.\n- Reading time fell, e.g. CT by 1.5 minutes (Fig. 3).\n- External validation is still required.\n' > "$TMP/kp_abbr.md"
+ck "abbreviations are not a second claim" 0 "$(run --manuscript "$TMP/kp_abbr.md" --journal radiology --strict)"
+ck "...verdict" "CONFORMANT" "$(verdict)"
+printf '## Key Points\n- Specificity vs. 2D models was 0.90. Readers preferred it.\n- Reading time fell.\n- External validation is still required.\n' > "$TMP/kp_abbr2.md"
+run --manuscript "$TMP/kp_abbr2.md" --journal radiology > /dev/null
+ck "a second sentence after an abbreviation is still found" "ADVISORY soft one_claim_per_bullet" "$(verdict)"
+
+printf '## Key Points\n- The model detected DR. Sensitivity was 0.90.\n- Reading time fell.\n- External validation is still required.\n' > "$TMP/kp_dr.md"
+run --manuscript "$TMP/kp_dr.md" --journal radiology > /dev/null
+ck "DR. (the disease) still ends a sentence" "ADVISORY soft one_claim_per_bullet" "$(verdict)"
+
 echo "----"
 echo "test_summary_box: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

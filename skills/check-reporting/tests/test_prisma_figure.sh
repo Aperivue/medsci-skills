@@ -128,4 +128,34 @@ else
   bad "near-miss counts rc=$rc (expected 0)"
 fi
 
+# 11. Databases and registers counted separately, with or without a stated total -> the total is
+#     compared; a pair of sources that does not add up to the body count is still a mismatch.
+src() { # registers databases total-line
+  { echo "$1 records identified from registers"; echo "$2 records identified from databases"
+    [[ -n "$3" ]] && echo "$3 records identified in total"; sed 1d "$CLEAN"; } > "$WORK/src.md"
+  python3 "$SCRIPT" --md "$BODY" --figure "$WORK/src.md" --out "$WORK/o11.json" >/dev/null 2>&1; }
+src 300 700 1000; a=$?; src 300 700 ""; b=$?; src 500 500 ""; e=$?; src 300 600 ""; c=$?
+if [[ $a -eq 0 && $b -eq 0 && $e -eq 0 && $c -eq 1 ]]; then
+  pass "separate source counts are totalled (300+700 and 500+500 ok, 300+600 mismatch)"
+else
+  bad "source counts rc=$a/$b/$e/$c (expected 0/0/0/1)"
+fi
+# Records found by other methods have their own PRISMA 2020 column and are not added.
+{ echo "1000 records identified from databases"; echo "50 records identified from citation searching"
+  sed 1d "$CLEAN"; } > "$WORK/other.md"
+python3 "$SCRIPT" --md "$BODY" --figure "$WORK/other.md" --out "$WORK/o12.json" >/dev/null 2>&1; rc=$?
+[[ $rc -eq 0 ]] && pass "citation-searching records are not added to the total" || bad "other methods added rc=$rc (expected 0)"
+
+# A combined count is the total, and a count introduced by "of which" is part of the one before it.
+n=0
+for l in "1,000 records identified from databases and registers, of which 200 records identified from registers" \
+         "1,000 records identified through database searching, including 200 records identified from registers" \
+         "1,000 records identified from databases (200 records identified from registers)" \
+         $'1000 records identified\n900 records identified from databases\n60 records identified from registers\n40 records identified from websites' \
+         $'200 records identified from registers\n1,000 records identified from databases and registers'; do
+  { echo "$l"; sed 1d "$CLEAN"; } > "$WORK/comb.md"
+  python3 "$SCRIPT" --md "$BODY" --figure "$WORK/comb.md" --out "$WORK/o13.json" >/dev/null 2>&1 && n=$((n+1))
+done
+[[ $n -eq 5 ]] && pass "a combined or stated total is not added to its own parts" || bad "combined count: $n of 5 passed"
+
 if [[ $fail -eq 0 ]]; then echo "  OK"; exit 0; else echo "  $fail check(s) failed"; exit 1; fi

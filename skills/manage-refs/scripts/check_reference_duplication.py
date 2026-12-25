@@ -18,11 +18,16 @@ load-bearing:
   REF_NUMBER_RESTART  a numbered reference-entry sequence that restarts
                       (entry "1." appears two or more times) — the signature of a
                       second list concatenated after the first.
-  REF_SIGNATURE_DUP   the (first-author surname, year) signature of >= 3 distinct
-                      references each appears two or more times — a whole list
-                      repeated, not a coincidental same-author-same-year pair.
+  REF_SIGNATURE_DUP   >= 3 distinct references each appear two or more times — a
+                      whole list repeated.
 
-A single duplicated (surname, year) with no other signal is reported as a
+Two entries are the same reference when first-author surname and year agree AND the
+DOI is the same. Without two DOIs to compare, the rest of the entry (title, journal;
+authors left out) must share most of its words, and the volume and pages must not
+all differ. Surname and year alone are not enough: Kim 2019 and
+Kim 2019 are usually two papers.
+
+One or two repeated references with no other signal are reported as a
 DUP_REF_ENTRY flag (Minor: verify — could be two distinct same-year papers by one
 author), never a Major on its own.
 
@@ -73,6 +78,53 @@ ENTRY_RE = re.compile(
 YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
 SURNAME_RE = re.compile(r"[A-Z][A-Za-zÀ-ɏ'\-]+")
 DOI_RE = re.compile(r"10\.\d{4,9}/[^\s\"'<>]+", re.I)
+# "Surname AB" / "Surname, A. B." in an author list.
+AUTHOR_RE = re.compile(r"[^\W\d_][\w'’\-]+,?\s+(?:[A-Z]\.?[\s\-]?){1,3}(?=[,.;:&\s(]|$)")
+SAME_ENTRY_OVERLAP = 0.6
+
+
+def _doi(entry: str) -> str | None:
+    """The DOI alone: no markdown link target, publisher page suffix or closing punctuation."""
+    m = DOI_RE.search(entry)
+    if not m:
+        return None
+    doi = m.group(0).lower().split("](")[0].rstrip(".,;]")
+    if doi.count(")") > doi.count("("):
+        doi = doi.rstrip(").,;]")
+    return re.sub(r"(?:/(?:full|pdf|epdf|abstract)|\.pdf)$", "", doi)
+
+
+def _title_words(entry: str) -> set[str]:
+    """Words of an entry without its DOI, authors and numbers (all words if little is left)."""
+    text = DOI_RE.sub(" ", entry)
+    for t in (AUTHOR_RE.sub(" ", text), text):
+        words = {w for w in re.findall(r"[^\W\d_]{3,}", t.lower()) if w not in ("doi", "https", "org")}
+        if len(words) >= 3:
+            break
+    return words
+
+
+def _numbers(entry: dict) -> set[str]:
+    """Volume, issue and page numbers: no list number, year, DOI or PubMed ID."""
+    tail = re.sub(r"\bPMC?(?:ID)?\W*(?:PMC)?\d+", " ", DOI_RE.sub(" ", entry["tail"]), flags=re.I)
+    text = re.sub(r"^\s*\d{1,3}\s*[.)]", " ", tail)
+    return set(re.findall(r"\d+", text)) - {entry["sig"][1]}
+
+
+def _same_reference(a: dict, b: dict) -> bool:
+    na, nb = _numbers(a), _numbers(b)
+    if a["doi"] and b["doi"] and a["doi"] != b["doi"]:
+        # A mistyped DOI on an otherwise identical entry is still the same reference.
+        return na == nb and _title_words(a["tail"]) == _title_words(b["tail"])
+    if a["doi"] and a["doi"] == b["doi"]:
+        return True
+    if min(len(na), len(nb)) >= 2 and not na & nb:
+        return False
+    wa, wb = sorted((_title_words(a["tail"]), _title_words(b["tail"])), key=len)
+    # Share of the shorter entry, so that a cut title still matches; a word also matches its own
+    # abbreviation ("radiol" / "radiology").
+    shared = sum(any(x.startswith(y) or y.startswith(x) for y in wb) for x in wa)
+    return bool(wa) and shared / len(wa) >= SAME_ENTRY_OVERLAP
 
 
 def _docx_paragraphs(path: Path) -> list[str]:
@@ -113,10 +165,9 @@ def analyze(lines: list[str], source: str) -> dict:
         num = int(m.group("num")) if m.group("num") else None
         surname = (m.group("surname") or m.group("lead")).lower()
         year = YEAR_RE.search(ln).group(0)
-        dm = DOI_RE.search(ln)
         entries.append({"line": i, "num": num, "tail": ln,
                         "sig": (surname, year),
-                        "doi": dm.group(0).lower() if dm else None})
+                        "doi": _doi(ln)})
 
     claims = []
 
@@ -142,12 +193,12 @@ def analyze(lines: list[str], source: str) -> dict:
             "where": ", ".join(str(o["line"] + 1) for o in ones),
         })
 
-    # Signal 3: (surname, year) signature of >= 3 distinct refs each duplicated.
-    sigs = [e["sig"] for e in entries if e["sig"]]
-    counts: dict = {}
-    for s in sigs:
-        counts[s] = counts.get(s, 0) + 1
-    dup_sigs = [s for s, c in counts.items() if c >= 2]
+    # Signal 3: >= 3 distinct references each present twice (same signature, same paper).
+    by_sig: dict = {}
+    for e in entries:
+        by_sig.setdefault(e["sig"], []).append(e)
+    dup_sigs = [s for s, es in by_sig.items()
+                if any(_same_reference(a, b) for i, a in enumerate(es) for b in es[i + 1:])]
     # DOI duplicates reinforce the signal.
     dois = [e["doi"] for e in entries if e["doi"]]
     dup_dois = {d for d in dois if dois.count(d) >= 2}
