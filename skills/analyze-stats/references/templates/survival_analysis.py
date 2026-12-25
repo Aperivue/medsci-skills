@@ -33,6 +33,7 @@ from datetime import datetime
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator
 
 try:
     from lifelines import KaplanMeierFitter, CoxPHFitter
@@ -182,7 +183,11 @@ def km_analysis(df, time_col, event_col, group_col=None,
 
     # At-risk table
     ax_risk.set_axis_off()
-    time_points = np.linspace(0, df[time_col].max() * 0.95, 6)
+    # Round times only: a tick at 514.14 is labelled "514", and a count of T >= 514.14
+    # leaves out anyone whose time is exactly 514.
+    t_max = df[time_col].max()
+    time_points = np.round(MaxNLocator(nbins=6, steps=[1, 2, 3, 5, 6, 10]).tick_values(0, t_max), 10)
+    time_points = time_points[(time_points >= 0) & (time_points <= t_max)]
     ax_risk.set_ylim(n_groups + 0.5, -0.5)  # header at y = 0, groups at y = 1, 2, ...
 
     def row_label(text, y, **kwargs):

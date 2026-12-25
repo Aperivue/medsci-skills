@@ -82,14 +82,19 @@ m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 rng = np.random.RandomState(1)
 plt.close = lambda *a, **k: None            # keep the figure for inspection
 # 1, 2 and 5 groups; 3000 rows give four-digit counts in the first column
-for groups in (None, ["Control", "AI-assisted reading"], ["I", "II", "III", "IV", "Unknown stage"]):
-    d = pd.DataFrame({"t": rng.exponential(20, 3000).clip(0.1, 60), "e": rng.binomial(1, 0.6, 3000)})
+# (scale, decimals): months; whole days, where many times equal a labelled time; fractions of a year
+for groups, scale, digits in ((None, 20, 6), (["Control", "AI-assisted reading"], 600, 0),
+                              (["I", "II", "III", "IV", "Unknown stage"], 0.3, 2)):
+    d = pd.DataFrame({"t": (rng.exponential(scale, 3000).clip(scale / 200, 2.97 * scale)).round(digits),
+                      "e": rng.binomial(1, 0.6, 3000)})
     if groups:
         d["g"] = rng.choice(groups, 3000)
     m.km_analysis(d, "t", "e", "g" if groups else None, "Months", f"{work}/geom")
     fig = plt.gcf(); fig.canvas.draw()
     km, risk = fig.axes
     ticks = km.get_xticks()
+    assert len(ticks) >= 4, ticks
+    printed = [float(t.get_text()) for t in km.get_xticklabels()]   # what the reader sees
     names = sorted(groups) if groups else ["All"]
     counts = [t for t in risk.texts if t.get_text().isdigit()]
     assert len(counts) == len(names) * len(ticks), (len(counts), names)
@@ -98,7 +103,7 @@ for groups in (None, ["Control", "AI-assisted reading"], ["I", "II", "III", "IV"
         times = d["t"] if groups is None else d.loc[d["g"] == name, "t"]
         for j, x in enumerate(ticks):
             text = counts[k * len(ticks) + j]
-            assert int(text.get_text()) == int((times >= x).sum()), (name, x, text.get_text())
+            assert int(text.get_text()) == int((times >= printed[j]).sum()), (name, printed[j], text.get_text())
             drawn = (box(text).x0 + box(text).x1) / 2
             assert abs(drawn - km.transData.transform((x, 0))[0]) < 1.5, (name, x, drawn)
     labels = [t for t in list(risk.texts) + km.get_xticklabels() + [km.xaxis.label] if t.get_text()]

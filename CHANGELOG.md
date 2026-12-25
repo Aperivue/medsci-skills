@@ -13,9 +13,11 @@
   calibration-in-the-large, move it to the new `citl` input, which is printed but not drawn; left
   under `intercept` it still gives a wrong curve, and no check can tell.
 - **`/analyze-stats` puts the numbers at risk under the right times. Redraw any Kaplan-Meier figure
-  made with `survival_analysis.py`.** The counts were correct, but each column was drawn to the right
-  of its time, further off towards the end of follow-up (by about 10% of the time shown), and the
-  first row overlapped the axis labels. Each count now sits below its tick, under a "No. at risk" heading.
+  made with `survival_analysis.py`.** Each column was drawn to the right of its time, further off
+  towards the end of follow-up (by about 10% of the time shown), and the first row overlapped the axis
+  labels. The time labels were also rounded: a count shown at "514" was taken at 514.14, so it missed
+  anyone whose time was exactly 514. Ticks are now round times, and each count sits below its own tick,
+  under a "No. at risk" heading.
 
 ## [6.8.0] - 2026-12-16
 
