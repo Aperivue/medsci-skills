@@ -23,6 +23,7 @@ elements are present:
 
 - **KM** — step curve(s), number-at-risk table, monotonic non-increasing survival,
   x-axis clipped to follow-up (no extrapolation).
+  Input `time_unit` (e.g. `"months"`) names the axis unit; without it the axis reads "Time".
 - **ROC** — chance diagonal, AUC annotation, operating-point marker.
 - **Calibration** — identity (y = x) line, slope + intercept annotation,
   predicted-vs-observed axes, and a fitted curve that follows the logit-scale model
@@ -56,6 +57,9 @@ numbers, so it has no synthetic generator.)
   confusion matrix) raise `AssertionError`, and so does a calibration figure whose fitted
   curve is replaced by a straight `intercept + slope * p` line → the negative cases in `verify.sh` confirm the
   gate actually fails when it should.
+
+- Layout: the KM time axis is labelled, each count sits under its own time, and no label covers
+  another; the ROC figures print the AUC once, clear of the legend.
 
 Requires matplotlib + numpy (already make-figures runtime deps); the verifier skips with
 a clear message if matplotlib is unavailable, so it never hard-fails a minimal host.

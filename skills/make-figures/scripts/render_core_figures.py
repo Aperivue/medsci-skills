@@ -37,16 +37,20 @@ from matplotlib.patches import Polygon  # noqa: E402
 
 
 # --------------------------------------------------------------------------- KM
-def km_curve(groups: list[dict], max_follow_up: float, *, title: str = "") -> plt.Figure:
+def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None = None,
+             title: str = "") -> plt.Figure:
     """Kaplan–Meier step curve(s) with a number-at-risk table and censor marks.
 
     groups: [{name, time:[...], surv:[0..1], censor_times:[...],
               at_risk:{time:[...], n:[...]}}]  — already-computed step coordinates.
     The x-axis is clipped to ``max_follow_up`` so the curve is never extrapolated past
     observed follow-up (a recurrent KM error the exemplar anatomy warns against).
+    ``time_unit`` (e.g. "months") goes in the x-axis label. Without it the axis reads
+    "Time": the unit is never guessed.
     """
+    curve_h, risk_h = 4.2, 0.2 * (len(groups) + 1)  # inches: one table row per group + header
     fig, (ax, ax_risk) = plt.subplots(
-        2, 1, figsize=(6.4, 5.2), gridspec_kw={"height_ratios": [4, 1]}
+        2, 1, figsize=(6.4, curve_h + risk_h), gridspec_kw={"height_ratios": [curve_h, risk_h]}
     )
     for g in groups:
         t = np.asarray(g["time"], float)
@@ -59,6 +63,10 @@ def km_curve(groups: list[dict], max_follow_up: float, *, title: str = "") -> pl
             ax.plot([ct], [s[idx]], marker="|", markersize=8, color=line.get_color())
     ax.set_xlim(0, max_follow_up)          # no extrapolation past follow-up
     ax.set_ylim(0, 1.02)
+    ax.set_xlabel(f"Time ({time_unit})" if time_unit else "Time")
+    # label the times the table reports, so each count sits under its own tick
+    ax.set_xticks(sorted({tt for g in groups for tt in g["at_risk"]["time"]
+                          if 0 <= tt <= max_follow_up}))
     ax.set_ylabel("Survival probability")
     ax.set_title(title or "Kaplan–Meier survival")
     ax.legend(loc="lower left", frameon=False)
@@ -66,16 +74,18 @@ def km_curve(groups: list[dict], max_follow_up: float, *, title: str = "") -> pl
     # number-at-risk table on the lower axes
     ax_risk.axis("off")
     ax_risk.set_xlim(0, max_follow_up)
-    ax_risk.text(0, len(groups) + 0.5, "No. at risk", fontsize=9, fontweight="bold",
-                 transform=ax_risk.get_yaxis_transform())
+    ax_risk.set_ylim(0, len(groups) + 1)
+    # names end left of the axis, clear of the count centred on time 0
+    left = dict(xytext=(-20, 0), textcoords="offset points", ha="right", va="center",
+                xycoords=ax_risk.get_yaxis_transform())
+    ax_risk.annotate("No. at risk", (0, len(groups) + 0.5), fontsize=9, fontweight="bold", **left)
     for row, g in enumerate(groups):
         risk = g["at_risk"]
         y = len(groups) - row - 0.5
         for tt, nn in zip(risk["time"], risk["n"]):
-            ax_risk.text(tt, y, str(int(nn)), ha="center", va="center", fontsize=8)
-        ax_risk.text(0, y, g["name"], ha="right", va="center", fontsize=8,
-                     transform=ax_risk.get_yaxis_transform())
-    ax_risk.set_xlabel("Time (months)")
+            if 0 <= tt <= max_follow_up:
+                ax_risk.text(tt, y, str(int(nn)), ha="center", va="center", fontsize=8)
+        ax_risk.annotate(g["name"], (0, y), fontsize=8, **left)
     fig.tight_layout()
     fig._mf_kind = "km"  # tag for assert_structure
     fig._mf_max_follow_up = max_follow_up
@@ -85,7 +95,7 @@ def km_curve(groups: list[dict], max_follow_up: float, *, title: str = "") -> pl
 # -------------------------------------------------------------------------- ROC
 def roc_curve(fpr, tpr, auc: float, *, operating_point: dict | None = None,
               title: str = "") -> plt.Figure:
-    """ROC curve with the chance diagonal, an AUC annotation, and an operating point."""
+    """ROC curve with the chance diagonal, the AUC in the legend, and an operating point."""
     fpr = np.asarray(fpr, float)
     tpr = np.asarray(tpr, float)
     fig, ax = plt.subplots(figsize=(5.2, 5.0))
@@ -100,8 +110,6 @@ def roc_curve(fpr, tpr, auc: float, *, operating_point: dict | None = None,
     ax.set_xlabel("1 − specificity (false-positive rate)")
     ax.set_ylabel("Sensitivity (true-positive rate)")
     ax.set_title(title or "Receiver operating characteristic")
-    ax.text(0.55, 0.10, f"AUC = {auc:.3f}", fontsize=11,
-            bbox=dict(boxstyle="round", fc="white", ec="0.7"))
     ax.legend(loc="lower right", frameon=False)
     fig.tight_layout()
     fig._mf_kind = "roc"
@@ -314,11 +322,9 @@ def mrmc_roc(readers: list[dict], averaged: dict, *, delta_auc: dict | None = No
     ax.set_xlabel("1 − specificity (false-positive rate)")
     ax.set_ylabel("Sensitivity (true-positive rate)")
     ax.set_title(title or "Multi-reader multi-case ROC")
-    txt = f"averaged AUC = {a['auc']:.3f}"
-    if delta_auc:
-        txt += f"\nΔAUC = {delta_auc['value']:.3f} (margin {delta_auc['margin']:.3f})"
-    ax.text(0.55, 0.08, txt, fontsize=10,
-            bbox=dict(boxstyle="round", fc="white", ec="0.7"))
+    if delta_auc:  # a legend row, so it cannot collide with the legend
+        ax.plot([], [], " ", label=f"ΔAUC = {delta_auc['value']:.3f} "
+                                   f"(margin {delta_auc['margin']:.3f})")
     ax.legend(loc="lower right", frameon=False)
     fig.tight_layout()
     fig._mf_kind = "mrmc_roc"
@@ -584,7 +590,8 @@ def render_all(inputs: dict, out_dir: Path) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     results: dict[str, list[str]] = {}
     builders = {
-        "km": lambda d: km_curve(d["groups"], d["max_follow_up"], title=d.get("title", "")),
+        "km": lambda d: km_curve(d["groups"], d["max_follow_up"],
+                                 time_unit=d.get("time_unit"), title=d.get("title", "")),
         "roc": lambda d: roc_curve(d["fpr"], d["tpr"], d["auc"],
                                    operating_point=d.get("operating_point")),
         "calibration": lambda d: calibration_plot(

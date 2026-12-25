@@ -94,4 +94,58 @@ r.assert_structure(only_citl)
 assert not fits(only_citl), "fitted curve drawn from calibration-in-the-large"
 PY
 
+# (2d) layout: the KM time axis is visible, each count sits under its own labelled time, and
+#      no label covers another; the ROC statistics are printed once, clear of the legend.
+python3 - "$(dirname "$GEN")" "$FIX" <<'PY' || { echo "FAIL: KM/ROC layout checks" >&2; exit 1; }
+import copy, json, sys
+sys.path.insert(0, sys.argv[1])
+sys.dont_write_bytecode = True
+import render_core_figures as r
+d = json.load(open(sys.argv[2]))
+
+def shown(ax, artists):
+    return [(a.get_text(), a.get_window_extent()) for a in artists if ax.axison and a.get_text()]
+
+def no_overlap(boxes):
+    for i, (a, box) in enumerate(boxes):
+        for b, other in boxes[i + 1:]:
+            assert not box.overlaps(other), f"labels overlap: {a!r} and {b!r}"
+
+base = d["km"]["groups"]
+for n in (1, 2, 5):
+    groups = [dict(copy.deepcopy(base[i % 2]), name=f"Treatment group {i}") for i in range(n)]
+    for unit, label in (("days", "Time (days)"), (None, "Time")):
+        fig = r.km_curve(groups, d["km"]["max_follow_up"], time_unit=unit)
+        r.assert_structure(fig)
+        fig.canvas.draw()
+        ax, table = fig.axes
+        assert label in [text for text, _ in shown(ax, [ax.xaxis.label])], "KM: no time axis label"
+        ticks = {t.get_text(): t.get_window_extent() for t in ax.get_xticklabels()}
+        risk = groups[0]["at_risk"]
+        assert list(ticks) == [str(t) for t in risk["time"]], ticks
+        cells = [(t.get_text(), t.get_window_extent()) for t in table.texts]
+        for time, count in zip(risk["time"], risk["n"]):
+            tick = ticks[str(time)]
+            mid = (tick.x0 + tick.x1) / 2
+            assert any(text == str(count) and abs((box.x0 + box.x1) / 2 - mid) < 1.5
+                       for text, box in cells), f"KM: {count} is not under {time}"
+        no_overlap(cells + list(ticks.items()) + shown(ax, [ax.xaxis.label]))
+        r.plt.close(fig)
+
+m = d["mrmc_roc"]
+for fig, auc in (
+    (r.roc_curve(d["roc"]["fpr"], d["roc"]["tpr"], d["roc"]["auc"],
+                 operating_point=d["roc"]["operating_point"]), d["roc"]["auc"]),
+    (r.mrmc_roc(m["readers"], m["averaged"], delta_auc={"value": 0.06, "margin": 0.05}),
+     m["averaged"]["auc"]),
+):
+    r.assert_structure(fig)
+    fig.canvas.draw()
+    ax = fig.axes[0]
+    legend = ax.get_legend().get_texts()
+    assert sum(f"AUC = {auc:.3f}" in t.get_text() for t in [*legend, *ax.texts]) == 1, "AUC not printed once"
+    no_overlap(shown(ax, [*legend, *ax.texts]))
+assert any("0.060 (margin 0.050)" in t.get_text() for t in legend), "ΔAUC missing"
+PY
+
 echo "PASS: 10 core figures render + structurally verify; the gate fails on a non-monotonic KM curve, a non-square confusion matrix, and a calibration fit drawn as a straight line on the probability scale."

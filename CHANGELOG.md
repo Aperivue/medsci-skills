@@ -18,6 +18,13 @@
   labels. The time labels were also rounded: a count shown at "514" was taken at 514.14, so it missed
   anyone whose time was exactly 514. Ticks are now round times, and each count sits below its own tick,
   under a "No. at risk" heading.
+- **`/make-figures` Kaplan-Meier and ROC figures from `render_core_figures.py` are readable as drawn.**
+  The Kaplan-Meier time axis had no label; it now has one. **Add `time_unit` (for example `"months"`)
+  to your `km` input:** without it the axis says only "Time", because the unit is not guessed. The
+  axis is labelled at the times in your `at_risk` table, so each count has its own tick, and group
+  names no longer cover the first count. In the ROC and multi-reader ROC figures the AUC box covered
+  the legend. The AUC is now printed once, in the legend, together with any ΔAUC. No curve or value
+  changed.
 
 ## [6.8.0] - 2026-12-16
 
