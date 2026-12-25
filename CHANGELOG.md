@@ -23,7 +23,8 @@
   with `render_core_figures.py`.** The slope and intercept are logit-scale estimates, but the figure
   drew them as a straight line on the probability axes, so the line could sit far from the observed
   points or leave the plot. It now draws the logistic calibration curve, and the render test fails if
-  the curve does not match the two values. **Before redrawing, check which intercept your input
+  the curve does not match the two values. The curve now ends at the first and last observed points.
+  **Before redrawing, check which intercept your input
   holds:** `intercept` must come from the same model as the slope. If yours is
   calibration-in-the-large, move it to the new `citl` input, which is printed but not drawn; left
   under `intercept` it still gives a wrong curve, and no check can tell.
@@ -33,6 +34,19 @@
   labels. The time labels were also rounded: a count shown at "514" was taken at 514.14, so it missed
   anyone whose time was exactly 514. Ticks are now round times, and each count sits below its own tick,
   under a "No. at risk" heading.
+- **`/analyze-stats` no longer counts patients without a group in a grouped Kaplan-Meier analysis.
+  Re-run `survival_analysis.py` if your group column has missing values, above all with three or more
+  groups:** missing values added an extra group to the log-rank test, so its P value was wrong. With two
+  groups the P value was right, but a long follow-up among those patients stretched the time axis.
+  They are now left out of the Kaplan-Meier analysis, and the script prints how many.
+- **`/make-figures` Kaplan-Meier and ROC figures from `render_core_figures.py` are readable as drawn.**
+  The Kaplan-Meier time axis had no label; it now has one. **Add `time_unit` (for example `"months"`)
+  to your `km` input:** without it the axis says only "Time", because the unit is not guessed. Every
+  time in your `at_risk` table up to `max_follow_up` now has a tick, labelled with the exact time
+  where there is room; later entries are left out. Group names no longer cover the first count. In
+  the ROC and multi-reader ROC figures the AUC box covered
+  the legend. The AUC is now printed once, in the legend, together with any ΔAUC. No curve or value
+  changed.
 
 ## [6.8.0] - 2026-12-16
 

@@ -23,11 +23,13 @@ elements are present:
 
 - **KM** — step curve(s), number-at-risk table, monotonic non-increasing survival,
   x-axis clipped to follow-up (no extrapolation).
+  Input `time_unit` (e.g. `"months"`) names the axis unit; without it the axis reads "Time".
 - **ROC** — chance diagonal, AUC annotation, operating-point marker.
 - **Calibration** — identity (y = x) line, slope + intercept annotation,
   predicted-vs-observed axes, and a fitted curve that follows the logit-scale model
   `logit(y) = intercept + slope * logit(p)`. Calibration-in-the-large (`citl`) is annotated
-  only; without the joint-model `intercept`, no curve is drawn.
+  only; without the joint-model `intercept`, no curve is drawn. The curve ends at the first and
+  last observed points.
 - **Decision curve** — model + treat-all + treat-none strategies, the treat-none
   (net benefit = 0) reference, a net-benefit y-axis.
 - **Forest** — a per-study CI whisker for every study, the null reference line, and the
@@ -56,6 +58,10 @@ numbers, so it has no synthetic generator.)
   confusion matrix) raise `AssertionError`, and so does a calibration figure whose fitted
   curve is replaced by a straight `intercept + slope * p` line → the negative cases in `verify.sh` confirm the
   gate actually fails when it should.
+
+- Layout: the KM time axis is labelled, every reported time has a tick with its count below it,
+  and axis and row-name labels do not cover each other; the ROC figures print the AUC
+  once. Counts are never dropped, so times spaced closer than a count is wide still collide.
 
 Requires matplotlib + numpy (already make-figures runtime deps); the verifier skips with
 a clear message if matplotlib is unavailable, so it never hard-fails a minimal host.
