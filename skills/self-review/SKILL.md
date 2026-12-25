@@ -277,12 +277,10 @@ in tables with at least two count rows. It does not flag a reported `<` bound (`
 crude P exceeds, or a P on the other side of alpha, by less than that, nor a lone count row (open
 finding SR-01 in prose-only mode): the table cannot show whether the P is adjusted, paired or on
 another denominator. Check such P values against the stated test by hand, or declare them.
-`check_table_percentages.py` reads one denominator per column. A cell that misses only at its printed
-precision (within 0.5 pp) on a footnoted row (`Current smoker^a | 23 (15.4%)` under n = 150 with 149
-known) is a Minor `PERCENT_PRECISION_NOTE`; an unfootnoted row, or a larger miss, is a
-`PERCENT_MISMATCH`. Confirm footnoted rows against the footnote. `PERCENT_DENOM_UNKNOWN` (INFO) means the
-column's denominator was not found and those cells were **not checked**: recompute them by hand from the
-group size, and do not report the table as verified.
+`check_table_percentages.py` reads one denominator per column. A miss within 0.5 pp on a footnoted row
+(`Current smoker^a | 23 (15.4%)`, n = 150, 149 known) is a Minor `PERCENT_PRECISION_NOTE`: confirm it against
+the footnote. Any other miss is a `PERCENT_MISMATCH`. `PERCENT_DENOM_UNKNOWN` (INFO) names cells that were
+**not checked**: recompute them by hand from the group size before calling the table verified.
 
 ### Phase 2.5a: Numerical Source-Fidelity Audit (External)
 
