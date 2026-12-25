@@ -145,8 +145,11 @@ def _interval(low, high, value, what: str) -> tuple[float, float]:
 
 
 def _signed(x: float) -> str:
-    """Three decimals with a true minus sign, and no "-0.000"."""
-    return f"{round(x, 3) + 0.0:.3f}".replace("-", "−")
+    """Three decimals with a true minus sign; more only where rounding would print 0."""
+    digits = 3
+    while abs(x) > 1e-6 and round(x, digits) == 0:  # a limit of 0.0004 does not touch 0
+        digits += 1
+    return f"{round(x, digits) + 0.0:.{digits}f}".replace("-", "−")
 
 
 def _p_text(p: float) -> str:
@@ -176,6 +179,8 @@ def roc_models(models: list[dict], *, comparisons: list[dict] | None = None,
     """
     if not models:
         raise AssertionError("ROC: no model given")
+    if comparisons and len(models) < 2:
+        raise AssertionError("ROC: comparisons need at least two models")
     fig, ax = plt.subplots()
     handles = []                                                      # in legend order
     for i, m in enumerate(models):
@@ -201,6 +206,8 @@ def roc_models(models: list[dict], *, comparisons: list[dict] | None = None,
                        label="Chance")                                # diagonal
     for comparison in comparisons or []:
         diff = float(comparison["diff"])
+        if not -1 <= diff <= 1:
+            raise AssertionError(f"ROC: an AUC difference of {diff} is not possible")
         text = f"{comparison.get('label', 'AUC difference')}: {_signed(diff)}"
         if comparison.get("ci") is not None:
             low, high = _interval(*comparison["ci"], diff, "the AUC difference")
@@ -719,11 +726,9 @@ def render_all(inputs: dict, out_dir: Path) -> dict:
     builders = {
         "km": lambda d: km_curve(d["groups"], d["max_follow_up"],
                                  time_unit=d.get("time_unit"), title=d.get("title", "")),
-        "roc": lambda d: roc_models(d["models"], comparisons=d.get("comparisons"),
-                                    title=d.get("title", "")) if "models" in d
-        else roc_curve(d["fpr"], d["tpr"], d["auc"], auc_ci=d.get("auc_ci"),
-                       name=d.get("name", "Model"), operating_point=d.get("operating_point"),
-                       title=d.get("title", "")),
+        # one model may be given flat, without the "models" list
+        "roc": lambda d: roc_models(d.get("models") or [{"name": "Model", **d}],
+                                    comparisons=d.get("comparisons"), title=d.get("title", "")),
         "calibration": lambda d: calibration_plot(
             d["pred_mean"], d["obs_freq"], slope=d["slope"], intercept=d.get("intercept"),
             citl=d.get("citl"),

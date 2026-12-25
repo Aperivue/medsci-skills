@@ -244,17 +244,19 @@ for n, pairs in ((6, []), (6, tests * 3), (2, tests)):
     assert box.x0 >= 0 and box.x1 <= fig.bbox.x1 and box.y1 <= fig.bbox.y1, "ROC: title cut off"
     r.plt.close(fig)
 rows = roc_legend(r.roc_models(trio, comparisons=[
-    {"diff": -0.05, "ci": [-0.1, 0.0], "p": 0.0496}, {"diff": -0.0001, "p": 0.9999}]))
+    {"diff": -0.05, "ci": [-0.1, 0.0], "p": 0.0496}, {"diff": 0.07, "ci": [0.0004, 0.14], "p": 0.9999}]))
 assert rows[-2:] == ["AUC difference: −0.050 (95% CI −0.100 to 0.000), P = 0.0496",
-                     "AUC difference: 0.000, P > 0.99"], rows
+                     "AUC difference: 0.070 (95% CI 0.0004 to 0.140), P > 0.99"], rows
 for bad in (lambda: r.roc_models([dict(trio[0], auc=float("nan"), auc_ci=None)]),
-            lambda: r.roc_models(trio, comparisons=[{"diff": 0.1, "p": 5}])):
+            lambda: r.roc_models(trio, comparisons=[{"diff": 0.1, "p": 5}]),
+            lambda: r.roc_models(trio, comparisons=[{"diff": float("nan")}]),
+            lambda: r.roc_models(trio[:1], comparisons=tests)):
     try:
         bad()
     except AssertionError:
         pass
     else:
-        sys.exit("an impossible AUC or P value was NOT caught")
+        sys.exit("an impossible AUC, difference, P value or comparison was NOT caught")
 for bad in (lambda: r.roc_models([dict(trio[0], auc_ci=[0.7, 0.8])]),
             lambda: r.roc_models(trio, comparisons=[{"diff": 0.1, "ci": [0.2, 0.3]}])):
     try:
