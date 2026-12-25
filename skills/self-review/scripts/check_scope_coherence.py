@@ -85,6 +85,12 @@ PROGNOSTIC_DISCLAIMER = re.compile(
     r"beyond the scope|no (?:prognostic|surveillance|longitudinal) (?:claim|inference|conclusion)",
     re.IGNORECASE)
 
+# "Limitations include the lack of longitudinal follow-up" says the study has none. Read only the
+# words directly before the match, so a limitation elsewhere cannot excuse a real claim.
+ABSENCE_BEFORE = re.compile(
+    r"\b(?:(?:lack|absence)\s+of|lack(?:s|ed|ing)|without|no|not\s+(?:have|include|perform|obtain))\s+"
+    r"(?:(?:a|any|the)\s+)?$", re.IGNORECASE)
+
 # A methods / QC / detector paper — or a review — whose SUBJECT is this very
 # anti-pattern NAMES the pattern rather than committing it ("this paper detects
 # manuscripts that make a prognostic claim in a cross-sectional setting"). When the
@@ -277,6 +283,8 @@ def check(text: str) -> list[dict]:
         # conclusion still fires even if an earlier mention was a disclaimer.
         for pm in PROGNOSTIC_VERB.finditer(concl):
             window = concl[max(0, pm.start() - 120):pm.end() + 120]
+            if pm.group(0).lower().startswith("longitudinal") and ABSENCE_BEFORE.search(concl[:pm.start()]):
+                continue
             if (PROGNOSTIC_DISCLAIMER.search(window) or META_DOC_FRAME.search(window)
                     or ANTIPATTERN_LABEL.search(window)):
                 continue
@@ -301,7 +309,12 @@ def check(text: str) -> list[dict]:
         })
 
     if DESIGN_CROSS_SECTIONAL.search(text):
-        ym = YIELD_LANGUAGE.search(text)
+        # "Detection rate of the sign" is ordinary diagnostic-accuracy wording. It reads as screening
+        # performance only in a paper that is about screening.
+        screening = re.search(r"\bscreening\b(?!\s+(?:log|visit|failure|for\s+eligib))|"
+                              r"\bscreened\s+(?:with|using|by)\b", text, re.IGNORECASE)
+        ym = next((m for m in YIELD_LANGUAGE.finditer(text)
+                   if screening or m.group(0).lower() != "detection rate"), None)
         if ym and not YIELD_DEFINED.search(text):
             claims.append({
                 "verdict": "CROSS_SECTIONAL_YIELD_LANGUAGE",

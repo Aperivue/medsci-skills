@@ -138,6 +138,25 @@ REF_LIST_ITEM_RE = re.compile(r"(?m)^\s{0,3}(?:\[(\d+)\]|(\d+)[.)])\s+\S")
 # a Vancouver citation apart from a stray "[1]", so the reference-series check stays silent.
 REF_MIN_DISTINCT = 3
 
+# "58 [50-65] years" after "median (IQR) age": an interval in square brackets, not references 50-65.
+INTERVAL_WORD_RE = re.compile(r"\b(?:IQR|interquartile|median|range|quartiles?|CI|confidence\s+interval)\b", re.I)
+SINGLE_RANGE_RE = re.compile(r"\s*(\d+)\s*[–—-]\s*(\d+)\s*")
+
+
+def _is_interval(text: str, m: "re.Match") -> bool:
+    ends = SINGLE_RANGE_RE.fullmatch(m.group(1))
+    if not ends:
+        return False
+    line = text[text.rfind("\n", 0, m.start()) + 1:m.start()]
+    value = re.search(r"(?<![\w.-])(\d+(?:\.\d+)?)\s?$", line)
+    # The estimate lies inside its own interval; "after 2020 [3-5]" does not.
+    return bool(value and int(ends.group(1)) <= float(value.group(1)) <= int(ends.group(2))
+                and INTERVAL_WORD_RE.search(line[-160:]))
+
+
+# "supplementary table 5", "Supplementary Table 5": the supplement's own series, like "Table S5".
+SUPP_BEFORE_RE = re.compile(r"\b(?:supplement(?:ary|al)|suppl\.?|online|appendix)\s+$", re.I)
+
 SERIES_LABEL = {
     ("table", False): "Table",
     ("figure", False): "Figure",
@@ -152,7 +171,7 @@ SERIES_LABEL = {
 # citation scan keys it, so a defined float and its in-text citation land in the same
 # series and never produce a spurious mismatch.
 FLOAT_DEF_RE = re.compile(
-    r"(?im)^\s{0,3}\**\s*(?:Supplementary\s+|Suppl\.?\s+|Online\s+|e-?)?"
+    r"(?im)^\s{0,3}\**\s*(Supplementa(?:ry|l)\s+|Suppl\.?\s+|Online\s+|Appendix\s+|e-?)?"
     r"(Table|Figure)\s+(S?\d+)\s*[.:|]")
 # The references/bibliography list is back matter too but is not a source of float
 # definitions; truncate the definition scan there so a "Fig. 3" inside a citation string
@@ -215,8 +234,9 @@ def _first_appearance(text: str):
     seen: dict[str, dict[int, int]] = {}  # label -> {number: first_position}
     for m in MENTION_RE.finditer(text):
         kind = "table" if m.group(1).lower().startswith("table") else "figure"
+        named_supp = bool(SUPP_BEFORE_RE.search(text[max(0, m.start() - 20):m.start()]))
         for supp, num, off in _expand_numlist(m.group(2)):
-            label = SERIES_LABEL[(kind, supp)]
+            label = SERIES_LABEL[(kind, supp or named_supp)]
             seen.setdefault(label, {})
             # keep the EARLIEST position for each number
             pos = m.start() + off
@@ -236,9 +256,10 @@ def _defined_floats(text: str) -> set[tuple[str, int]]:
     legends = text[: m.start()] if m else text
     out: set[tuple[str, int]] = set()
     for dm in FLOAT_DEF_RE.finditer(legends):
-        kind = "table" if dm.group(1).lower() == "table" else "figure"
-        supp = dm.group(2)[0].lower() == "s"
-        num = int(dm.group(2).lstrip("Ss"))
+        kind = "table" if dm.group(2).lower() == "table" else "figure"
+        named_supp = (dm.group(1) or "").strip().lower() not in ("", "e", "e-")
+        supp = dm.group(3)[0].lower() == "s" or named_supp
+        num = int(dm.group(3).lstrip("Ss"))
         out.add((SERIES_LABEL[(kind, supp)], num))
     return out
 
@@ -291,18 +312,24 @@ def _reference_series(body: str, full_text: str) -> list[dict]:
     Ranges are expanded first, so a number inside "[4–11]" is never a false gap; citeproc
     "[@key]" manuscripts match nothing here and stay silent."""
     first: dict[int, int] = {}  # reference number -> earliest position
+    in_table: set[int] = set()  # first cited in a table row: numbered where the table is mentioned
     for m in REF_CITE_RE.finditer(body):
+        if _is_interval(body, m):
+            continue
+        in_row = body[body.rfind("\n", 0, m.start()) + 1:].lstrip().startswith("|")
         for _supp, num, off in _expand_numlist(m.group(1)):
             pos = m.start() + off
             if num not in first or pos < first[num]:
                 first[num] = pos
+                (in_table.add if in_row else in_table.discard)(num)
     if len(first) < REF_MIN_DISTINCT:
         return []  # too little signal to distinguish citations from stray brackets
     seq = [n for n, _ in sorted(first.items(), key=lambda kv: (kv[1], kv[0]))]
     pretty = ", ".join(str(n) for n in seq)
     claims: list[dict] = []
-    if seq != sorted(seq):
-        inv = next((seq[i] for i in range(1, len(seq)) if seq[i] < seq[i - 1]), seq[-1])
+    ordered = [n for n in seq if n not in in_table]
+    if ordered != sorted(ordered):
+        inv = next((ordered[i] for i in range(1, len(ordered)) if ordered[i] < ordered[i - 1]), ordered[-1])
         claims.append({
             "verdict": "REFERENCE_ORDER",
             "severity": "Major",

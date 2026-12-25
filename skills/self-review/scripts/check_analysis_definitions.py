@@ -65,10 +65,17 @@ DISCUSSION_RE = re.compile(r"^#{1,4}\s*\**\s*(?:\d+\.?\s*)?discussion\b", re.I |
 # Model families a reader must be told the outcome of.
 MODELS = {
     "Cox proportional-hazards": r"\bCox\b(?:[^.]{0,40}?\b(?:model|regression|hazard))?",
-    "Fine–Gray subdistribution": r"\bFine[-–—\s]?Gray\b|\bsubdistribution\s+hazard\b",
+    "Fine–Gray subdistribution": r"\bFine(?:[-–—\s]?|\s+(?:and|&)\s+)Gray\b|\bsubdistribution\s+hazards?\b",
     "logistic regression": r"\blogistic\s+regression\b",
     "Poisson / negative-binomial": r"\b(?:Poisson|negative[-\s]binomial)\s+(?:model|regression)\b",
     "linear / mixed model": r"\b(?:linear\s+mixed|mixed[-\s]effects)\s+model\b",
+}
+
+# Looser wordings that count as naming the model in Methods ("a mixed model with a random
+# intercept"), but are too loose to be read as a model that carries results.
+METHODS_ALIASES = {
+    "Fine–Gray subdistribution": r"\bcompeting[-\s]risks?\s+(?:regression|model)",
+    "linear / mixed model": r"\bmixed(?:[-\s]effects?)?\s+(?:linear\s+|regression\s+)?models?\b|\brandom\s+(?:intercept|slope)",
 }
 
 # Methods must say what the model predicts.
@@ -136,6 +143,27 @@ class Report:
         return "UNDEFINED ANALYSES" if self.n_major else "OK"
 
 
+ABSTRACT_RE = re.compile(r"^(#{1,6})\s*\**\s*(?:structured\s+)?(?:abstract|summary)\s*\**\s*:?\s*\**\s*$", re.I | re.M)
+
+
+def _blank_abstract(text: str) -> str:
+    """The text with a structured abstract blanked out, line breaks and offsets kept.
+
+    A structured abstract has its own Methods and Results. Reading those as the paper's sections
+    reports every definition as missing that the body gives in full.
+    """
+    a = ABSTRACT_RE.search(text)
+    if not a:
+        return text
+    level = len(a.group(1))
+    end = re.search(rf"^#{{1,{level}}}\s", text[a.end():], re.M)
+    if not end:
+        return text
+    stop = a.end() + end.start()
+    out = text[:a.start()] + re.sub(r"[^\n]", " ", text[a.start():stop]) + text[stop:]
+    return out if METHODS_RE.search(out) and RESULTS_RE.search(out) else text
+
+
 def _sections(text: str) -> tuple[str, str]:
     """Return (methods, results). Empty strings when a heading is absent."""
     m = METHODS_RE.search(text)
@@ -156,6 +184,7 @@ def _line_of(text: str, idx: int) -> int:
 
 def audit(text: str, source: str) -> Report:
     rep = Report(source=source)
+    text = _blank_abstract(text)
     methods, results = _sections(text)
     if not methods or not results:
         rep.findings.append(Finding(
@@ -172,6 +201,9 @@ def audit(text: str, source: str) -> Report:
         rx = re.compile(pat, re.I)
         in_results = rx.search(results)
         m_hits = list(rx.finditer(methods))
+        alias = METHODS_ALIASES.get(label)
+        if in_results and not m_hits and alias:
+            m_hits = list(re.finditer(alias, methods, re.I))
         if in_results and not m_hits:
             rep.findings.append(Finding(
                 "MODEL_NOT_IN_METHODS", "MAJOR",
