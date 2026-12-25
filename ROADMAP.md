@@ -32,7 +32,8 @@ is the pre-registered plan for closing that gap, and it sets what each result ma
   draws. This needs two independent adjudicators, a third for disagreements, and at
   least one from outside the project; it does not run to completion without them.
 - **Act on the results**: fix, tighten or downgrade checks according to the
-  consequences the protocol fixed in advance. Pruning is considered only after Arm B.
+  consequences the protocol fixed in advance. Pruning is considered only
+  after Arm B, and only for checks with no recorded real-world use.
 
 ### 2. Imaging and diagnostic AI papers
 

@@ -48,7 +48,7 @@ The heavier **Pull Request Checklist**, **Skill Addition Workflow**, and validat
 
 - New skills for recurring medical research workflows.
 - Improvements to existing skill routing, anti-hallucination checks, or quality gates.
-- Deterministic scripts for checks that should not rely on language-model judgment. New detectors are paused until the current ones have been measured (see [`ROADMAP.md`](ROADMAP.md)); proposals are recorded and wait, and fixes to existing detectors are welcome.
+- Deterministic scripts for checks that should not rely on language-model judgment. New detectors are paused until the current ones have been through their first measurement, Arm A (see [`ROADMAP.md`](ROADMAP.md)); proposals are recorded and wait, and fixes to existing detectors are welcome.
 - Public demo improvements using open or synthetic datasets.
 - Documentation that helps clinicians install, test, or safely adapt the skills.
 

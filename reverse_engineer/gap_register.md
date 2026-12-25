@@ -157,7 +157,7 @@ preferentially through the enablement lens above).
 ## Lane status
 
 - **make-figures** (figure exemplars): forest shipped (#130); km/roc/calibration/bland-altman/
-  confusion/visual-abstract open — **the suite's weakest area, keep returning here.**
+  confusion/visual-abstract open — **limited to the correctness of core clinical figures; see [`ROADMAP.md`](../ROADMAP.md).**
 - **write-paper exemplars**: methods/results/discussion trio + intro/abstract shipped; case-report
   exemplar (incl. adverse-event + diagnostic-pitfall subtypes) + case-series paper type + radiology/
   imaging-led case-report exemplar shipped.
