@@ -9,11 +9,19 @@
   apart in greyscale. `comparisons` prints a paired test of the AUC difference (such as DeLong) under the
   curves. At least one model needs an `operating_point`. The values come from your analysis and are not
   calculated here. The legend moved below the plot, where it cannot cover a curve.
+- **`/make-figures` calibration figures show the flexible curve, its confidence band and the distribution
+  of predicted risks.** Pass them as `flexible` and `predicted`. The `/analyze-stats` calibration guide
+  now shows how to calculate the band. The legend moved below the plot, and the logistic fit is
+  dash-dotted so that it differs from the flexible curve without colour.
 
 ### Changed
 
 - `/analyze-stats` ROC figures from `diagnostic_accuracy.py` give each model its own line style as well as
   its own colour.
+- **Imaging AI work is easier to follow from skill to skill.** `/orchestrate` now has an order of
+  steps for four kinds of study: training an imaging model, validating an existing one, radiomics or
+  tabular machine learning, and LLM or expert-panel evaluation. `/write-paper` and `/analyze-stats`
+  name the skill that covers a missing model-evaluation step, where they named none.
 
 ### Fixed
 
