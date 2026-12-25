@@ -72,10 +72,10 @@ PROMISED = {
                     r"interaction|p[-\s]?(?:for[-\s])?interaction|effect modif"),
     "subgroup": (r"subgroup analys", r"subgroup"),
     "mediation": (r"mediation (?:analys|model)", r"mediation|mediat"),
-    "competing risk": (r"competing[-\s]risk|fine[-\s]?gray|subdistribution",
-                       r"competing[-\s]risk|fine[-\s]?gray|subdistribution|cumulative incidence"),
+    "competing risk": (r"competing[-\s]risk|fine(?:[-\s]?|\s+(?:and|&)\s+)gray|subdistribution",
+                       r"competing[-\s]risk|fine(?:[-\s]?|\s+(?:and|&)\s+)gray|subdistribution|cumulative incidence"),
     "landmark": (r"landmark analys", r"landmark"),
-    "E-value": (r"e[-\s]?value", r"e[-\s]?value"),
+    "E-value": (r"\be[-\s]?values?\b", r"\be[-\s]?values?\b"),
 }
 
 ANALYSIS_TOKENS = (
@@ -116,6 +116,40 @@ def section_text(sections: list[tuple[str, str]], names: tuple[str, ...]) -> str
     return "\n".join(out)
 
 
+def section_tree_text(text: str, names: tuple[str, ...]) -> str:
+    """section_text, plus the subsections of a heading that IS the named section. A Results section
+    is usually "## Results" followed at once by "### Primary outcome", so its own body is empty.
+    A title that only mentions the word ("# Imaging findings in lung cancer") brings nothing."""
+    starts = re.compile(r"[\W\d]*(?:main\s+|key\s+)?(?:" + "|".join(names) + r")s?\W*$", re.I)
+    out, inside = [section_text(split_sections(text), names)], None  # inside = level we are under
+    for line in text.splitlines():
+        m = re.match(r"^(#{1,6})\s+(.*)", line)
+        if m:
+            level = len(m.group(1))
+            if inside is not None and level <= inside:
+                inside = None
+            if inside is None and starts.match(m.group(2)):
+                inside = level
+                continue
+        if inside is not None:
+            out.append(line)
+    return "\n".join(out)
+
+
+def _displays_text(text: str) -> str:
+    """Captions, legends and supplement sections: an analysis shown only there is still reported."""
+    out, keep, methods = [], False, False
+    for line in text.splitlines():
+        m = re.match(r"^#{1,6}\s+(.*)", line)
+        if m:
+            methods = "method" in m.group(1).lower()
+            keep = not methods and bool(re.search(r"supplement|appendix|legend|\b(?:tables?|figures?)\b", m.group(1), re.I))
+        elif keep or (not methods and re.match(
+                r"\W*(?:(?:supplementa\w+|extended data)\s+)?(?:table|figure|fig\.?)\s+S?\d+\W*[.:|]", line, re.I)):
+            out.append(line)
+    return "\n".join(out)
+
+
 # --- FORWARD: promised-but-absent ------------------------------------------
 
 def check_forward(text: str) -> list[dict]:
@@ -127,10 +161,13 @@ def check_forward(text: str) -> list[dict]:
     # If there is no separate Results section, compare against the whole document
     # minus the Methods text (conservative: avoids matching a promise to itself).
     haystack = results if results.strip() else text
+    # Under "## Results", subheadings, captions and the supplement report an analysis too. They only
+    # ever clear a promise: a Results heading with no text of its own still reads the whole document.
+    elsewhere = section_tree_text(text, ("result", "finding")) + "\n" + _displays_text(text)
     claims = []
     for key, (mre, rre) in PROMISED.items():
         if re.search(mre, methods, re.I):
-            if not re.search(rre, haystack, re.I):
+            if not re.search(rre, haystack, re.I) and not re.search(rre, elsewhere, re.I):
                 claims.append({
                     "verdict": "PROMISED_ABSENT",
                     "severity": "Major",

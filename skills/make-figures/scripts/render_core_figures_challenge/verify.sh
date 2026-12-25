@@ -199,6 +199,72 @@ for fig, auc in (
     legend = ax.get_legend().get_texts()
     assert sum(f"AUC = {auc:.3f}" in t.get_text() for t in [*legend, *ax.texts]) == 1, "AUC not printed once"
     no_overlap(shown(ax, [*legend, *ax.texts]))
+def roc_legend(fig):
+    """Legend rows, after checking that they fit in the figure below the axis label."""
+    r.assert_structure(fig)
+    fig.canvas.draw()
+    ax = fig.axes[0]
+    texts = ax.get_legend().get_texts()
+    no_overlap(shown(ax, [ax.xaxis.label, *texts]))
+    for t in texts:
+        box = t.get_window_extent()
+        assert box.x1 <= fig.bbox.x1 and box.y0 >= 0, f"ROC: legend row cut off: {t.get_text()!r}"
+        assert box.x0 >= 0
+        assert box.y1 <= ax.xaxis.label.get_window_extent().y0, "ROC: legend reaches the plot"
+    return [t.get_text().replace("\n", " ") for t in texts]
+
+roc = d["roc"]
+arm = dict(fpr=roc["fpr"], tpr=roc["tpr"], operating_point=roc["operating_point"])
+trio = [dict(arm, name=n, auc=a, auc_ci=ci) for n, a, ci in (
+    ("Deep learning model", 0.862, [0.821, 0.903]), ("Radiomics model", 0.79, [0.741, 0.839]),
+    ("Clinical model with age, sex and laboratory findings", 0.7, [0.64, 0.76]))]
+tests = [{"label": "Deep learning − radiomics", "diff": 0.072, "ci": [0.02, 0.124], "p": 0.0068,
+          "test": "DeLong"}, {"diff": 0.162, "p": 0.00001}]
+fig = r.roc_models(trio, comparisons=tests)
+rows = roc_legend(fig)
+for expected in ("Deep learning model: AUC = 0.862 (95% CI 0.821–0.903)",
+                 "Radiomics model: AUC = 0.790 (95% CI 0.741–0.839)",
+                 "Radiomics model: Youden point",
+                 "Deep learning − radiomics: 0.072 (95% CI 0.020 to 0.124), P = 0.007 (DeLong)",
+                 "AUC difference: 0.162, P < 0.001"):
+    assert expected in rows, (expected, rows)
+curves = [ln for ln in fig.axes[0].lines if len(ln.get_xdata()) > 2]
+assert len({str(ln._unscaled_dash_pattern) for ln in curves}) == len({ln.get_color() for ln in curves}) == 3, \
+    "ROC: models differ by colour only"
+assert roc_legend(r.roc_curve(roc["fpr"], roc["tpr"], 0.862, auc_ci=[0.821, 0.903],
+                              operating_point=roc["operating_point"]))[0] \
+    == "Model: AUC = 0.862 (95% CI 0.821–0.903)"
+# many rows and a long title still fit; signs and P values are printed as an editor expects
+many = [dict(trio[i % 3], name=f"Model {i}") for i in range(6)]
+for n, pairs in ((6, []), (6, tests * 3), (2, tests)):
+    fig = r.roc_models(many[:n], comparisons=pairs,
+                       title="External validation of three models for malignant nodule detection on chest CT")
+    roc_legend(fig)
+    box = fig.axes[0].title.get_window_extent()
+    assert box.x0 >= 0 and box.x1 <= fig.bbox.x1 and box.y1 <= fig.bbox.y1, "ROC: title cut off"
+    r.plt.close(fig)
+rows = roc_legend(r.roc_models(trio, comparisons=[
+    {"diff": -0.05, "ci": [-0.1, 0.0], "p": 0.0496}, {"diff": 0.07, "ci": [0.0004, 0.14], "p": 0.9999}]))
+assert rows[-2:] == ["AUC difference: −0.050 (95% CI −0.100 to 0.000), P = 0.0496",
+                     "AUC difference: 0.070 (95% CI 0.0004 to 0.140), P > 0.99"], rows
+for bad in (lambda: r.roc_models([dict(trio[0], auc=float("nan"), auc_ci=None)]),
+            lambda: r.roc_models(trio, comparisons=[{"diff": 0.1, "p": 5}]),
+            lambda: r.roc_models(trio, comparisons=[{"diff": float("nan")}]),
+            lambda: r.roc_models(trio[:1], comparisons=tests)):
+    try:
+        bad()
+    except AssertionError:
+        pass
+    else:
+        sys.exit("an impossible AUC, difference, P value or comparison was NOT caught")
+for bad in (lambda: r.roc_models([dict(trio[0], auc_ci=[0.7, 0.8])]),
+            lambda: r.roc_models(trio, comparisons=[{"diff": 0.1, "ci": [0.2, 0.3]}])):
+    try:
+        bad()
+    except AssertionError as e:
+        assert "does not contain" in str(e), e
+    else:
+        sys.exit("a confidence interval that excludes its estimate was NOT caught")
 assert any("0.060 (margin 0.050)" in t.get_text() for t in legend), "ΔAUC missing"
 PY
 

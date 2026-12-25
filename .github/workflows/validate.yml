@@ -614,6 +614,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: bash skills/self-review/tests/test_artifact_coverage.sh
 
+      - name: Run published-paper false-alarm test (11 detectors)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: bash tests/test_paper_false_alarms.sh
+
       - name: Run self-review null-calibration gate test
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: bash skills/self-review/tests/test_null_calibration.sh

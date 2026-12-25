@@ -51,7 +51,9 @@ NEGATIVE_CLAIM = re.compile(
     r"|\bno\s+evidence\s+(?:of|for|that)\b"
     r"|\bhad\s+no\s+(?:significant\s+)?(?:effect|association|impact)"
     r"|\bnull\b(?:\s+(?:finding|result|association|hypothesis))"
-    r"|\b(?:were|was)\s+(?:statistically\s+)?equivalent\b|\bno\s+meaningful\b",
+    r"|\b(?:were|was)\s+(?:statistically\s+)?equivalent\b"
+    # "No meaningful shifts in susceptibility" describes the data; a shift between groups is a null.
+    r"|\bno\s+meaningful\b(?!\s+shifts?\b(?![^.]*\b(?:between|versus|vs|than|compared)\b))",
     re.IGNORECASE)
 
 # Precision / MDE / equivalence / CI-compatibility tokens that make a null

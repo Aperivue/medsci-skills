@@ -355,7 +355,8 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/check_framework_naming.py" \
   --manuscript manuscript.md --out qc/framework_naming.json --strict
 ```
 
-**Verdicts:** `BASE_MISSING` (extension used, base instrument never named standalone) is a
+**Verdicts:** `BASE_MISSING` (extension used, base instrument never named standalone; not raised for
+TRIPOD+AI, which replaces TRIPOD 2015) is a
 Major and logs `[FRAMEWORK-NAMING]` in Part C with `fixable_by_ai: true` (insert the base
 name + its citation). `HYPHEN_MIX`, `CITE_MISSING`, `SELF_COINED_LABEL`, and `VAGUE_GUIDANCE`
 are Minor (`fixable_by_ai: true`). Part D JSON includes a `framework_naming` object mirroring

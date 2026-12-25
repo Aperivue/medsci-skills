@@ -43,7 +43,7 @@ live under `_corpus/heldout/`, which is gitignored, exactly like the rest of the
    denominator, and the first corpus was rendered by a scratchpad script that took four
    corrections and then no longer existed, so the number had no reproducible provenance.
    `test_render_jats.sh` asserts fidelity **per publisher shape** (JAMA / PLOS / Elsevier / MDPI /
-   BMC), because a renderer that knows one publisher's layout biases the corpus by journal.
+   BMC / BMJ), because a renderer that knows one publisher's layout biases the corpus by journal.
 2. In `_corpus/manifest.json`, set `split: "heldout"`, `frozen_at: "YYYY-MM-DD"`, and a
    `coverage` map declaring what design the paper *is*.
 3. Never open them again except to label a fire.
@@ -90,6 +90,14 @@ knows one publisher's location manufactures fires *for the other publishers' pap
 correlated with journal rather than with quality, which is the worst kind a measurement corpus can
 carry. Render title, byline, abstract, body, `author-notes`, `funding-group`, non-PMC
 `custom-meta`, back matter and references before trusting a single number.
+
+**2026-12-25: citations, table cells and `<floats-group>` were missing too.** Reading 13 development
+papers against their rendering showed that `render_jats.py` deleted every citation marker and every
+table cell, and never read `<floats-group>`, where author manuscripts keep all their tables. So
+`check_reference_adequacy` reported "no citations in Methods" on 13 of 13 papers that do cite there,
+and the table checks were recorded as observed clean on tables they had never been shown. The
+renderer now keeps all three. Any number measured on an earlier rendering says nothing about table or
+citation checks, and is not comparable with one measured on the current rendering.
 
 ## First baseline (2026-07-25) — every rate here is WITHDRAWN
 
