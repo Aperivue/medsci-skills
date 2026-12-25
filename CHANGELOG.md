@@ -47,6 +47,12 @@
   the ROC and multi-reader ROC figures the AUC box covered
   the legend. The AUC is now printed once, in the legend, together with any ΔAUC. No curve or value
   changed.
+- **Edge cases in the same figures.** Long group names in a `/make-figures` Kaplan-Meier figure now
+  wrap instead of being cut off (a name with `$...$` math does not wrap; add your own line break), and
+  its legend goes where it covers least of the curves.
+  `/analyze-stats` skips the log-rank test when there is only one group, where it printed "P = nan". A
+  calibration figure given an `intercept` but only one distinct predicted value now stops with a
+  message, because its fitted curve would be invisible; pass more bins, or `citl` without `intercept`.
 
 ## [6.8.0] - 2026-12-16
 

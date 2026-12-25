@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -37,6 +38,13 @@ from matplotlib.patches import Polygon  # noqa: E402
 
 
 # --------------------------------------------------------------------------- KM
+def _wrapped(name: str, width: int) -> str:
+    """Break a long group name (between words, or inside one that is too long itself), so the legend and the table stay in the figure.
+    A line with mathtext is left alone: a break inside $...$ would print the raw markup."""
+    return "\n".join(line if line.count("$") > 1 else textwrap.fill(line, width, break_on_hyphens=False)
+                     for line in str(name).split("\n"))
+
+
 def _time_label(t: float) -> str:
     """The time as given, not rounded: a count at 1095.75 must not be labelled "1096"."""
     return np.format_float_positional(round(t, 10), trim="-")
@@ -69,7 +77,8 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
     ``time_unit`` (e.g. "months") goes in the x-axis label. Without it the axis reads
     "Time": the unit is never guessed.
     """
-    name_lines = max(str(g["name"]).count("\n") + 1 for g in groups)
+    names = [_wrapped(g["name"], 24) for g in groups]  # table; the legend has more room
+    name_lines = max(name.count("\n") + 1 for name in names)
     # inches: one table row per group + header
     curve_h, risk_h = 4.2, 0.2 * name_lines * (len(groups) + 1)
     fig, (ax, ax_risk) = plt.subplots(
@@ -78,7 +87,7 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
     for g in groups:
         t = np.asarray(g["time"], float)
         s = np.asarray(g["surv"], float)
-        line, = ax.step(t, s, where="post", label=g["name"])
+        line, = ax.step(t, s, where="post", label=_wrapped(g["name"], 36))
         # censor tick marks on the step curve
         for ct in g.get("censor_times", []):
             idx = np.searchsorted(t, ct, side="right") - 1
@@ -95,7 +104,7 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
         ax.set_xticks(times, labels=[_time_label(t) for t in times])
     ax.set_ylabel("Survival probability")
     ax.set_title(title or "Kaplan–Meier survival")
-    ax.legend(loc="lower left", frameon=False)
+    ax.legend(loc="best", frameon=False)   # where it covers the least of the curves
 
     # number-at-risk table on the lower axes
     ax_risk.axis("off")
@@ -111,7 +120,7 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
         for tt, nn in zip(risk["time"], risk["n"]):
             if 0 <= tt <= max_follow_up:
                 ax_risk.text(tt, y, str(int(nn)), ha="center", va="center", fontsize=8)
-        ax_risk.annotate(g["name"], (0, y), fontsize=8, **left)
+        ax_risk.annotate(names[row], (0, y), fontsize=8, **left)
     fig.tight_layout()
     if times:
         _label_ticks_that_fit(fig, ax, times)
@@ -190,6 +199,9 @@ def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | No
         ax.plot(pred_mean, obs_freq, marker="o", label="Observed")
     # fitted logistic recalibration curve (logit-scale coefficients, probability axes)
     if intercept is not None:
+        if not np.nanmin(pred_mean) < np.nanmax(pred_mean):
+            raise AssertionError("calibration: a fitted curve needs at least two different "
+                                 "predicted values; pass more bins, or citl without intercept")
         lo, hi = np.clip([np.nanmin(pred_mean), np.nanmax(pred_mean)], 1e-6, 1 - 1e-6)
         xs = np.linspace(lo, hi, 400)
         ax.plot(xs, logistic_recalibration(xs, slope, intercept), color="crimson",
