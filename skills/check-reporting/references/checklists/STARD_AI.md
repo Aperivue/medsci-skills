@@ -193,7 +193,7 @@ Source: https://doi.org/10.1038/s41591-025-03953-8
 
 ### Relationship to MI-CLEAR-LLM
 
-If the AI system under evaluation is an LLM (e.g., GPT-4, Claude, Gemini), apply MI-CLEAR-LLM (6 items) alongside STARD-AI. MI-CLEAR-LLM addresses LLM-specific concerns (stochasticity, prompt documentation, data contamination) that are not covered by STARD-AI.
+If the AI system under evaluation is an LLM (e.g., GPT-4, Claude, Gemini), apply MI-CLEAR-LLM (8 item categories in the 2025 update) alongside STARD-AI. MI-CLEAR-LLM addresses LLM-specific concerns (stochasticity, prompt documentation, data contamination) that are not covered by STARD-AI.
 
 ### Common Gaps in AI Diagnostic Accuracy Studies
 
