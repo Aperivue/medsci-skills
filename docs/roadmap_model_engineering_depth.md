@@ -2,8 +2,8 @@
 
 A sequenced build plan for deepening the **produce** side of the medical-AI
 model-engineering lane. This is a working checklist, executed one item at a time;
-it is a companion to the top-level [`ROADMAP.md`](../ROADMAP.md) (§ Research
-throughput), not a delivery commitment.
+it is a companion to the top-level [`ROADMAP.md`](../ROADMAP.md) (§ Imaging
+and diagnostic AI papers), not a delivery commitment.
 
 ## Where the lane stands
 
@@ -43,7 +43,8 @@ in the leakage / validation / calibration / reporting gates that a solo clinicia
   tracking stay with MONAI / nnU-Net / timm / W&B; we wire and report, not rebuild
   (this is the [ROADMAP out-of-scope clause](../ROADMAP.md)).
 - **Human-in-loop.** Nothing trains, tunes, or claims a result autonomously.
-- **Every addition ships a deterministic gate + a network-free challenge card +
+- **Every addition ships a deterministic gate (while the ROADMAP pauses new detectors, reuse or
+  extend an existing one) + a network-free challenge card +
   a CI-wired test** (the reproducible-challenge pattern), and no fabricated
   numbers (VERIFY placeholders where a real run is required).
 - **Wire bidirectionally.** Each produce skill pairs with its `self-review`
