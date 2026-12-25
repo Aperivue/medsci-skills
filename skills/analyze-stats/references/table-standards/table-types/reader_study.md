@@ -50,13 +50,54 @@ Reader-averaged   0.82 (0.77-0.87)*        0.88 (0.84-0.92)*         +0.06 (0.02
 - Clustered per-lesion data analysed as independent.
 - Non-inferiority asserted with no pre-specified margin.
 
-## Code (illustrative)
+## Code
 
-```r
-# MRMC reader-study analysis (Obuchowski-Rockette / DBM) — e.g., the RJafroc or MRMCaov package.
-# Input: long data frame (readerID, caseID, modality/condition, score, truth).
-# Output: reader-averaged AUC per condition + ΔAUC with MRMC (reader+case) CI and p; per-reader AUCs
-# from the same fit. Pair the figure with make-figures exemplar_plots/mrmc_roc.md (per-reader +
-# reader-averaged curves). Report the unit of analysis (per-patient vs per-lesion) and the design
-# (fully crossed, N readers random, M cases).
+`references/templates/mrmc_analysis.R` produces this table, with sensitivity and specificity in the same
+layout, for a **fully crossed** study with two or more conditions. It uses the Obuchowski-Rockette
+analysis with random readers and random cases, Hillis degrees of freedom and jackknife covariances
+(Hillis et al. 2008, doi:10.1016/j.acra.2007.12.015), fitted by the R package `MRMCaov` (Smith & Hillis
+2020, doi:10.1117/12.2549075; GPL-3, `install.packages("MRMCaov")`).
+
+```bash
+Rscript "${CLAUDE_SKILL_DIR}/references/templates/mrmc_analysis.R" \
+  --input reads.csv --reference "Without AI" --output-dir results --margin-spec 0.05
 ```
+
+| Column | Content |
+|---|---|
+| `reader`, `case`, `condition` | one row for every reader x case x condition |
+| `truth` | reference standard, 1 = diseased, 0 = non-diseased |
+| `rating` | number, **higher = more suspicious**; gives AUC |
+| `call` | the reader's own positive (1) / negative (0) decision; gives sensitivity and specificity |
+| `patient` | optional; the script stops if a patient contributes more than one case |
+
+- Give `rating`, `call` or both. Do not make `call` from `rating` with a cut-off chosen on the study data.
+- Every difference is condition minus `--reference`. Give a `--margin-*` only if it was prespecified; the
+  verdict compares it with the lower limit of the two-sided 95% CI (one-sided alpha 0.025).
+- `mrmc_table.md` is the table; the CSV files hold unrounded values, the variance components (needed to
+  size the next study with `/calc-sample-size`) and P values. With three or more conditions, use the
+  Holm-adjusted P values for the comparisons with the reference; the intervals and non-inferiority
+  verdicts are not adjusted.
+- Report the reader-average rows as the result. The single-reader rows treat the reader as fixed.
+- "Not estimable" means the estimated standard error is zero: every reader called every diseased case
+  positive, for example, or all readers changed by exactly the same amount. Report the counts; do not
+  write P = 1 or P < 0.001.
+- Read the notes under the table. A `CAUTION` line marks a result to resolve before reporting: an
+  interval more than 10% narrower than case sampling alone would give, which is not rare with few
+  readers and makes a false positive more likely; identical ratings or calls from every reader; or a
+  reader who does worse than chance, which usually means reversed coding.
+- Near 0 or 1 the t interval is approximate, and the script says when it had to cut one at the limit.
+- The analysis cannot see reading order, washout or how readers were recruited. State them.
+
+**Not covered.** The template stops on missing or repeated reads; it cannot recognise every one of these
+designs, so check first:
+
+| Design | Use instead |
+|---|---|
+| Split-plot, or each case read by only some readers | `iMRMC` (arbitrary designs), or `MRMCaov` directly for its nested designs (Obuchowski et al. 2012, doi:10.1016/j.acra.2012.09.012) |
+| Lesion localisation (FROC, LROC) | `RJafroc` |
+| Standalone AI against the average reader | `RJafroc` `StSignificanceTestingCadVsRad` |
+| Several lesions or images per patient as separate cases | one unit per patient, or a method for clustered data with a biostatistician |
+| Only one reader | paired DeLong or McNemar test, with no claim about readers in general |
+
+Pair the table with `make-figures` `exemplar_plots/mrmc_roc.md` (per-reader and reader-averaged curves).
