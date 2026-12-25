@@ -76,10 +76,15 @@ Rscript "${CLAUDE_SKILL_DIR}/references/templates/mrmc_analysis.R" \
   verdict compares it with the lower limit of the two-sided 95% CI (one-sided alpha 0.025).
 - `mrmc_table.md` is the table; the CSV files hold unrounded values, the variance components (needed to
   size the next study with `/calc-sample-size`) and P values. With three or more conditions, use the
-  Holm-adjusted P values for the comparisons with the reference.
+  Holm-adjusted P values for the comparisons with the reference; the intervals and non-inferiority
+  verdicts are not adjusted.
 - Report the reader-average rows as the result. The single-reader rows treat the reader as fixed.
-- "Not estimable" means there was no variation to infer from, for example every reader calling every
-  diseased case positive. Report the counts; do not write P = 1.
+- "Not estimable" means the estimated standard error is zero: every reader called every diseased case
+  positive, for example, or all readers changed by exactly the same amount. Report the counts; do not
+  write P = 1 or P < 0.001.
+- Read the notes under the table. A `CAUTION` line marks a result to resolve before reporting: an
+  interval narrower than case sampling alone would give, which can happen by chance and makes a false
+  positive more likely, or a reader whose AUC is below 0.5, which usually means a reversed scale.
 - Near 0 or 1 the t interval is approximate, and the script says when it had to cut one at the limit.
 - The analysis cannot see reading order, washout or how readers were recruited. State them.
 

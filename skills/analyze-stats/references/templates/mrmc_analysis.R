@@ -74,9 +74,16 @@ if (!requireNamespace("MRMCaov", quietly = TRUE)) {
 }
 suppressPackageStartupMessages(library(MRMCaov))
 
+# Remove this script's own earlier output first, so a refused run cannot leave old results behind.
+output_files <- c("mrmc_conditions.csv", "mrmc_comparisons.csv", "mrmc_readers.csv",
+                  "mrmc_variance_components.csv", "mrmc_table.md")
+unlink(file.path(output_dir, output_files))
+
 # -- data and design checks --------------------------------------------------------------------
 
-d <- read.csv(input_file, colClasses = "character", check.names = FALSE,
+input_lines <- readLines(input_file, warn = FALSE)
+input_lines[1] <- sub("^\xef\xbb\xbf", "", input_lines[1], useBytes = TRUE)  # Excel "CSV UTF-8" byte-order mark
+d <- read.csv(text = input_lines, colClasses = "character", check.names = FALSE,
               na.strings = c("", "NA"), strip.white = TRUE)
 missing_cols <- setdiff(c("reader", "case", "condition", "truth"), names(d))
 if (length(missing_cols)) stop("Missing column(s): ", paste(missing_cols, collapse = ", "), call. = FALSE)
@@ -142,6 +149,15 @@ if ("patient" %in% names(d)) {
   }
 }
 
+if (has_rating) for (cn in conditions) {
+  one <- d[d$condition == cn, ]
+  spread <- tapply(one$rating, one$case, function(x) max(x) - min(x))
+  if (all(spread == 0) && length(unique(one$rating)) > 2) {
+    stop("In \"", cn, "\" every reader gave every case the same rating, as when a standalone AI score is copied ",
+         "to all readers. Standalone AI against readers is not covered by this template", call. = FALSE)
+  }
+}
+
 # MRMCaov reports (earlier level - later level). Coding the reference last makes every
 # difference it reports against the reference (condition - reference).
 others <- setdiff(conditions, reference)
@@ -187,8 +203,8 @@ analyse <- function(metric) {
   cond <- data.frame(metric = metric, condition = condition_order, estimate = means$Estimate,
                      ci_lower = ifelse(zero_se, NA, means$CI[, 1]), ci_upper = ifelse(zero_se, NA, means$CI[, 2]),
                      se = means$StdErr, df = means$df)
-  if (any(zero_se)) note(metric, ": no variation between reads in ",
-                         paste(condition_order[zero_se], collapse = ", "), ", so no interval can be estimated.")
+  if (any(zero_se)) note(metric, ": the estimated standard error of the average is zero in ",
+                         paste(condition_order[zero_se], collapse = ", "), ", so no interval is given.")
   if (any(!zero_se & (means$CI[, 1] <= 0 | means$CI[, 2] >= 1))) {
     note(metric, ": an interval reaches the 0-1 limit and was cut there; the t interval is approximate so near the limit.")
   }
@@ -199,6 +215,16 @@ analyse <- function(metric) {
     stop("Direction check failed: MRMCaov differences do not match condition - reference", call. = FALSE)
   }
   no_test <- !is.finite(pairs$StdErr) | pairs$StdErr < TINY_SE
+  # Standard error from case sampling alone, readers held fixed. Allowing for readers should not make it
+  # smaller; when it does, the readers' differences happened to agree more closely than chance predicts.
+  vcomp <- setNames(s$vcov_comps$Estimate, rownames(s$vcov_comps))
+  se_fixed <- sqrt(2 / length(readers) * (vcomp[["Error"]] - vcomp[["Cov1"]] +
+                                          (length(readers) - 1) * max(vcomp[["Cov2"]] - vcomp[["Cov3"]], 0)))
+  if (any(!no_test & pairs$StdErr < 0.9 * se_fixed)) {
+    note("CAUTION, ", metric, ": the standard error of the difference (", sprintf("%.4f", min(pairs$StdErr)),
+         ") is smaller than case sampling alone would give (", sprintf("%.4f", se_fixed),
+         "). The interval, P value and any non-inferiority verdict may be too optimistic; get statistical advice before reporting them.")
+  }
   lower <- ifelse(no_test, NA, pairs$CI[, 1])
   p <- ifelse(no_test, NA, pairs$`p-value`)
   margin <- margins[[metric]]
@@ -207,8 +233,10 @@ analyse <- function(metric) {
                      se = pairs$StdErr, df = pairs$df, p_value = p,
                      p_holm = if (k > 2) p.adjust(p, "holm") else NA_real_,
                      ni_margin = margin,
-                     non_inferior = if (is.na(margin)) NA else lower > -margin)
-  if (any(no_test)) note(metric, ": no variation in at least one difference, so no interval or P value can be estimated.")
+                     non_inferior = if (is.na(margin)) NA else lower > -margin,
+                     se_cases_only = se_fixed)
+  if (any(no_test)) note(metric, ": the estimated standard error of the difference is zero, because the readers' differences are all equal. ",
+                       "That is not evidence of a precise result, so no interval or P value is given.")
 
   # Per-reader rows. Differences use that reader's own paired jackknife variance for that pair of
   # conditions; MRMCaov 0.3.1 reader_test_diffs is not used because it assigns standard errors to the
@@ -221,6 +249,7 @@ analyse <- function(metric) {
     if (metric == "AUC") {
       se <- sqrt(covariance[i, i])
       ci <- if (se > TINY_SE) pmin(1, pmax(0, e + c(-1, 1) * z * se)) else c(NA, NA)
+      if (!anyNA(ci) && ci[2] >= 1) note("AUC: a single-reader interval reaches 1 and was cut there; close to 1 it is approximate and can be far too narrow.")
       if (anyNA(ci)) note("AUC: a reader separated the cases perfectly in at least one condition, so that reader's own interval is left blank.")
     } else {
       n <- if (metric == "Sensitivity") n_pos else n_neg
@@ -241,8 +270,10 @@ analyse <- function(metric) {
   vc <- s$vcov_comps
   comps <- data.frame(metric = metric, component = sub("test_id", "condition", sub("reader_id", "reader", rownames(vc))),
                       estimate = vc$Estimate, correlation = vc$Correlation)
+  global <- unlist(s$test_equality[c("MS(T)", "MS(T:R)", "F", "df1", "df2", "p-value")])
+  if (any(no_test)) global[c("F", "df2", "p-value")] <- NA
   comps <- rbind(comps, data.frame(metric = metric, component = c("MS(condition)", "MS(condition:reader)", "F", "df1", "df2", "global P"),
-                                   estimate = unlist(s$test_equality[c("MS(T)", "MS(T:R)", "F", "df1", "df2", "p-value")]),
+                                   estimate = global,
                                    correlation = NA), make.row.names = FALSE)
   list(conditions = cond, comparisons = comp, readers = do.call(rbind, rows), components = comps)
 }
@@ -257,11 +288,14 @@ conditions_out <- bind("conditions")
 comparisons_out <- bind("comparisons")
 readers_out <- bind("readers")
 
-if (has_rating && any(conditions_out$estimate[conditions_out$metric == "AUC"] < 0.5)) {
-  note("AUC below 0.5: check that a higher rating means more suspicious.")
+below <- unique(readers_out$reader[readers_out$metric == "AUC" & readers_out$estimate < 0.5])
+if (length(below)) {
+  note("CAUTION, AUC below 0.5 for reader ", paste(below, collapse = ", "),
+       ": check that a higher rating means more suspicious for every reader.")
 }
 if (length(readers) < 5) note("Only ", length(readers), " readers: the claim about readers in general rests on a very small sample.")
-if (k > 2) note("Holm-adjusted P values cover the ", k - 1, " comparisons with the reference within each metric, not across metrics.")
+if (k > 2) note("Holm-adjusted P values cover the ", k - 1, " comparisons with the reference within each metric, not across metrics. ",
+                "Confidence intervals and non-inferiority verdicts are not adjusted for multiple comparisons.")
 note("Each case is treated as an independent unit.",
      if (!"patient" %in% names(d)) " No patient column was given, so this was not checked.")
 
@@ -272,14 +306,18 @@ save_csv <- function(x, name) write.csv(x, file.path(output_dir, name), row.name
 save_csv(conditions_out, "mrmc_conditions.csv")
 save_csv(comparisons_out, "mrmc_comparisons.csv")
 save_csv(readers_out, "mrmc_readers.csv")
-save_csv(bind("components"), "mrmc_variance_components.csv")
+components_out <- bind("components")
+if (any(components_out$estimate[components_out$component %in% c("reader", "condition:reader")] < 0)) {
+  note("A negative variance component in mrmc_variance_components.csv is an estimate near zero; use 0 when planning a sample size.")
+}
+save_csv(components_out, "mrmc_variance_components.csv")
 
 ci_text <- function(e, lo, hi, sign = FALSE) {
   f <- function(x) sprintf(if (sign) "%+.3f" else "%.3f", x)
   ifelse(is.na(e), "", ifelse(is.na(lo), paste0(f(e), " (not estimable)"), paste0(f(e), " (", f(lo), " to ", f(hi), ")")))
 }
-p_text <- function(p) ifelse(is.na(p), "not estimable", ifelse(p < 0.001, "<0.001", sprintf("%.3f", p)))
-md_row <- function(...) paste0("| ", paste(c(...), collapse = " | "), " |")
+p_text <- function(p) ifelse(is.na(p), "P not estimable", ifelse(p < 0.001, "P < 0.001", sprintf("P = %.3f", p)))
+md_row <- function(...) paste0("| ", paste(gsub("|", "\\|", c(...), fixed = TRUE), collapse = " | "), " |")
 
 out <- c("# MRMC reader-study results", "",
          sprintf("%d readers, %d cases (%d diseased, %d non-diseased), %d conditions, fully crossed. Reference: %s.",
@@ -304,7 +342,7 @@ for (m in metrics) {
   out <- c(out, "", paste("##", m, "(95% CI)"), "",
            md_row("Reader", shown, paste(others, "minus", reference)),
            md_row(rep("---", 1 + k + k - 1)), body, "",
-           sprintf("%s: P = %s%s%s", cp$comparison, p_text(cp$p_value),
+           sprintf("%s: %s%s%s", cp$comparison, p_text(cp$p_value),
                    if (k > 2) paste0(" (Holm ", p_text(cp$p_holm), ")") else "",
                    ifelse(is.na(cp$ni_margin), "",
                           sprintf("; margin -%g: %s", cp$ni_margin,
@@ -314,6 +352,7 @@ for (m in metrics) {
 }
 out <- c(out, "", "Reader-average rows: Obuchowski-Rockette analysis, random readers and random cases, Hillis degrees of freedom, jackknife covariances.",
          "Single-reader rows describe that reader only (cases random); they do not generalise to other readers.",
+         "Single-reader intervals: Wilson for sensitivity and specificity; normal approximation with a jackknife standard error for AUC and for every difference.",
          paste("Note:", notes),
          sprintf("Software: %s, MRMCaov %s.", R.version.string, packageVersion("MRMCaov")))
 writeLines(out, file.path(output_dir, "mrmc_table.md"))

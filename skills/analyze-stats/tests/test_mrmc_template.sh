@@ -13,7 +13,7 @@ T="$HERE/../references/templates/mrmc_analysis.R"
 PASS=0; FAIL=0; SKIPPED=0
 ok()  { echo "  PASS: $1"; PASS=$((PASS+1)); }
 bad() { echo "  FAIL: $1"; FAIL=$((FAIL+1)); }
-RUNTIME_CHECKS=17
+RUNTIME_CHECKS=24
 
 if ! command -v Rscript >/dev/null 2>&1 || ! Rscript -e 'quit(status = !requireNamespace("MRMCaov", quietly = TRUE))' >/dev/null 2>&1; then
   echo "  SKIPPED $RUNTIME_CHECKS runtime checks: Rscript/MRMCaov missing"
@@ -36,6 +36,15 @@ save(vd[vd$reader == "R1", ], "one")
 x <- vd; x$call <- x$truth; save(x, "perfect")
 # identical imperfect calls in both conditions: the difference has no variance
 x <- vd; x$call <- as.integer(x$truth == 1 & as.integer(x$case) %% 4 != 0); save(x, "same")
+# every reader gains exactly 6 of 40 diseased cases, on different cases; `near` adds one more for reader 3
+eq <- expand.grid(case = 1:80, reader = 1:3, condition = c("no AI", "AI")); eq$truth <- as.integer(eq$case <= 40)
+eq$call <- as.integer((eq$truth == 1 & (eq$case + 7 * eq$reader) %% 40 < 28) |
+                      (eq$condition == "AI" & eq$truth == 1 & (eq$case + 7 * eq$reader) %% 40 %in% 28:33))
+save(eq, "equal")
+eq$call[eq$reader == 3 & eq$condition == "AI" & (eq$case + 21) %% 40 == 34 & eq$truth == 1] <- 1L; save(eq, "near")
+x <- vd; x$rating[x$reader == "R1"] <- -x$rating[x$reader == "R1"]; save(x, "reversed")
+x <- vd; x$rating[x$condition == "SE"] <- as.integer(x$case[x$condition == "SE"]) %% 7; save(x, "standalone")
+writeBin(c(as.raw(c(0xef, 0xbb, 0xbf)), readBin(file.path(w, "vd.csv"), "raw", 1e7)), file.path(w, "bom.csv"))
 # three conditions, names that contain the package's own " - " separator, readers of unequal precision
 set.seed(1)
 t3 <- expand.grid(case = 1:60, reader = 1:4, condition = c("base - x", "AI", "AI - map"))
@@ -84,6 +93,22 @@ R
   run same --reference CINE
   expr_ok "Identical calls in both conditions: no P = 1 and no zero-width interval" same \
     '{s <- cmp$metric == "Sensitivity"; is.na(cmp$p_value[s]) && is.na(cmp$ci_lower[s]) && abs(cmp$difference[s]) < 1e-9}'
+
+  run equal --reference "no AI"
+  expr_ok "Equal gains for every reader: no P value in the comparison or the components file" equal \
+    '{v <- g("mrmc_variance_components.csv"); s <- cmp$metric == "Sensitivity"; is.na(cmp$p_value[s]) && near(cmp$difference[s], 0.15) && is.na(v$estimate[v$metric == "Sensitivity" & v$component == "global P"])}'
+  run near --reference "no AI"
+  grep -q "CAUTION, Sensitivity: the standard error" "$W/near.log" && ok "Warns when the SE is below the case-only SE" || bad "Warns when the SE is below the case-only SE"
+  grep -q "CAUTION" "$W/perfect.log" "$W/shuffled.log" && bad "No caution on the published example" || ok "No caution on the published example"
+  # MRMCaov User Guide, fixed-reader analysis of the same data: SE 0.01871748
+  expr_ok "Case-only SE equals the published fixed-reader SE" shuffled 'near(cmp$se_cases_only[1], 0.01871748)'
+  run reversed --reference CINE
+  grep -q "CAUTION, AUC below 0.5 for reader R1:" "$W/reversed.log" && ok "Names a reader whose scale looks reversed" || bad "Names a reader whose scale looks reversed"
+  refuses "Refuses a standalone score copied to every reader" standalone "every reader gave every case the same rating"
+  cp "$W/gap.csv" "$W/keep.csv"; run bom --reference CINE; cp "$W/keep.csv" "$W/bom.csv"
+  if [ -s "$W/bom/mrmc_table.md" ] && ! run bom --reference CINE && [ ! -e "$W/bom/mrmc_table.md" ]; then
+    ok "Reads a CSV with a byte-order mark; a refused rerun leaves no old results"
+  else bad "Reads a CSV with a byte-order mark; a refused rerun leaves no old results"; fi
 
   run three --reference "base - x"
   expr_ok "Three conditions: both comparisons are against the reference, with Holm P" three \
