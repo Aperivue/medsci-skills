@@ -46,7 +46,7 @@ UNDER_RE = re.compile(r"under[- ]?stag\w*", re.I)
 STAGE_STOP_RE = re.compile(r"correctl|over[- ]?stag|under[- ]?stag|\n|\.(?!\d)", re.I)
 # A count, not a percentage ("15%", "66.7%"), a piece of a decimal or a stage label ("pT2").
 COUNT_RE = re.compile(r"(?<![\w.])\d+(?!\d|\.\d|\s*%)")
-STAGE_N_RE = re.compile(r"\b(?:in|of|among)\s+(\d+)\s+(?:patients|exams|cases|lesions)\b", re.I)
+STAGE_N_RE = re.compile(r"\b(in|of|among)\s+(\d+)\s+(?:patients|exams|cases|lesions)\b", re.I)
 
 
 @dataclass
@@ -150,12 +150,12 @@ def _reference_counts(text: str) -> list[tuple[int, int]]:
     all_rows = _category_rows(text)
     rows = [r[1:] for r in all_rows if not r[0]] or [r[1:] for r in all_rows]
     # "Benign (stable on MRI)" beside "Benign at biopsy" is a composite reference standard, so a
-    # table that keeps some rows is also offered with all of them.
-    kept_tables = {r[1] for r in rows}
+    # table that loses only some rows is also offered with all of them.
+    split_tables = {r[1] for r in rows} & {r[2] for r in all_rows if r[0]}
     whole_tables: dict[tuple, list[int]] = {}
     for _, _, table, label, side, cnt in all_rows:
         family = _label_group(label)[0]
-        if table in kept_tables and family != "presence":
+        if table in split_tables and family != "presence":
             whole_tables.setdefault((table, family), [0, 0])[side] += cnt
     groups: dict[tuple, list[int]] = {}
     seen_rows: set[tuple] = set()
@@ -209,7 +209,9 @@ def _stage_rowsum(text: str) -> str | None:
     lo = text.rfind("\n\n", 0, min(m.start() for m in terms)) + 1
     hi = text.find("\n\n", max(m.end() for m in terms))
     s = sum(parts)
-    local, whole = ([t for t in (int(m.group(1)) for m in STAGE_N_RE.finditer(scope)) if t > max(parts) or t == s]
+    # A total equal to the largest part is written "of 33 patients"; "in 22 exams" is the part.
+    local, whole = ([t for p, t in ((m.group(1).lower(), int(m.group(2))) for m in STAGE_N_RE.finditer(scope))
+                     if t > max(parts) or t == s or (t == max(parts) and p != "in")]
                     for scope in (text[lo: hi if hi != -1 else len(text)], text))
     if not whole or s in local or s == whole[0]:
         return None

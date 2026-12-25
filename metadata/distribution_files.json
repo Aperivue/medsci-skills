@@ -5818,8 +5818,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_dta_denominators.py",
-      "size": 15047,
-      "sha256": "5ddfa26259beb98f3f5082e93cbd8770d3ee5781820fbf69e3e52e6b02774a56"
+      "size": 15264,
+      "sha256": "90cc6c48eb9045dfa5b7736858f2afd0c6e68bd37f46d4247f44a90fcf77cd75"
     },
     {
       "path": "skills/self-review/scripts/check_dta_denominators_challenge/expected/bad.txt",
@@ -5838,8 +5838,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_dta_denominators_challenge/expected/composite_bad.txt",
-      "size": 581,
-      "sha256": "c5a544fdf071cbd23ae85b3e7d13fec78b4ccffd0f827e6d234ad00c28d35dc2"
+      "size": 580,
+      "sha256": "cf797d1f31460789218ffdf98ebf23b75a2a64eb464eac057cb16ce117523336"
     },
     {
       "path": "skills/self-review/scripts/check_dta_denominators_challenge/expected/composite_ok.txt",
