@@ -101,7 +101,7 @@ NOT_A_COUNT = (r"(?!\d+(?:\.\d+)?\s*(?:%|\(\d|(?:of\s+(?:the\s+)?\d+\s+)?(?:[a-z
 MENTION_RE = re.compile(
     r"(?<!Extended Data )\b(Tables?(?=\s)|Figures?(?=\s)|Figs?\.|Figs?(?=\s))\s*"
     r"(S?\d+" + PANEL + r"(?:\s*(?:(?:,\s*and|,)\s*" + NOT_A_COUNT + r"|(?:&|–|-|and)\s*)S?\d+" + PANEL + r")*)"
-    r"(?!\s+(?:of|in|from)\s+(?:(?-i:[A-Z])[\w-]+\s+(?:et\s+al|and\s+colleagues)|ref\b|\[\d))", re.IGNORECASE)
+    r"(?!\s+(?:of|in|from)\s+(?:(?-i:[A-Z])[\w-]+\s+(?:et\s+al|and\s+colleagues)|the\s+(?:paper|study|article|work)\s+(?:by|of)\b|ref\b|\[\d))", re.IGNORECASE)
 
 # One citation token inside a numlist: optional S-prefix, a number, and an optional
 # "A–B" range tail. Ranges MUST be expanded before ordering/gap analysis — an
@@ -157,10 +157,10 @@ def _is_interval(text: str, m: "re.Match") -> bool:
     if not ends:
         return False
     line = text[text.rfind("\n", 0, m.start()) + 1:m.start()]
-    value = re.search(r"(?<![\w.-])(\d+(?:\.\d+)?)\s?$", line)
+    value = re.search(r"(?<![\w.-])(\d+(?:\.\d+)?)\s?(?:%|years?|months?|weeks?|days?|hours?|min(?:utes)?|[mcµμ]?m|[kmµμ]?g|m[Ll]|points?)?(?:(?<=\d)\s?|\s)$", line)
     # In a table cell the interval stands beside its estimate, with the unit in the row label.
     # In text a P value or an n may follow it: "62 [55-70] (P = .03)".
-    if value and (line.lstrip().startswith("|") or re.match(r"\s*\(\s*[Pn]\s*[=<>]", text[m.end():], re.I)) and int(ends.group(1)) <= float(value.group(1)) <= int(ends.group(2)):
+    if value and (line.lstrip().startswith("|") or line.endswith("% ") or re.match(r"\s*\(\s*(?:[Pn]\s*[=<>]|range|IQR)", text[m.end():], re.I)) and int(ends.group(1)) <= float(value.group(1)) <= int(ends.group(2)):
         return True
     # The estimate lies inside its own interval; "after 2020 [3-5]" does not.
     return bool(value and int(ends.group(1)) <= float(value.group(1)) <= int(ends.group(2))
@@ -254,7 +254,7 @@ def _own_numbers(text: str, m: "re.Match") -> str:
     if m.group(1).lower().rstrip(".").endswith("s"):
         return m.group(2)
     for c in re.finditer(r",\s*S?\d+", m.group(2)):
-        if not re.match(r"[A-Za-z]\b|\s*(?:[,;:.)\]&]|and\b|$)", text[m.start(2) + c.end():m.start(2) + c.end() + 8]):
+        if not re.match(r"[A-Za-z]\b|\s*(?:[,;:.)\]&]|and\b|show|illustrat|present|summar|$)", text[m.start(2) + c.end():m.start(2) + c.end() + 8]):
             return m.group(2)[:c.start()]
     return m.group(2)
 

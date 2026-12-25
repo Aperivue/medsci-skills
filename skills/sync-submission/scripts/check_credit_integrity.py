@@ -76,6 +76,7 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 DETECTOR = "check_credit_integrity"
@@ -162,6 +163,11 @@ def norm_term(t: str) -> str:
     return re.sub(r" preparation$", "", n)
 
 
+def without_accents(s: str) -> str:
+    """"Àlex Rovira" signs as "A. Rovira"."""
+    return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+
+
 def initials_of(name: str) -> str:
     parts = [p for p in re.split(r"\s+", name.strip()) if p]
     return "".join(p[0].upper() + "." for p in parts)
@@ -194,12 +200,20 @@ def byline_block(md: str) -> str:
     return re.sub(r"^#\s+.*$", "", head, count=1, flags=re.M)
 
 
+LOOKS_LIKE_NAME_RE = re.compile(r"\s*[^\W\d_a-z]\S*\s+(?:\S+\s+)*[^\W\d_a-z]")
+AFFILIATION_RE = re.compile(r"\b(?:Department|Division|Univers\w+|Hospital|Institut\w*|Cent(?:er|re)|School|College|Faculty|"
+                            r"Clinic|Republic|Address|Correspond\w*|Medicine|Radiology)\b", re.I)
+
+
 def author_names(md: str) -> list[str]:
-    """The names on the author line, the first line with two capitalised names. Affiliations below it
-    ("Republic of Korea") are not names."""
-    lines = [re.split(r"[,;]|\band\b|&", re.sub(r"[*_`^~†‡§¶\d]", " ", x)) for x in byline_block(md).splitlines()]
-    return next((x for x in lines if sum(bool(re.match(r"\s*[^\W\d_a-z]\S*\s+(?:\S+\s+)*[^\W\d_a-z]", n))
-                                         for n in x) >= 2), [])
+    """The authors, from the first line with two capitalised names, or from a list with one name a line.
+    Affiliations below them ("Republic of Korea") are not names."""
+    lines = [[n.strip() for n in re.split(r"[,;]|\band\b|&", re.sub(r"[*_`^~†‡§¶\d]", " ", x))]
+             for x in byline_block(md).splitlines()]
+    lines = [[re.sub(r"^[-•.)\s]+", "", n) for n in x] for x in lines]
+    named = [[n for n in x if LOOKS_LIKE_NAME_RE.match(n) and not AFFILIATION_RE.search(n)] for x in lines]
+    together = next((x for x in named if len(x) >= 2), None)
+    return together or [x[0] for x, whole in zip(named, lines) if x and not AFFILIATION_RE.search(" ".join(whole))]
 
 
 def possible_initials(md: str) -> dict[str, set[str]]:
@@ -314,20 +328,23 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
     # --- 2/3. initials <-> byline
     names = byline_names(md)
     # In "M.P. Amato: ..." the surname says who it is; a surname that the byline lacks is kept as initials.
-    byline = byline_block(md)
-    author_line, shortened = author_names(md), possible_initials(md)
-    by_surname = [m for m in SURNAME_STYLE_RE.finditer(body)
+    md_plain, body_plain = without_accents(md), without_accents(body)
+    byline = byline_block(md_plain)
+    author_line, shortened = author_names(md_plain), possible_initials(md_plain)
+    by_surname = [m for m in SURNAME_STYLE_RE.finditer(body_plain)
                   if m.group(1).split()[-1][0].isupper()
                   and re.search(rf"\b{re.escape(m.group(0)[0])}[^,;\n]*\b{re.escape(m.group(1))}\b", byline)]
     # "J. Kim" says who it is only when one author fits: not with Jane Kim and John Kim in the byline.
     credited = {(m.group(0)[0], m.group(1)) for m in by_surname
                 if len(re.findall(rf"\b{re.escape(m.group(0)[0])}[^,;\n]*?\b{re.escape(m.group(1))}\b", ", ".join(author_line))) == 1}
     spans = [m.span() for m in by_surname]
-    used_initials = sorted({m.group(0) for m in INITIALS_RE.finditer(body)
+    used_initials = sorted({m.group(0) for m in INITIALS_RE.finditer(body_plain)
                             if not any(a <= m.start() < b for a, b in spans)})
     # "Yan-Ran Wang" is read as "Ran Wang" from the byline, so "Y.-R.W." credits R.W. as well.
     hyphen_tails = {re.sub(r"^[A-Z]\.-?", "", i) for i in used_initials
                     if len(shortened.get(re.sub(r"\W", "", i), ())) == 1}
+    if not used_initials and by_surname:
+        names = [n for n in author_line if len(n.split()) <= 5]  # byline_names can join a name to an affiliation
     if len(names) >= 2 and (used_initials or by_surname):
         by_init: dict[str, list[str]] = {}
         for n in names:
@@ -352,7 +369,8 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
 
         def named_in_full(o: str, ini: str) -> bool:
             """The section names this author by full name, by surname, or by hyphenated initials."""
-            return (o in body or (o[0], o.split()[-1]) in credited
+            o = without_accents(o)
+            return (o in body_plain or (o[0], o.split()[-1]) in credited
                     # "Samira Luisa" is what byline_names reads of "Samira Luisa Apóstolos-Pereira".
                     or any(o in n and re.search(rf"\b{re.escape(i)}.*\b{re.escape(s)}\b", n)
                            for n in author_line for i, s in credited)

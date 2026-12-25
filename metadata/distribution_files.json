@@ -5673,13 +5673,13 @@
     },
     {
       "path": "skills/self-review/scripts/check_analysis_definitions.py",
-      "size": 19762,
-      "sha256": "a07f53450e4451311f45047974be6dad2260a7e8cef53bcfcaf0a548ed44a576"
+      "size": 19783,
+      "sha256": "c5ed857be222caef378bcadba3244c106a2046a971e0d18835821ef2e794a6c1"
     },
     {
       "path": "skills/self-review/scripts/check_analysis_definitions_challenge/expected/defined.txt",
-      "size": 351,
-      "sha256": "3fda4b2b13e6171a3bc5c907f65ea0b96000813cda3dfba70d6160eb26e4d436"
+      "size": 319,
+      "sha256": "74db2a3a9a01b25d2d9fefa96c090c834c645623416bc5c186597e9babb10626"
     },
     {
       "path": "skills/self-review/scripts/check_analysis_definitions_challenge/expected/undefined.txt",
@@ -5788,8 +5788,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_citation_order.py",
-      "size": 26987,
-      "sha256": "347dcf6c1b0b96bae56a4ddf4bd642542b90d725bb597beb57071ec0a6b41b34"
+      "size": 27210,
+      "sha256": "b8edc60894a4f83847b21e73d44b7a848d96f9fba45c800d83c5568284bb5574"
     },
     {
       "path": "skills/self-review/scripts/check_claim_artifact.py",
@@ -6318,8 +6318,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_scope_coherence.py",
-      "size": 25190,
-      "sha256": "b999f481f6afbc3769e52a80f7eeb2e310cd7a57005a9e9899a669a7bf86c4a8"
+      "size": 25389,
+      "sha256": "a8046ef0bfb9f2f9cea539ea5a98f273fbbed7434860485d9a56cce012dd9e22"
     },
     {
       "path": "skills/self-review/scripts/check_supplement_hygiene.py",
@@ -6848,8 +6848,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_credit_integrity.py",
-      "size": 22584,
-      "sha256": "aacea9080d64649ed9916297ae777e94b3c8a3f1fa04c3be28f84f98d8ed359e"
+      "size": 23633,
+      "sha256": "6c2ad5901e058a935b10a776e3b26c90ed605196869ff2c25a03c99a63b55893"
     },
     {
       "path": "skills/sync-submission/scripts/check_cross_artifact_stale.py",
@@ -6858,8 +6858,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_disclosure_availability.py",
-      "size": 15887,
-      "sha256": "61bc6cf934d88341eceb3b05cf86d75323954c9021908ef4df36d73b0dd518a4"
+      "size": 15910,
+      "sha256": "51e4c8eb75c4f86304e149f21abf6ae727e36122ea808cd824c5b79e2a4a7680"
     },
     {
       "path": "skills/sync-submission/scripts/check_marked_manuscript.py",

@@ -83,7 +83,7 @@ METHODS_ALIASES = {
 
 # "Primary outcomes were compared using Cox regression" names no outcome.
 _NOT_ONLY_ANALYSED = (r"(?!(?:\w+ly\s+|then\s+|also\s+|not\s+)*(?:analy[sz]|compar|assess|evaluat|model|test|adjust|"
-                      r"summar|report|collect|examin|record|obtain|retriev|extract|ascertain|adjudicat|pre-?specif|follow|blind|mask|investigat|measur|calculat|censor|missing|similar|better|worse))")
+                      r"summar|report|collect|examin|record|obtain|retriev|extract|ascertain|adjudicat|pre-?specif|follow|blind|mask|investigat|measur|calculat|censor|missing|good|poor|excellent|favou?rable|comparable|similar|better|worse))")
 # Methods must say what the model predicts.
 OUTCOME_DECL_RE = re.compile(
     r"\b(?:"
@@ -101,7 +101,7 @@ OUTCOME_DECL_RE = re.compile(
     r"outcome\s+measures?\s+(?:was|were|is|are|included)\s+" + _NOT_ONLY_ANALYSED + r"|"
     r"outcomes\s+(?:were|are|included|comprised)\s+" + _NOT_ONLY_ANALYSED + r"|"
     r"(?:predict\w*|estimat\w+|modell?ed|calculat\w+)\s+(?:the\s+|a\s+|each\s+\w+['’]s\s+)?(?:\w+\s+)?"
-    r"(?:probabilit(?:y|ies)|risks?|odds)\s+of\s+(?!(?:an?\s+|the\s+)?(?:bias|type|error|confounding|false|overfitting))|"
+    r"(?:probabilit(?:y|ies)|risks?|odds)\s+of\s+(?!(?:an?\s+|the\s+)?(?:bias|agreement|type|error|confounding|false|overfitting))|"
     r"probability\s+(?:estimates?\s+)?of\s+(?:being|having|developing|dying|experiencing)|"
     r"probability\s+estimates?\s+of|"
     r"censor\w+\s+at"
@@ -352,7 +352,7 @@ def format_report(rep: Report, color: bool) -> str:
                    f"auxiliary={rep.load['auxiliary_analyses']} tables={rep.load['tables']}")
     majors = [f for f in rep.findings if f.severity != "INFO"]
     if not majors:
-        out.append("every reported analysis names its outcome and its reference standard.")
+        out.append("no missing definition was recognised.")
     for f in sorted(rep.findings, key=lambda x: (x.severity == "INFO", x.line, x.kind)):
         out.append(f"[{f.severity}] {f.kind} L{f.line}  {f.detail}")
     return "\n".join(out)

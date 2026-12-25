@@ -73,7 +73,7 @@ AI_AUTHORIAL_USE = re.compile(
 )
 # The writing purposes above, which disclose AI use even when the tool is named in another sentence.
 AI_WRITING_USE = re.compile(
-    r"\b(?:used|employed|utili[sz]ed)\b[^.\n]{0,60}\b(?:to (?:draft|edit|polish|refine|(?:translate|proofread|rephrase) (?:the|this|our) (?:\w+ )?(?:draft|manuscript|text|paper|article)|(?:improve|assist|help)\b[^.\n]{0,40}\b(?:readab|language|grammar|writing|english|"
+    r"\b(?:used|employed|utili[sz]ed)\b[^.\n]{0,60}\b(?:to (?:draft|edit|polish|refine|(?:translate|proofread|rephrase) (?:the|this|our) (?:\w+ )?(?:draft|manuscript|text|paper|article)|(?:improve|assist|help|correct|check)\b[^.\n]{0,40}\b(?:readab|language|grammar|spelling|writing|english|"
     r"text|manuscript|clarity|wording))|for (?:language|writing|editing|drafting))|writing assistance|language editing|"
     r"\b(?:helped|assisted) (?:us|the authors) (?:to )?(?:write|draft|edit|polish|refine|translate|proofread)|"
     r"(?:during|in) (?:the )?preparation of (?:this|the) (?:manuscript|work)|no (?:generative )?ai (?:tools? )?(?:was|were) used", re.IGNORECASE)

@@ -332,6 +332,16 @@ STILL_REPORTED = [
      paper("### Sources of funding of included studies\n\nTwo reviewers extracted them.")),
     (SYNC + "check_disclosure_availability.py", "ai_disclosure_tokens",
      paper(rest="We used an artificial intelligence tool, i.e. ChatGPT, to summarise the literature.")),
+    (SYNC + "check_credit_integrity.py", "Mary Roe",
+     "# T\n\nJane Doe^1^, John Smith^2^, Mary Roe^1^\n\n^1^ Department of Radiology, Example Hospital\n\n"
+     "## Author Contributions\n\nJ. Doe and J. Smith: Conceptualization.\n"),
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
+     conclusion("Patients with diabetes showed higher scores, which predict future events [12].")),
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
+     conclusion("The score has prognostic value.",
+                "After excluding studies with motion artefact, 200 scans entered a cross-sectional analysis.")),
+    (SYNC + "check_disclosure_availability.py", "ai_disclosure_tokens",
+     paper(rest="We used an AI-powered tool to correct grammar and spelling. The tool was ChatGPT (OpenAI).")),
 ]
 
 # More correct texts, each flagged at some point while the fixes were written.
@@ -400,6 +410,13 @@ STILL_SILENT = [
     (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
      paper(results=table("| Item | All (n = 84) |", "|---|---|", "| Total lesions | 705 |", "| Deep | 58 (8.2%) |",
                          "| Cortical | 50 (7.1%) |", "| Other | 42 (6.0%) |"))),
+    (SYNC + "check_credit_integrity.py", "AUTHOR_UNLISTED",
+     "# T\n\nJane Doe^1^, John Smith^2^, Mary Roe^1^\n\n^1^ Department of Radiology, Example Hospital\n\n"
+     "## Author Contributions\n\nJ. Doe and J. Smith: Conceptualization. M. Roe: Investigation.\n"),
+    (SYNC + "check_credit_integrity.py", "AUTHOR_UNLISTED",
+     "# T\n\n- Jane Doe, MD\n- John Smith, MD\n\n## Author Contributions\n\nJ. Doe and J. Smith: Conceptualization.\n"),
+    (SELF + "check_citation_order.py", "REFERENCE_",
+     paper("We enrolled adults [1,2].", "It agrees [3]. Follow-up was 24 months [18-36] (n = 120).")),
 ]
 
 

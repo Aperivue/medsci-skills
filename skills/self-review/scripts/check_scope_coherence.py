@@ -132,7 +132,8 @@ EVIDENCE_NEEDED = re.compile(
     r"(?:[\w-]+\s+){0,5}$", re.IGNORECASE)
 # What marks a sentence as the paper's own claim or advice, even when it carries a citation.
 OWN_CLAIM = re.compile(
-    r"\b(?:we|our|ours|this\s+study|present\s+study|these\s+(?:results|findings|data)|should|can|could|may|might|must|"
+    r"\b(?:we|our|ours|this\s+study|present\s+study|these\s+(?:results|findings|data)|should|can|could|may|might|must|the\s+present|"
+    r"the\s+(?:\w+\s+)?(?:model|nomogram|score|index)\s+(?:showed|predicts?|has|had|is|was)|"
     r"recommend\w*|support\w*|suggest\w*|useful|enables?|allows?|"
     r"(?:consistent|concordant|agreement|line|keeping|accordance)\s+with|similar\s+to|as\s+(?:in|others|previously|reported))\b",
     re.IGNORECASE)
@@ -140,14 +141,14 @@ OWN_CLAIM = re.compile(
 # because "is a prognostic marker, extending previous work [12]" is the paper's own claim.
 REPORTED = re.compile(
     r"\b(?:(?:has|have)\s+been\s+(?:\w+\s+)?(?:associated|linked|related|correlated|connected|shown|reported)|(?:previous|prior|earlier|growing|recent)\s+(?:stud|work|evidence|research|report)\w*|"
-    r"reported(?!\s+here)|showed|et\s+al|stud(?:y|ies)\s+(?:have|has|of|in))\b", re.IGNORECASE)
+    r"(?:stud(?:y|ies)|authors|trials?|investigators)\s+(?:[^.;]{0,40}\s)?(?:showed|reported|found)|et\s+al|stud(?:y|ies)\s+(?:have|has|of|in))\b", re.IGNORECASE)
 CITED_NEXT = re.compile(r"[^.;\[]{0,80}\[\d[\d,\s–-]*\]")
 
 
 def _is_background(concl: str, m: "re.Match") -> bool:
     """The match is what earlier work found ("has been linked to disease progression [5,11]"), or
     evidence that the text asks for."""
-    start = max(concl.rfind(". ", 0, m.start()), concl.rfind("\n", 0, m.start())) + 1
+    start = max(concl.rfind(x, 0, m.start()) for x in (". ", "; ", "\n")) + 1
     if EVIDENCE_NEEDED.search(concl[start:m.start()]):
         return True
     cited = CITED_NEXT.match(concl, m.end())
@@ -160,7 +161,7 @@ def _own_cross_sectional(text: str) -> bool:
     for m in DESIGN_CROSS_SECTIONAL.finditer(text):
         before = re.split(r"[.\n]", text[max(0, m.start() - 800):m.start()])[-1]
         if not re.search(r"\bexclu(?:ded?|ding)\s+(?:\w+\s+){0,2}(?:studies|articles|reports|papers|publications)\b"
-                         r"(?!.*\b(?:this|our|we|was|is)\b)(?!.*,\s*an?\s+(?:\w+\s+)?$)", before, re.I):
+                         r"(?!.*\b(?:this|our|we|was|is)\b)(?!.*(?:,\s*an?\s+(?:\w+\s+)?$|\b(?:entered|analy[sz]ed)\b))", before, re.I):
             return True
     return False
 
