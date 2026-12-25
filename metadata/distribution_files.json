@@ -458,8 +458,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/survival_analysis.py",
-      "size": 15509,
-      "sha256": "4481e9a21f53aef0d74994e4e2fbd4dd7041032ca6ed7d51ab93fd996c02b4a6"
+      "size": 16463,
+      "sha256": "6aa198dc2d2f7dbad895015a0cdc30e7dbfee51e7e170bd60be0e175994ba88b"
     },
     {
       "path": "skills/analyze-stats/references/templates/table1_demographics.py",
