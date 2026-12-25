@@ -59,7 +59,8 @@ numbers, so it has no synthetic generator.)
   gate actually fails when it should.
 
 - Layout: the KM time axis is labelled, every reported time has a tick with its count below it,
-  and no axis, table or legend label covers another; the ROC figures print the AUC once.
+  and axis, row-name and legend labels do not cover each other; the ROC figures print the AUC
+  once. Counts are never dropped, so times spaced closer than a count is wide still collide.
 
 Requires matplotlib + numpy (already make-figures runtime deps); the verifier skips with
 a clear message if matplotlib is unavailable, so it never hard-fails a minimal host.

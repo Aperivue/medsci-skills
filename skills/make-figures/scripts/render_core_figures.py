@@ -60,6 +60,7 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
               at_risk:{time:[...], n:[...]}}]  — already-computed step coordinates.
     The x-axis is clipped to ``max_follow_up`` so the curve is never extrapolated past
     observed follow-up (a recurrent KM error the exemplar anatomy warns against).
+    At-risk entries past ``max_follow_up`` are not drawn, for the same reason.
     ``time_unit`` (e.g. "months") goes in the x-axis label. Without it the axis reads
     "Time": the unit is never guessed.
     """

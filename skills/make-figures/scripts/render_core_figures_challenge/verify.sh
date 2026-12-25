@@ -95,7 +95,7 @@ assert not fits(only_citl), "fitted curve drawn from calibration-in-the-large"
 PY
 
 # (2d) layout: the KM time axis is visible, each count sits under its own labelled time, and
-#      no label covers another; the ROC statistics are printed once, clear of the legend.
+#      axis labels, row names and legend entries stay apart; the ROC statistics are printed once, clear of the legend.
 python3 - "$(dirname "$GEN")" "$FIX" <<'PY' || { echo "FAIL: KM/ROC layout checks" >&2; exit 1; }
 import copy, json, sys
 sys.path.insert(0, sys.argv[1])
@@ -139,6 +139,7 @@ def km_labels(*at_risk_times, end=24):
     ax, table = fig.axes
     labels = shown(ax, ax.get_xticklabels())
     no_overlap(labels)
+    # row names only: counts are never dropped, so in a table this dense they may touch
     no_overlap([(t.get_text(), t.get_window_extent()) for t in table.texts if t.get_text() != "9"])
     marks = {*ax.get_xticks(), *ax.get_xticks(minor=True)}
     assert marks >= {t for ts in at_risk_times for t in ts}, "KM: a reported time has no tick"

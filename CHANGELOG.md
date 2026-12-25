@@ -21,8 +21,8 @@
 - **`/make-figures` Kaplan-Meier and ROC figures from `render_core_figures.py` are readable as drawn.**
   The Kaplan-Meier time axis had no label; it now has one. **Add `time_unit` (for example `"months"`)
   to your `km` input:** without it the axis says only "Time", because the unit is not guessed. Every
-  time in your `at_risk` table now has a tick (labelled where there is room), and group
-  names no longer cover the first count. In the ROC and multi-reader ROC figures the AUC box covered
+  time in your `at_risk` table up to `max_follow_up` now has a tick (labelled where there is room);
+  later entries are left out. Group names no longer cover the first count. In the ROC and multi-reader ROC figures the AUC box covered
   the legend. The AUC is now printed once, in the legend, together with any ΔAUC. No curve or value
   changed.
 
