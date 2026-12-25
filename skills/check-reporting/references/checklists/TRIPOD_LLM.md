@@ -32,7 +32,10 @@ article.
 - **Applies to** studies that develop, fine-tune, prompt, or evaluate **large language models** for a
   biomedical/clinical task (classification, extraction, summarization, generation, question
   answering, etc.) — not only to risk-prediction models.
-- **Pairs with, does not replace, MI-CLEAR-LLM** (the 6-item LLM-accuracy supplement). Apply
+- **Vision-language models:** the guideline was developed with text-only LLMs in mind. Until a later
+  version covers them, its authors suggest using it for any method with an LLM as a primary component.
+  Add CLAIM 2024 when the model interprets medical images.
+- **Pairs with, does not replace, MI-CLEAR-LLM** (the LLM-accuracy supplement; 8 item categories in the 2025 update). Apply
   MI-CLEAR-LLM alongside when LLM accuracy is an outcome.
 
 ## Checklist Items (official numbering 1–19)
