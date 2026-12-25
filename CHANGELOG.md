@@ -18,6 +18,10 @@
 
 - `/analyze-stats` ROC figures from `diagnostic_accuracy.py` give each model its own line style as well as
   its own colour.
+- **Imaging AI work is easier to follow from skill to skill.** `/orchestrate` now has an order of
+  steps for four kinds of study: training an imaging model, validating an existing one, radiomics or
+  tabular machine learning, and LLM or expert-panel evaluation. `/write-paper` and `/analyze-stats`
+  name the skill that covers a missing model-evaluation step, where they named none.
 
 ### Fixed
 

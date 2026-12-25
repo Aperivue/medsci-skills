@@ -97,6 +97,10 @@ Candidate directions that depend on demand and on staying within scope:
   formalize their requirements (after the Arm A run).
 - Fairness / equity / subgroup-performance review depth as standards stabilize.
 - Broader journal-profile coverage for medical-AI venues.
+- Two skill merges, which would both land in v7 if adopted: `intake-project` into
+  `manage-project`, and `replicate-study`, `cross-national` and `batch-cohort` into one
+  cohort-reanalysis skill. The old names would stay as aliases for one major version. Until
+  then all of these skills keep their names.
 
 ## Not planned / explicitly out of scope
 
