@@ -32,7 +32,10 @@ elements are present:
   predicted-vs-observed axes, and a fitted curve that follows the logit-scale model
   `logit(y) = intercept + slope * logit(p)`. Calibration-in-the-large (`citl`) is annotated
   only; without the joint-model `intercept`, no curve is drawn. The curve ends at the first and
-  last observed points, so it needs at least two different predicted values.
+  last observed points, so it needs at least two different predicted values. Optional `flexible`
+  (`pred`, `obs`, and `ci_low` with `ci_high`) draws the flexible curve and its band, and optional
+  `predicted` (every predicted probability) adds their histogram under the plot. A curve that runs
+  past the predicted values is refused.
 - **Decision curve** — model + treat-all + treat-none strategies, the treat-none
   (net benefit = 0) reference, a net-benefit y-axis.
 - **Forest** — a per-study CI whisker for every study, the null reference line, and the

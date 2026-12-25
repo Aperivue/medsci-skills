@@ -213,8 +213,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/calibration.md",
-      "size": 7905,
-      "sha256": "0c437574272a802c841444b7ead3daba2615ca9484d2035dcea4836e33f8aaa9"
+      "size": 8997,
+      "sha256": "3fa7e262299d4e5de96dd062cef488519e8ceee4452b07c4052f36bf9fafe13b"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/diagnostic_accuracy.md",
@@ -2428,8 +2428,8 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/calibration_plot.md",
-      "size": 2919,
-      "sha256": "4f0c6dd04aa0ad687347c36e0af4ac2c4e06b73e59e9e8cfc48802dfd441b79a"
+      "size": 3122,
+      "sha256": "e7ec11b56669a27a7ffc8288f83f24bc7c4af61265a289776eb0cc2eafa4efb8"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/clinical_timeline.md",
@@ -2668,8 +2668,8 @@
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures.py",
-      "size": 40771,
-      "sha256": "eb5846004a90fbb22e97eb2691ab3d14522500b1ad9a3a3c6c2efc9919c33401"
+      "size": 45260,
+      "sha256": "baa78e5e58cd2991c4d6804b09af1844716d611f5dc2114e7b387ca76b7d4431"
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/fixture/synthetic_inputs.json",
@@ -2678,13 +2678,13 @@
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/problem.md",
-      "size": 4653,
-      "sha256": "78213221994bc0527b178787bb3cafa8ab75e9ce57756201160669aab22b2249"
+      "size": 4911,
+      "sha256": "9d87d677611d6f3833b498b78dd031c8cf62cec3d0008affa264da5d6a11b38f"
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/verify.sh",
-      "size": 14006,
-      "sha256": "01fdd67e6157a0c5ad89a20b8e3e363cd3dfa8bbf6412260235c1e8a1938ad73"
+      "size": 16677,
+      "sha256": "e10dfad6bf27e3bd1d7b36d60cfd8ffe414b5aabc9c388b8bca43b7ffa3dd673"
     },
     {
       "path": "skills/make-figures/scripts/validate_pptx_mac_compat.py",
