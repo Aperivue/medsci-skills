@@ -5428,8 +5428,8 @@
     },
     {
       "path": "skills/self-review/SKILL.md",
-      "size": 51066,
-      "sha256": "74bdeb820612e28c041bdde45526b7fdde07b548948e8b6957520692d0aebcef"
+      "size": 51265,
+      "sha256": "cca828d1d6b0c529bcd8302dca7c80213dbc75438e11d17081f935c01f8bcac6"
     },
     {
       "path": "skills/self-review/references/domain-probes/ai_overclaiming.md",
@@ -6328,8 +6328,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages.py",
-      "size": 20972,
-      "sha256": "f7fbc3a89c124ce37f4372b33dff8ae45fb56c8b26dc4a261c0019405c2d956b"
+      "size": 25388,
+      "sha256": "2dbe9c31287718e906b6b865e889a12c629b84708653d128f6e39b34f1159a50"
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages_challenge/expected/bad.txt",
@@ -6338,8 +6338,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages_challenge/expected/ok.txt",
-      "size": 112,
-      "sha256": "2fb34506bf65909fdb040acf085c4c18810b52497b6b1a53a2e08509a4465fd8"
+      "size": 121,
+      "sha256": "50d096e4b7c778c4d602a178eae91686560c4d4427942e2328f308f5fbde8129"
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages_challenge/expected/precision.txt",
@@ -6358,8 +6358,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages_challenge/expected/precision_ok.txt",
-      "size": 122,
-      "sha256": "e6fcf68c2df0d82bdad20db00eb08bb6b7b7b77f68b0603f6cc3587179c8b98d"
+      "size": 131,
+      "sha256": "292b7be4f0b6933951aaf785b0d31257fce48dc67b2bc078a1e0c3a0fdd098ce"
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages_challenge/fixture/table_bad.md",

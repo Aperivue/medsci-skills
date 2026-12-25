@@ -37,6 +37,11 @@
 
 ### Fixed
 
+- **`check_table_percentages` no longer guesses a denominator from a column that does not add up.** The
+  sum of a column's counts is used only when it explains at least half of the cells, or a section's sum
+  when it explains all of its rows but one. An "N at risk" row is read as the denominator of the rows
+  below it. Cells left without a denominator are reported as **not checked** (`PERCENT_DENOM_UNKNOWN`,
+  INFO), and the report says how many columns that concerns.
 - **Seven checks no longer flag twelve more wordings that recur in published papers, and
   `check_analysis_definitions` now asks instead of accusing.** Its findings on models, outcomes and
   reference standards are prompts to confirm (`CONFIRM DEFINITIONS`, Minor), so `--strict` no longer
