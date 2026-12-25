@@ -30,6 +30,22 @@
 
 ### Fixed
 
+- **Seven checks no longer flag twelve more wordings that recur in published papers, and
+  `check_analysis_definitions` now asks instead of accusing.** Its findings on models, outcomes and
+  reference standards are prompts to confirm (`CONFIRM DEFINITIONS`, Minor), so `--strict` no longer
+  fails on them: in 30 published papers, all 19 that were read were false alarms.
+  - `check_analysis_definitions`: accepts more ways to state an outcome or reference standard, and skips
+    the models of reviewed studies, MRI sequences ("T1-weighted"), tumour stages and vertebrae.
+  - `check_citation_order`: reads "Fig 1A", "Fig. 1" and "Figs. 1 and 2", so a wrong order written that
+    way is now reported, and "[18]:" and "[27] (see" are citations.
+  - `check_cohort_arithmetic`: "All validation cohorts" leaves out the training row, and overlapping
+    selections of one cohort are not strata.
+  - `check_table_percentages`: uses a denominator given in a body row ("Lesion count") or a second header row.
+  - `check_scope_coherence`: cited background, evidence that is still needed and a cross-sectional design
+    that was an exclusion criterion are not the paper's own claim.
+  - `check_credit_integrity`: reads "Y.-R.J.W.", "M.P. Amato" and full names.
+  - `check_disclosure_availability`: a paper about language models is not an AI-use disclosure, and
+    "Sources of Support", "Funded by" and "support received from" count as funding statements.
 - `diagnostic_accuracy.py`, `agreement_analysis.py` and `table1_demographics.py` no longer stop while printing
   their table when the optional package `tabulate` is not installed.
 - **The plugins no longer carry a top-level `bin/` folder.** Claude's documentation says claude.ai and

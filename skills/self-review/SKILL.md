@@ -109,14 +109,15 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/check_perspective_structure.py" \
 
 # Was every reported analysis ever defined (outcome, reference standard)?
 python3 "${CLAUDE_SKILL_DIR}/scripts/check_analysis_definitions.py" \
-  --manuscript manuscript.md --json --strict > qc/analysis_definitions.json
+  --manuscript manuscript.md --json > qc/analysis_definitions.json
 ```
 
 Verdict mapping: `CROSS_SECTIONAL_PROGNOSTIC`, `SURROGATE_CARE_DIRECTIVE`, `SECTION_SYMBOL`,
-`INBODY_AI_DISCLOSURE`, any reviewer-team hit (exit 1), `MODEL_OUTCOME_UNDEFINED` (a Cox /
-Fine–Gray / logistic model with no outcome named), `MODEL_NOT_IN_METHODS`, and
-`REFERENCE_STANDARD_UNDEFINED` (discrimination or calibration with nothing to score against) are
-Anticipated **Major** Comments. `CROSS_SECTIONAL_YIELD_LANGUAGE`, `ELIGIBILITY_PROSE`,
+`INBODY_AI_DISCLOSURE`, and any reviewer-team hit (exit 1) are Anticipated **Major** Comments.
+`MODEL_OUTCOME_UNDEFINED` (a Cox / Fine–Gray / logistic model with no outcome recognised),
+`MODEL_NOT_IN_METHODS`, and `REFERENCE_STANDARD_UNDEFINED` (discrimination or calibration with
+nothing to score against) are **prompts to confirm**: read the Methods, and raise a Major comment
+only if the outcome, the model or the reference standard really is missing there. `CROSS_SECTIONAL_YIELD_LANGUAGE`, `ELIGIBILITY_PROSE`,
 `DECIMAL_INCONSISTENCY`, `EM_DASH_OVERUSE`, `PERSPECTIVE_HEADING_NOT_ASSERTION`,
 `PERSPECTIVE_ABSTRACT_NO_AUTHORIAL_MOVE`, and `TIER_LABEL_UNDEFINED` are **Minor**. The
 per-verdict rationale and resolution paths are in the Phase 2 reference file.

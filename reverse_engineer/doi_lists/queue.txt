@@ -105,3 +105,29 @@ cureus_ovarian_teratoma_fdg_2026	https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13
 # [consumed iter 44/detector-pilot] ryai_brainmri_report_2024	https://doi.org/10.1148/ryai.230520	radiology_ai	# CC BY
 # [consumed iter 44/detector-pilot] ryai_cta_aneurysm_2025	https://doi.org/10.1148/ryai.240017	radiology_ai	# learn-only
 # [consumed iter 44/detector-pilot] ryai_mammo_ai_screening_2024	https://doi.org/10.1148/ryai.230529	radiology_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] natmed_91_023_02702_z	https://doi.org/10.1038/s41591-023-02702-z	medical_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] jco_jco_23_02232	https://doi.org/10.1200/JCO.23.02232	medical_ai	# CC BY-NC-ND (learn-only)
+# [consumed iter 45/detector-pilot, counts only] natmed_91_024_02915_w	https://doi.org/10.1038/s41591-024-02915-w	medical_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] ldh_500_24_00025_6	https://doi.org/10.1016/S2589-7500(24)00025-6	medical_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] radiology_radiol_240229	https://doi.org/10.1148/radiol.240229	medical_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] natmed_91_024_03243_9	https://doi.org/10.1038/s41591-024-03243-9	medical_ai	# CC BY-NC-ND (learn-only)
+# [consumed iter 45/detector-pilot, counts only] neurology_00000000209976	https://doi.org/10.1212/WNL.0000000000209976	medical_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] eurrad_30_024_10907_0	https://doi.org/10.1007/s00330-024-10907-0	medical_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] eurrad_30_024_11259_5	https://doi.org/10.1007/s00330-024-11259-5	medical_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] eurrad_30_025_11373_y	https://doi.org/10.1007/s00330-025-11373-y	medical_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] jco_jco_24_00365	https://doi.org/10.1200/JCO.24.00365	medical_ai	# learn-only
+# [consumed iter 45/detector-pilot, counts only] eurrad_30_025_11468_6	https://doi.org/10.1007/s00330-025-11468-6	medical_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] kjr_kjr_2025_0440	https://doi.org/10.3348/kjr.2025.0440	medical_ai	# CC BY-NC (learn-only)
+# [consumed iter 45/detector-pilot, counts only] eurrad_30_025_11622_0	https://doi.org/10.1007/s00330-025-11622-0	medical_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] circ_aha_125_076279	https://doi.org/10.1161/CIRCULATIONAHA.125.076279	medical_ai	# learn-only
+# [consumed iter 45/detector-pilot, counts only] natmed_91_025_03942_x	https://doi.org/10.1038/s41591-025-03942-x	medical_ai	# CC BY-NC-ND (learn-only)
+# [consumed iter 45/detector-pilot, counts only] nejm_nejmoa2414059	https://doi.org/10.1056/NEJMoa2414059	medical_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] ryai_ryai_250227	https://doi.org/10.1148/ryai.250227	medical_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] ldh_500_24_00116_x	https://doi.org/10.1016/S2589-7500(24)00116-X	medical_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] ldh_ig_2025_03_005	https://doi.org/10.1016/j.landig.2025.03.005	medical_ai	# learn-only
+# [consumed iter 45/detector-pilot, counts only] eurrad_30_025_12049_3	https://doi.org/10.1007/s00330-025-12049-3	medical_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] ldh_ig_2025_100891	https://doi.org/10.1016/j.landig.2025.100891	medical_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] eurrad_30_026_12482_y	https://doi.org/10.1007/s00330-026-12482-y	medical_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] jco_jco_25_02199	https://doi.org/10.1200/JCO-25-02199	medical_ai	# CC BY-NC-ND (learn-only)
+# [consumed iter 45/detector-pilot, counts only] eurrad_30_026_12660_y	https://doi.org/10.1007/s00330-026-12660-y	medical_ai	# CC BY
+# [consumed iter 45/detector-pilot, counts only] ldh_ig_2026_101056	https://doi.org/10.1016/j.landig.2026.101056	medical_ai	# CC BY-NC-ND (learn-only)
