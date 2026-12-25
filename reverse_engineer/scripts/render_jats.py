@@ -64,6 +64,8 @@ PMC_INTERNAL_META = {"pmc-simple-viewer", "pmc-article-type", "processing-meta",
 DROP_TAGS = {"graphic", "inline-graphic", "media", "label"}
 # Floats are blocks. Inside a paragraph they are rendered after it, never fused into its text.
 BLOCK_TAGS = {"table-wrap", "table-wrap-group", "fig", "fig-group"}
+# Elements that end a line. "10<break/>20" is not 1020, and two paragraphs in a cell are two values.
+SEPARATE_TAGS = {"break", "p", "list-item"}
 # Cross-references that are words of the sentence ("Table 2", "Figure 1"). Every other kind is
 # furniture (affiliation letters, footnote daggers) except "bibr", which becomes a marker.
 WORD_XREFS = {"table", "fig", "sec", "supplementary-material", "app", "boxed-text", "disp-formula"}
@@ -92,15 +94,14 @@ def merge_citations(text: str) -> str:
 
 # rid -> position in the reference list, for the article being rendered.
 REF_NUMBER: Dict[str, int] = {}
+# The same position, stored on the <ref> itself, because a <ref> may have no id.
+REF_POSITION = "render-position"
 
 
-def cite_number(node: ET.Element) -> str:
-    """The number a citation points at: its place in the reference list, else its printed digits."""
-    for rid in (node.get("rid") or "").split():
-        if rid in REF_NUMBER:
-            return str(REF_NUMBER[rid])
-    m = re.search(r"\d+", "".join(node.itertext()))
-    return m.group(0) if m else ""
+def cite_numbers(node: ET.Element) -> List[str]:
+    """What a citation points at: places in the reference list, else its printed digits."""
+    known = [str(REF_NUMBER[rid]) for rid in (node.get("rid") or "").split() if rid in REF_NUMBER]
+    return known or re.findall(r"\d+", "".join(node.itertext()))[:1]
 
 
 def text_of(el: Optional[ET.Element]) -> str:
@@ -117,9 +118,9 @@ def text_of(el: Optional[ET.Element]) -> str:
         tag = node.tag.split("}")[-1]
         if tag == "xref" and node is not el:
             kind = node.get("ref-type")
-            number = cite_number(node) if kind == "bibr" else ""
-            if number:
-                parts.append(f"{CITE_OPEN}{number}{CITE_CLOSE}")
+            numbers = cite_numbers(node) if kind == "bibr" else []
+            if numbers:
+                parts.extend(f"{CITE_OPEN}{n}{CITE_CLOSE}" for n in numbers)
             elif kind in WORD_XREFS:
                 parts.append("".join(node.itertext()))
             if node.tail:
@@ -129,9 +130,11 @@ def text_of(el: Optional[ET.Element]) -> str:
             if node.tail:
                 parts.append(node.tail)
             return
+        if tag in SEPARATE_TAGS and node is not el:
+            parts.append(" ")
         if tag == "sup" and node.find(".//xref") is None:
             # 10<sup>9</sup> is not 109.
-            exponent = re.fullmatch(r"\s*[\u2212\u2013-]?\d+\s*", node.text or "")
+            exponent = re.fullmatch(r"\s*[\u2212\u2013-]?\d+(?:\.\d+)?\s*", "".join(node.itertext()))
             before = "".join(parts)[-1:]
             if exponent and before.isdigit():
                 parts.append("^")
@@ -139,6 +142,8 @@ def text_of(el: Optional[ET.Element]) -> str:
             parts.append(node.text)
         for child in node:
             walk(child)
+        if tag in SEPARATE_TAGS and node is not el:
+            parts.append(" ")
         if node.tail:
             parts.append(node.tail)
 
@@ -146,7 +151,7 @@ def text_of(el: Optional[ET.Element]) -> str:
     # The caller's own tail is the sentence AFTER this element, not part of it.
     if el.tail and parts and parts[-1] == el.tail:
         parts.pop()
-    return re.sub(r"\s+", " ", merge_citations("".join(parts))).strip()
+    return merge_citations(re.sub(r"\s+", " ", "".join(parts))).strip()
 
 
 def render_table(table: ET.Element) -> List[str]:
@@ -190,20 +195,20 @@ def render_table(table: ET.Element) -> List[str]:
 def render_float(el: ET.Element, out: List[str]) -> None:
     """A table or figure: label, caption, cells, footnotes."""
     tag = el.tag.split("}")[-1]
+    label, caption = text_of(el.find("label")), text_of(el.find("caption"))
+    if label or caption:
+        out.append((f"**{label}** {caption}" if label else caption).strip() + "\n")
     if tag.endswith("-group"):
         for child in el:
             if child.tag.split("}")[-1] in BLOCK_TAGS:
                 render_float(child, out)
         return
-    label, caption = text_of(el.find("label")), text_of(el.find("caption"))
-    if label or caption:
-        out.append((f"**{label}** {caption}" if label else caption).strip() + "\n")
     for table in el.iter("table"):
         out.extend(render_table(table))
         out.append("")
     foot = el.find("table-wrap-foot")
     if foot is not None:
-        for p in list(foot.iter("p")) or [foot]:
+        for p in [e for e in foot.iter() if e.tag.split("}")[-1] in ("p", "attrib")] or [foot]:
             t = text_of(p)
             if t:
                 out.append(t + "\n")
@@ -245,6 +250,15 @@ def byline(article_meta: ET.Element) -> str:
     return ", ".join(names)
 
 
+def render_references(ref_list: ET.Element, out: List[str]) -> None:
+    """References under the numbers their citations use, which run on across several lists."""
+    for ref in ref_list.iter("ref"):
+        t = text_of(ref)
+        if t:
+            out.append(f"{ref.get(REF_POSITION)}. {t}")
+    out.append("")
+
+
 def render_sections(parent: ET.Element, level: int, out: List[str]) -> None:
     """Sections recursively, heading level tracking depth. Paragraphs stay paragraphs."""
     for child in parent:
@@ -265,6 +279,9 @@ def render_sections(parent: ET.Element, level: int, out: List[str]) -> None:
                 t = text_of(item)
                 if t:
                     out.append(f"- {t}")
+                for block in nested_floats(item):
+                    out.append("")
+                    render_float(block, out)
             out.append("")
         elif tag in BLOCK_TAGS:
             render_float(child, out)
@@ -275,6 +292,10 @@ def render_sections(parent: ET.Element, level: int, out: List[str]) -> None:
                     t = text_of(p)
                     if t:
                         out.append(t + "\n")
+        elif tag == "boxed-text":
+            render_sections(child, level, out)
+        elif tag == "ref-list":
+            render_references(child, out)
         elif tag == "title":
             continue
 
@@ -376,11 +397,7 @@ def render_back(back: Optional[ET.Element], out: List[str]) -> None:
             render_sections(child, 3, out)
         elif tag == "ref-list":
             out.append("\n## References\n")
-            for i, ref in enumerate(child.findall("ref"), 1):
-                t = text_of(ref)
-                if t:
-                    out.append(f"{i}. {t}")
-            out.append("")
+            render_references(child, out)
 
 
 def render(xml_path: Path) -> str:
@@ -399,10 +416,11 @@ def render(xml_path: Path) -> str:
         raise SystemExit(f"render_jats: no front/article-meta in {xml_path}")
 
     REF_NUMBER.clear()
-    for ref_list in article.findall("back//ref-list"):
-        for ref in ref_list.findall("ref"):
-            if ref.get("id"):
-                REF_NUMBER.setdefault(ref.get("id"), len(REF_NUMBER) + 1)
+    back = article.find("back")
+    for position, ref in enumerate(back.iter("ref") if back is not None else [], 1):
+        ref.set(REF_POSITION, str(position))
+        if ref.get("id"):
+            REF_NUMBER.setdefault(ref.get("id"), position)
 
     out: List[str] = []
     title = text_of(article_meta.find("title-group/article-title"))
