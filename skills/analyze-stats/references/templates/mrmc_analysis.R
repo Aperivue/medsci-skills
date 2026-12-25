@@ -63,10 +63,14 @@ margin_arg <- function(flag) {
 input_file <- arg("--input")
 reference <- arg("--reference")
 output_dir <- arg("--output-dir", ".")
-# Remove this script's own earlier output first, so a refused run cannot leave old results behind.
+# Remove this script's own earlier output before the data checks, so that data refused below cannot
+# leave old results looking like new ones. The input must never carry one of these names.
 output_files <- c("mrmc_conditions.csv", "mrmc_comparisons.csv", "mrmc_readers.csv",
                   "mrmc_variance_components.csv", "mrmc_table.md")
-unlink(file.path(output_dir, output_files))
+if (!is.null(input_file) && tolower(basename(input_file)) %in% output_files) {
+  stop("The input file has the name of an output file (", basename(input_file), "); rename it first", call. = FALSE)
+}
+unlink(file.path(output_dir, output_files), expand = FALSE)
 
 margins <- c(AUC = margin_arg("--margin-auc"), Sensitivity = margin_arg("--margin-sens"),
              Specificity = margin_arg("--margin-spec"))
@@ -87,6 +91,8 @@ d <- read.csv(text = input_lines, colClasses = "character", check.names = FALSE,
               na.strings = c("", "NA"), strip.white = TRUE)
 missing_cols <- setdiff(c("reader", "case", "condition", "truth"), names(d))
 if (length(missing_cols)) stop("Missing column(s): ", paste(missing_cols, collapse = ", "), call. = FALSE)
+repeated <- intersect(names(d)[duplicated(names(d))], c("reader", "case", "condition", "truth", "rating", "call", "patient"))
+if (length(repeated)) stop("More than one column named ", paste(repeated, collapse = ", "), call. = FALSE)
 has_rating <- "rating" %in% names(d)
 has_call <- "call" %in% names(d)
 if (!has_rating && !has_call) stop("Need a `rating` column (AUC), a `call` column (Se/Sp), or both", call. = FALSE)
@@ -117,7 +123,7 @@ cases <- unique(d$case)
 conditions <- unique(d$condition)
 if (!reference %in% conditions) {
   stop("--reference \"", reference, "\" is not in the condition column: ", paste(conditions, collapse = ", "),
-       ". If the names look garbled, save the file as \"CSV UTF-8\"", call. = FALSE)
+       ". If the names look garbled, save the file as \"CSV UTF-8\" and run R in a UTF-8 locale", call. = FALSE)
 }
 if (length(conditions) < 2) stop("Only one condition; there is nothing to compare", call. = FALSE)
 if (length(readers) < 2) stop("Only one reader; reader variability cannot be estimated. ",
@@ -260,7 +266,7 @@ analyse <- function(metric) {
       se <- sqrt(covariance[i, i])
       ci <- if (se > TINY_SE) pmin(1, pmax(0, e + c(-1, 1) * z * se)) else c(NA, NA)
       if (!anyNA(ci) && ci[2] >= 1) note("AUC: a single-reader interval reaches 1 and was cut there; close to 1 it is approximate and can be far too narrow.")
-      if (anyNA(ci)) note("AUC: a reader separated the cases perfectly in at least one condition, so that reader's own interval is left blank.")
+      if (anyNA(ci)) note("AUC: a single-reader standard error is zero (perfect separation, or the same rating for every case), so that interval is left blank.")
     } else {
       n <- if (metric == "Sensitivity") n_pos else n_neg
       ci <- wilson(round(e * n), n)
@@ -303,10 +309,10 @@ if (length(below)) {
   note("CAUTION, AUC below 0.5 for reader ", paste(below, collapse = ", "),
        ": check that a higher rating means more suspicious for every reader.")
 }
-if (has_call) for (cn in conditions) {
+for (v in c(if (has_rating) "rating", if (has_call) "call")) for (cn in conditions) {
   one <- d[d$condition == cn, ]
-  if (all(tapply(one$call, one$case, function(x) length(unique(x))) == 1) && any(one$call != one$truth)) {
-    note("CAUTION: in ", cn, " all readers made the same call on every case. If this is a standalone AI result copied to each reader, this analysis does not apply.")
+  if (all(tapply(one[[v]], one$case, function(x) length(unique(x))) == 1) && any(one[[v]] != one$truth)) {
+    note("CAUTION: in ", cn, " all readers gave the same ", v, " on every case. If this is a standalone AI result copied to each reader, this analysis does not apply.")
   }
 }
 if (length(readers) < 5) note("Only ", length(readers), " readers: the claim about readers in general rests on a very small sample.")

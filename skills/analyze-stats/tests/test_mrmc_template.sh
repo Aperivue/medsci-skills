@@ -13,7 +13,7 @@ T="$HERE/../references/templates/mrmc_analysis.R"
 PASS=0; FAIL=0; SKIPPED=0
 ok()  { echo "  PASS: $1"; PASS=$((PASS+1)); }
 bad() { echo "  FAIL: $1"; FAIL=$((FAIL+1)); }
-RUNTIME_CHECKS=27
+RUNTIME_CHECKS=30
 
 if ! command -v Rscript >/dev/null 2>&1 || ! Rscript -e 'quit(status = !requireNamespace("MRMCaov", quietly = TRUE))' >/dev/null 2>&1; then
   echo "  SKIPPED $RUNTIME_CHECKS runtime checks: Rscript/MRMCaov missing"
@@ -46,6 +46,8 @@ set.seed(2)
 tw <- expand.grid(case = 1:80, reader = 1:2, condition = c("A", "B")); tw$truth <- as.integer(tw$case <= 40)
 tw$call <- as.integer(unlist(lapply(c(28, 29, 30, 33), function(k) c(sample(rep(1:0, c(k, 40 - k))), rbinom(40, 1, .2)))))
 save(tw, "twins")
+x <- vd; x$call <- NULL; x$rating[x$condition == "SE"] <- as.integer(x$case[x$condition == "SE"]) %% 2; save(x, "binary")
+x <- vd; names(x)[names(x) == "call"] <- "rating"; save(x, "twocols")
 x <- vd; x$rating[x$reader == "R1"] <- -x$rating[x$reader == "R1"]; save(x, "reversed")
 x <- vd; x$rating[x$condition == "SE"] <- as.integer(x$case[x$condition == "SE"]) %% 7; save(x, "standalone")
 writeBin(c(as.raw(c(0xef, 0xbb, 0xbf)), readBin(file.path(w, "vd.csv"), "raw", 1e7)), file.path(w, "bom.csv"))
@@ -114,8 +116,15 @@ R
   # Two readers with nearly equal averages: the reader-average interval is narrower than case sampling allows
   run twins --reference A
   grep -q "CAUTION, Sensitivity: the reader-average interval for" "$W/twins.log" && ok "Warns when a condition average is too narrow" || bad "Warns when a condition average is too narrow"
-  grep -q "CAUTION: in SE all readers made the same call" "$W/same.log" && ! grep -q "same call" "$W/perfect.log" "$W/shuffled.log" \
+  grep -q "CAUTION: in SE all readers gave the same call" "$W/same.log" && ! grep -q "gave the same" "$W/perfect.log" "$W/shuffled.log" \
     && ok "Flags identical calls from every reader, not perfect reading" || bad "Flags identical calls from every reader, not perfect reading"
+  run binary --reference CINE
+  grep -q "CAUTION: in SE all readers gave the same rating" "$W/binary.log" && ok "Flags a yes/no AI result given as a rating" || bad "Flags a yes/no AI result given as a rating"
+  refuses "Refuses two columns with the same name" twocols "More than one column named rating"
+  mkdir "$W/raw"; cp "$W/vd.csv" "$W/raw/mrmc_readers.csv"
+  if ! Rscript "$T" --input "$W/raw/mrmc_readers.csv" --reference CINE --output-dir "$W/raw" >/dev/null 2>&1 \
+     && cmp -s "$W/vd.csv" "$W/raw/mrmc_readers.csv"; then ok "Never deletes or overwrites the input file"
+  else bad "Never deletes or overwrites the input file"; fi
   run reversed --reference CINE
   grep -q "CAUTION, AUC below 0.5 for reader R1:" "$W/reversed.log" && ok "Names a reader whose scale looks reversed" || bad "Names a reader whose scale looks reversed"
   refuses "Refuses a standalone score copied to every reader" standalone "every reader gave every case the same rating"
