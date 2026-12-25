@@ -198,8 +198,8 @@
     },
     {
       "path": "skills/analyze-stats/SKILL.md",
-      "size": 30081,
-      "sha256": "a18ba009585f7e52e5708af3d7fa1aa4a5b2f0a484634c2adaf890225c482a90"
+      "size": 30444,
+      "sha256": "f8a585d902b99b2f02dd0435ec218ac59f93a205208167536c53a04101769283"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/agreement_reliability.md",
@@ -3933,8 +3933,8 @@
     },
     {
       "path": "skills/orchestrate/SKILL.md",
-      "size": 33640,
-      "sha256": "d925790b3423d2207d091e0d2ea9e37af51382c51b8e6e99d9a268cbdd9739a0"
+      "size": 35019,
+      "sha256": "0c60348ff03b1ed54f288bc2b8d716b8bff6819c83457ba0b1870c4053a0eb65"
     },
     {
       "path": "skills/orchestrate/references/data_flow_contract.md",
@@ -7158,8 +7158,8 @@
     },
     {
       "path": "skills/write-paper/SKILL.md",
-      "size": 37353,
-      "sha256": "ac756f01e9f322c994aa1638cb9805cfa5493a8c97d2dd2f15e94a3e6d120908"
+      "size": 37553,
+      "sha256": "83b8fd38d18dd59d92e4672ddcecf3dd875b16b78df8fcb04d234e1f833c7ea0"
     },
     {
       "path": "skills/write-paper/references/exemplar_abstract.md",
