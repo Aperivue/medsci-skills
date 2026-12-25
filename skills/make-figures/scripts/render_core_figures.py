@@ -37,16 +37,43 @@ from matplotlib.patches import Polygon  # noqa: E402
 
 
 # --------------------------------------------------------------------------- KM
-def km_curve(groups: list[dict], max_follow_up: float, *, title: str = "") -> plt.Figure:
+def _time_label(t: float) -> str:
+    """The time as given, not rounded: a count at 1095.75 must not be labelled "1096"."""
+    return np.format_float_positional(round(t, 10), trim="-")
+
+
+def _label_ticks_that_fit(fig: plt.Figure, ax: plt.Axes, times: list[float]) -> None:
+    """Keep a mark at every time, but drop a label that would touch the one before it."""
+    fig.canvas.draw()
+    labelled, right = [], -np.inf
+    for t, label in zip(times, ax.get_xticklabels()):
+        box = label.get_window_extent()
+        if box.x0 > right + 4:
+            labelled.append(t)
+            right = box.x1
+    ax.set_xticks(labelled, labels=[_time_label(t) for t in labelled])
+    ax.set_xticks([t for t in times if t not in labelled], minor=True)
+    ax.tick_params(axis="x", which="minor", length=plt.rcParams["xtick.major.size"],
+                   width=plt.rcParams["xtick.major.width"])
+
+
+def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None = None,
+             title: str = "") -> plt.Figure:
     """Kaplan–Meier step curve(s) with a number-at-risk table and censor marks.
 
     groups: [{name, time:[...], surv:[0..1], censor_times:[...],
               at_risk:{time:[...], n:[...]}}]  — already-computed step coordinates.
     The x-axis is clipped to ``max_follow_up`` so the curve is never extrapolated past
     observed follow-up (a recurrent KM error the exemplar anatomy warns against).
+    At-risk entries past ``max_follow_up`` are not drawn, for the same reason.
+    ``time_unit`` (e.g. "months") goes in the x-axis label. Without it the axis reads
+    "Time": the unit is never guessed.
     """
+    name_lines = max(str(g["name"]).count("\n") + 1 for g in groups)
+    # inches: one table row per group + header
+    curve_h, risk_h = 4.2, 0.2 * name_lines * (len(groups) + 1)
     fig, (ax, ax_risk) = plt.subplots(
-        2, 1, figsize=(6.4, 5.2), gridspec_kw={"height_ratios": [4, 1]}
+        2, 1, figsize=(6.4, curve_h + risk_h), gridspec_kw={"height_ratios": [curve_h, risk_h]}
     )
     for g in groups:
         t = np.asarray(g["time"], float)
@@ -59,6 +86,13 @@ def km_curve(groups: list[dict], max_follow_up: float, *, title: str = "") -> pl
             ax.plot([ct], [s[idx]], marker="|", markersize=8, color=line.get_color())
     ax.set_xlim(0, max_follow_up)          # no extrapolation past follow-up
     ax.set_ylim(0, 1.02)
+    ax.set_xlabel(f"Time ({time_unit})" if time_unit else "Time")
+    # every time the table reports gets a tick, so each count can be traced to the axis
+    times = sorted({float(tt) for g in groups for tt in g["at_risk"]["time"]
+                    if 0 <= tt <= max_follow_up})
+    if times:
+        times = sorted({*times, float(max_follow_up)})
+        ax.set_xticks(times, labels=[_time_label(t) for t in times])
     ax.set_ylabel("Survival probability")
     ax.set_title(title or "Kaplan–Meier survival")
     ax.legend(loc="lower left", frameon=False)
@@ -66,17 +100,21 @@ def km_curve(groups: list[dict], max_follow_up: float, *, title: str = "") -> pl
     # number-at-risk table on the lower axes
     ax_risk.axis("off")
     ax_risk.set_xlim(0, max_follow_up)
-    ax_risk.text(0, len(groups) + 0.5, "No. at risk", fontsize=9, fontweight="bold",
-                 transform=ax_risk.get_yaxis_transform())
+    ax_risk.set_ylim(0, len(groups) + 1)
+    # names end left of the axis, clear of the count centred on time 0
+    left = dict(xytext=(-20, 0), textcoords="offset points", ha="right", va="center",
+                xycoords=ax_risk.get_yaxis_transform())
+    ax_risk.annotate("No. at risk", (0, len(groups) + 0.5), fontsize=9, fontweight="bold", **left)
     for row, g in enumerate(groups):
         risk = g["at_risk"]
         y = len(groups) - row - 0.5
         for tt, nn in zip(risk["time"], risk["n"]):
-            ax_risk.text(tt, y, str(int(nn)), ha="center", va="center", fontsize=8)
-        ax_risk.text(0, y, g["name"], ha="right", va="center", fontsize=8,
-                     transform=ax_risk.get_yaxis_transform())
-    ax_risk.set_xlabel("Time (months)")
+            if 0 <= tt <= max_follow_up:
+                ax_risk.text(tt, y, str(int(nn)), ha="center", va="center", fontsize=8)
+        ax_risk.annotate(g["name"], (0, y), fontsize=8, **left)
     fig.tight_layout()
+    if times:
+        _label_ticks_that_fit(fig, ax, times)
     fig._mf_kind = "km"  # tag for assert_structure
     fig._mf_max_follow_up = max_follow_up
     return fig
@@ -85,7 +123,7 @@ def km_curve(groups: list[dict], max_follow_up: float, *, title: str = "") -> pl
 # -------------------------------------------------------------------------- ROC
 def roc_curve(fpr, tpr, auc: float, *, operating_point: dict | None = None,
               title: str = "") -> plt.Figure:
-    """ROC curve with the chance diagonal, an AUC annotation, and an operating point."""
+    """ROC curve with the chance diagonal, the AUC in the legend, and an operating point."""
     fpr = np.asarray(fpr, float)
     tpr = np.asarray(tpr, float)
     fig, ax = plt.subplots(figsize=(5.2, 5.0))
@@ -100,8 +138,6 @@ def roc_curve(fpr, tpr, auc: float, *, operating_point: dict | None = None,
     ax.set_xlabel("1 − specificity (false-positive rate)")
     ax.set_ylabel("Sensitivity (true-positive rate)")
     ax.set_title(title or "Receiver operating characteristic")
-    ax.text(0.55, 0.10, f"AUC = {auc:.3f}", fontsize=11,
-            bbox=dict(boxstyle="round", fc="white", ec="0.7"))
     ax.legend(loc="lower right", frameon=False)
     fig.tight_layout()
     fig._mf_kind = "roc"
@@ -134,7 +170,8 @@ def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | No
                         probability axes unless a = 0 and b = 1.
       citl:             calibration-in-the-large (slope fixed at 1). Annotated only: it does
                         not belong to the fitted curve. Do not pass it as ``intercept``.
-    Without ``intercept`` no fitted curve is drawn.
+    Without ``intercept`` no fitted curve is drawn. The curve spans the observed points
+    (``pred_mean``) only: beyond them it would be extrapolation.
     """
     if intercept is None and citl is None:
         raise AssertionError("calibration: pass intercept (joint model) and/or citl")
@@ -153,7 +190,8 @@ def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | No
         ax.plot(pred_mean, obs_freq, marker="o", label="Observed")
     # fitted logistic recalibration curve (logit-scale coefficients, probability axes)
     if intercept is not None:
-        xs = np.linspace(0.001, 0.999, 400)
+        lo, hi = np.clip([np.nanmin(pred_mean), np.nanmax(pred_mean)], 1e-6, 1 - 1e-6)
+        xs = np.linspace(lo, hi, 400)
         ax.plot(xs, logistic_recalibration(xs, slope, intercept), color="crimson",
                 label=CALIBRATION_FIT_LABEL)
     ax.set_xlim(0, 1)
@@ -314,11 +352,9 @@ def mrmc_roc(readers: list[dict], averaged: dict, *, delta_auc: dict | None = No
     ax.set_xlabel("1 − specificity (false-positive rate)")
     ax.set_ylabel("Sensitivity (true-positive rate)")
     ax.set_title(title or "Multi-reader multi-case ROC")
-    txt = f"averaged AUC = {a['auc']:.3f}"
-    if delta_auc:
-        txt += f"\nΔAUC = {delta_auc['value']:.3f} (margin {delta_auc['margin']:.3f})"
-    ax.text(0.55, 0.08, txt, fontsize=10,
-            bbox=dict(boxstyle="round", fc="white", ec="0.7"))
+    if delta_auc:  # a legend row, so it cannot collide with the legend
+        ax.plot([], [], " ", label=f"ΔAUC = {delta_auc['value']:.3f} "
+                                   f"(margin {delta_auc['margin']:.3f})")
     ax.legend(loc="lower right", frameon=False)
     fig.tight_layout()
     fig._mf_kind = "mrmc_roc"
@@ -584,7 +620,8 @@ def render_all(inputs: dict, out_dir: Path) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     results: dict[str, list[str]] = {}
     builders = {
-        "km": lambda d: km_curve(d["groups"], d["max_follow_up"], title=d.get("title", "")),
+        "km": lambda d: km_curve(d["groups"], d["max_follow_up"],
+                                 time_unit=d.get("time_unit"), title=d.get("title", "")),
         "roc": lambda d: roc_curve(d["fpr"], d["tpr"], d["auc"],
                                    operating_point=d.get("operating_point")),
         "calibration": lambda d: calibration_plot(

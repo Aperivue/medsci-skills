@@ -2,7 +2,7 @@
   "_comment": "Synthetic, hand-authored figure inputs (no real patient data). Already-computed step/curve coordinates and summary statistics — this fixture exercises the RENDER layer, not any statistical estimation.",
   "km": {
     "title": "Synthetic two-arm survival",
-    "max_follow_up": 24,
+    "max_follow_up": 24, "time_unit": "months",
     "groups": [
       {
         "name": "Arm A",
