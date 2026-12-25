@@ -11,7 +11,10 @@ analyses fail review are (1) treating **clustered** measurements as independent
 
 - **Cohen's kappa** — 2 raters, categorical (nominal) labels.
 - **Weighted kappa** — 2 raters, **ordinal** labels (linear or quadratic weights; disagreement
-  by one category counts less than by three).
+  by one category counts less than by three). Give the software the **whole scale**, including
+  categories nobody used: scikit-learn's `cohen_kappa_score` otherwise ranks only the labels it
+  sees, so with no 4s on a 1-5 scale a 3-versus-5 disagreement counts as one step and kappa comes
+  out wrong, usually too high (`labels=[1, 2, 3, 4, 5]`; `ORDINAL_LEVELS` in `agreement_analysis.py`).
 - **Fleiss' kappa** — ≥3 raters, categorical.
 - **Krippendorff's alpha** — any number of raters, any measurement level, tolerates missing data.
 - **ICC (intraclass correlation)** — **continuous** measurements; report the model + type (below).
