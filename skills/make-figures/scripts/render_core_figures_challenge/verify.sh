@@ -56,13 +56,14 @@ for kind in inputs:
                  if t.get_text().strip() and t.get_fontsize() < 6]
         assert not small, (kind, small)
         close("all")
-for wrong in (89, "3.5"):                                             # millimetres, text
-    try:
-        r.km_curve(inputs["km"]["groups"], 24, width=wrong)
-    except AssertionError as e:
-        assert "inches" in str(e), e
-    else:
-        sys.exit(f"width {wrong!r} was NOT caught")
+for wrong in (0, 89, "3.5"):                                          # 89: millimetres
+    for kind in inputs:
+        try:
+            r.render_all({kind: dict(inputs[kind], width_in=wrong)}, tmp / "wrong")
+        except AssertionError as e:
+            assert "inches" in str(e), e
+        else:
+            sys.exit(f"{kind}: width {wrong!r} was NOT caught")
 # odds-ratio axes: plain numbers that do not run into each other
 for lo, hi in ((0.2, 5), (0.3, 3), (0.85, 1.2), (0.01, 90), (1e-4, 1e5), (1.1, 1.9), (0.8, 2.2), (0.97, 1.02)):
     est = (lo * hi) ** 0.5
@@ -74,10 +75,19 @@ for lo, hi in ((0.2, 5), (0.3, 3), (0.85, 1.2), (0.01, 90), (1e-4, 1e5), (1.1, 1
     boxes = [t.get_window_extent() for t in labels]
     assert not any(a.overlaps(b) for a, b in zip(boxes, boxes[1:])), ("forest ticks collide", lo, hi)
     r.plt.close(fig)
-names = ["Normal", "Pneumonia", "Tuberculosis", "Nodule", "Effusion"]
-fig = r.confusion_matrix([[9] * 5] * 5, names)
-fig.canvas.draw()
-assert fig.axes[0].get_xticklabels()[0].get_rotation() == 45, "confusion: class names collide"
+for names, slanted in ((["Normal", "Pneumonia", "Tuberculosis", "Nodule", "Effusion"], True),
+                       ([f"Class {i}" for i in range(10)], True), (["Benign", "Malignant"], False),
+                       (["No", "Contrast-enhanced magnetic resonance imaging"], False)):
+    fig = r.confusion_matrix([[9] * len(names)] * len(names), names)
+    fig.canvas.draw()
+    ax = fig.axes[0]
+    labels = ax.get_xticklabels()
+    boxes = [t.get_window_extent() for t in labels]
+    assert (labels[0].get_rotation() == 45) == slanted, names
+    assert slanted or not any(a.overlaps(b) for a, b in zip(boxes, boxes[1:])), "confusion: names collide"
+    assert ax.get_window_extent().width > 0.4 * fig.bbox.width, "confusion: labels squeeze the matrix"
+many = [dict(name=f"Hernandez et al. 20{i:02d}a", est=1.2, lo=0.8, hi=1.9) for i in range(30)]
+assert r.forest_plot(many, dict(est=1.2, lo=1.0, hi=1.4)).get_figheight() < 9, "forest: taller than a page"
 r.plt.close("all")
 # long names: nothing cut off, and the legend stays off the data
 ba, dca, scan = (inputs[k] for k in ("bland_altman", "dca", "manhattan"))

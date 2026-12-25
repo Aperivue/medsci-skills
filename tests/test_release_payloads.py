@@ -30,10 +30,10 @@ class PayloadControls(unittest.TestCase):
         self.files = {'README.md': b'Synthetic public documentation.\n',
                       'README_FIRST.md': b'Synthetic setup.\n', 'LICENSE': b'Synthetic license.\n',
                       'installers/install.py': b'print("Synthetic installer")\n',
-                      'bin/medsci-skills.js': b'#!/usr/bin/env node\n',
+                      'cli/medsci-skills.js': b'#!/usr/bin/env node\n',
                       'skills/demo/SKILL.md': b'Synthetic example skill.\n'}
         config = {'name': 'medsci-skills', 'version': '9.9.9',
-                  'files': ['skills/', 'installers/install.py', 'bin/medsci-skills.js',
+                  'files': ['skills/', 'installers/install.py', 'cli/medsci-skills.js',
                             'README.md', 'README_FIRST.md', 'LICENSE', 'metadata/']}
         self.files['package.json'] = json.dumps(config).encode()
         self.files['metadata/distribution_manifest.json'] = json.dumps({
@@ -74,7 +74,7 @@ class PayloadControls(unittest.TestCase):
             for rel, data in sorted(files.items()):
                 if rel in omit: continue
                 info = tarfile.TarInfo('package/' + rel); info.size = len(data); info.mtime = mtime
-                info.mode = cli_mode if rel == 'bin/medsci-skills.js' else 0o644
+                info.mode = cli_mode if rel == 'cli/medsci-skills.js' else 0o644
                 t.addfile(info, io.BytesIO(data))
             if extra:
                 info, data = extra
@@ -149,7 +149,7 @@ class PayloadControls(unittest.TestCase):
         test_file = 'skills/demo/tests/test_demo.sh'
         (self.root / test_file).parent.mkdir(parents=True); (self.root / test_file).write_bytes(b'Synthetic.\n')
         subprocess.run(['git', '-C', str(self.root), 'add', '--', test_file], check=True)
-        files = self.write_config(['skills/', '!skills/*/tests/', 'installers/install.py', 'bin/medsci-skills.js',
+        files = self.write_config(['skills/', '!skills/*/tests/', 'installers/install.py', 'cli/medsci-skills.js',
                                    'README.md', 'README_FIRST.md', 'LICENSE', 'metadata/'])
         expected = payload.npm_expected(self.root)
         self.assertNotIn(test_file, expected); self.assertIn('skills/demo/SKILL.md', expected)

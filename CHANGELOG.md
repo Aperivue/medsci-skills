@@ -19,16 +19,24 @@
 - **`/make-figures` core figures come out at print size and in the formats journals accept.** They are one
   column wide (3.27 in; the Manhattan plot and the timeline 6.83 in) with 7 to 9 pt text, instead of
   larger with text that became too small when reduced. `width_in` in the input sets another width. Each
-  is saved as PDF, EPS and a 600-dpi PNG; it was a 120-dpi PNG. For a journal that
-  wants a 1200-dpi TIFF, use `--dpi 1200` and convert the PNG with `export_portal_tiff.py`. Legends that
-  could cover data moved below the plot, long names wrap, forest-plot axes show plain numbers (0.5, 1, 2), and timeline labels no longer overlap.
+  is saved as PDF, EPS and a 600-dpi PNG; it was a 120-dpi PNG. For a journal
+  that wants a 1200-dpi TIFF, use `--dpi 1200` and convert the PNG with `export_portal_tiff.py`. Legends
+  that could cover data moved below the plot, long names wrap, forest-plot axes show plain numbers
+  (0.5, 1, 2), and timeline labels no longer overlap.
 - `/analyze-stats` ROC figures from `diagnostic_accuracy.py` give each model its own line style as well as
   its own colour.
+- **Imaging AI work is easier to follow from skill to skill.** `/orchestrate` now has an order of
+  steps for four kinds of study: training an imaging model, validating an existing one, radiomics or
+  tabular machine learning, and LLM or expert-panel evaluation. `/write-paper` and `/analyze-stats`
+  name the skill that covers a missing model-evaluation step, where they named none.
 
 ### Fixed
 
 - The `/make-figures` journal table said *Radiology* accepts PNG. It does not; the table now follows the
   author instructions, and a new one lists what five publishers ask for in graphs, with links.
+- **The plugins no longer carry a top-level `bin/` folder.** Claude's documentation says claude.ai and
+  Cowork refuse to install a plugin that has one, and every MedSci plugin contained the npm launcher there.
+  The launcher is now `cli/medsci-skills.js`; `npx medsci-skills` works as before.
 - **Eleven more checks no longer flag wording that published papers use correctly.**
   - `check_claim_artifact`: a primary outcome that *is* a change ("the change in blood pressure"), or a
     post hoc subgroup analysis of it, is not a reassigned primary.

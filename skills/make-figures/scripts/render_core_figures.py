@@ -503,11 +503,13 @@ def forest_plot(studies: list[dict], pooled: dict, *, null_value: float = 1.0,
     pooled diamond; the pooled row is always last. For a ratio measure keep log_x=True and
     null_value=1.0; for a mean difference pass log_x=False, null_value=0.0."""
     n = len(studies)
-    labels = [_wrapped(name, _chars(0.36 * width, TEXT_PT))
+    width = _figure_width(width)
+    labels = [_wrapped(name, _chars(0.42 * width, TEXT_PT))
               for name in [s["name"] for s in studies] + [pooled.get("label", "Pooled")]]
-    lines = max(label.count("\n") + 1 for label in labels)
-    fig, ax = plt.subplots(figsize=(_figure_width(width), (0.12 + 0.12 * lines) * n + 1.2))
-    ys = list(range(n, 0, -1))  # top study at the highest y
+    # y is in inches: each row is as high as its own label
+    rows = np.asarray([0.12 + 0.12 * (label.count("\n") + 1) for label in labels])
+    fig, ax = plt.subplots(figsize=(width, rows.sum() + 1.0))
+    *ys, yd = (rows.sum() - np.cumsum(rows) + rows / 2).tolist()      # top study first, pooled last
     weights = np.asarray([s.get("weight", 1.0) for s in studies], float)
     wnorm = weights / weights.max() if weights.max() > 0 else np.ones(n)
     for y, s, w in zip(ys, studies, wnorm):
@@ -516,14 +518,13 @@ def forest_plot(studies: list[dict], pooled: dict, *, null_value: float = 1.0,
                    color="steelblue", zorder=4)                       # weight-scaled box
     ax.axvline(null_value, linestyle="--", color="0.5")               # null reference
     # pooled diamond on a row below the studies
-    yd = 0
     d = pooled
-    ax.add_patch(Polygon([[d["lo"], yd], [d["est"], yd + 0.35],
-                          [d["hi"], yd], [d["est"], yd - 0.35]],
+    ax.add_patch(Polygon([[d["lo"], yd], [d["est"], yd + 0.09],
+                          [d["hi"], yd], [d["est"], yd - 0.09]],
                          closed=True, facecolor="crimson", edgecolor="black", zorder=5))
     ax.set_yticks(ys + [yd])
     ax.set_yticklabels(labels)
-    ax.set_ylim(-1, n + 1)
+    ax.set_ylim(-0.08, rows.sum() + 0.08)
     if log_x:
         ax.set_xscale("log")
         ticks = _ratio_ticks(*ax.get_xlim())
@@ -576,14 +577,17 @@ def confusion_matrix(matrix, labels, *, title: str = "",
         for j in range(k):
             ax.text(j, i, str(int(m[i, j])), ha="center", va="center",
                     color="white" if m[i, j] > thresh else "black")
-    crowded = max(len(str(label)) for label in labels) > _chars(0.75 * width / k, TEXT_PT)
-    ax.set_xticks(range(k), labels=labels, **(dict(rotation=45, ha="right", rotation_mode="anchor")
-                                              if crowded else {}))
+    labels = [_wrapped(label, _chars(0.3 * width, TEXT_PT)) for label in labels]
+    ax.set_xticks(range(k), labels=labels)
     ax.set_yticks(range(k)); ax.set_yticklabels(labels)
     ax.set_xlabel("Predicted")
     ax.set_ylabel("Actual")
     ax.set_title(_wrapped(title or "Confusion matrix", _chars(0.7 * width, TITLE_PT)))
     fig.tight_layout()
+    boxes = [t.get_window_extent(fig.canvas.get_renderer()) for t in ax.get_xticklabels()]
+    if any(left.x1 + 3 > right.x0 for left, right in zip(boxes, boxes[1:])):
+        plt.setp(ax.get_xticklabels(), rotation=45, ha="right", rotation_mode="anchor")
+        fig.tight_layout()
     fig._mf_kind = "confusion"
     fig._mf_k = k
     return fig
@@ -945,7 +949,7 @@ def render_all(inputs: dict, out_dir: Path, dpi: int = 600) -> dict:
     for kind, build in builders.items():
         if kind not in inputs:
             continue
-        size = {"width": inputs[kind]["width_in"]} if inputs[kind].get("width_in") else {}
+        size = {"width": inputs[kind]["width_in"]} if inputs[kind].get("width_in") is not None else {}
         fig = build(inputs[kind], **size)
         results[kind] = assert_structure(fig)
         save_figure(fig, out_dir / kind, dpi)

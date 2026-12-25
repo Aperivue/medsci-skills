@@ -34,8 +34,9 @@
 ### What publishers ask for in graphs (checked 2026-12-25)
 
 A graph sent as vector (EPS, PDF, AI) has no resolution to meet. The dpi applies when it is sent as an
-image. `render_core_figures.py` sets text at 7 to 9 pt, so a journal that asks for at least 8 pt (Springer)
-needs larger tick and legend text. Check the target journal's page again before submission.
+image. `render_core_figures.py` sets ticks and legends at 7 pt, axis labels
+at 8 pt and titles at 9 pt: adjust them for a journal with other limits (Springer at least 8 pt, *Nature*
+at most 7 pt). Check the target journal's page again before submission.
 
 | Publisher | Graph as an image | Vector | Width | Text |
 |-----------|-------------------|--------|-------|------|
