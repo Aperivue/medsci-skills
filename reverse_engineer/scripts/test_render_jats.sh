@@ -189,6 +189,56 @@ grep -qE "^#{2,4} Competing interests\s*$" "$TMP/fused.md" \
   && fail "the heading-boundary check passes on a FUSED heading — it detects nothing"
 
 # ---------------------------------------------------------------------------------------------
+# BMJ shape: funding and competing interests in <notes><fn-group>, with no title.
+# ---------------------------------------------------------------------------------------------
+cat > "$TMP/bmj.xml" <<'EOF'
+<article><front><article-meta>
+<title-group><article-title>A Meta-analysis</article-title></title-group>
+<contrib-group><contrib contrib-type="author"><name><surname>Poe</surname><given-names>Ann</given-names></name></contrib></contrib-group>
+<custom-meta-group><custom-meta><meta-name>pmc-status-live</meta-name><meta-value>yes</meta-value></custom-meta></custom-meta-group>
+</article-meta></front>
+<body><sec><title>Methods</title><p>We pooled trials.</p></sec></body>
+<back><notes><fn-group>
+  <fn><p>Funding: Supported by a public grant.</p></fn>
+  <fn><p>Competing interests: None declared.</p></fn>
+</fn-group></notes></back>
+</article>
+EOF
+python3 "$R" --xml "$TMP/bmj.xml" --out "$TMP/bmj.md" >/dev/null
+must_start_line "bmj" "$TMP/bmj.md" "Funding:" "Competing interests:"
+grep -qi "pmc.status" "$TMP/bmj.md" && fail "bmj: PMC housekeeping metadata leaked into the corpus"
+
+# ---------------------------------------------------------------------------------------------
+# Citations, tables and floats. Dropping any of them makes a detector speak about the converter
+# (no citations in Methods) or leaves it nothing to read (a table check that never saw a table).
+# ---------------------------------------------------------------------------------------------
+cat > "$TMP/floats.xml" <<'EOF'
+<article><front><article-meta>
+<title-group><article-title>An Author Manuscript</article-title></title-group>
+</article-meta></front>
+<body><sec><title>Methods</title>
+<p>We enrolled 405 adults<sup><xref rid="R1" ref-type="bibr">1</xref>,<xref rid="R3" ref-type="bibr">3</xref></sup> at 2 sites.<sup><xref rid="R1" ref-type="bibr">1</xref>&#8211;<xref rid="R3" ref-type="bibr">3</xref></sup> Counts were 10<sup>9</sup>/L (<xref ref-type="table" rid="T1">Table 1</xref>).</p>
+<p>A bracketed style [<xref rid="R2" ref-type="bibr">2</xref>] and (as in <xref rid="R2" ref-type="bibr">2</xref>).
+<table-wrap id="T9"><label>Table 9</label><caption><p>Nested.</p></caption><table><tr><td>nestedcell</td></tr></table></table-wrap> The sentence goes on.</p>
+</sec></body>
+<back><ref-list>
+<ref id="R1"><mixed-citation>A.</mixed-citation></ref><ref id="R2"><mixed-citation>B.</mixed-citation></ref><ref id="R3"><mixed-citation>C.</mixed-citation></ref>
+</ref-list></back>
+<floats-group><table-wrap id="T1"><label>Table 1</label><caption><p>Baseline.</p></caption>
+<table><thead><tr><th rowspan="2">Item</th><th colspan="2">Group</th></tr><tr><th>A (n=20)</th><th>B (n=20)</th></tr></thead>
+<tbody><tr><td>Female</td><td>10 (50%)</td><td>5 (25%)</td></tr></tbody></table>
+<table-wrap-foot><fn><p>Data are n (%).</p></fn></table-wrap-foot></table-wrap></floats-group>
+</article>
+EOF
+python3 "$R" --xml "$TMP/floats.xml" --out "$TMP/floats.md" >/dev/null
+must_contain "floats" "$TMP/floats.md" \
+  "405 adults[1,3] at 2 sites.[1–3]" "10^9/L (Table 1)" "bracketed style [2] and (as in [2])." \
+  "The sentence goes on." "**Table 1** Baseline." "| Item | Group | Group |" \
+  "| Item | A (n=20) | B (n=20) |" "| Female | 10 (50%) | 5 (25%) |" "Data are n (%)." "| nestedcell |"
+grep -E "bracketed style" "$TMP/floats.md" | grep -q "nestedcell" \
+  && fail "floats: a table inside a paragraph was fused into its sentence"
+
+# ---------------------------------------------------------------------------------------------
 # The regression that started it: a <body>-only renderer must FAIL this suite, not squeak through.
 # Proven by rendering a JAMA fixture and asserting the disclosure block is what carries the labels
 # — if a future refactor drops <author-notes>, every assertion above fires, naming the publisher.
@@ -203,4 +253,5 @@ assert len(lines) == 3, \
 PY
 
 echo "PASS: renderer preserves byline, abstract, body, author-notes (unflattened), funding-group,"
-echo "      custom-meta, back sections, fn-groups and references across 5 publisher shapes."
+echo "      custom-meta, back sections, fn-groups and references across 6 publisher shapes,"
+echo "      and citations, tables and floats."

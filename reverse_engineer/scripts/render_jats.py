@@ -21,6 +21,18 @@ WHAT A DROPPED SECTION DOES TO A MEASUREMENT
     label ("Funding/Support:", "Data Sharing Statement:") mid-line, where a line-anchored section
     finder cannot see it. Structure is part of the content.
 
+    And three more, found on 2026-12-25 by reading a development batch of 13 papers against their
+    rendering. Each one made a detector speak about the converter, or left it nothing to read:
+
+      citation markers were deleted     check_reference_adequacy reported "no citations in Methods"
+                                        on 13 of 13 papers, all of which cite there
+      table cells were deleted (or,     every count and percentage check was recorded as "observed
+      inside a <p>, fused into prose)   clean" on tables it had never been shown
+      <floats-group> was not read       author manuscripts keep all tables and figure legends there
+
+    So a citation is rendered as a bracketed marker ("adults [12]"), a table as a pipe table with
+    its label and footnotes, and "Table 2" in a sentence stays in the sentence.
+
 THE BIAS THIS GUARDS AGAINST
     Publishers disagree about WHERE a disclosure lives in the XML. A renderer that knows one
     publisher's location manufactures fires for the other publishers' papers only — a bias
@@ -42,22 +54,60 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 # PMC writes housekeeping into custom-meta too. These are not article content and a detector that
 # reads them is reading our pipeline, not the paper.
 PMC_INTERNAL_META = {"pmc-simple-viewer", "pmc-article-type", "processing-meta", "dtd-version"}
 
 # Elements whose text is never article prose.
-DROP_TAGS = {"xref", "graphic", "inline-graphic", "media", "table-wrap-foot", "label"}
+DROP_TAGS = {"graphic", "inline-graphic", "media", "label"}
+# Floats are blocks. Inside a paragraph they are rendered after it, never fused into its text.
+BLOCK_TAGS = {"table-wrap", "table-wrap-group", "fig", "fig-group"}
+# Cross-references that are words of the sentence ("Table 2", "Figure 1"). Every other kind is
+# furniture (affiliation letters, footnote daggers) except "bibr", which becomes a marker.
+WORD_XREFS = {"table", "fig", "sec", "supplementary-material", "app", "boxed-text", "disp-formula"}
+
+# Private-use brackets around one citation number, merged into "[1,2]" / "[1\u20136]" at the end.
+CITE_OPEN, CITE_CLOSE = "\ue000", "\ue001"
+_CITE = f"{CITE_OPEN}\\d+{CITE_CLOSE}"
+CITE_RUN_RE = re.compile(rf"(?:[\[(]\s*)?{_CITE}(?:\s*[,;\u2013\u2014\-]?\s*{_CITE})*(?:\s*[\])])?")
+
+
+def merge_citations(text: str) -> str:
+    """Adjacent citation numbers become one bracketed marker, whatever the house style was."""
+    def one(m: "re.Match") -> str:
+        run = m.group(0)
+        opened, closed = run[0] in "[(", run[-1] in "])"
+        core = run.strip("[]() ")
+        core = re.sub(rf"{CITE_CLOSE}\s*{CITE_OPEN}", ",", core)
+        core = core.replace(CITE_OPEN, "").replace(CITE_CLOSE, "")
+        core = re.sub(r"\s*([,;\u2013\u2014\-])\s*", r"\1", core).replace(";", ",")
+        # An unmatched bracket belongs to the sentence: "(as in 12)" must keep its own ")".
+        before = run[0] if opened and not closed else ""
+        after = run[-1] if closed and not opened else ""
+        return f"{before}[{core}]{after}"
+    return CITE_RUN_RE.sub(one, text)
+
+
+# rid -> position in the reference list, for the article being rendered.
+REF_NUMBER: Dict[str, int] = {}
+
+
+def cite_number(node: ET.Element) -> str:
+    """The number a citation points at: its place in the reference list, else its printed digits."""
+    for rid in (node.get("rid") or "").split():
+        if rid in REF_NUMBER:
+            return str(REF_NUMBER[rid])
+    m = re.search(r"\d+", "".join(node.itertext()))
+    return m.group(0) if m else ""
 
 
 def text_of(el: Optional[ET.Element]) -> str:
-    """All descendant text, minus cross-reference furniture, whitespace-normalised.
+    """All descendant text, whitespace-normalised, with citations as bracketed markers.
 
-    itertext() would happily inline every <xref> number into the sentence, turning
-    "as shown previously" into "as shown previously 12 13 14" — which is how a citation-density
-    detector comes to measure our converter.
+    itertext() would inline a citation number into the sentence ("405 adults12"), which corrupts
+    the count. Deleting it corrupts the paper: every citation check then reads an uncited text.
     """
     if el is None:
         return ""
@@ -65,10 +115,26 @@ def text_of(el: Optional[ET.Element]) -> str:
 
     def walk(node: ET.Element) -> None:
         tag = node.tag.split("}")[-1]
-        if tag in DROP_TAGS:
+        if tag == "xref" and node is not el:
+            kind = node.get("ref-type")
+            number = cite_number(node) if kind == "bibr" else ""
+            if number:
+                parts.append(f"{CITE_OPEN}{number}{CITE_CLOSE}")
+            elif kind in WORD_XREFS:
+                parts.append("".join(node.itertext()))
             if node.tail:
                 parts.append(node.tail)
             return
+        if node is not el and (tag in DROP_TAGS or tag in BLOCK_TAGS):
+            if node.tail:
+                parts.append(node.tail)
+            return
+        if tag == "sup" and node.find(".//xref") is None:
+            # 10<sup>9</sup> is not 109.
+            exponent = re.fullmatch(r"\s*[\u2212\u2013-]?\d+\s*", node.text or "")
+            before = "".join(parts)[-1:]
+            if exponent and before.isdigit():
+                parts.append("^")
         if node.text:
             parts.append(node.text)
         for child in node:
@@ -77,7 +143,81 @@ def text_of(el: Optional[ET.Element]) -> str:
             parts.append(node.tail)
 
     walk(el)
-    return re.sub(r"\s+", " ", "".join(parts)).strip()
+    # The caller's own tail is the sentence AFTER this element, not part of it.
+    if el.tail and parts and parts[-1] == el.tail:
+        parts.pop()
+    return re.sub(r"\s+", " ", merge_citations("".join(parts))).strip()
+
+
+def render_table(table: ET.Element) -> List[str]:
+    """A pipe table. Spanned cells are repeated, so each row has every column it covers."""
+    rows: List[List[str]] = []
+    carry: Dict[int, List] = {}  # column -> [rows still covered, text]
+    for tr in table.iter("tr"):
+        row: List[str] = []
+
+        def fill() -> None:
+            while len(row) in carry:
+                col = len(row)
+                left, text = carry[col]
+                row.append(text)
+                if left <= 1:
+                    del carry[col]
+                else:
+                    carry[col] = [left - 1, text]
+
+        for cell in tr:
+            if cell.tag.split("}")[-1] not in ("td", "th"):
+                continue
+            fill()
+            text = text_of(cell).replace("|", "\\|")
+            down = int(cell.get("rowspan") or 1)
+            for _ in range(int(cell.get("colspan") or 1)):
+                if down > 1:
+                    carry[len(row)] = [down - 1, text]
+                row.append(text)
+        fill()
+        if any(row):
+            rows.append(row)
+    if not rows:
+        return []
+    width = max(len(r) for r in rows)
+    lines = ["| " + " | ".join(r + [""] * (width - len(r))) + " |" for r in rows]
+    lines.insert(1, "|" + " --- |" * width)
+    return lines
+
+
+def render_float(el: ET.Element, out: List[str]) -> None:
+    """A table or figure: label, caption, cells, footnotes."""
+    tag = el.tag.split("}")[-1]
+    if tag.endswith("-group"):
+        for child in el:
+            if child.tag.split("}")[-1] in BLOCK_TAGS:
+                render_float(child, out)
+        return
+    label, caption = text_of(el.find("label")), text_of(el.find("caption"))
+    if label or caption:
+        out.append((f"**{label}** {caption}" if label else caption).strip() + "\n")
+    for table in el.iter("table"):
+        out.extend(render_table(table))
+        out.append("")
+    foot = el.find("table-wrap-foot")
+    if foot is not None:
+        for p in list(foot.iter("p")) or [foot]:
+            t = text_of(p)
+            if t:
+                out.append(t + "\n")
+
+
+def nested_floats(el: ET.Element) -> List[ET.Element]:
+    """The outermost tables and figures inside a paragraph."""
+    found: List[ET.Element] = []
+    for child in el:
+        if child.tag.split("}")[-1] in BLOCK_TAGS:
+            found.append(child)
+        else:
+            found.extend(nested_floats(child))
+    return found
 
 
 def find(el: ET.Element, path: str) -> Optional[ET.Element]:
@@ -118,17 +258,23 @@ def render_sections(parent: ET.Element, level: int, out: List[str]) -> None:
             t = text_of(child)
             if t:
                 out.append(t + "\n")
+            for block in nested_floats(child):
+                render_float(block, out)
         elif tag == "list":
             for item in child.findall("list-item"):
                 t = text_of(item)
                 if t:
                     out.append(f"- {t}")
             out.append("")
-        elif tag in ("table-wrap", "fig"):
-            cap = text_of(child.find("caption"))
-            lab = text_of(child.find("label"))
-            if cap or lab:
-                out.append(f"**{lab}** {cap}".strip() + "\n")
+        elif tag in BLOCK_TAGS:
+            render_float(child, out)
+        elif tag == "fn-group":
+            # BMJ keeps contributors, funding and competing interests in <notes><fn-group>.
+            for fn in child.findall("fn"):
+                for p in fn.findall("p") or [fn]:
+                    t = text_of(p)
+                    if t:
+                        out.append(t + "\n")
         elif tag == "title":
             continue
 
@@ -194,7 +340,7 @@ def render_custom_meta(article_meta: ET.Element, out: List[str]) -> None:
             value = text_of(meta.find("meta-value"))
             if not name or not value:
                 continue
-            if name.strip().lower() in PMC_INTERNAL_META:
+            if name.strip().lower() in PMC_INTERNAL_META or name.strip().lower().startswith("pmc-"):
                 continue
             label = name.replace("-", " ").strip().title()
             out.append(f"\n**{label}:** {value}\n")
@@ -252,6 +398,12 @@ def render(xml_path: Path) -> str:
     if article_meta is None:
         raise SystemExit(f"render_jats: no front/article-meta in {xml_path}")
 
+    REF_NUMBER.clear()
+    for ref_list in article.findall("back//ref-list"):
+        for ref in ref_list.findall("ref"):
+            if ref.get("id"):
+                REF_NUMBER.setdefault(ref.get("id"), len(REF_NUMBER) + 1)
+
     out: List[str] = []
     title = text_of(article_meta.find("title-group/article-title"))
     out.append(f"# {title}\n" if title else "# (untitled)\n")
@@ -269,6 +421,10 @@ def render(xml_path: Path) -> str:
     body = article.find("body")
     if body is not None:
         render_sections(body, 2, out)
+    floats = article.find("floats-group")
+    if floats is not None:
+        out.append("\n## Tables and Figures\n")
+        render_sections(floats, 3, out)
 
     render_author_notes(article_meta, out)
     render_funding(article_meta, out)
