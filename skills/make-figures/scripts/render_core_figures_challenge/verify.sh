@@ -75,7 +75,11 @@ except AssertionError as e:
 else:
     sys.exit("a straight line on the probability scale was NOT caught")
 # a steep curve rounds to exactly 1.0 near p = 1 and is still valid
-r.assert_structure(r.calibration_plot(d["pred_mean"], d["obs_freq"], slope=5.5, intercept=0.0))
+for steep in (5.5, 110.0):
+    r.assert_structure(r.calibration_plot(d["pred_mean"], d["obs_freq"], slope=steep, intercept=0.0))
+# the printed statistics stay outside the axes, so they cannot cover an observed point
+fig.canvas.draw()
+assert fig.axes[0].texts[0].get_window_extent().y0 >= fig.axes[0].get_window_extent().y1
 # a dropped value must be noticed, not only a dropped word
 box = fig.axes[0].texts[0]
 box.set_text(box.get_text().replace(f"{d['citl']:.2f}", ""))

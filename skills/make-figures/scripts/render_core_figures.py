@@ -118,7 +118,8 @@ def logistic_recalibration(p, slope: float, intercept: float) -> np.ndarray:
     """Observed risk implied by logit(y) = intercept + slope * logit(p), for 0 < p < 1."""
     p = np.asarray(p, float)
     lp = np.log(p / (1 - p))
-    return 1 / (1 + np.exp(-(intercept + slope * lp)))
+    with np.errstate(over="ignore"):  # extreme coefficients: exp -> inf, risk -> 0
+        return 1 / (1 + np.exp(-(intercept + slope * lp)))
 
 
 def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | None = None,
@@ -142,7 +143,7 @@ def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | No
             raise AssertionError(f"calibration: {name} is not finite")
     pred_mean = np.asarray(pred_mean, float)
     obs_freq = np.asarray(obs_freq, float)
-    fig, ax = plt.subplots(figsize=(5.2, 5.2))
+    fig, ax = plt.subplots(figsize=(5.2, 5.8))
     ax.plot([0, 1], [0, 1], linestyle="--", color="0.5", label="Ideal (y = x)")  # identity
     if ci_low is not None and ci_high is not None:
         yerr = np.vstack([obs_freq - np.asarray(ci_low, float),
@@ -159,14 +160,14 @@ def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | No
     ax.set_ylim(0, 1)
     ax.set_xlabel("Predicted probability")
     ax.set_ylabel("Observed frequency")
-    ax.set_title(title or "Calibration")
     stats = [f"slope = {slope:.2f}"]
     if intercept is not None:
         stats.append(f"{JOINT_INTERCEPT_LABEL} = {intercept:.2f}")
     if citl is not None:
         stats.append(f"calibration-in-the-large = {citl:.2f}")
-    ax.text(0.05, 0.95, "\n".join(stats), fontsize=10, va="top",
-            bbox=dict(boxstyle="round", fc="white", ec="0.7"))
+    # Above the axes: a box inside them can cover observed points.
+    ax.text(0, 1.015, "\n".join(stats), fontsize=9, va="bottom", transform=ax.transAxes)
+    ax.set_title(title or "Calibration", pad=10 + 13 * len(stats))
     ax.legend(loc="lower right", frameon=False)
     fig.tight_layout()
     fig._mf_kind = "calibration"
@@ -457,9 +458,10 @@ def assert_structure(fig: plt.Figure) -> list[str]:
             y = np.asarray(fits[0].get_ydata(), float)
             assert np.all((x > 0) & (x < 1)) and np.all((y >= 0) & (y <= 1)), \
                 "Calibration: fitted curve leaves the probability range"
-            # Checked in odds form, not by calling the function that drew the curve.
-            odds = np.exp(intercept) * (x / (1 - x)) ** slope
-            assert np.allclose(y, odds / (1 + odds), atol=1e-6), \
+            # Recomputed here, not by calling the function that drew the curve; logaddexp
+            # stays finite for extreme coefficients.
+            z = intercept + slope * (np.log(x) - np.log1p(-x))
+            assert np.allclose(y, np.exp(-np.logaddexp(0, -z)), atol=1e-6), \
                 "Calibration: fitted curve is not the logit-scale slope/intercept model"
             passed.append("Calibration fitted curve follows the logit-scale model")
         assert "predicted" in ax.get_xlabel().lower(), "Calibration: x not predicted"
