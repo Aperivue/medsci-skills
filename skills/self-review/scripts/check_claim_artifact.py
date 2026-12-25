@@ -89,14 +89,16 @@ REASSIGN_RE = re.compile(
     # "The primary end point was the change in blood pressure" states an outcome. Only a passive
     # ("was later changed") or a change of identity ("changed from death to stroke") says that the
     # choice itself moved. "Changed by 5 mm Hg" and "changed from baseline" are results.
-    r"\bprimary\b[^.]*\b(?:was|were|been|being)\s+(?:\w+\s+){0,2}changed\b"
+    r"\bprimary\b[^.]*\b(?:was|were|be|been|being)\s+(?:\w+\s+){0,2}changed\b"
     r"(?!\s+by\s+(?:an?\s+)?(?:mean|average|median|approximately|about|[-−+]?\d))|"
     rf"{_PRIMARY_NOUN}\s+(?:ha[sd]\s+|have\s+)?changed\s+(?:"
     rf"(?:after|during|between|post|since)\s+{_NOT_A_TIME}|"
     rf"from\s+{_NOT_A_TIME}{_NOT_A_VALUE}[^.]*?\bto\b|"
     rf"to\s+{_NOT_A_VALUE}(?!an?\s+(?:greater|lesser|similar|smaller|larger)\b))|"
     rf"{_PRIMARY_NOUN}\s+changes?\s+(?:occurred|(?:was|were)\s+(?:made|approved|introduced|implemented|requested|registered))\b|"
-    r"\bnew\s+primary\s+(?:outcome|end\s?-?point)|"
+    r"\bnew\s+primary\s+(?:outcome|end\s?-?point)\b(?!\s+event)|"
+    r"\bprimary\s+(?:outcome|end\s?-?point|analysis)[^.]*\b(?:(?:this|the)\s+change\s+was\s+made|we\s+changed|"
+    r"but\s+(?:was\s+)?changed\s+to)\b|"
     r"\b(re-?designat|re-?assign)\w*[^.]*\bprimary\b|"
     # A post hoc subgroup or sensitivity analysis OF the primary outcome leaves the primary alone.
     r"\bpost[- ]?hoc\b(?![^.]*\banalys[ie]s\s+(?:of|for)\s+(?:the\s+)?primary\s+"

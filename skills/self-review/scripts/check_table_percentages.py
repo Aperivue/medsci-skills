@@ -146,7 +146,14 @@ def _implied_denominators(cell: str) -> tuple[float, float] | None:
     return 100.0 * cp[0] / (cp[1] + tol), 100.0 * cp[0] / max(cp[1] - tol, 1e-9)
 
 
-def _own_denominator_rows(rows: list[list[str]], col: int) -> set[int]:
+def _names_own_denominator(label: str, head: str) -> bool:
+    """"% of cancers detected" does, but "% of births" under a "Births (n = 400)" header does not."""
+    m = OWN_DENOM_RE.search(label)
+    noun = re.match(r"(?:the\s+)?(\w{4,})", label[m.end():], re.I) if m else None
+    return bool(m) and not (noun and noun.group(1).lower().rstrip("s") in head.lower())
+
+
+def _own_denominator_rows(rows: list[list[str]], col: int, head: str) -> set[int]:
     """ids of rows whose label, or whose section heading, names a denominator of its own.
 
     Nothing in a table marks where a section ends, so a row stays in it only while its percentage
@@ -155,8 +162,8 @@ def _own_denominator_rows(rows: list[list[str]], col: int) -> set[int]:
     own, section, shared = set(), False, None
     for r in rows:
         if _is_section_row(r):
-            section, shared = bool(OWN_DENOM_RE.search(r[0])), None
-        elif r and OWN_DENOM_RE.search(r[0]):
+            section, shared = _names_own_denominator(r[0], head), None
+        elif r and _names_own_denominator(r[0], head):
             own.add(id(r))
         elif r and section:
             section = not PLAIN_N_PCT_RE.search(r[0])
@@ -218,7 +225,7 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
         for col in range(1, ncols):  # col 0 is the row label
             # gather count/pct cells in this column
             parsed = []
-            own_denom = _own_denominator_rows(data_rows, col)
+            own_denom = _own_denominator_rows(data_rows, col, header[col] if col < len(header) else "")
             for r in data_rows:
                 if col < len(r) and id(r) not in own_denom:
                     cp = _cell_count_pct(r[col])
@@ -266,7 +273,7 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
             if denom is None:
                 denom, src, inferred = sum(p[2] for p in parsed), "column count-sum", True
 
-            if src != "header n=" and _is_row_percentage(col, data_rows):
+            if _is_row_percentage(col, data_rows):
                 continue  # each row is a proportion of its own total, and they all reconcile
 
             if not denom:

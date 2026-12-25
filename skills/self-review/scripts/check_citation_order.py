@@ -155,7 +155,7 @@ def _is_interval(text: str, m: "re.Match") -> bool:
 
 
 # "supplementary table 5", "Supplementary Table 5": the supplement's own series, like "Table S5".
-SUPP_BEFORE_RE = re.compile(r"\b(?:supplement(?:ary|al)|suppl\.?|online|appendix)\s+$", re.I)
+SUPP_BEFORE_RE = re.compile(r"\b(?:supplement(?:ary|al)|suppl\.?|online|appendix)[ \t]+$", re.I)
 
 SERIES_LABEL = {
     ("table", False): "Table",

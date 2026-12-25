@@ -70,7 +70,7 @@ TRAJECTORY_RE = re.compile(
 # An association marker: a reported effect measure or "associated with / predictor of".
 ASSOC_MARKER_RE = re.compile(
     # Upper case only: under IGNORECASE a bare "OR" is the word "or".
-    r"(?-i:\b(?:a?OR|a?HR|a?RR)\b)|\b(?:odds ratio|hazard ratio|risk ratio)\b"
+    r"(?-i:\b[aA]?(?:OR|HR|RR)\b)|\b(?:odds ratio|hazard ratio|risk ratio)\b"
     r"|associated with|predictor of|risk factor for|predict\w*\s+(?:malignan|the outcome)",
     re.IGNORECASE)
 

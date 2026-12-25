@@ -5788,13 +5788,13 @@
     },
     {
       "path": "skills/self-review/scripts/check_citation_order.py",
-      "size": 24271,
-      "sha256": "fd6f5d5e0153396986c96eb2fe07623c7dda8f0b8fb8c4bc36dd1d27f207b740"
+      "size": 24274,
+      "sha256": "d709124f245019b51c1b6203fee94763e25ffe070119602e74712fcddae3a19d"
     },
     {
       "path": "skills/self-review/scripts/check_claim_artifact.py",
-      "size": 37938,
-      "sha256": "7e1bad61eae926fb16047ca803828e14b78c03031f3a83d3551451831483d140"
+      "size": 38108,
+      "sha256": "0aca0aee26859dc049008cbd4aeaf16940c29dd71021e7d51fcd362ca0235b62"
     },
     {
       "path": "skills/self-review/scripts/check_classical_style.py",
@@ -6033,8 +6033,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_incorporation_bias.py",
-      "size": 9658,
-      "sha256": "33a97d4581f07b1a15902365c7a01f213e1cdf6a24edb5ef11a1911b0da3faf3"
+      "size": 9657,
+      "sha256": "7cdac56e4d075b6e1473a322438b4f54ec79383a4f63a849065700832b30a114"
     },
     {
       "path": "skills/self-review/scripts/check_incorporation_bias_challenge/expected/bad.txt",
@@ -6328,8 +6328,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages.py",
-      "size": 17995,
-      "sha256": "ac0f9ad61e8432d5830d5b280ac65c8425b6f4dc0a18695e45391d3e3a9de35d"
+      "size": 18405,
+      "sha256": "82536c1773805e69941cf7d22558cb3449374d2cd91cfd8d1fca9d170ce0483b"
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages_challenge/expected/bad.txt",

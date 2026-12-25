@@ -131,6 +131,8 @@ STILL_REPORTED = [
         "The primary outcome changed from 30-day mortality to 90-day mortality.",
         "The primary efficacy endpoint of the trial changed from overall survival to response.",
         "The primary outcome, originally mortality, changed to a composite in protocol version 3.",
+        "The primary end point was survival but changed to response in amendment 2.",
+        "Slow recruitment required the primary outcome to be changed.",
         "The primary outcome changed to all-cause mortality in version 3 of the protocol.",
         "The primary outcome has changed since trial registration.",
         "The primary outcome measure changed from the 6-minute walk to quality of life.",
@@ -142,6 +144,9 @@ STILL_REPORTED = [
     (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
      paper(results=table("| Item | A (n = 200) |", "|---|---|", "| Adherence >80% of doses | 40 (30%) |",
                          "| Death | 10 (5%) |"))),
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     paper(results=table("| Item | Births (n = 400) |", "|---|---|", "| Cesarean, n (% of births) | 100 (35%) |",
+                         "| Twins | 20 (5%) |"))),
     (SYNC + "check_disclosure_availability.py", "data_availability_present",
      paper("Data supporting the use of this drug in children are not available.")),
     (SELF + "check_incorporation_bias.py", "INCORPORATION_BIAS",
@@ -190,6 +195,9 @@ STILL_SILENT = [
      paper("We used multiple imputation.", "### Primary outcome\n\nMortality was lower.")),
     (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
      paper(results=table("| Item | Drug, n = 118 100 mg |", "|---|---|", "| Women | 59 (50%) |"))),
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     paper(results=table("| Item | All (n = 500) | Disease (n = 95) |", "|---|---|---|",
+                         "| Men | 300 | 60 (20.0%) |", "| Women | 200 | 35 (17.5%) |"))),
     (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
      paper(results="Among the 600 participants, events occurred in 20 (10%) of 200 participants, 30 (15%) of "
                    "200 participants, and 24 (12%) of 200 participants in the low, middle, and high groups, "
