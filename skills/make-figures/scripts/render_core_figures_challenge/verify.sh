@@ -118,6 +118,8 @@ assert len(strip.get_legend().get_texts()) == 5
 for bad, why in ((dict(flexible=dict(flex, pred=grid[::-1])), "increasing"),
                  (dict(flexible=dict(flex, pred=np.linspace(0.01, 0.95, 50)), predicted=preds), "past"),
                  (dict(flexible=dict(flex, ci_high=None)), "both"),
+                 (dict(flexible={k: v * 100 if k != "pred" else v for k, v in flex.items()}), "scale"),
+                 (dict(flexible=dict(flex, ci_low=flex["obs"] + 0.1, ci_high=flex["obs"] + 0.2)), "match"),
                  (dict(predicted=[0.2, 1.4]), "between 0 and 1")):
     try:
         r.calibration_plot(d["pred_mean"], d["obs_freq"], **args, **bad)
@@ -125,6 +127,10 @@ for bad, why in ((dict(flexible=dict(flex, pred=grid[::-1])), "increasing"),
         assert why in str(e), e
     else:
         sys.exit(f"bad calibration input was NOT caught ({why})")
+big = r.calibration_plot(d["pred_mean"], d["obs_freq"], **args, predicted=np.full(400000, 0.01))
+big.canvas.draw()
+assert big.axes[1].yaxis.label.get_window_extent().x0 >= 0, "histogram label cut off"
+r.plt.close(big)
 # one observed point gives the curve no range to span
 try:
     r.calibration_plot([0.3], [0.4], slope=0.9, intercept=0.1)

@@ -35,6 +35,7 @@ matplotlib.use("Agg")  # headless, deterministic
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib.patches import Polygon  # noqa: E402
+from matplotlib.ticker import EngFormatter  # noqa: E402
 
 
 # ----------------------------------------------------------------------- layout
@@ -279,13 +280,18 @@ def _draw_flexible(ax: plt.Axes, curve: dict, predicted: np.ndarray | None) -> l
             or not (np.all(np.isfinite(y)) and x[0] >= 0 and x[-1] <= 1):
         raise AssertionError("calibration: flexible needs pred increasing within 0 to 1 and one "
                              "finite obs for each")
+    # A smoother may stray a little past 0 or 1, and a bootstrap band may miss its curve at a
+    # few points; most of the curve doing so means a wrong scale or another model's band.
+    if np.mean((y >= 0) & (y <= 1)) < 0.5:
+        raise AssertionError("calibration: the flexible curve is not on the 0 to 1 scale")
     if predicted is not None and (x[0] < predicted.min() - 1e-9 or x[-1] > predicted.max() + 1e-9):
         raise AssertionError("calibration: the flexible curve runs past the predicted values")
     if (curve.get("ci_low") is None) != (curve.get("ci_high") is None):
         raise AssertionError("calibration: the flexible band needs both ci_low and ci_high")
     if curve.get("ci_low") is not None:
         low, high = (np.asarray(curve[k], float) for k in ("ci_low", "ci_high"))
-        if low.shape != x.shape or high.shape != x.shape or not np.all(low <= high):
+        if low.shape != x.shape or high.shape != x.shape or not np.all(low <= high) \
+                or np.mean((low <= y) & (y <= high)) < 0.5:
             raise AssertionError("calibration: the flexible band does not match its curve")
         band = ax.fill_between(x, low, high, color="black", alpha=0.15, linewidth=0)
     line, = ax.plot(x, y, color="black", linewidth=1.8, label="Flexible curve")
@@ -357,6 +363,7 @@ def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | No
         strip.hist(predicted, bins=np.linspace(0, 1, 51), color="0.6")
         strip.set_ylabel("Count", fontsize=9)
         strip.tick_params(axis="y", labelsize=8)
+        strip.yaxis.set_major_formatter(EngFormatter(sep=""))         # 400k, not 400000
         strip.spines[["top", "right"]].set_visible(False)
         ax.tick_params(axis="x", labelbottom=False)
     (strip or ax).set_xlabel("Predicted probability")
