@@ -2,8 +2,41 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`/make-figures` ROC figures show the AUC with its 95% CI and compare several models.** Pass
+  `auc_ci` for one model, or `models` for several; each gets its own colour and line style, so they stay
+  apart in greyscale. `comparisons` prints a paired test of the AUC difference (such as DeLong) under the
+  curves. At least one model needs an `operating_point`. The values come from your analysis and are not
+  calculated here. The legend moved below the plot, where it cannot cover a curve.
+
+### Changed
+
+- `/analyze-stats` ROC figures from `diagnostic_accuracy.py` give each model its own line style as well as
+  its own colour.
+
 ### Fixed
 
+- **Eleven more checks no longer flag wording that published papers use correctly.**
+  - `check_claim_artifact`: a primary outcome that *is* a change ("the change in blood pressure"), or a
+    post hoc subgroup analysis of it, is not a reassigned primary.
+  - `check_artifact_coverage`: "predictive value" is not an E-value, and results under subheadings,
+    captions or the supplement count as results.
+  - `check_table_percentages`: accepts percentages of the row total, or of a denominator named in the
+    label ("% of cancers detected"). It reads "336 772" as one number, so tables printed that way are now
+    checked, and does not read a mean (SD) as a percentage.
+  - `check_cohort_arithmetic`: does not add up counts that each give their own denominator.
+  - `check_incorporation_bias`: "the predictive value decreased" is not a lesion that shrank.
+  - `check_scope_coherence`: "lack of longitudinal follow-up" is a limitation, not a claim, and "detection
+    rate" is questioned only in screening papers.
+  - `check_disclosure_availability`: finds a "Disclosures" heading, and funding or data statements printed
+    as a sentence.
+  - `check_framework_naming`: TRIPOD+AI replaces TRIPOD 2015, so TRIPOD need not be named beside it.
+  - `check_analysis_definitions`: reads Methods and Results from the body, not from a structured abstract,
+    and recognises "Fine and Gray" and "mixed model".
+  - `check_citation_order`: "58 [50-65]" is an interval, references first cited inside a table do not set the order, and
+    "supplementary table 5" belongs to the supplement.
+  - `check_null_calibration`: "no meaningful shifts" describes the data and is not a tested null, unless groups are compared.
 - **Six checks no longer report correct manuscripts as wrong.**
   - `check_dta_denominators` reads each table on its own, so an unrelated present/absent table is not
     added to the reference standard, and leaves out tables and rows that report the index test. In
@@ -47,6 +80,7 @@
   the ROC and multi-reader ROC figures the AUC box covered
   the legend. The AUC is now printed once, in the legend, together with any ΔAUC. No curve or value
   changed.
+<<<<<<< HEAD
 - **`/analyze-stats` mixed models no longer assume that every patient changes at the same rate. Re-run
   `repeated_measures.py` if you used `method = "lmm"` with three or more visits.** The default had a
   random intercept only, which makes the CIs for time and time x group too narrow when patients
@@ -79,6 +113,14 @@
   the lowest validation loss, not the last one. Fine-tuning keeps the pretrained BatchNorm
   statistics, which training overwrote even while the backbone was frozen, and `evaluate.py` rebuilds the
   same backbone, so it can load the checkpoint.
+=======
+- **Edge cases in the same figures.** Long group names in a `/make-figures` Kaplan-Meier figure now
+  wrap instead of being cut off (a name with `$...$` math does not wrap; add your own line break), and
+  its legend goes where it covers least of the curves.
+  `/analyze-stats` skips the log-rank test when there is only one group, where it printed "P = nan". A
+  calibration figure given an `intercept` but only one distinct predicted value now stops with a
+  message, because its fitted curve would be invisible; pass more bins, or `citl` without `intercept`.
+>>>>>>> origin/main
 
 ## [6.8.0] - 2026-12-16
 

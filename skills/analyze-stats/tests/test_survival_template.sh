@@ -136,6 +136,9 @@ for names in (["A", "B"], ["A", "B", "C"]):
         km, risk = plt.gcf().axes
         seen.append((km.get_xlim(), [t.get_text() for t in [*km.texts, *risk.texts]]))
     assert seen[0] == seen[1], seen
+# one group: nothing to compare, so no P value is printed
+m.km_analysis(full[full["g"] == "A"], "t", "e", "g", "Months", f"{work}/nogroup")
+assert not any("Log-rank" in t.get_text() for t in plt.gcf().axes[0].texts)
 # a wholly empty group column falls back to one curve for everyone
 m.km_analysis(full.assign(g=None), "t", "e", "g", "Months", f"{work}/nogroup")
 assert "All" in [t.get_text() for t in plt.gcf().axes[1].texts]

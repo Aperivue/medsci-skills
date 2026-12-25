@@ -24,12 +24,15 @@ elements are present:
 - **KM** — step curve(s), number-at-risk table, monotonic non-increasing survival,
   x-axis clipped to follow-up (no extrapolation).
   Input `time_unit` (e.g. `"months"`) names the axis unit; without it the axis reads "Time".
-- **ROC** — chance diagonal, AUC annotation, operating-point marker.
+- **ROC** — chance diagonal, AUC annotation, operating-point marker. Optional `auc_ci` prints the
+  95% CI. For several models pass `models` (each with `name`, `fpr`, `tpr`, `auc`, and optionally
+  `auc_ci` and `operating_point`; at least one model needs an operating point) and, for each paired test, an entry in `comparisons` (`diff`, and
+  optionally `ci`, `p`, `label`, `test`). An interval that excludes its own estimate is refused.
 - **Calibration** — identity (y = x) line, slope + intercept annotation,
   predicted-vs-observed axes, and a fitted curve that follows the logit-scale model
   `logit(y) = intercept + slope * logit(p)`. Calibration-in-the-large (`citl`) is annotated
   only; without the joint-model `intercept`, no curve is drawn. The curve ends at the first and
-  last observed points.
+  last observed points, so it needs at least two different predicted values.
 - **Decision curve** — model + treat-all + treat-none strategies, the treat-none
   (net benefit = 0) reference, a net-benefit y-axis.
 - **Forest** — a per-study CI whisker for every study, the null reference line, and the

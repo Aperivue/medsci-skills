@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -37,6 +38,13 @@ from matplotlib.patches import Polygon  # noqa: E402
 
 
 # --------------------------------------------------------------------------- KM
+def _wrapped(name: str, width: int) -> str:
+    """Break a long group name (between words, or inside one that is too long itself), so the legend and the table stay in the figure.
+    A line with mathtext is left alone: a break inside $...$ would print the raw markup."""
+    return "\n".join(line if line.count("$") > 1 else textwrap.fill(line, width, break_on_hyphens=False)
+                     for line in str(name).split("\n"))
+
+
 def _time_label(t: float) -> str:
     """The time as given, not rounded: a count at 1095.75 must not be labelled "1096"."""
     return np.format_float_positional(round(t, 10), trim="-")
@@ -69,7 +77,8 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
     ``time_unit`` (e.g. "months") goes in the x-axis label. Without it the axis reads
     "Time": the unit is never guessed.
     """
-    name_lines = max(str(g["name"]).count("\n") + 1 for g in groups)
+    names = [_wrapped(g["name"], 24) for g in groups]  # table; the legend has more room
+    name_lines = max(name.count("\n") + 1 for name in names)
     # inches: one table row per group + header
     curve_h, risk_h = 4.2, 0.2 * name_lines * (len(groups) + 1)
     fig, (ax, ax_risk) = plt.subplots(
@@ -78,7 +87,7 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
     for g in groups:
         t = np.asarray(g["time"], float)
         s = np.asarray(g["surv"], float)
-        line, = ax.step(t, s, where="post", label=g["name"])
+        line, = ax.step(t, s, where="post", label=_wrapped(g["name"], 36))
         # censor tick marks on the step curve
         for ct in g.get("censor_times", []):
             idx = np.searchsorted(t, ct, side="right") - 1
@@ -95,7 +104,7 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
         ax.set_xticks(times, labels=[_time_label(t) for t in times])
     ax.set_ylabel("Survival probability")
     ax.set_title(title or "Kaplan–Meier survival")
-    ax.legend(loc="lower left", frameon=False)
+    ax.legend(loc="best", frameon=False)   # where it covers the least of the curves
 
     # number-at-risk table on the lower axes
     ax_risk.axis("off")
@@ -111,7 +120,7 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
         for tt, nn in zip(risk["time"], risk["n"]):
             if 0 <= tt <= max_follow_up:
                 ax_risk.text(tt, y, str(int(nn)), ha="center", va="center", fontsize=8)
-        ax_risk.annotate(g["name"], (0, y), fontsize=8, **left)
+        ax_risk.annotate(names[row], (0, y), fontsize=8, **left)
     fig.tight_layout()
     if times:
         _label_ticks_that_fit(fig, ax, times)
@@ -121,27 +130,119 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
 
 
 # -------------------------------------------------------------------------- ROC
-def roc_curve(fpr, tpr, auc: float, *, operating_point: dict | None = None,
-              title: str = "") -> plt.Figure:
-    """ROC curve with the chance diagonal, the AUC in the legend, and an operating point."""
-    fpr = np.asarray(fpr, float)
-    tpr = np.asarray(tpr, float)
-    fig, ax = plt.subplots(figsize=(5.2, 5.0))
-    ax.plot(fpr, tpr, label=f"Model (AUC = {auc:.3f})")
-    ax.plot([0, 1], [0, 1], linestyle="--", color="0.5", label="Chance")  # diagonal
-    if operating_point:
-        ax.scatter([operating_point["fpr"]], [operating_point["tpr"]],
-                   color="crimson", zorder=5, s=40,
-                   label=operating_point.get("label", "Operating point"))
+# Colour and line style both change between models, so they stay apart in greyscale print.
+ROC_COLORS = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9"]
+ROC_STYLES = ["-", (0, (5, 2)), "-.", ":", (0, (3, 1, 1, 1, 1, 1))]
+ROC_MARKERS = ["o", "s", "^", "D", "v", "P"]
+
+
+def _interval(low, high, value, what: str) -> tuple[float, float]:
+    """A confidence interval as given, refused if it cannot belong to its estimate."""
+    low, high = float(low), float(high)
+    if not low <= value <= high:
+        raise AssertionError(f"ROC: the 95% CI {low}, {high} does not contain {what} ({value})")
+    return low, high
+
+
+def _signed(x: float) -> str:
+    """Three decimals with a true minus sign; more only where rounding would print 0."""
+    digits = 3
+    while abs(x) > 1e-6 and round(x, digits) == 0:  # a limit of 0.0004 does not touch 0
+        digits += 1
+    return f"{round(x, digits) + 0.0:.{digits}f}".replace("-", "−")
+
+
+def _p_text(p: float) -> str:
+    if not 0 <= p <= 1:
+        raise AssertionError(f"ROC: P = {p} is not a probability")
+    if p < 0.001:
+        return "P < 0.001"
+    if p > 0.99:
+        return "P > 0.99"
+    digits = 3
+    while p != 0.05 and round(p, digits) == 0.05 and digits < 6:  # 0.0496 is not "0.050"
+        digits += 1
+    return f"P = {p:.{digits}f}"
+
+
+def roc_models(models: list[dict], *, comparisons: list[dict] | None = None,
+               title: str = "") -> plt.Figure:
+    """ROC curves of one or more models on the same cases, from already-computed estimates.
+
+    models:      [{name, fpr, tpr, auc, auc_ci: [low, high]?, operating_point: {fpr, tpr, label}?}]
+                 auc_ci is the 95% CI (DeLong, or a cluster bootstrap when patients contribute
+                 several rows). At least one model needs an operating_point:
+                 ``assert_structure`` refuses a ROC figure without one.
+    comparisons: [{diff, ci: [low, high]?, p?, label?, test?}]: each paired test of an AUC
+                 difference. Two CIs that do or do not overlap are not that test.
+    The legend sits below the axes, where it cannot cover a curve.
+    """
+    if not models:
+        raise AssertionError("ROC: no model given")
+    if comparisons and len(models) < 2:
+        raise AssertionError("ROC: comparisons need at least two models")
+    fig, ax = plt.subplots()
+    handles = []                                                      # in legend order
+    for i, m in enumerate(models):
+        auc = float(m["auc"])
+        if not 0 <= auc <= 1:
+            raise AssertionError(f"ROC: AUC = {auc} for {m['name']} is not between 0 and 1")
+        text = f"{m['name']}: AUC = {auc:.3f}"
+        if m.get("auc_ci") is not None:
+            low, high = _interval(*m["auc_ci"], auc, f"the AUC of {m['name']}")
+            text += f" (95% CI {low:.3f}–{high:.3f})"
+        color = ROC_COLORS[i % len(ROC_COLORS)]
+        handles += ax.plot(np.asarray(m["fpr"], float), np.asarray(m["tpr"], float), color=color,
+                           linestyle=ROC_STYLES[i % len(ROC_STYLES)], label=_wrapped(text, 56))
+        op = m.get("operating_point")
+        if op:
+            text = op.get("label", "Operating point")
+            if len(models) > 1:
+                text = f"{m['name']}: {text}"
+            handles.append(ax.scatter(
+                [op["fpr"]], [op["tpr"]], color=color, edgecolor="black", zorder=5, s=40,
+                marker=ROC_MARKERS[i % len(ROC_MARKERS)], label=_wrapped(text, 56)))
+    handles += ax.plot([0, 1], [0, 1], linestyle="--", color="0.6", linewidth=1,
+                       label="Chance")                                # diagonal
+    for comparison in comparisons or []:
+        diff = float(comparison["diff"])
+        if not -1 <= diff <= 1:
+            raise AssertionError(f"ROC: an AUC difference of {diff} is not possible")
+        text = f"{comparison.get('label', 'AUC difference')}: {_signed(diff)}"
+        if comparison.get("ci") is not None:
+            low, high = _interval(*comparison["ci"], diff, "the AUC difference")
+            text += f" (95% CI {_signed(low)} to {_signed(high)})"
+        if comparison.get("p") is not None:
+            text += f", {_p_text(float(comparison['p']))}"
+        if comparison.get("test"):
+            text += f" ({comparison['test']})"
+        handles += ax.plot([], [], " ", label=_wrapped(text, 56))
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1.02)
     ax.set_xlabel("1 − specificity (false-positive rate)")
     ax.set_ylabel("Sensitivity (true-positive rate)")
-    ax.set_title(title or "Receiver operating characteristic")
-    ax.legend(loc="lower right", frameon=False)
-    fig.tight_layout()
+    title = _wrapped(title or "Receiver operating characteristic", 44)
+    ax.set_title(title)
+    # Fixed plot size in inches; the figure grows with the title and the measured legend.
+    width, plot_h, gap = 5.2, 4.3, 0.6
+    top = 0.2 + 0.2 * (title.count("\n") + 1)
+    legend = ax.legend(handles=handles, fontsize=9, frameon=False, loc="upper left",
+                       bbox_to_anchor=(0, -gap / plot_h), borderaxespad=0)
+    fig.canvas.draw()
+    legend_h = legend.get_window_extent().height / fig.dpi + 0.1
+    height = top + plot_h + gap + legend_h
+    fig.set_size_inches(width, height)
+    fig.subplots_adjust(left=0.7 / width, right=1 - 0.2 / width,
+                        top=1 - top / height, bottom=(gap + legend_h) / height)
     fig._mf_kind = "roc"
     return fig
+
+
+def roc_curve(fpr, tpr, auc: float, *, auc_ci=None, name: str = "Model",
+              operating_point: dict | None = None, title: str = "") -> plt.Figure:
+    """ROC curve of one model; see ``roc_models``."""
+    return roc_models([{"name": name, "fpr": fpr, "tpr": tpr, "auc": auc, "auc_ci": auc_ci,
+                        "operating_point": operating_point}], title=title)
 
 
 # ------------------------------------------------------------------ calibration
@@ -190,6 +291,9 @@ def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | No
         ax.plot(pred_mean, obs_freq, marker="o", label="Observed")
     # fitted logistic recalibration curve (logit-scale coefficients, probability axes)
     if intercept is not None:
+        if not np.nanmin(pred_mean) < np.nanmax(pred_mean):
+            raise AssertionError("calibration: a fitted curve needs at least two different "
+                                 "predicted values; pass more bins, or citl without intercept")
         lo, hi = np.clip([np.nanmin(pred_mean), np.nanmax(pred_mean)], 1e-6, 1 - 1e-6)
         xs = np.linspace(lo, hi, 400)
         ax.plot(xs, logistic_recalibration(xs, slope, intercept), color="crimson",
@@ -622,8 +726,9 @@ def render_all(inputs: dict, out_dir: Path) -> dict:
     builders = {
         "km": lambda d: km_curve(d["groups"], d["max_follow_up"],
                                  time_unit=d.get("time_unit"), title=d.get("title", "")),
-        "roc": lambda d: roc_curve(d["fpr"], d["tpr"], d["auc"],
-                                   operating_point=d.get("operating_point")),
+        # one model may be given flat, without the "models" list
+        "roc": lambda d: roc_models(d.get("models") or [{"name": "Model", **d}],
+                                    comparisons=d.get("comparisons"), title=d.get("title", "")),
         "calibration": lambda d: calibration_plot(
             d["pred_mean"], d["obs_freq"], slope=d["slope"], intercept=d.get("intercept"),
             citl=d.get("citl"),

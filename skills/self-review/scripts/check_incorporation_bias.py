@@ -69,7 +69,8 @@ TRAJECTORY_RE = re.compile(
 
 # An association marker: a reported effect measure or "associated with / predictor of".
 ASSOC_MARKER_RE = re.compile(
-    r"\b(?:a?OR|a?HR|RR|odds ratio|hazard ratio|risk ratio)\b"
+    # Upper case only: under IGNORECASE a bare "OR" is the word "or".
+    r"(?-i:\b[aA]?(?:OR|HR|RR)\b)|\b(?:odds ratio|hazard ratio|risk ratio)\b"
     r"|associated with|predictor of|risk factor for|predict\w*\s+(?:malignan|the outcome)",
     re.IGNORECASE)
 
@@ -88,6 +89,21 @@ DISCLOSURE_RE = re.compile(
     r"|circular by construction|definitional(?:ly)?\s+(?:linked|related|confounded)|"
     r"by construction (?:linked|related|not independent)",
     re.IGNORECASE)
+
+# "The positive predictive value decreased": the metric moved, not the lesion.
+METRIC_SUBJECT_RE = re.compile(
+    r"\b(?:predictive values?|PPV|NPV|sensitivit(?:y|ies)(?!\s+analys)|specificit(?:y|ies)|accurac(?:y|ies)|AUC|AUROC|"
+    r"performance(?!\s+status)|agreement|kappa)\b(?:\s+(?!(?:nodules?|lesions?|size|diameter|and|but|while|that|with)\b)[\w-]+){0,6}\s+$", re.IGNORECASE)
+
+
+def _trajectory_predictor(sent: str):
+    """The first trajectory word in the sentence whose subject is not an accuracy metric."""
+    for m in PREDICTOR_TRAJ_RE.finditer(sent):
+        shrank = re.match(r"\s+(?:\w+\s+)?(?:nodules?|lesions?|tumou?rs?|size|diameter|volume)\b", sent[m.end():], re.I)
+        if shrank or not m.group(0).lower().startswith("decreas") or not METRIC_SUBJECT_RE.search(sent[:m.start()]):
+            return m
+    return None
+
 
 _SENT_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z(\"'])")
 
@@ -112,9 +128,8 @@ def check(text: str) -> list[dict]:
         return []  # the reference standard is not trajectory-defined
     for block in re.split(r"\n\s*\n|\n#{1,6}\s", text):
         for sent in _SENT_SPLIT.split(block):
-            if (ASSOC_MARKER_RE.search(sent) and PREDICTOR_TRAJ_RE.search(sent)
-                    and OUTCOME_RE.search(sent)):
-                pm = PREDICTOR_TRAJ_RE.search(sent)
+            pm = _trajectory_predictor(sent)
+            if pm and ASSOC_MARKER_RE.search(sent) and OUTCOME_RE.search(sent):
                 return [{
                     "verdict": "INCORPORATION_BIAS",
                     "severity": "Major",

@@ -107,14 +107,14 @@ cat > "$TMP/elsevier.xml" <<'EOF'
 <body><sec><title>Introduction</title><p>Background prose.</p></sec></body>
 <back>
   <sec><title>Declaration of competing interest</title><p>The authors declare none.</p></sec>
-  <ack><p>We thank the librarians.</p></ack>
+  <ack><p>We thank the librarians.</p></ack><ack><title>Funding:</title><p>Grant 7.</p></ack>
   <ref-list><ref><mixed-citation>Roe R. Prior work. 2023.</mixed-citation></ref></ref-list>
 </back>
 </article>
 EOF
 python3 "$R" --xml "$TMP/elsevier.xml" --out "$TMP/elsevier.md" >/dev/null
 must_contain "elsevier" "$TMP/elsevier.md" \
-  "Declaration of competing interest" "The authors declare none." "We thank the librarians." \
+  "Declaration of competing interest" "The authors declare none." "We thank the librarians." "## Funding:" "Grant 7." \
   "Roe R. Prior work."
 must_start_line "elsevier" "$TMP/elsevier.md" "## Declaration of competing interest"
 
@@ -189,6 +189,87 @@ grep -qE "^#{2,4} Competing interests\s*$" "$TMP/fused.md" \
   && fail "the heading-boundary check passes on a FUSED heading — it detects nothing"
 
 # ---------------------------------------------------------------------------------------------
+# BMJ shape: funding and competing interests in <notes><fn-group>, with no title.
+# ---------------------------------------------------------------------------------------------
+cat > "$TMP/bmj.xml" <<'EOF'
+<article><front><article-meta>
+<title-group><article-title>A Meta-analysis</article-title></title-group>
+<contrib-group><contrib contrib-type="author"><name><surname>Poe</surname><given-names>Ann</given-names></name></contrib></contrib-group>
+<custom-meta-group><custom-meta><meta-name>pmc-status-live</meta-name><meta-value>yes</meta-value></custom-meta></custom-meta-group>
+</article-meta></front>
+<body><sec><title>Methods</title><p>We pooled trials.</p></sec></body>
+<back><notes><fn-group>
+  <fn><p>Funding: Supported by a public grant.</p></fn>
+  <fn><p>Competing interests: None declared.</p></fn>
+</fn-group></notes></back>
+</article>
+EOF
+python3 "$R" --xml "$TMP/bmj.xml" --out "$TMP/bmj.md" >/dev/null
+must_start_line "bmj" "$TMP/bmj.md" "Funding:" "Competing interests:"
+grep -qi "pmc.status" "$TMP/bmj.md" && fail "bmj: PMC housekeeping metadata leaked into the corpus"
+
+# ---------------------------------------------------------------------------------------------
+# Citations, tables and floats. Dropping any of them makes a detector speak about the converter
+# (no citations in Methods) or leaves it nothing to read (a table check that never saw a table).
+# ---------------------------------------------------------------------------------------------
+cat > "$TMP/floats.xml" <<'EOF'
+<article><front><article-meta>
+<title-group><article-title>An Author Manuscript</article-title></title-group>
+</article-meta></front>
+<body><sec><title>Methods</title>
+<p>We enrolled 405 adults<sup><xref rid="R1" ref-type="bibr">1</xref>,<xref rid="R3" ref-type="bibr">3</xref></sup> at 2 sites.<sup><xref rid="R1" ref-type="bibr">1</xref>&#8211;<xref rid="R3" ref-type="bibr">3</xref></sup> Counts were 10<sup>9</sup>/L (<xref ref-type="table" rid="T1">Table 1</xref>).</p>
+<p>A bracketed style [<xref rid="R2" ref-type="bibr">2</xref>] and (as in <xref rid="R2" ref-type="bibr">2</xref>).
+<table-wrap id="T9"><label>Table 9</label><caption><p>Nested.</p></caption><table><tr><td>nestedcell</td></tr></table></table-wrap> The sentence goes on.</p>
+</sec></body>
+<back><ref-list>
+<ref id="R1"><mixed-citation>A.</mixed-citation></ref><ref id="R2"><mixed-citation>B.</mixed-citation></ref><ref id="R3"><mixed-citation>C.</mixed-citation></ref>
+</ref-list></back>
+<floats-group><table-wrap id="T1"><label>Table 1</label><caption><p>Baseline.</p></caption>
+<table><thead><tr><th rowspan="2">Item</th><th colspan="2">Group</th></tr><tr><th>A (n=20)</th><th>B (n=20)</th></tr></thead>
+<tbody><tr><td>Female</td><td>10 (50%)</td><td>5 (25%)</td></tr></tbody></table>
+<table-wrap-foot><fn><p>Data are n (%).</p></fn></table-wrap-foot></table-wrap></floats-group>
+</article>
+EOF
+python3 "$R" --xml "$TMP/floats.xml" --out "$TMP/floats.md" >/dev/null
+must_contain "floats" "$TMP/floats.md" \
+  "405 adults[1,3] at 2 sites.[1–3]" "10^9/L (Table 1)" "bracketed style [2] and (as in [2])." \
+  "The sentence goes on." "**Table 1** Baseline." "| Item | Group | Group |" \
+  "| Item | A (n=20) | B (n=20) |" "| Female | 10 (50%) | 5 (25%) |" "Data are n (%)." "| nestedcell |"
+grep -E "bracketed style" "$TMP/floats.md" | grep -q "nestedcell" \
+  && fail "floats: a table inside a paragraph was fused into its sentence"
+
+# Layouts that lose or fuse content in a renderer that handles only the simple case above.
+cat > "$TMP/layouts.xml" <<'EOF'
+<article><front><article-meta>
+<title-group><article-title>Layouts</article-title></title-group>
+</article-meta></front>
+<body><sec><title>Methods</title>
+<p>One link to three papers <xref rid="R1 R2 S1" ref-type="bibr">1-3</xref>. Pretty-printed [
+  <xref rid="R1" ref-type="bibr">1</xref>,
+  <xref rid="R2" ref-type="bibr">2</xref>
+]. Dose 10<sup><italic>9</italic></sup>.</p>
+<p><xref rid="R2" ref-type="bibr">Smith et al. (2020)</xref> agreed, <xref rid="lost" ref-type="bibr">Jones 2020</xref> did not. See <xref rid="t1">Video 1</xref>. Hyphens [<xref rid="R1" ref-type="bibr">1</xref>&#8208;<xref rid="S1" ref-type="bibr">3</xref>].</p>
+<p>One link, first paper only<sup><xref rid="R1" ref-type="bibr">1,2</xref></sup> or a range<sup><xref rid="R1" ref-type="bibr">1-3</xref></sup>. Repeated <xref rid="R1" ref-type="bibr">1-3</xref><xref rid="R2" ref-type="bibr">2</xref>. Too far <xref rid="R1" ref-type="bibr">1-345</xref>. Shifted <xref rid="R2" ref-type="bibr">1,2</xref>.</p>
+<p>Before.<boxed-text><label>Box 1</label><caption><title>Key points</title></caption><p>In box.</p></boxed-text> After.</p>
+<list><list-item><p>An item.</p><table-wrap><label>Table 2</label><table><tr><td>listcell</td></tr></table></table-wrap></list-item></list>
+<table-wrap-group><label>Table 3</label><caption><p>Group caption.</p></caption><table-wrap><table>
+<tr><td>10<break/>20</td><td><p>12 (30)</p><p>15 (40)</p></td></tr></table></table-wrap></table-wrap-group>
+</sec></body>
+<back><ref-list><ref id="R1"><mixed-citation>First.</mixed-citation></ref><ref id="R2"><mixed-citation>Second.</mixed-citation></ref></ref-list>
+<notes><title>Compliance</title><notes><title>Conflict of interest</title><p>None declared.</p></notes></notes>
+<sec><title>Appendix</title><ref-list><ref id="S1"><mixed-citation>Third.</mixed-citation></ref></ref-list></sec></back>
+<floats-group><boxed-text><p>Boxed words.</p></boxed-text></floats-group>
+</article>
+EOF
+python3 "$R" --xml "$TMP/layouts.xml" --out "$TMP/layouts.md" >/dev/null
+must_contain "layouts" "$TMP/layouts.md" \
+  "three papers [1,2,3]." "Pretty-printed [1,2]." "Dose 10^9." "| listcell |" \
+  "**Table 3** Group caption." "| 10 20 | 12 (30) 15 (40) |" "2. Second." "3. Third." "Boxed words." \
+  "Smith et al. (2020) [2] agreed, Jones 2020 did not. See Video 1. Hyphens [1–3]." \
+  "first paper only[1,2] or a range[1,2,3]. Repeated [1,2,3]. Too far [1]. Shifted [2,3]." "### Conflict of interest" "None declared." \
+  "Before. After." "**Box 1** Key points" "In box."
+
+# ---------------------------------------------------------------------------------------------
 # The regression that started it: a <body>-only renderer must FAIL this suite, not squeak through.
 # Proven by rendering a JAMA fixture and asserting the disclosure block is what carries the labels
 # — if a future refactor drops <author-notes>, every assertion above fires, naming the publisher.
@@ -203,4 +284,5 @@ assert len(lines) == 3, \
 PY
 
 echo "PASS: renderer preserves byline, abstract, body, author-notes (unflattened), funding-group,"
-echo "      custom-meta, back sections, fn-groups and references across 5 publisher shapes."
+echo "      custom-meta, back sections, fn-groups and references across 6 publisher shapes,"
+echo "      and citations, tables and floats."
