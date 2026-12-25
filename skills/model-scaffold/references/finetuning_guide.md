@@ -44,10 +44,14 @@ backbone frozen (train only the last block + head) and lean on regularisation (w
 dropout, strong but physiology-preserving augmentation, early stopping on the **val** split).
 
 ## BatchNorm and small clinical batches
-Fine-tuning with small batches destabilises BatchNorm running statistics. Options: keep the
-backbone's BN layers in `eval()` (frozen running stats) while the backbone is frozen; switch
-to GroupNorm; or use a larger effective batch (gradient accumulation). Record the choice in
-Methods — it materially affects reproducibility.
+Fine-tuning with small batches destabilises BatchNorm running statistics. Setting
+`requires_grad = False` does **not** protect them: in PyTorch `model.train()` keeps updating the
+mean and variance of a "frozen" backbone. The emitted `model.py` therefore keeps a pretrained
+backbone's BN layers in `eval()` throughout, after unfreezing too, as the
+[Keras transfer-learning guide](https://keras.io/guides/transfer_learning/) advises. Alternatives:
+switch to GroupNorm, or use a larger real batch (gradient accumulation does not help here: BN
+statistics are computed per forward pass). Record the choice in Methods — it materially affects
+reproducibility.
 
 ## MedSAM / SAM adaptation
 Promptable foundation segmenters (SAM, **MedSAM**) are adapted, not retrained. The common,
@@ -79,8 +83,10 @@ analysis) — reviewers discount models propped up by synthetic training data.
 Fill `methods_stub.md` and `PRETRAINED.md`, then hand off to `/write-paper` +
 `/check-reporting`. Fine-tuning specifics reviewers expect: the pretrained source + its
 pretraining data (contamination check), the freeze/unfreeze schedule and learning rates,
-and — for SAM/MedSAM — the prompt protocol. Report held-out metrics as **mean ± SD over ≥ 3
-seeds** (`/model-assessment` → `/analyze-stats`); fine-tuning is seed-sensitive on small data.
+and — for SAM/MedSAM — the prompt protocol. Report held-out metrics with a
+**patient-level bootstrap 95% CI** on the test set, and the spread over ≥ 5 seeds separately as mean
+± SD (`/model-assessment` → `/analyze-stats`): fine-tuning is seed-sensitive on small data, but a
+seed SD is not the uncertainty of the test-set estimate.
 
 ## Hand-offs
 - Backbone / architecture choice (incl. SAM/MedSAM, diffusion) → `/model-selection`.

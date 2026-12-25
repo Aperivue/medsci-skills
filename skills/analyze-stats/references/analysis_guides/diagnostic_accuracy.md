@@ -125,6 +125,13 @@ def auc_ci_bootstrap(y, s, n_boot=2000, seed=42, groups=None):
     return tuple(np.percentile(boots, [2.5, 97.5]))
 ```
 
+**An AUC, sensitivity or specificity of exactly 1 (or 0) still needs a real interval.** The DeLong
+variance is zero there and every bootstrap resample repeats the value, so both print 1.000-1.000
+however few the cases. That is a failure of the method, not certainty. Use a score-type interval:
+Wilson for proportions, Newcombe's method 5 for the AUC (Newcombe 2006, doi:10.1002/sim.2324). With 10
+positives and 12 negatives perfectly separated it gives 0.816-1.000. `diagnostic_accuracy.py`
+switches to it automatically and says so.
+
 **Fixed-reader vs MRMC.** A paired DeLong test treats the readers/cases as fixed. If the claim
 is that the result **generalises to readers** (a reader sample), a fixed-reader CI understates
 uncertainty — use an MRMC method (Obuchowski–Rockette / DBM) that carries reader + case
@@ -140,11 +147,14 @@ stratum that meets it. Produce the per-stratum AUC + CI and test each row agains
 rather than asserting a global negative.
 
 ```python
+from diagnostic_accuracy import newcombe_auc_ci     # references/templates/diagnostic_accuracy.py
 rule = lambda auc, lo: (auc >= 0.75) and (lo >= 0.70)
 for name, g in df.groupby("stratum"):
     if g.truth.nunique() < 2:                       # single-class stratum: not estimable
         print(f"{name}: not estimable (one class)"); continue
     auc = roc_auc_score(g.truth, g.score); lo, hi = auc_ci_bootstrap(g.truth, g.score)
+    if auc in (0, 1):                               # zero-width bootstrap CI: see above
+        lo, hi = newcombe_auc_ci(auc, (g.truth == 1).sum(), (g.truth == 0).sum())
     print(f"{name}: AUC {auc:.3f} (95% CI {lo:.3f}-{hi:.3f}) "
           f"{'QUALIFIES' if rule(auc, lo) else 'below'}")
 ```
