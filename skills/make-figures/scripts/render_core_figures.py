@@ -37,6 +37,31 @@ import numpy as np  # noqa: E402
 from matplotlib.patches import Polygon  # noqa: E402
 
 
+# ----------------------------------------------------------------------- layout
+def _legend_below(fig: plt.Figure, ax: plt.Axes, handles: list, title: str, *,
+                  text_lines: int = 0, strip: plt.Axes | None = None) -> None:
+    """Fixed plot size in inches, with the legend under it, where it cannot cover the data.
+    The figure grows with the title, ``text_lines`` printed above the axes, an optional
+    ``strip`` axes under the plot, and the measured legend."""
+    width, plot, gap, left = 5.2, 4.3, 0.6, 0.7
+    strip_h, strip_gap = (0.7, 0.12) if strip else (0.0, 0.0)
+    title = _wrapped(title, 44)
+    ax.set_title(title, pad=6 + 13 * text_lines)
+    top = 0.2 + 0.2 * (title.count("\n") + 1) + 13 / 72 * text_lines
+    lowest, lowest_h = (strip, strip_h) if strip else (ax, plot)
+    legend = lowest.legend(handles=handles, fontsize=9, frameon=False, loc="upper left",
+                           bbox_to_anchor=(0, -gap / lowest_h), borderaxespad=0)
+    fig.canvas.draw()
+    below = gap + legend.get_window_extent().height / fig.dpi + 0.1
+    height = top + plot + strip_gap + strip_h + below
+    fig.set_size_inches(width, height)
+    ax.set_position([left / width, (below + strip_h + strip_gap) / height,
+                     (width - left - 0.2) / width, plot / height])
+    if strip:
+        strip.set_position([left / width, below / height,
+                            (width - left - 0.2) / width, strip_h / height])
+
+
 # --------------------------------------------------------------------------- KM
 def _wrapped(name: str, width: int) -> str:
     """Break a long group name (between words, or inside one that is too long itself), so the legend and the table stay in the figure.
@@ -221,19 +246,7 @@ def roc_models(models: list[dict], *, comparisons: list[dict] | None = None,
     ax.set_ylim(0, 1.02)
     ax.set_xlabel("1 − specificity (false-positive rate)")
     ax.set_ylabel("Sensitivity (true-positive rate)")
-    title = _wrapped(title or "Receiver operating characteristic", 44)
-    ax.set_title(title)
-    # Fixed plot size in inches; the figure grows with the title and the measured legend.
-    width, plot_h, gap = 5.2, 4.3, 0.6
-    top = 0.2 + 0.2 * (title.count("\n") + 1)
-    legend = ax.legend(handles=handles, fontsize=9, frameon=False, loc="upper left",
-                       bbox_to_anchor=(0, -gap / plot_h), borderaxespad=0)
-    fig.canvas.draw()
-    legend_h = legend.get_window_extent().height / fig.dpi + 0.1
-    height = top + plot_h + gap + legend_h
-    fig.set_size_inches(width, height)
-    fig.subplots_adjust(left=0.7 / width, right=1 - 0.2 / width,
-                        top=1 - top / height, bottom=(gap + legend_h) / height)
+    _legend_below(fig, ax, handles, title or "Receiver operating characteristic")
     fig._mf_kind = "roc"
     return fig
 
@@ -259,9 +272,33 @@ def logistic_recalibration(p, slope: float, intercept: float) -> np.ndarray:
         return 1 / (1 + np.exp(-(intercept + slope * lp)))
 
 
+def _draw_flexible(ax: plt.Axes, curve: dict, predicted: np.ndarray | None) -> list:
+    """Draw the flexible curve and its band as given; return the legend handles."""
+    x, y = (np.asarray(curve[k], float) for k in ("pred", "obs"))
+    if x.size < 2 or x.shape != y.shape or not np.all(np.diff(x) > 0) \
+            or not (np.all(np.isfinite(y)) and x[0] >= 0 and x[-1] <= 1):
+        raise AssertionError("calibration: flexible needs pred increasing within 0 to 1 and one "
+                             "finite obs for each")
+    if predicted is not None and (x[0] < predicted.min() - 1e-9 or x[-1] > predicted.max() + 1e-9):
+        raise AssertionError("calibration: the flexible curve runs past the predicted values")
+    if (curve.get("ci_low") is None) != (curve.get("ci_high") is None):
+        raise AssertionError("calibration: the flexible band needs both ci_low and ci_high")
+    if curve.get("ci_low") is not None:
+        low, high = (np.asarray(curve[k], float) for k in ("ci_low", "ci_high"))
+        if low.shape != x.shape or high.shape != x.shape or not np.all(low <= high):
+            raise AssertionError("calibration: the flexible band does not match its curve")
+        band = ax.fill_between(x, low, high, color="black", alpha=0.15, linewidth=0)
+    line, = ax.plot(x, y, color="black", linewidth=1.8, label="Flexible curve")
+    if curve.get("ci_low") is None:
+        return [line]
+    band.set_label("Flexible curve, 95% confidence band")
+    return [line, band]
+
+
 def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | None = None,
                      citl: float | None = None,
-                     ci_low=None, ci_high=None, title: str = "") -> plt.Figure:
+                     ci_low=None, ci_high=None, flexible: dict | None = None,
+                     predicted=None, title: str = "") -> plt.Figure:
     """Calibration plot: binned observed-vs-predicted, the y=x identity line, and the
     calibration slope/intercept annotation (the load-bearing calibration metrics).
 
@@ -273,6 +310,11 @@ def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | No
                         not belong to the fitted curve. Do not pass it as ``intercept``.
     Without ``intercept`` no fitted curve is drawn. The curve spans the observed points
     (``pred_mean``) only: beyond them it would be extrapolation.
+
+    flexible:   {pred, obs, ci_low?, ci_high?} — the flexible calibration curve (loess or
+                spline) on increasing predicted values, with its 95% band, already computed.
+    predicted:  every predicted probability, shown as a histogram under the plot, so the
+                reader sees where the curve rests on patients.
     """
     if intercept is None and citl is None:
         raise AssertionError("calibration: pass intercept (joint model) and/or citl")
@@ -281,14 +323,22 @@ def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | No
             raise AssertionError(f"calibration: {name} is not finite")
     pred_mean = np.asarray(pred_mean, float)
     obs_freq = np.asarray(obs_freq, float)
-    fig, ax = plt.subplots(figsize=(5.2, 5.8))
-    ax.plot([0, 1], [0, 1], linestyle="--", color="0.5", label="Ideal (y = x)")  # identity
+    fig, ax = plt.subplots()
+    handles = ax.plot([0, 1], [0, 1], linestyle="--", color="0.5", label="Ideal (y = x)")  # identity
     if ci_low is not None and ci_high is not None:
         yerr = np.vstack([obs_freq - np.asarray(ci_low, float),
                           np.asarray(ci_high, float) - obs_freq])
-        ax.errorbar(pred_mean, obs_freq, yerr=yerr, fmt="o", capsize=3, label="Observed")
+        handles.append(ax.errorbar(pred_mean, obs_freq, yerr=yerr, fmt="o", capsize=3,
+                                   color="#0072B2", label="Observed, grouped (95% CI)"))
     else:
-        ax.plot(pred_mean, obs_freq, marker="o", label="Observed")
+        handles += ax.plot(pred_mean, obs_freq, "o" if flexible else "o-", color="#0072B2",
+                           label="Observed, grouped")
+    if predicted is not None:
+        predicted = np.asarray(predicted, float)
+        if predicted.size == 0 or not np.all((predicted >= 0) & (predicted <= 1)):
+            raise AssertionError("calibration: predicted must be probabilities between 0 and 1")
+    if flexible:
+        handles += _draw_flexible(ax, flexible, predicted)
     # fitted logistic recalibration curve (logit-scale coefficients, probability axes)
     if intercept is not None:
         if not np.nanmin(pred_mean) < np.nanmax(pred_mean):
@@ -296,12 +346,20 @@ def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | No
                                  "predicted values; pass more bins, or citl without intercept")
         lo, hi = np.clip([np.nanmin(pred_mean), np.nanmax(pred_mean)], 1e-6, 1 - 1e-6)
         xs = np.linspace(lo, hi, 400)
-        ax.plot(xs, logistic_recalibration(xs, slope, intercept), color="crimson",
-                label=CALIBRATION_FIT_LABEL)
+        handles += ax.plot(xs, logistic_recalibration(xs, slope, intercept), color="crimson",
+                           linestyle="-.", label=CALIBRATION_FIT_LABEL)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
-    ax.set_xlabel("Predicted probability")
     ax.set_ylabel("Observed frequency")
+    strip = None
+    if predicted is not None:
+        strip = fig.add_axes([0, 0, 1, 1], sharex=ax)                 # placed by _legend_below
+        strip.hist(predicted, bins=np.linspace(0, 1, 51), color="0.6")
+        strip.set_ylabel("Count", fontsize=9)
+        strip.tick_params(axis="y", labelsize=8)
+        strip.spines[["top", "right"]].set_visible(False)
+        ax.tick_params(axis="x", labelbottom=False)
+    (strip or ax).set_xlabel("Predicted probability")
     stats = [f"slope = {slope:.2f}"]
     if intercept is not None:
         stats.append(f"{JOINT_INTERCEPT_LABEL} = {intercept:.2f}")
@@ -309,9 +367,7 @@ def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | No
         stats.append(f"calibration-in-the-large = {citl:.2f}")
     # Above the axes: a box inside them can cover observed points.
     ax.text(0, 1.015, "\n".join(stats), fontsize=9, va="bottom", transform=ax.transAxes)
-    ax.set_title(title or "Calibration", pad=10 + 13 * len(stats))
-    ax.legend(loc="lower right", frameon=False)
-    fig.tight_layout()
+    _legend_below(fig, ax, handles, title or "Calibration", text_lines=len(stats), strip=strip)
     fig._mf_kind = "calibration"
     fig._mf_calibration = (slope, intercept, citl)
     return fig
@@ -604,7 +660,8 @@ def assert_structure(fig: plt.Figure) -> list[str]:
             assert np.allclose(y, np.exp(-np.logaddexp(0, -z)), atol=1e-6), \
                 "Calibration: fitted curve is not the logit-scale slope/intercept model"
             passed.append("Calibration fitted curve follows the logit-scale model")
-        assert "predicted" in ax.get_xlabel().lower(), "Calibration: x not predicted"
+        # the x label is on the lowest axes: the histogram when there is one
+        assert "predicted" in fig.axes[-1].get_xlabel().lower(), "Calibration: x not predicted"
         assert "observed" in ax.get_ylabel().lower(), "Calibration: y not observed"
         passed.append("Calibration predicted-vs-observed axes")
 
@@ -732,7 +789,8 @@ def render_all(inputs: dict, out_dir: Path) -> dict:
         "calibration": lambda d: calibration_plot(
             d["pred_mean"], d["obs_freq"], slope=d["slope"], intercept=d.get("intercept"),
             citl=d.get("citl"),
-            ci_low=d.get("ci_low"), ci_high=d.get("ci_high")),
+            ci_low=d.get("ci_low"), ci_high=d.get("ci_high"),
+            flexible=d.get("flexible"), predicted=d.get("predicted"), title=d.get("title", "")),
         "dca": lambda d: decision_curve(d["thresholds"], d["net_benefit_model"],
                                         d["prevalence"]),
         "forest": lambda d: forest_plot(d["studies"], d["pooled"],

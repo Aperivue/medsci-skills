@@ -96,6 +96,22 @@ plt.plot(curve[:, 0], curve[:, 1], "-")
 plt.xlabel("Predicted probability"); plt.ylabel("Observed frequency")
 ```
 
+A pointwise 95% band for that curve, by bootstrap (resample patients, not rows, when a patient has
+several rows). The grid stops at the 1st and 99th percentiles, because few patients hold the
+curve up beyond them. The band covers sampling error, not smoothing bias: in simulations with 500
+patients it held the true curve about 91% of the time, not 95%.
+
+```python
+grid = np.linspace(*np.quantile(phat, [0.01, 0.99]), 101)
+smooth = lambda yy, pp: lowess(yy, pp, frac=2 / 3, it=0, xvals=grid)
+rng = np.random.default_rng(42)
+boot = [smooth(y[i], phat[i]) for i in (rng.integers(0, len(y), len(y)) for _ in range(1000))]
+low, high = np.nanpercentile(boot, [2.5, 97.5], axis=0)
+# /make-figures render_core_figures.py, "calibration" input:
+#   "flexible": {"pred": grid, "obs": smooth(y, phat), "ci_low": low, "ci_high": high}  (as lists)
+#   "predicted": phat                                                                   (as a list)
+```
+
 ---
 
 ## Brier score; do NOT rely on Hosmer–Lemeshow

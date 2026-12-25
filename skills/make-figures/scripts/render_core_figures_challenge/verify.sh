@@ -92,6 +92,39 @@ except AssertionError as e:
     assert "annotation missing" in str(e), e
 else:
     sys.exit("a missing calibration-in-the-large value was NOT caught")
+# flexible curve, band and histogram: drawn exactly as given, nothing covered or cut off
+np = r.np
+preds = np.linspace(0.02, 0.9, 200) ** 2
+grid = np.linspace(0.01, 0.8, 50)
+flex = {"pred": grid, "obs": grid ** 0.7, "ci_low": grid ** 0.7 - 0.05, "ci_high": grid ** 0.7 + 0.05}
+args = dict(slope=d["slope"], intercept=d["intercept"], citl=d["citl"], ci_low=d["ci_low"],
+            ci_high=d["ci_high"])
+fig = r.calibration_plot(d["pred_mean"], d["obs_freq"], **args, flexible=flex, predicted=preds,
+                         title="Calibration of the malignancy model in the external validation cohort")
+r.assert_structure(fig)
+fig.canvas.draw()
+ax, strip = fig.axes
+curve = next(ln for ln in ax.lines if ln.get_label() == "Flexible curve")
+assert np.array_equal(curve.get_ydata(), flex["obs"]), "flexible curve altered"
+band = next(c for c in ax.collections if "band" in str(c.get_label())).get_paths()[0].vertices
+assert np.isclose(band[:, 1].max(), flex["ci_high"].max()) and np.isclose(band[:, 1].min(), flex["ci_low"].min())
+assert sum(p.get_height() for p in strip.patches) == len(preds), "histogram lost predictions"
+assert strip.get_xlim() == ax.get_xlim() and abs(strip.get_window_extent().x0 - ax.get_window_extent().x0) < 0.5
+boxes = [t.get_window_extent() for t in [ax.title, ax.texts[0], strip.xaxis.label, *strip.get_legend().get_texts()]]
+for a, b in zip(boxes, boxes[1:]):
+    assert b.y1 <= a.y0 + 0.5, "calibration: labels overlap"
+assert all(b.x0 >= 0 and b.x1 <= fig.bbox.x1 and b.y0 >= 0 and b.y1 <= fig.bbox.y1 for b in boxes), "cut off"
+assert len(strip.get_legend().get_texts()) == 5
+for bad, why in ((dict(flexible=dict(flex, pred=grid[::-1])), "increasing"),
+                 (dict(flexible=dict(flex, pred=np.linspace(0.01, 0.95, 50)), predicted=preds), "past"),
+                 (dict(flexible=dict(flex, ci_high=None)), "both"),
+                 (dict(predicted=[0.2, 1.4]), "between 0 and 1")):
+    try:
+        r.calibration_plot(d["pred_mean"], d["obs_freq"], **args, **bad)
+    except AssertionError as e:
+        assert why in str(e), e
+    else:
+        sys.exit(f"bad calibration input was NOT caught ({why})")
 # one observed point gives the curve no range to span
 try:
     r.calibration_plot([0.3], [0.4], slope=0.9, intercept=0.1)

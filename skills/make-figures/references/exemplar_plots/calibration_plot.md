@@ -21,6 +21,9 @@ TRIPOD+AI / `exemplar_plots/roc_pr.md` discrimination side.
   the data actually live — calibration in a region with no patients is uninformative.
 - **On the validation/external set**, not the development set; with a CI band on the curve.
 
+`render_core_figures.py` draws the flexible curve with its band (`flexible`) and the distribution
+(`predicted`); `analyze-stats` `references/analysis_guides/calibration.md` shows how to calculate them.
+
 ## Discipline (what the figure must not do)
 - **Do not present discrimination (AUROC) as evidence of calibration** — a model can rank well yet
   be systematically miscalibrated; both are required when a probability drives a decision.
