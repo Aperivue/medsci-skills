@@ -27,6 +27,13 @@
   steps for four kinds of study: training an imaging model, validating an existing one, radiomics or
   tabular machine learning, and LLM or expert-panel evaluation. `/write-paper` and `/analyze-stats`
   name the skill that covers a missing model-evaluation step, where they named none.
+- **`/make-figures` core figures come out at print size and in the formats journals accept.** They are one
+  column wide (3.27 in; the Manhattan plot and the timeline 6.83 in) with 7 to 9 pt text, instead of
+  larger with text that became too small when reduced. `width_in` in the input sets another width. Each
+  is saved as PDF, EPS and a 600-dpi PNG; it was a 120-dpi PNG. For a journal
+  that wants a 1200-dpi TIFF, use `--dpi 1200` and convert the PNG with `export_portal_tiff.py`. Legends
+  that could cover data moved below the plot, long names wrap, forest-plot axes show plain numbers
+  (0.5, 1, 2), and timeline labels no longer overlap.
 
 ### Fixed
 
@@ -154,6 +161,8 @@
   `/analyze-stats` skips the log-rank test when there is only one group, where it printed "P = nan". A
   calibration figure given an `intercept` but only one distinct predicted value now stops with a
   message, because its fitted curve would be invisible; pass more bins, or `citl` without `intercept`.
+- The `/make-figures` journal table said *Radiology* accepts PNG. It does not; the table now follows the
+  author instructions, and a new one lists what five publishers ask for in graphs, with links.
 
 ## [6.8.0] - 2026-12-16
 

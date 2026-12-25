@@ -2228,8 +2228,8 @@
     },
     {
       "path": "skills/make-figures/SKILL.md",
-      "size": 37762,
-      "sha256": "cd5c3b4973398cab0e0e4e4b45cef3dfabd10a39074afe4aff9356d6f0fa14ea"
+      "size": 37914,
+      "sha256": "e5a805a2b1fcf0d287237d49cdb50efdd0bc43e6004cc558008664737f554b62"
     },
     {
       "path": "skills/make-figures/references/critic_rubrics/data_plot.md",
@@ -2413,8 +2413,8 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/README.md",
-      "size": 12688,
-      "sha256": "514307c2437938736d10ffefdb117fd36d3ccea9f1f56ebb07761a2e79c5af66"
+      "size": 12870,
+      "sha256": "4a7e76f2a3ffaee0058ac7ee3b73e1e00173706f796f11bc2bde29a086607f08"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/ai_assistance_effect.md",
@@ -2543,8 +2543,8 @@
     },
     {
       "path": "skills/make-figures/references/figure_specs.md",
-      "size": 13847,
-      "sha256": "1e08a47940f7905dc9dbe8829b17d596129ded69265ed1a960bae4b27accb51e"
+      "size": 15453,
+      "sha256": "d11b312639aa933843eca69710a38e9c4d1840b1ac85657604305e69bab81544"
     },
     {
       "path": "skills/make-figures/references/flow_diagram_lessons.md",
@@ -2668,8 +2668,8 @@
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures.py",
-      "size": 45260,
-      "sha256": "baa78e5e58cd2991c4d6804b09af1844716d611f5dc2114e7b387ca76b7d4431"
+      "size": 54865,
+      "sha256": "047d69f65c8bf7b3c8e12e6f9d3f6a212665747706b96ea2962fe1fb3a719a64"
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/fixture/synthetic_inputs.json",
@@ -2678,13 +2678,13 @@
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/problem.md",
-      "size": 4911,
-      "sha256": "9d87d677611d6f3833b498b78dd031c8cf62cec3d0008affa264da5d6a11b38f"
+      "size": 5258,
+      "sha256": "e58f4832feba039dc6bca8ecd8a555a365498243f54ccc1d9b524d7a8c5f755d"
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/verify.sh",
-      "size": 16677,
-      "sha256": "e10dfad6bf27e3bd1d7b36d60cfd8ffe414b5aabc9c388b8bca43b7ffa3dd673"
+      "size": 25502,
+      "sha256": "2dae0c1e254645b0ccfbaef6d4447bb1e38f77a233327f5d1259132053df0813"
     },
     {
       "path": "skills/make-figures/scripts/validate_pptx_mac_compat.py",

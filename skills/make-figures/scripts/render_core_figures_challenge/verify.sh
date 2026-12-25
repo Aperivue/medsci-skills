@@ -19,6 +19,143 @@ python3 "$GEN" --inputs "$FIX" --out-dir "$TMP/out" >"$TMP/log" 2>&1 \
 for k in km roc calibration dca forest bland_altman confusion mrmc_roc manhattan timeline; do
   [ -s "$TMP/out/$k.png" ] || { echo "FAIL: $k.png not written" >&2; exit 1; }
 done
+# printed size: one journal column (or two), 600 dpi, and vector copies with embedded fonts
+python3 - "$(dirname "$GEN")" "$FIX" "$TMP" <<'PY' || { echo "FAIL: print size, resolution or format" >&2; exit 1; }
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+sys.dont_write_bytecode = True
+import render_core_figures as r
+inputs, tmp = json.load(open(sys.argv[2])), Path(sys.argv[3])
+inputs = {k: v for k, v in inputs.items() if isinstance(v, dict)}
+def pixels(path):  # width and height from the PNG header
+    head = path.read_bytes()[16:24]
+    return int.from_bytes(head[:4], "big"), int.from_bytes(head[4:], "big")
+for kind in inputs:
+    width, height = pixels(tmp / "out" / f"{kind}.png")
+    assert width in (1962, 4098) and height <= 9.1 * 600, (kind, width, height)
+    pdf = (tmp / "out" / f"{kind}.pdf").read_bytes()
+    assert b"/FontFile2" in pdf and b"/Type3" not in pdf, f"{kind}: PDF fonts not embedded as TrueType"
+    eps = tmp / "out" / f"{kind}.eps"
+    assert eps.read_bytes().startswith(b"%!PS-Adobe") and eps.stat().st_size < 1e6, f"{kind}: EPS"
+r.render_all({k: dict(v, width_in=5.0) for k, v in inputs.items()}, tmp / "wide", dpi=100)
+for kind in inputs:
+    assert pixels(tmp / "wide" / f"{kind}.png")[0] == 500, f"{kind}: width_in ignored"
+    # no text below 6 pt at the printed size, none cut off, at any width a journal uses
+    for size in (3.0, 3.27, 6.83):
+        fig = {}
+        keep, r.save_figure = r.save_figure, lambda f, *_: fig.update(f=f)
+        close, r.plt.close = r.plt.close, lambda *_: None
+        r.render_all({kind: dict(inputs[kind], width_in=size)}, tmp / "any")
+        r.save_figure, r.plt.close = keep, close
+        fig["f"].canvas.draw()
+        drawn = fig["f"].get_tightbbox()                              # inches; everything visible
+        assert drawn.x0 >= -0.01 and drawn.x1 <= size + 0.01 and drawn.y0 >= -0.01 \
+            and drawn.y1 <= fig["f"].get_figheight() + 0.01, f"{kind} is cut off at {size} in: {drawn}"
+        small = [t.get_text() for t in fig["f"].findobj(r.matplotlib.text.Text)
+                 if t.get_text().strip() and t.get_fontsize() < 6]
+        assert not small, (kind, small)
+        close("all")
+for wrong in (0, 89, "3.5"):                                          # 89: millimetres
+    for kind in inputs:
+        try:
+            r.render_all({kind: dict(inputs[kind], width_in=wrong)}, tmp / "wrong")
+        except AssertionError as e:
+            assert "inches" in str(e), e
+        else:
+            sys.exit(f"{kind}: width {wrong!r} was NOT caught")
+# odds-ratio axes: plain numbers that do not run into each other
+for lo, hi in ((0.2, 5), (0.3, 3), (0.85, 1.2), (0.01, 90), (1e-4, 1e5), (1.1, 1.9), (0.8, 2.2), (0.97, 1.02)):
+    est = (lo * hi) ** 0.5
+    fig = r.forest_plot([dict(name="Study", est=est, lo=lo, hi=hi)], dict(est=est, lo=lo, hi=hi), width=3.0)
+    fig.canvas.draw()
+    labels = fig.axes[0].get_xticklabels()
+    assert 3 <= len(labels) <= 7 and all(float(t.get_text()) for t in labels), (lo, hi, labels)
+    assert not lo < 1 < hi or "1" in [t.get_text() for t in labels], ("forest: no tick at 1", lo, hi)
+    boxes = [t.get_window_extent() for t in labels]
+    assert not any(a.overlaps(b) for a, b in zip(boxes, boxes[1:])), ("forest ticks collide", lo, hi)
+    r.plt.close(fig)
+for names, slanted in ((["Normal", "Pneumonia", "Tuberculosis", "Nodule", "Effusion"], True),
+                       ([f"Class {i}" for i in range(10)], True), (["Benign", "Malignant"], False),
+                       (["No", "Contrast-enhanced magnetic resonance imaging"], False)):
+    fig = r.confusion_matrix([[9] * len(names)] * len(names), names)
+    fig.canvas.draw()
+    ax = fig.axes[0]
+    labels = ax.get_xticklabels()
+    boxes = [t.get_window_extent() for t in labels]
+    assert (labels[0].get_rotation() == 45) == slanted, names
+    assert slanted or not any(a.overlaps(b) for a, b in zip(boxes, boxes[1:])), "confusion: names collide"
+    assert ax.get_window_extent().width > 0.4 * fig.bbox.width, "confusion: labels squeeze the matrix"
+many = [dict(name=f"Hernandez et al. 20{i:02d}a", est=1.2, lo=0.8, hi=1.9) for i in range(30)]
+assert r.forest_plot(many, dict(est=1.2, lo=1.0, hi=1.4)).get_figheight() < 9, "forest: taller than a page"
+r.plt.close("all")
+# numbers at risk that would touch in one column take two; a fixed width is kept, with a warning
+import warnings
+times = list(range(0, 37, 3))
+dense = [dict(name=n, time=[0, 12, 36], surv=[1, .8, .6], at_risk=dict(time=times, n=[4200 - 140 * i for i in range(13)]))
+         for n in ("Arm A", "Arm B")]
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always")
+    fig = r.km_curve(dense, 36)
+    assert not caught and abs(fig.get_figwidth() - r.DOUBLE_COLUMN) < 1e-9, "KM: dense table left in one column"
+    fig.canvas.draw()
+    cells = [t.get_window_extent() for t in fig.axes[1].texts if t.get_text().isdigit()]
+    assert len(cells) == 26 and not any(a.overlaps(b) for i, a in enumerate(cells) for b in cells[i + 1:])
+    assert abs(r.km_curve(dense, 36, width=3.27).get_figwidth() - 3.27) < 1e-9
+    assert any("numbers at risk" in str(w.message) for w in caught), "KM: touching counts without a warning"
+# near-equal counts stay readable: dark cell under white text, and the reverse
+fig = r.confusion_matrix([[45, 40], [42, 48]], ["No", "Yes"])
+image = fig.axes[0].images[0]
+for t in fig.axes[0].texts:
+    x, y = t.get_position()
+    shade = sum(image.to_rgba([[image.get_array()[int(y), int(x)]]])[0, 0, :3]) / 3
+    assert (t.get_color() == "white") == (shade < 0.7), "confusion: count hidden by its cell"
+# a long label on the top hit stays below the title; a wide ROC plot is centred
+fig = r.manhattan(range(1, 21), [1] * 19 + [8], 3, labels=[""] * 19 + ["Perfluorooctanoic acid"], width=3.27)
+fig.canvas.draw()
+assert not any(t.get_window_extent().overlaps(fig.axes[0].title.get_window_extent()) for t in fig.axes[0].texts)
+roc = inputs["roc"]
+fig = r.roc_curve(roc["fpr"], roc["tpr"], roc["auc"], operating_point=roc["operating_point"], width=7.5)
+box = fig.axes[0].get_position()
+assert abs(box.x0 + box.x1 - 1) < 0.01, "ROC: plot off-centre in a wide figure"
+r.plt.close("all")
+# long names: nothing cut off, and the legend stays off the data
+ba, dca, scan = (inputs[k] for k in ("bland_altman", "dca", "manhattan"))
+long_name = "Clinical, radiomics and deep learning combined model"
+study = dict(est=1.3, lo=0.9, hi=1.9)
+for width in (3.0, 3.27, 6.83):
+    figs = [r.bland_altman(ba["mean_vals"], ba["diff_vals"], bias=-1234.5, sd_diff=400, width=width),
+            r.decision_curve(dca["thresholds"], dca["net_benefit_model"], dca["prevalence"],
+                             model_label=long_name, width=width),
+            r.manhattan(scan["x"], scan["neglogp"], scan["threshold"], labels=scan.get("labels"), width=width),
+            r.forest_plot([dict(study, name="Hernández-Rodríguez et al. 2019 (validation)"),
+                           dict(study, name="Smith 2020")],
+                          dict(study, label="Random-effects (REML, I2 = 32%)"),
+                          effect_label="Odds ratio for in-hospital mortality (95% CI)", width=width)]
+    for fig in figs:
+        fig.canvas.draw()
+        drawn, legend = fig.get_tightbbox(), fig.axes[0].get_legend()
+        assert drawn.x0 >= -0.01 and drawn.x1 <= width + 0.01 and drawn.y0 >= -0.01, (fig._mf_kind, width, drawn)
+        assert not legend or not legend.get_window_extent().overlaps(fig.axes[0].get_window_extent()), \
+            (fig._mf_kind, "legend covers data")
+        ticks = [t.get_window_extent() for t in fig.axes[0].get_xticklabels()]
+        assert not any(a.overlaps(b) for a, b in zip(ticks, ticks[1:])), (fig._mf_kind, "x labels collide")
+        rows = [t.get_window_extent() for t in fig.axes[0].get_yticklabels()]
+        assert not any(a.overlaps(b) for i, a in enumerate(rows) for b in rows[i + 1:]), fig._mf_kind
+    # events close together: every label readable and inside the figure
+    events = [dict(time=t, label=l) for t, l in (
+        (0, "Admission with fever and dyspnoea"), (1, "Chest CT"), (2, "Intubation and transfer to ICU"),
+        (3, "Methylprednisolone started"), (5, "Bronchoscopy with lavage"), (6, "Extubation"),
+        (60, "Discharge"))]
+    fig = r.clinical_timeline(events, width=width)
+    r.assert_structure(fig)
+    fig.canvas.draw()
+    boxes = [t.get_window_extent() for t in fig.axes[0].texts]
+    assert not any(a.overlaps(b) for i, a in enumerate(boxes) for b in boxes[i + 1:]), "timeline: labels overlap"
+    assert all(b.x0 >= 0 and b.x1 <= fig.bbox.x1 for b in boxes), "timeline: label cut off"
+    assert any("Methylprednisolone" in t.get_text() for t in fig.axes[0].texts), "timeline: word broken"
+    r.plt.close("all")
+PY
 grep -q "PASS: 10 figure" "$TMP/log" || { echo "FAIL: not all ten figures verified" >&2; cat "$TMP/log" >&2; exit 1; }
 
 # (2) Negative — the assertions must actually fire on malformed inputs.
