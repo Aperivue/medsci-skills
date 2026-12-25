@@ -82,7 +82,7 @@ REQUIRED_FILES = (
     "installers/install.py",
     "installers/doctor.py",  # install.py's closing setup summary; docs/install.md says to run it
     "LICENSE",
-    "bin/medsci-skills.js",
+    "cli/medsci-skills.js",
     "README.md",
 )
 
@@ -194,7 +194,7 @@ def check_tarball(path, *, source_root, expect_version=None, privacy_check=False
     expected = json.loads((source_root / 'package.json').read_text())
     if not isinstance(config, dict) or config.get('name') != 'medsci-skills' or config.get('version') != (expect_version or expected['version']):
         problems.append('npm package identity/version differs from the selected release')
-    if not modes.get('bin/medsci-skills.js', 0) & 0o111:
+    if not modes.get('cli/medsci-skills.js', 0) & 0o111:
         problems.append('npm CLI has no executable bit')
     if reference is not None:
         # Registries or npm versions may change gzip/tar headers. Compare payload
@@ -267,7 +267,7 @@ def main() -> int:
     missing_prefixes = [pre for pre in REQUIRED_PREFIXES if not any(p.startswith(pre) for p in paths)]
 
     # Executable-bit check on the CLI (warn only — npm mode reporting varies).
-    bin_mode = modes.get("bin/medsci-skills.js", -1)
+    bin_mode = modes.get("cli/medsci-skills.js", -1)
     bin_warn = bin_mode != -1 and not (bin_mode & 0o111)
 
     print(f"npm tarball audit — {len(set(paths))} files")
@@ -280,7 +280,7 @@ def main() -> int:
         for m in missing_files + [f"{pre}*" for pre in missing_prefixes]:
             print(f"  ? {m}")
     if bin_warn:
-        print(f"\nWARN: bin/medsci-skills.js mode {oct(bin_mode)} has no exec bit "
+        print(f"\nWARN: cli/medsci-skills.js mode {oct(bin_mode)} has no exec bit "
               "(npm may still set it; verify with `test -x`).")
 
     if violations or missing_files or missing_prefixes:
