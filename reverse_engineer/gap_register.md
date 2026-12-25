@@ -48,7 +48,12 @@ preferentially through the enablement lens above).
 > per the leverage rubric and saturation tax above, the next discovery pass should
 > target **research-enablement** gaps (figure rendering rigor, executable analysis
 > depth, design-time artifacts) before any further check-only genre lane. See
-> [`ROADMAP.md`](../ROADMAP.md) → *Research throughput (the frontier)*.
+> [`ROADMAP.md`](../ROADMAP.md).
+>
+> **Superseded in part (2026-12-25).** The roadmap now puts measuring the existing
+> detectors first, limits figure work to the correctness of core clinical figures, and
+> pauses new detectors until the Arm A run is complete. New discovery passes follow the roadmap, not the
+> order suggested here.
 
 ## How gaps enter the register
 

@@ -166,7 +166,8 @@ roughly in descending baseline value. The register's score (impact × frequency 
 the cross-skill audit (Step 0.2) decide the actual order — including long-tail skills not listed
 here.
 
-1. **`make-figures` — the standing lane (the suite's weakest area).** `exemplar_plots/` anatomy
+1. **`make-figures` — correctness of the core clinical figures** (see [`ROADMAP.md`](../ROADMAP.md);
+   a wider gallery is no longer a goal). `exemplar_plots/` anatomy
    models + `critic_rubrics/` extensions: forest (done) → KM → ROC/PR → calibration → Bland–Altman
    → confusion matrix → visual/central illustration → architecture → STARD-AI / CLAIM panels.
    Ground each in the linked code/supplementary (Step A.4) that shows the chart's real anatomy.

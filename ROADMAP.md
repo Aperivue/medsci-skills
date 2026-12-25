@@ -12,65 +12,88 @@ where the toolkit sits relative to broad agent-skill catalogs and what it does n
 
 ## Near-term priorities
 
-The toolkit's reliability surface — deterministic detectors, reporting
-checklists, reference and consistency gates — is now broad and mature. The
-near-term frontier is **research throughput**: producing more of the
-submission-grade artifacts a physician actually ships. Reliability work is
-demoted to a sustaining floor, not the strategic direction.
+Scripted reference and number checks, reporting-guideline audits and publication
+figures are now common in comparable agent-skill repositories. What is missing here is
+a measurement of how the current version's checks behave as a suite. The near-term
+priority is to produce that evidence, and to add new depth in one place: imaging and
+diagnostic AI papers.
 
-### Research throughput (the frontier)
+### 1. Measured checks
 
-- **Figure & artifact generation** — produce submission-ready figures
-  (Kaplan–Meier with number-at-risk, ROC with operating point, calibration with
-  slope/intercept), visual abstracts, and central illustrations, backed by
-  deterministic render tests — not just compliance checks on figures drawn
-  elsewhere. This is the suite's self-identified weakest area.
-- **Executable analysis depth** — pair each review domain-probe with a runnable
-  `analyze-stats` guide so the toolkit *produces* the estimate or table (absolute
-  risk, NNT/NNH at a stated baseline, decision-curve net benefit), not only flags
-  its absence.
-- **Design-time enablement** — turn study design into buildable artifacts:
-  target-trial-emulation specifications, DAG-derived adjustment sets, and
-  prediction-model-appropriate sample sizes, shaping a study *before* data
-  collection — the highest-leverage point in the pipeline.
-- **Model-engineering produce-side depth** — the full ML/DL method coverage (imaging DL + the
-  classical/tabular family + LLM/MLLM) is mapped in
-  [`docs/method_coverage_map.md`](docs/method_coverage_map.md); fill the thin produce stages of the
-  in-scope model-engineering lane: imaging data pipeline + data-stage leakage,
-  interpretability/explainability production, and uncertainty/OOD reporting — each
-  a rigor gate, never a training-framework reimplementation. Sequenced in
-  [`docs/roadmap_model_engineering_depth.md`](docs/roadmap_model_engineering_depth.md).
+The published seeded-defect benchmark covers an earlier release and a small part of
+today's detector catalog. [`evaluation/REFRESH_PROTOCOL.md`](evaluation/REFRESH_PROTOCOL.md)
+is the pre-registered plan for closing that gap, and it sets what each result may claim.
 
-### Sustaining (the reliability floor)
+- **Triggering coverage (Arm A)**: for every verdict of every detector in the catalog,
+  whether it fires on the defect it exists to catch, and whether the detector stays
+  silent on a near-miss. The maintainer can complete this alone. It is reported as
+  triggering coverage, not as accuracy, and untested verdicts are named.
+- **Alert burden on clean manuscripts (Arm B)**: how much noise a sound manuscript
+  draws. This needs two independent adjudicators, a third for disagreements, and at
+  least one from outside the project; it does not run to completion without them.
+- **Act on the results**: fix, tighten or downgrade checks according to the
+  consequences the protocol fixed in advance. Pruning is considered only after Arm B.
 
-These stay green but are no longer the strategic direction:
+### 2. Imaging and diagnostic AI papers
 
-- **Manuscript-audit reliability** — keep the deterministic detectors precise
-  (few false positives) and reproducible.
-- **Reporting-guideline compliance** — keep the bundled EQUATOR / risk-of-bias
-  checklists current and correctly versioned (base + extension naming). New
-  reporting-guideline lanes are **maintenance mode** — added only on demonstrated
-  demand, and preferentially paired with a production artifact (analysis guide,
-  figure exemplar, or worked structure) rather than shipped check-only.
-- **Reference and citation integrity** — verification against PubMed / CrossRef /
+One connected path for a clinician-researcher: study design, external validation,
+reader studies, analysis, core figures, reporting (CLAIM, STARD / STARD-AI, TRIPOD+AI)
+and pre-submission checks, shown end to end on public data.
+
+- Build on the existing model-engineering lane
+  ([`docs/method_coverage_map.md`](docs/method_coverage_map.md),
+  [`docs/roadmap_model_engineering_depth.md`](docs/roadmap_model_engineering_depth.md)).
+  MONAI and nnU-Net are integrated, never reimplemented.
+- Executable analysis guides and design-time help (sample size, adjustment sets, target
+  trial emulation) are deepened first where this path needs them.
+
+### 3. Reachable installation
+
+- Make the skills usable from claude.ai, including alongside Claude Science, and state
+  what works there only after it has been tried. Some `SKILL.md` files still carry
+  fields that a claude.ai skill upload rejects (see
+  [`docs/host_compatibility.md`](docs/host_compatibility.md)).
+- Keep a small number of clear starting points rather than asking a new user to choose
+  among all the skills.
+
+### Sustaining
+
+Kept correct and current, not expanded for their own sake:
+
+- **Reference and citation integrity**: verification against PubMed / CrossRef /
   OpenAlex before a reference is trusted; no references written from model memory.
-- **Numerical, cohort, and cross-artifact consistency** — counts, denominators,
-  and submission-package artifacts that agree across the manuscript lifecycle.
-- **Release stability and documentation clarity** — honest versioning and a batched
-  [release cadence](docs/maintainer_workflow.md#release-cadence) (no per-PR version
-  inflation), a clear "start here", and reproducible public demos.
-- **Maintainability and governance** — lightweight contributor and maintainer
-  process so the project can accept help without diluting clinical scope
-  (see [`MAINTAINERS.md`](MAINTAINERS.md)).
-- **Citation / adoption evidence** — a durable, cautious record of real use
-  (see [`IMPACT.md`](IMPACT.md)); JOSS / software-paper readiness.
+- **Numerical, cohort and cross-artifact consistency** across the manuscript lifecycle.
+- **Reporting-guideline compliance**: bundled EQUATOR and risk-of-bias checklists kept
+  current and correctly versioned. New guideline lanes are added on demonstrated demand.
+- **Statistics and meta-analysis**: corrections and method updates.
+- **Core clinical figures**: Kaplan–Meier with number at risk, ROC with operating point,
+  calibration with slope and intercept, and the other figures the toolkit already
+  renders. The goal is that they are correct and match the analysis, backed by render
+  tests. A wider gallery of chart types and styles is not a goal.
+- **Release stability, documentation and governance**: honest versioning, a batched
+  [release cadence](docs/maintainer_workflow.md#release-cadence), reproducible public
+  demos, and a contributor process that does not dilute clinical scope (see
+  [`MAINTAINERS.md`](MAINTAINERS.md)).
+- **Adoption evidence**: a cautious record of real use (see [`IMPACT.md`](IMPACT.md)).
+
+### Paused
+
+Bug fixes continue; new features wait:
+
+- **New detectors**, until the Arm A run is complete. This is a project choice, so that the
+  result describes the version users have. Existing detectors may still be fixed.
+- **Presentation and general writing features** (slides, language polishing, general
+  drafting), which are not specific to clinical research.
+
+One-file community contributions (journal profiles, citation styles, locale packs,
+figure exemplars, translations) remain welcome.
 
 ## Under consideration (not committed)
 
 Candidate directions that depend on demand and on staying within scope:
 
 - Deeper structured-summary-box and disclosure/availability checks as journals
-  formalize their requirements.
+  formalize their requirements (after the Arm A run).
 - Fairness / equity / subgroup-performance review depth as standards stabilize.
 - Broader journal-profile coverage for medical-AI venues.
 
@@ -103,6 +126,7 @@ from breadth.
 
 Priorities come from real manuscript cycles — what actually caused a revision
 round, a desk reject, or a reviewer concern — promoted into a reusable detector,
-probe, checklist, or doc. Proposals are welcome via the issue templates; the
+probe, checklist, or doc. While new detectors are paused, a candidate detector is
+recorded and waits. Proposals are welcome via the issue templates; the
 founder approves anything touching clinical/research scope or medical claims
 (see [`MAINTAINERS.md`](MAINTAINERS.md)).
