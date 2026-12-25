@@ -12,6 +12,9 @@ body:
         [`MEDSCI_AUDIT.md`](../../MEDSCI_AUDIT.md). The strongest proposals come from a
         real failure that a deterministic rule would have caught. Keep examples
         public/synthetic.
+
+        New detectors are paused until the first measurement (Arm A) is complete (see
+        [`ROADMAP.md`](../../ROADMAP.md)). Proposals are recorded and wait.
   - type: textarea
     id: failure
     attributes:

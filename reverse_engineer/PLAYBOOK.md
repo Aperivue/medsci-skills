@@ -118,7 +118,8 @@ knowledge in `references/` loaded on demand.
   `python3 scripts/check_domain_probe_sync.py --sync`. A genuinely new probe **file**
   requires updating `check_domain_probe_sync.py` `MODULES`, both skills' copies, and any
   generated docs in the **same** commit, or CI fails.
-- **A new detector** follows the 8-step contract (FAMILY_BY_ID in
+- **New detectors are paused until the Arm A run is complete** (see [`ROADMAP.md`](../ROADMAP.md));
+  record a candidate as a gap row. When they resume, **a new detector** follows the 8-step contract (FAMILY_BY_ID in
   `gen_detectors_catalog_json.py`, regenerate + `--check`, PII-free fixture, test,
   `validate.yml` wiring, `catalog_counts.json` bump). A detector ships as P0 only after
   measuring precision on the corpus; otherwise it lands as a P1 warning.
@@ -166,16 +167,17 @@ roughly in descending baseline value. The register's score (impact × frequency 
 the cross-skill audit (Step 0.2) decide the actual order — including long-tail skills not listed
 here.
 
-1. **`make-figures` — the standing lane (the suite's weakest area).** `exemplar_plots/` anatomy
+1. **`make-figures` — correctness of the core clinical figures** (see [`ROADMAP.md`](../ROADMAP.md);
+   a wider gallery is no longer a goal). `exemplar_plots/` anatomy
    models + `critic_rubrics/` extensions: forest (done) → KM → ROC/PR → calibration → Bland–Altman
-   → confusion matrix → visual/central illustration → architecture → STARD-AI / CLAIM panels.
+   → confusion matrix → STARD-AI / CLAIM panels.
    Ground each in the linked code/supplementary (Step A.4) that shows the chart's real anatomy.
 2. Review skills: `peer-review` / `self-review` `domain-probes/` + `exemplar_reviews/` for
    uncovered study types (RCT/trial, survey, qualitative, economic), and `reviewer_calibration/`.
 3. `write-paper` exemplars (methods/results/discussion done; intro/abstract open) and
    `analyze-stats` `table-types/` (the reliability/agreement table is open).
 4. `check-reporting` checklists + compliance-floor integration.
-5. New deterministic detectors (corpus-precision-validated) — often seeded by a linked code
+5. New deterministic detectors (paused until the Arm A run is complete; corpus-precision-validated) — often seeded by a linked code
    repo or supplementary that exposes a checkable failure.
 6. **Long-tail audit** (Step 0.2): rotate through the skills the loop rarely touches
    (clean-data, calc-sample-size, design-study, deidentify, present-paper, manage-project,
