@@ -39,9 +39,9 @@ from matplotlib.patches import Polygon  # noqa: E402
 
 # --------------------------------------------------------------------------- KM
 def _wrapped(name: str, width: int) -> str:
-    """Break a long group name at spaces, so the legend and the table stay in the figure.
+    """Break a long group name (between words, or inside one that is too long itself), so the legend and the table stay in the figure.
     A line with mathtext is left alone: a break inside $...$ would print the raw markup."""
-    return "\n".join(line if "$" in line else textwrap.fill(line, width)
+    return "\n".join(line if line.count("$") > 1 else textwrap.fill(line, width, break_on_hyphens=False)
                      for line in str(name).split("\n"))
 
 

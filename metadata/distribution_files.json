@@ -2668,8 +2668,8 @@
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures.py",
-      "size": 35930,
-      "sha256": "38eb5b2ddacf84bdff8c6f9dd69ffef168ca591a6e770a29b4c38ced132172f2"
+      "size": 36007,
+      "sha256": "31205883e94be8b7cd714fed65c0826f4854b1988f0e0cfdeedb66877d835be7"
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/fixture/synthetic_inputs.json",
