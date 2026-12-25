@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **`/make-figures` draws the calibration fit on the right scale. Redraw any calibration figure made
+  with `render_core_figures.py`.** The slope and intercept are logit-scale estimates, but the figure
+  drew them as a straight line on the probability axes, so the line could sit far from the observed
+  points or leave the plot. It now draws the logistic calibration curve, and the render test fails if
+  the curve does not match the two values. **Before redrawing, check which intercept your input
+  holds:** `intercept` must come from the same model as the slope. If yours is
+  calibration-in-the-large, move it to the new `citl` input, which is printed but not drawn; left
+  under `intercept` it still gives a wrong curve, and no check can tell.
+
 ## [6.8.0] - 2026-12-16
 
 **Re-run `/verify-refs` if your `.bib` file puts authors in double quotes, or your list cites trials or

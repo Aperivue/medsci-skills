@@ -33,7 +33,9 @@ in-sample. Produce the **bootstrap optimism-corrected** slope instead (Harrell/S
 import numpy as np, statsmodels.api as sm
 X = ...            # design matrix (add_constant), y = 0/1 outcome
 def cal_slope(y, lp):
-    """Calibration slope: coefficient of lp in logit(y) ~ a + b*lp."""
+    """Calibration slope: coefficient of lp in logit(y) ~ a + b*lp.
+    m.params[0] is the joint intercept a: /make-figures needs it (as `intercept`, with this
+    slope) to draw the fitted curve. It is not calibration-in-the-large."""
     m = sm.GLM(y, sm.add_constant(lp), family=sm.families.Binomial()).fit()
     return m.params[1]
 

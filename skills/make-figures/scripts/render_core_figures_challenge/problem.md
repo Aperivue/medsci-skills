@@ -25,7 +25,9 @@ elements are present:
   x-axis clipped to follow-up (no extrapolation).
 - **ROC** — chance diagonal, AUC annotation, operating-point marker.
 - **Calibration** — identity (y = x) line, slope + intercept annotation,
-  predicted-vs-observed axes.
+  predicted-vs-observed axes, and a fitted curve that follows the logit-scale model
+  `logit(y) = intercept + slope * logit(p)`. Calibration-in-the-large (`citl`) is annotated
+  only; without the joint-model `intercept`, no curve is drawn.
 - **Decision curve** — model + treat-all + treat-none strategies, the treat-none
   (net benefit = 0) reference, a net-benefit y-axis.
 - **Forest** — a per-study CI whisker for every study, the null reference line, and the
@@ -51,7 +53,8 @@ numbers, so it has no synthetic generator.)
 - All ten figures render to PNGs (each > 2 KB) **and** every structural invariant holds
   → exit 0.
 - Mutated inputs that drop a load-bearing element (a non-monotonic KM curve; a non-square
-  confusion matrix) raise `AssertionError` → the negative cases in `verify.sh` confirm the
+  confusion matrix) raise `AssertionError`, and so does a calibration figure whose fitted
+  curve is replaced by a straight `intercept + slope * p` line → the negative cases in `verify.sh` confirm the
   gate actually fails when it should.
 
 Requires matplotlib + numpy (already make-figures runtime deps); the verifier skips with

@@ -213,8 +213,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/calibration.md",
-      "size": 7740,
-      "sha256": "b92754fcf6cb14c57d51a37dc51b22a5f5b4b114a892d61291ee42bc64181cc3"
+      "size": 7905,
+      "sha256": "0c437574272a802c841444b7ead3daba2615ca9484d2035dcea4836e33f8aaa9"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/diagnostic_accuracy.md",
@@ -2428,8 +2428,8 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/calibration_plot.md",
-      "size": 2566,
-      "sha256": "d000bd9a1fb9b2310775dc4c97eca68704a2a5f11d47a21f459a94defedc333d"
+      "size": 2758,
+      "sha256": "a46132b26d06272c717f75425318d09d9b9328e2020007dde0c24c8fd757b2f1"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/clinical_timeline.md",
@@ -2668,23 +2668,23 @@
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures.py",
-      "size": 29667,
-      "sha256": "8c5b8a3b564b74977f25931094e11b55e2d1bad7ec6c05436825bd1bf69dc0b0"
+      "size": 32727,
+      "sha256": "fce8488cba60a47d77fedcf57696f7c900e65b09e6e9407b64ab9dfde645bd92"
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/fixture/synthetic_inputs.json",
-      "size": 3609,
-      "sha256": "5ca97899b1f61fec1c933039fafdae13dbe20bec175561019a4c947109a9b88f"
+      "size": 3622,
+      "sha256": "028a94d322915629e4ca16ad9363f6fd9810f7f2c4efa49ab2b3b07c767a0c1d"
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/problem.md",
-      "size": 3486,
-      "sha256": "86c57b26720a6ae1112a641f9ef1e1736c1bc3e413452de94d7e25ec298c26ba"
+      "size": 3806,
+      "sha256": "7a47f3171f0318cc052376749a2a527d045116cec7de805c46d028146b0d1d0a"
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/verify.sh",
-      "size": 2378,
-      "sha256": "2961607318f21052d1b1e607b024520ac6a53ebf4afeaf4287199ed252c1c034"
+      "size": 4539,
+      "sha256": "b0bee4fe9bd15d29dedea93e716751095663461e4bd3c9f67489479973e47c54"
     },
     {
       "path": "skills/make-figures/scripts/validate_pptx_mac_compat.py",
