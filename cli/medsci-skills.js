@@ -9,6 +9,10 @@
  *
  * Canonical distribution stays the GitHub repo + Claude Code plugin marketplace;
  * this package is a convenience shortcut for terminal users.
+ *
+ * This file is in cli/, not bin/, on purpose: every plugin in marketplace.json uses the
+ * repository root as its source, and claude.ai and Cowork refuse to install a plugin that
+ * has a top-level bin/ directory (https://claude.com/docs/plugins/platform-support).
  */
 'use strict';
 
