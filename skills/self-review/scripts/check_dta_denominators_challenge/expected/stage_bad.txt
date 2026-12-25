@@ -1,0 +1,3 @@
+== DENOMINATOR MISMATCH ==  fixture/stage_bad.md
+mismatches=1
+[MAJOR] STAGE_ROWSUM  correctly 22 + over 5 + under 4 = 31 ≠ n=33

@@ -177,6 +177,26 @@ EOF
 ck "an authorial AI-use disclosure still owes its tokens" 1 \
   "$(run --manuscript "$TMP/ai_used.md" --journal radiology)"
 
+# Absent statements, asserted by rule name so that an exit code cannot pass for another reason.
+rules() { python3 -c 'import json,sys; print(" ".join(sorted(f["severity"]+":"+f["rule"] for f in json.load(open(sys.argv[1]))["findings"])))' "$TMP/r.json"; }
+cat > "$TMP/no_ai_no_code.md" <<'EOF'
+## Data Availability
+Data are at https://zenodo.org/record/1.
+
+## Funding
+None.
+
+## Competing Interests
+None.
+EOF
+ck "required AI disclosure and code statement absent -> blocker" 1 \
+  "$(run --manuscript "$TMP/no_ai_no_code.md" --journal radiology --ai-study --require ai_disclosure)"
+ck "...both absences named" "hard:ai_disclosure_present hard:code_availability_present" "$(rules)"
+ck "same text, neither statement required -> clean" 0 "$(run --manuscript "$TMP/no_ai_no_code.md" --journal radiology --strict)"
+{ cat "$TMP/no_ai_no_code.md"; printf '\n## Code Availability\nCode is available from the authors.\n'; } > "$TMP/code_nolink.md"
+ck "code statement without a link -> advisory" 0 "$(run --manuscript "$TMP/code_nolink.md" --journal radiology --ai-study)"
+ck "...named as unresolvable" "soft:code_availability_resolvable" "$(rules)"
+
 echo "----"
 echo "test_disclosure_availability: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

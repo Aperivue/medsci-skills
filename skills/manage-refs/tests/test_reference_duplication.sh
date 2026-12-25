@@ -60,5 +60,28 @@ python3 "$SCRIPT" --text "$PDUP" --out "$OUT" --strict --quiet >/dev/null 2>&1
 check "exit 1 under --strict on a duplicated particle/guideline list" test "$?" -eq 1
 check "REF_SIGNATURE_DUP on a duplicated particle/guideline list" has_verdict REF_SIGNATURE_DUP
 
+# (5) near-miss: the same first author in different years, and different first authors in the same
+#     year, are distinct papers -> silent. The same entry listed twice -> DUP_REF_ENTRY (Minor).
+TMPR="$(mktemp -d)"
+cat > "$TMPR/near.md" <<'EOF'
+## References
+
+1. Kim J, Lee S. Outcomes after ablation. J Test. 2019;1:1-9.
+2. Kim J, Park H. Outcomes after resection. J Test. 2021;3:1-9.
+3. Lee S, Kim J. Imaging follow-up. J Test. 2019;4:10-19.
+4. Park H, Choi D. A third study. J Test. 2021;5:1-7.
+EOF
+{ cat "$TMPR/near.md"; echo '5. Kim J, Lee S. Outcomes after ablation. J Test. 2019;1:1-9.'; } > "$TMPR/twice.md"
+python3 "$SCRIPT" --text "$TMPR/near.md" --out "$OUT" --strict --quiet >/dev/null 2>&1
+check "no claim on repeated surnames in different years" python3 -c "
+import json; d=json.load(open('$OUT')); assert d['ref_entries']==4 and not d['claims'], d
+"
+python3 "$SCRIPT" --text "$TMPR/twice.md" --out "$OUT" --strict --quiet >/dev/null 2>&1
+check "exit 0 on one repeated entry (Minor)" test "$?" -eq 0
+check "DUP_REF_ENTRY alone for one repeated entry" python3 -c "
+import json; d=json.load(open('$OUT')); assert [c['verdict'] for c in d['claims']]==['DUP_REF_ENTRY'], d['claims']
+"
+rm -rf "$TMPR"
+
 if [[ "$fail" -eq 0 ]]; then echo "  ALL PASS"; else echo "  $fail FAILED"; fi
 exit "$fail"

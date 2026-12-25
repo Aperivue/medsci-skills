@@ -132,5 +132,27 @@ python3 "$SCRIPT" --manuscript "$FX/citation_order_ref_good.md" --out "$OUT" --s
 check "exit 0 on a clean reference series" test "$?" -eq 0
 check "no claim on a clean contiguous reference series (no over-fire)" no_claims
 
+# (12) the same clean series against a list that is one entry short: [5] resolves to nothing ->
+#      REFERENCE_COUNT_MISMATCH (Major). One entry too many is the Minor side of the same verdict.
+TMPD="$(mktemp -d)"; trap 'rm -rf "$OUT" "$TMPD"' EXIT
+grep -v '^5\. ' "$FX/citation_order_ref_good.md" > "$TMPD/short.md"
+python3 "$SCRIPT" --manuscript "$TMPD/short.md" --out "$OUT" --strict --quiet >/dev/null 2>&1
+check "exit 1 when [5] is cited and the list has 4 entries" test "$?" -eq 1
+check "one REFERENCE_COUNT_MISMATCH for the dangling [5]" count_verdict REFERENCE_COUNT_MISMATCH 1
+{ cat "$FX/citation_order_ref_good.md"; echo '6. Sixth reference.'; } > "$TMPD/long.md"
+python3 "$SCRIPT" --manuscript "$TMPD/long.md" --out "$OUT" --strict --quiet >/dev/null 2>&1
+check "exit 0 when a listed reference is never cited (Minor)" test "$?" -eq 0
+check "one REFERENCE_COUNT_MISMATCH for the uncited entry" count_verdict REFERENCE_COUNT_MISMATCH 1
+
+# (13) Table 1 then Table 3 with no Table 2 -> CITATION_GAP (Minor); Figures 1-2 stay silent.
+printf '# Results\n\nSee Table 1 and Table 3. The flow is in Figure 1 and Figure 2.\n' > "$TMPD/gap.md"
+python3 "$SCRIPT" --manuscript "$TMPD/gap.md" --out "$OUT" --strict --quiet >/dev/null 2>&1
+check "exit 0 on a float gap (Minor)" test "$?" -eq 0
+check "one CITATION_GAP, for the Table series only" python3 -c "
+import json
+c=[c for c in json.load(open('$OUT'))['claims'] if c['verdict']=='CITATION_GAP']
+assert [x['where'] for x in c]==['Table series'], c
+"
+
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"

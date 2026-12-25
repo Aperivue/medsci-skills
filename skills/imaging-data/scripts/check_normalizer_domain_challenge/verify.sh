@@ -14,6 +14,10 @@
 #                           not (NORMALIZER_SPLIT_DIVERGENCE, Flag).
 #   plan_ct.json            an nnU-Net-shaped plan declaring CTNormalization.
 #
+# Near-misses built at run time from the two profiles: the arbitrary-unit MR split under a z-score
+# contract (nothing assumes Hounsfield units), and CT whose floor varies by scanner (-870 to the
+# -3024 padding value). Neither may raise anything.
+#
 # The third case this card guards is the contract loader: an unreadable contract must FAIL rather
 # than score as "assumes arbitrary" and return OK. A gate that passes on input it could not read
 # looks exactly like a gate that passed.
@@ -38,6 +42,28 @@ echo '{"not_a_contract": true}' > "$HERE/.tmp_bad_contract.json"
 python3 "$DET" --profile "$HERE/fixture/profile_hu.json" --contract "$HERE/.tmp_bad_contract.json" >/dev/null 2>&1 && rc_unread=0 || rc_unread=$?
 rm -f "$HERE/.tmp_bad_contract.json"
 [ "${rc_unread:-0}" -ne 0 ] || { echo "FAIL: an unreadable contract must not return success" >&2; ok=0; }
+
+TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+python3 - "$HERE/fixture" "$TMP" <<'PY'
+import json, sys
+src, dst = sys.argv[1:]
+mr = json.load(open(src + "/profile_arbitrary.json"))
+mr["cases"] = [c for c in mr["cases"] if c["split"] == "external_mri"]
+assert mr["cases"]
+json.dump(mr, open(dst + "/mr.json", "w"))
+json.dump({"scheme": "ZScoreNormalization"}, open(dst + "/zscore.json", "w"))
+ct = json.load(open(src + "/profile_hu.json"))
+for i, c in enumerate(ct["cases"]):
+    c["intensity"]["min"] = (-1024.0, -998.0, -870.0, -3024.0)[i % 4]
+json.dump(ct, open(dst + "/ct_floors.json", "w"))
+PY
+near() {  # label profile contract
+  python3 "$DET" --profile "$2" --contract "$3" --out "$TMP/r.json" --strict >/dev/null 2>&1 \
+    && python3 -c 'import json,sys; sys.exit(bool(json.load(open(sys.argv[1]))["claims"]))' "$TMP/r.json" \
+    || { echo "FAIL: near-miss raised a claim: $1" >&2; ok=0; }
+}
+near "MR under a z-score contract" "$TMP/mr.json" "$TMP/zscore.json"
+near "CT with scanner-dependent floors" "$TMP/ct_floors.json" "$HERE/fixture/plan_ct.json"
 
 if [ "$ok" -eq 1 ]; then
   echo "PASS: the gate clears its own CT domain, flags an arbitrary-unit cohort and a mixed split, and refuses an unreadable contract."
