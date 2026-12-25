@@ -18,7 +18,7 @@ Two tracked, byte-deterministic files (no build timestamps / sha-of-build), each
     safe-extraction allowlist + per-file hash (PR-1b). It deliberately **excludes
     itself** and the build-time `provenance.json` (injected by the release workflow,
     not tracked). It describes the *common* payload, not every file in any one
-    channel (npm ships extra files such as bin/ and package.json that are NOT here).
+    channel (npm ships extra files such as cli/ and package.json that are NOT here).
 
 Stdlib-only, deterministic (sorted, POSIX paths). Usage:
   python3 scripts/gen_distribution_manifest.py          # write both files

@@ -21,6 +21,9 @@
 
 ### Fixed
 
+- **The plugins no longer carry a top-level `bin/` folder.** Claude's documentation says claude.ai and
+  Cowork refuse to install a plugin that has one, and every MedSci plugin contained the npm launcher there.
+  The launcher is now `cli/medsci-skills.js`; `npx medsci-skills` works as before.
 - **Eleven more checks no longer flag wording that published papers use correctly.**
   - `check_claim_artifact`: a primary outcome that *is* a change ("the change in blood pressure"), or a
     post hoc subgroup analysis of it, is not a reassigned primary.

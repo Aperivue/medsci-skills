@@ -6,7 +6,7 @@ Deterministic, network-free. Asserts:
   * version consistency (CITATION == package.json == distribution_manifest),
   * the distribution_files.json inventory exactly equals the classroom ZIP payload (the
     scope is the common install payload, with tests/ excluded),
-  * channel-difference guard: npm-only extras (bin/, package.json) are NOT in the inventory,
+  * channel-difference guard: npm-only extras (cli/, package.json) are NOT in the inventory,
     so a classroom ZIP missing them is never misread as "missing".
 Run: python3 installers/tests/test_distribution_manifest.py
 """
@@ -77,7 +77,7 @@ def main() -> int:
     check("distribution_files.json == classroom payload (scope pinned)", inv == payload)
 
     # channel guard: npm-only files must NOT be in the inventory.
-    for npm_only in ("bin/medsci-skills.js", "package.json", "metadata/skills_catalog.json"):
+    for npm_only in ("cli/medsci-skills.js", "package.json", "metadata/skills_catalog.json"):
         check(f"npm-only '{npm_only}' is not in the inventory", npm_only not in inv)
     # the inventory must NOT list itself or the manifest (self-reference guard)
     check("inventory excludes the two metadata manifests",
