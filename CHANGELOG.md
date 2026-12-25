@@ -9,6 +9,10 @@
   apart in greyscale. `comparisons` prints a paired test of the AUC difference (such as DeLong) under the
   curves. At least one model needs an `operating_point`. The values come from your analysis and are not
   calculated here. The legend moved below the plot, where it cannot cover a curve.
+- **`/make-figures` calibration figures show the flexible curve, its confidence band and the distribution
+  of predicted risks.** Pass them as `flexible` and `predicted`. The `/analyze-stats` calibration guide
+  now shows how to calculate the band. The legend moved below the plot, and the logistic fit is
+  dash-dotted so that it differs from the flexible curve without colour.
 
 ### Changed
 
