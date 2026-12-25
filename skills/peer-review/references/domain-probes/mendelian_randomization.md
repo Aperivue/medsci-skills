@@ -31,7 +31,7 @@ An 8-probe checklist for **Mendelian randomization (MR)** studies — causal-inf
 
 **MR4 — Pleiotropy-robust sensitivity suite (not IVW alone)**:
 - IVW is efficient but assumes **no horizontal pleiotropy**; a credible MR reports a **pre-specified suite of estimators with different bias assumptions** and shows the estimate is **concordant** across them: **MR-Egger** (its intercept tests directional pleiotropy), **weighted median** (valid if ≤50% of weight is invalid), **weighted mode**, and **MR-PRESSO** (detects/corrects outliers). Concordance across methods — not the IVW point estimate — is the actual robustness claim.
-- Is **heterogeneity** across instruments reported (**Cochran's Q**, I²_GX), and are outliers investigated rather than silently dropped?
+- Is **heterogeneity** across instruments reported (**Cochran's Q**), and are outliers investigated rather than silently dropped?
 - A headline causal claim resting on **IVW only**, with no pleiotropy-robust estimators and no heterogeneity assessment → MAJOR (downgrade to exploratory or add the sensitivity suite). MR-Egger alone, with low precision, is not a substitute for the full suite.
 
 **MR5 — Direction of causation / reverse causation**:

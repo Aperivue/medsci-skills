@@ -20,12 +20,23 @@ library(meta)      # general meta-analysis utilities, Deeks' test
 library(metafor)   # advanced models
 
 # data: one row per study with columns TP, FN, FP, TN
-# Bivariate model (recommended for DTA). The 0.5 zero-cell correction is
-# confined to the studies that need it; with ANY zero cell, report the
-# bivariate binomial GLMM as primary (analyze-stats dta_meta_analysis.R).
+# Primary: bivariate binomial GLMM (exact likelihood); single zero cells need no correction.
+# If one cell is zero in every study (no FN anywhere, say), stop: the estimate is not finite and the
+# CI is meaningless. Report the study-level counts with exact intervals instead.
+# analyze-stats dta_meta_analysis.R fits it and derives the LRs and DOR from it.
+library(lme4)
+long <- rbind(data.frame(study = seq_len(nrow(data)), se = 1, sp = 0, true = data$TP, n = data$TP + data$FN),
+              data.frame(study = seq_len(nrow(data)), se = 0, sp = 1, true = data$TN, n = data$TN + data$FP))
+g <- glmer(cbind(true, n - true) ~ 0 + se + sp + (0 + se + sp | study), data = long, family = binomial)
+b <- fixef(g); v <- sqrt(diag(as.matrix(vcov(g))))
+round(plogis(cbind(estimate = b, lower = b - 1.96 * v, upper = b + 1.96 * v)), 3)   # rows se, sp
+VarCorr(g)                 # between-study SDs; the correlation is Se-Sp, not Se-FPR
+
+# Reitsma model (normal approximation): sensitivity analysis and SROC plot. The 0.5
+# zero-cell correction is confined to the studies that need it.
 fit <- reitsma(data, formula = cbind(tsens, tfpr) ~ 1, correction.control = "single")
 summary(fit)               # rows "sensitivity" / "false pos. rate": back-transformed CIs
-summary(SummaryPts(fit))   # LR+, LR-, DOR with CIs derived from the bivariate fit
+summary(SummaryPts(fit))   # LR+, LR-, DOR of the Reitsma fit (the template gives those of the GLMM)
 
 # SROC curve with confidence and prediction regions (predict = FALSE by default)
 plot(fit, sroclwd = 2, predict = TRUE, predlty = 2, main = "SROC Curve")
@@ -41,7 +52,7 @@ mada::forest(madad(data), type = "spec")
 - Pooled sensitivity (95% CI)
 - Pooled specificity (95% CI)
 - Positive LR, negative LR and DOR with 95% CIs, **derived from the bivariate model**
-  (`SummaryPts`) — never pooled separately (Zwinderman & Bossuyt 2008, doi:10.1002/sim.2992)
+  — never pooled separately (Zwinderman & Bossuyt 2008, doi:10.1002/sim.2992)
 - SROC curve with confidence region and 95% prediction region; if an AUC is quoted, give the
   partial AUC over the observed FPR range, not an AUC extrapolated beyond the data
 - Heterogeneity: the between-study SDs of logit(Se) and logit(FPR), their correlation, and the
@@ -54,8 +65,10 @@ mada::forest(madad(data), type = "spec")
   correlation, if reported, is descriptive: with few studies a non-significant test does not
   show there is no threshold effect. If positivity thresholds differ across studies, the SROC
   (HSROC) curve with its prediction region is the summary
-- Zero cells: the normal approximation with a 0.5 correction pulls Se/Sp towards 0.5; fit the
-  bivariate binomial GLMM (exact likelihood) as primary — §10.5.2.1: Chu (2006) "recommended
+- Likelihood: fit the bivariate binomial GLMM (exact likelihood) as primary. The normal
+  approximation pulls Se/Sp towards 0.5 when accuracy is high or studies are small, even without zero
+  cells (Hamza et al. 2008, doi:10.1016/j.jclinepi.2007.03.016, for one proportion), and more so with a 0.5 correction
+  — §10.5.2.1: Chu (2006) "recommended
   that software be used that can explicitly model the binomial within-study distributions"
 
 ---
