@@ -58,6 +58,24 @@ check "exit 0 (letter target met)"                  test "$?" -eq 0
 check "verdict ADEQUATE for letter"                 jassert "d['reference_count_verdict'] == 'ADEQUATE'"
 check "no adequacy findings"                         jassert "len(d['findings']) == 0"
 
+echo "== Fixture 4: other methods cited, Fine-Gray and STROBE not =="
+PART="$(mktemp -t refadeq_part_XXXX)"
+python3 - "$FIX/refadeq_original_fixed.md" "$PART" <<'PY'
+import sys
+s = open(sys.argv[1]).read()
+for old, new in ((" [@finegray1999]. Missing", ".\n\nMissing"),
+                 ("eligibility criteria below.", "eligibility criteria below, reported following STROBE.")):
+    assert s.count(old) == 1, old
+    s = s.replace(old, new)
+open(sys.argv[2], "w").write(s)
+PY
+python3 "$SCRIPT" --manuscript "$PART" --article-type original_article --out "$OUT" --strict >/dev/null 2>&1
+check "exit 1 (one named method uncited)"            test "$?" -eq 1
+check "methods_named_method_uncited names Fine-Gray" jassert "any(f['subtype']=='methods_named_method_uncited' and 'Fine-Gray' in f['description'] for f in d['findings'])"
+check "...and not the E-value, which is cited"       jassert "not any(f['subtype']=='methods_named_method_uncited' and 'E-value' in f['description'] for f in d['findings'])"
+check "reporting_guideline_uncited names STROBE"     jassert "[f['severity'] for f in d['findings'] if f['subtype']=='reporting_guideline_uncited' and 'STROBE' in f['description']]==['minor']"
+rm -f "$PART"
+
 echo "== Alias map: nhis_cohort routes to original_research target =="
 python3 "$SCRIPT" --manuscript "$FIX/refadeq_original_uncited.md" \
     --article-type nhis_cohort --out "$OUT" --quiet >/dev/null 2>&1

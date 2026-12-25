@@ -83,5 +83,18 @@ assert not any(c['verdict']=='INBODY_AI_DISCLOSURE' for c in d['claims']), 'meta
 python3 "$SCRIPT" --manuscript "$METADOC" --strict --quiet >/dev/null 2>&1
 check "exit 0 on AI-disclosure-methods paper" test "$?" -eq 0
 
+# (6) prose em-dashes: 26 fire EM_DASH_OVERUSE, 25 (the default limit) do not.
+EMD="$(mktemp -t style_emd_XXXX)"
+for n in 26 25; do
+    python3 -c "print('# Results\n\n' + ' '.join('The effect held — in arm %d.' % i for i in range($n)))" > "$EMD"
+    python3 "$SCRIPT" --manuscript "$EMD" --out "$OUT" --quiet >/dev/null 2>&1
+    check "$n prose em-dashes -> EM_DASH_OVERUSE $([[ $n -gt 25 ]] && echo fires || echo silent)" python3 -c "
+import json
+d=json.load(open('$OUT'))
+assert any(c['verdict']=='EM_DASH_OVERUSE' for c in d['claims']) == ($n > 25), d['claims']
+"
+done
+rm -f "$EMD"
+
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"

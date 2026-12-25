@@ -2098,8 +2098,8 @@
     },
     {
       "path": "skills/imaging-data/scripts/check_normalizer_domain_challenge/verify.sh",
-      "size": 3075,
-      "sha256": "f365c66f43db20f2bb450d3e1408e95971db9fd3e2975fe0572cd4d3b9d9ff7d"
+      "size": 4388,
+      "sha256": "29449ab4c5ac09fcc316dc2dd4389e9704f3249e88c16063974a3e6b78152786"
     },
     {
       "path": "skills/imaging-data/scripts/check_preprocessing_leakage.py",
@@ -5687,6 +5687,11 @@
       "sha256": "cddae918394a02844cb53549643bd16db64694b35c539162a1e380c9531e2ace"
     },
     {
+      "path": "skills/self-review/scripts/check_analysis_definitions_challenge/expected/undescribed.txt",
+      "size": 779,
+      "sha256": "8df26bf22dbdc5921c4539393d3873e526d2791a34e50e2f4c136bcb62dd646e"
+    },
+    {
       "path": "skills/self-review/scripts/check_analysis_definitions_challenge/fixture/defined.md",
       "size": 1333,
       "sha256": "d74f317adcbe26c01537392542f453eb7f3b84038b810303d0e203e70819120e"
@@ -5697,14 +5702,19 @@
       "sha256": "5de8332fae537bacbf5fcfa2aac3c09be4a00666b85d8f723ab662c3a83f9045"
     },
     {
+      "path": "skills/self-review/scripts/check_analysis_definitions_challenge/fixture/undescribed.md",
+      "size": 373,
+      "sha256": "923d9dfa0dca4fdbf662e28e9bb4ae24d254e18d89e8ea0ab86138b5f63371d1"
+    },
+    {
       "path": "skills/self-review/scripts/check_analysis_definitions_challenge/problem.md",
       "size": 2733,
       "sha256": "3c49b11f4a9a36a68de557e0f0e59da16fc63de9788730c1b2b6e344770f8155"
     },
     {
       "path": "skills/self-review/scripts/check_analysis_definitions_challenge/verify.sh",
-      "size": 1570,
-      "sha256": "1b3d0271f3c428ffc2a98c6ce09faed7454813090c28552c74bd43f3c81cd8c9"
+      "size": 1994,
+      "sha256": "8aadeb4b7fe23ac5cd67d482c128a88527ba07562f8b9529ad712c67122b7787"
     },
     {
       "path": "skills/self-review/scripts/check_aphorism_density.py",
@@ -5822,6 +5832,16 @@
       "sha256": "875e7cfd99ff0c4e2daa1270f9a5dce30597cc2e58e50c085b7c30d843d57fda"
     },
     {
+      "path": "skills/self-review/scripts/check_dta_denominators_challenge/expected/stage_bad.txt",
+      "size": 130,
+      "sha256": "1e4608ff30aeed484d9465277295c235a21b45202cfb8e35d0e93a6a89792413"
+    },
+    {
+      "path": "skills/self-review/scripts/check_dta_denominators_challenge/expected/stage_ok.txt",
+      "size": 121,
+      "sha256": "74925b494c7084982fe688115c4a0ce0113b18afe216753022c9d67598046d6b"
+    },
+    {
       "path": "skills/self-review/scripts/check_dta_denominators_challenge/fixture/dta_bad.md",
       "size": 281,
       "sha256": "49ed72428ff7cbcc16470fad4f7e63ef20c529fff6a0866d26003cc6cb3f75c7"
@@ -5832,14 +5852,24 @@
       "sha256": "3ed363e1a00af0db022c522254788d76c3618becff8479b91e98fab52fa77760"
     },
     {
+      "path": "skills/self-review/scripts/check_dta_denominators_challenge/fixture/stage_bad.md",
+      "size": 359,
+      "sha256": "a419f886e5d72d3a3e47b641092e0dea02639e5d902689d9750bff87b48b4b18"
+    },
+    {
+      "path": "skills/self-review/scripts/check_dta_denominators_challenge/fixture/stage_ok.md",
+      "size": 359,
+      "sha256": "7e400667fca8163feb29246af6bafdbdfc58ec352cafc06398448e83b0bcbcd0"
+    },
+    {
       "path": "skills/self-review/scripts/check_dta_denominators_challenge/problem.md",
       "size": 1584,
       "sha256": "fcb419b743fa08256f3098c9a96ee7277819e8b769732d7f4763053535af61a5"
     },
     {
       "path": "skills/self-review/scripts/check_dta_denominators_challenge/verify.sh",
-      "size": 1410,
-      "sha256": "3d6582b582ab5fef657dbb1e8b75a5d478669ccd88fff52e7ebe644ce5ba51f4"
+      "size": 2069,
+      "sha256": "b0c1b143806e137acf57e15718ea1c9ffd9bcfc3b08f56a6fbcd796c2771ef79"
     },
     {
       "path": "skills/self-review/scripts/check_editorial_impression.py",

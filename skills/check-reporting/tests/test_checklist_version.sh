@@ -67,6 +67,22 @@ EOF
 run --checklist "$WORK/report_v6.md" --manuscript "$WORK/manuscript_v8.md" --quiet
 [ $? -eq 1 ] && ok "markdown header (v6) flagged stale vs v8" || bad "markdown header not parsed"
 
+# 6. neither file carries a version or hash, only a name: another file -> mismatch, same file -> silent
+echo 'A cohort study.' > "$WORK/main_text.md"
+echo '{"target_manuscript":"supplement.md"}' > "$WORK/ck_file.json"
+run --checklist "$WORK/ck_file.json" --manuscript "$WORK/main_text.md" --out "$WORK/r4.json" --quiet
+[ $? -eq 1 ] && ok "checklist for another file -> exit 1" || bad "wrong target file should fail"
+python3 -c "import json,sys;d=json.load(open('$WORK/r4.json'));sys.exit(0 if [f['type'] for f in d['findings']]==['checklist_file_mismatch'] else 1)" \
+  && ok "reports checklist_file_mismatch" || bad "wrong finding for another target file"
+echo '{"target_manuscript":"main_text.md"}' > "$WORK/ck_same.json"
+run --checklist "$WORK/ck_same.json" --manuscript "$WORK/main_text.md" --quiet
+[ $? -eq 0 ] && ok "same file name, no version or hash -> passes" || bad "same target file should pass"
+
+# 7. near-miss: other version numbers sit beside the target (an integer 8 against v8) -> in sync
+echo '{"check_reporting_version":"1.1","previous_version":"v7","target_manuscript":"manuscript_v8.md","target_version":8}' > "$WORK/ck_near.json"
+run --checklist "$WORK/ck_near.json" --manuscript "$WORK/manuscript_v8.md" --quiet
+[ $? -eq 0 ] && ok "integer 8 beside other version fields matches v8" || bad "near-miss version flagged stale"
+
 echo ""
 echo "test_checklist_version: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
