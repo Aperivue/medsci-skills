@@ -121,16 +121,31 @@ for n in (1, 2, 5):
         ax, table = fig.axes
         assert label in [text for text, _ in shown(ax, [ax.xaxis.label])], "KM: no time axis label"
         ticks = {t.get_text(): t.get_window_extent() for t in ax.get_xticklabels()}
-        risk = groups[0]["at_risk"]
-        assert list(ticks) == [str(t) for t in risk["time"]], ticks
+        assert list(ticks) == [str(t) for t in groups[0]["at_risk"]["time"]], ticks
         cells = [(t.get_text(), t.get_window_extent()) for t in table.texts]
-        for time, count in zip(risk["time"], risk["n"]):
+        for time, count in [tc for g in groups for tc in zip(*g["at_risk"].values())]:
             tick = ticks[str(time)]
             mid = (tick.x0 + tick.x1) / 2
             assert any(text == str(count) and abs((box.x0 + box.x1) / 2 - mid) < 1.5
                        for text, box in cells), f"KM: {count} is not under {time}"
         no_overlap(cells + list(ticks.items()) + shown(ax, [ax.xaxis.label]))
         r.plt.close(fig)
+
+def km_labels(*at_risk):
+    fig = r.km_curve([dict(copy.deepcopy(g), at_risk=a, name=g["name"] + "\n(treated)")
+                      for g, a in zip(base, at_risk)], 24)
+    fig.canvas.draw()
+    ax, table = fig.axes
+    no_overlap(shown(ax, ax.get_xticklabels()))
+    no_overlap([(t.get_text(), t.get_window_extent()) for t in table.texts])
+    return [t.get_text() for t in ax.get_xticklabels()]
+
+early = {"time": [0, 6, 12], "n": [200, 170, 140]}
+assert km_labels(early, early) == ["0", "6", "12", "24"], "KM: end of follow-up not labelled"
+near = {"time": [0, 6.1, 12.2], "n": [180, 150, 118]}
+assert len(km_labels(early, near)) >= 3, "KM: axis lost its numbers"
+empty = {"time": [], "n": []}
+assert len(km_labels(empty, empty)) >= 3, "KM: axis lost its numbers"
 
 m = d["mrmc_roc"]
 for fig, auc in (

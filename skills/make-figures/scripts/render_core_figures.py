@@ -48,7 +48,9 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
     ``time_unit`` (e.g. "months") goes in the x-axis label. Without it the axis reads
     "Time": the unit is never guessed.
     """
-    curve_h, risk_h = 4.2, 0.2 * (len(groups) + 1)  # inches: one table row per group + header
+    name_lines = max(str(g["name"]).count("\n") + 1 for g in groups)
+    # inches: one table row per group + header
+    curve_h, risk_h = 4.2, 0.2 * name_lines * (len(groups) + 1)
     fig, (ax, ax_risk) = plt.subplots(
         2, 1, figsize=(6.4, curve_h + risk_h), gridspec_kw={"height_ratios": [curve_h, risk_h]}
     )
@@ -64,9 +66,15 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
     ax.set_xlim(0, max_follow_up)          # no extrapolation past follow-up
     ax.set_ylim(0, 1.02)
     ax.set_xlabel(f"Time ({time_unit})" if time_unit else "Time")
-    # label the times the table reports, so each count sits under its own tick
-    ax.set_xticks(sorted({tt for g in groups for tt in g["at_risk"]["time"]
-                          if 0 <= tt <= max_follow_up}))
+    # Label the times the table reports, so each count sits under its own tick. Groups counted
+    # at different times keep the automatic ticks: a union could print labels over each other.
+    reported = {tuple(sorted(tt for tt in g["at_risk"]["time"] if 0 <= tt <= max_follow_up))
+                for g in groups}
+    times = list(reported.pop()) if len(reported) == 1 else []
+    if len(times) > 1:
+        if max_follow_up - times[-1] >= min(np.diff(times)):
+            times.append(max_follow_up)  # the table stops early; still label the end of follow-up
+        ax.set_xticks(times)
     ax.set_ylabel("Survival probability")
     ax.set_title(title or "Kaplan–Meier survival")
     ax.legend(loc="lower left", frameon=False)
