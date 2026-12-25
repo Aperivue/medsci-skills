@@ -86,6 +86,8 @@ def merge_citations(text: str) -> str:
         core = core.replace(CITE_OPEN, "").replace(CITE_CLOSE, "")
         core = re.sub(r"\s*([,;\u2010-\u2014\-])\s*", r"\1", core).replace(";", ",")
         core = re.sub("[\u2010-\u2012]", "\u2013", core)
+        if re.fullmatch(r"[\d,]+", core):  # "13-15" on one link, then 14 and 15 on their own
+            core = ",".join(dict.fromkeys(core.split(",")))
         # An unmatched bracket belongs to the sentence: "(as in 12)" must keep its own ")".
         before = run[0] if opened and not closed else ""
         after = run[-1] if closed and not opened else ""
@@ -101,9 +103,19 @@ REF_POSITION = "render-position"
 
 def cite_numbers(node: ET.Element) -> List[str]:
     """What a citation points at: places in the reference list, else its printed digits."""
+    printed = "".join(node.itertext()).strip()
     known = [str(REF_NUMBER[rid]) for rid in (node.get("rid") or "").split() if rid in REF_NUMBER]
+    # Neurology and EHJ link "1,2" or "13-15" to the first paper only; the text names them all.
+    if len(known) == 1 and re.fullmatch(r"\d{1,3}(?:\s*[,\u2010-\u2014-]\s*\d{1,3})+", printed):
+        numbers: List[int] = []
+        for part in printed.split(","):
+            first, *last = (int(n) for n in re.findall(r"\d+", part))
+            numbers += range(first, max([first, *last]) + 1)
+        shift = int(known[0]) - numbers[0]  # An unnumbered entry moves list positions off the print.
+        if max(numbers) + shift <= len(set(REF_NUMBER.values())):
+            return [str(n + shift) for n in numbers]
     # A printed year is not a reference number.
-    return known or re.findall(r"(?<!\d)\d{1,3}(?!\d)", "".join(node.itertext()))[:1]
+    return known or re.findall(r"(?<!\d)\d{1,3}(?!\d)", printed)[:1]
 
 
 def text_of(el: Optional[ET.Element]) -> str:
@@ -309,6 +321,12 @@ def render_sections(parent: ET.Element, level: int, out: List[str]) -> None:
                         render_float(block, out)
         elif tag == "ref-list":
             render_references(child, out)
+        elif tag == "notes":
+            # Springer nests "Conflict of interest" inside "Compliance with ethical standards".
+            title = text_of(child.find("title"))
+            if title:
+                out.append(f"\n{'#' * min(level, 6)} {title}\n")
+            render_sections(child, level + 1, out)
         elif tag == "title":
             continue
 
@@ -391,7 +409,8 @@ def render_back(back: Optional[ET.Element], out: List[str]) -> None:
     for child in back:
         tag = child.tag.split("}")[-1]
         if tag == "ack":
-            out.append("\n## Acknowledgements\n")
+            # Radiology prints its funding statement in an <ack> titled "Funding:".
+            out.append(f"\n## {text_of(child.find('title')) or 'Acknowledgements'}\n")
             render_sections(child, 3, out)
         elif tag == "fn-group":
             out.append("\n## Notes\n")

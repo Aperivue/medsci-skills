@@ -88,3 +88,20 @@ cureus_ovarian_teratoma_fdg_2026	https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13
 # [consumed iter 43/detector-pilot] kjr_hcc_criteria_dta_2026	https://doi.org/10.3348/kjr.2026.1362	radiology_ai	# CC BY-NC (learn-only)
 # [consumed iter 43/detector-pilot] ajnr_aneurysm_ai_dta_2025	https://doi.org/10.3174/ajnr.A8897	radiology_ai	# learn-only
 # [consumed iter 43/detector-pilot] ejr_central_vein_dta_2026	https://doi.org/10.1016/j.ejrad.2026.112707	radiology_ai	# CC BY
+# [consumed iter 44/detector-pilot] bmj_ctrcd_models_ma_2025	https://doi.org/10.1136/bmj-2025-084062	clinical	# CC BY
+# [consumed iter 44/detector-pilot] circ_echo_mr_dl_2024	https://doi.org/10.1161/CIRCULATIONAHA.124.068996	medical_ai	# CC BY-NC-ND (learn-only)
+# [consumed iter 44/detector-pilot] eurrad_prostate_ai_multicentre_2025	https://doi.org/10.1007/s00330-024-11323-0	radiology_ai	# CC BY
+# [consumed iter 44/detector-pilot] eurrad_vertebral_fracture_dta_2026	https://doi.org/10.1007/s00330-026-12393-y	radiology_ai	# CC BY
+# [consumed iter 44/detector-pilot] eurrad_cem_birads_reader_2024	https://doi.org/10.1007/s00330-024-11176-7	clinical	# CC BY
+# [consumed iter 44/detector-pilot] jco_cisplatin_hearing_pred_2025	https://doi.org/10.1200/JCO-24-01861	medical_ai	# learn-only
+# [consumed iter 44/detector-pilot] kjr_rim_lesion_qsm_2026	https://doi.org/10.3348/kjr.2026.0103	radiology_ai	# CC BY-NC (learn-only)
+# [consumed iter 44/detector-pilot] ldh_lung_screening_models_2024	https://doi.org/10.1016/S2589-7500(24)00123-7	clinical	# CC BY-NC-ND (learn-only)
+# [consumed iter 44/detector-pilot] ldh_neonatal_lm_2025	https://doi.org/10.1016/j.landig.2025.100926	medical_ai	# CC BY
+# [consumed iter 44/detector-pilot] ldh_piersml_2024	https://doi.org/10.1016/S2589-7500(23)00267-4	medical_ai	# CC BY
+# [consumed iter 44/detector-pilot] natmed_cmr_screening_2024	https://doi.org/10.1038/s41591-024-02971-2	radiology_ai	# CC BY
+# [consumed iter 44/detector-pilot] nejm_tb_swab_dta_2026	https://doi.org/10.1056/NEJMoa2509761	clinical	# CC BY
+# [consumed iter 44/detector-pilot] neurology_ms_mogad_dl_2025	https://doi.org/10.1212/WNL.0000000000214075	radiology_ai	# CC BY-NC-ND (learn-only)
+# [consumed iter 44/detector-pilot] radiology_breastmri_anomaly_2025	https://doi.org/10.1148/radiol.241629	radiology_ai	# CC BY
+# [consumed iter 44/detector-pilot] ryai_brainmri_report_2024	https://doi.org/10.1148/ryai.230520	radiology_ai	# CC BY
+# [consumed iter 44/detector-pilot] ryai_cta_aneurysm_2025	https://doi.org/10.1148/ryai.240017	radiology_ai	# learn-only
+# [consumed iter 44/detector-pilot] ryai_mammo_ai_screening_2024	https://doi.org/10.1148/ryai.230529	radiology_ai	# CC BY
