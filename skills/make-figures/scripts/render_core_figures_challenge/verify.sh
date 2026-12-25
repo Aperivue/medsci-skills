@@ -209,6 +209,7 @@ def roc_legend(fig):
     for t in texts:
         box = t.get_window_extent()
         assert box.x1 <= fig.bbox.x1 and box.y0 >= 0, f"ROC: legend row cut off: {t.get_text()!r}"
+        assert box.x0 >= 0
         assert box.y1 <= ax.xaxis.label.get_window_extent().y0, "ROC: legend reaches the plot"
     return [t.get_text().replace("\n", " ") for t in texts]
 
@@ -233,6 +234,27 @@ assert len({str(ln._unscaled_dash_pattern) for ln in curves}) == len({ln.get_col
 assert roc_legend(r.roc_curve(roc["fpr"], roc["tpr"], 0.862, auc_ci=[0.821, 0.903],
                               operating_point=roc["operating_point"]))[0] \
     == "Model: AUC = 0.862 (95% CI 0.821–0.903)"
+# many rows and a long title still fit; signs and P values are printed as an editor expects
+many = [dict(trio[i % 3], name=f"Model {i}") for i in range(6)]
+for n, pairs in ((6, []), (6, tests * 3), (2, tests)):
+    fig = r.roc_models(many[:n], comparisons=pairs,
+                       title="External validation of three models for malignant nodule detection on chest CT")
+    roc_legend(fig)
+    box = fig.axes[0].title.get_window_extent()
+    assert box.x0 >= 0 and box.x1 <= fig.bbox.x1 and box.y1 <= fig.bbox.y1, "ROC: title cut off"
+    r.plt.close(fig)
+rows = roc_legend(r.roc_models(trio, comparisons=[
+    {"diff": -0.05, "ci": [-0.1, 0.0], "p": 0.0496}, {"diff": -0.0001, "p": 0.9999}]))
+assert rows[-2:] == ["AUC difference: −0.050 (95% CI −0.100 to 0.000), P = 0.0496",
+                     "AUC difference: 0.000, P > 0.99"], rows
+for bad in (lambda: r.roc_models([dict(trio[0], auc=float("nan"), auc_ci=None)]),
+            lambda: r.roc_models(trio, comparisons=[{"diff": 0.1, "p": 5}])):
+    try:
+        bad()
+    except AssertionError:
+        pass
+    else:
+        sys.exit("an impossible AUC or P value was NOT caught")
 for bad in (lambda: r.roc_models([dict(trio[0], auc_ci=[0.7, 0.8])]),
             lambda: r.roc_models(trio, comparisons=[{"diff": 0.1, "ci": [0.2, 0.3]}])):
     try:

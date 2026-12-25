@@ -26,7 +26,7 @@ elements are present:
   Input `time_unit` (e.g. `"months"`) names the axis unit; without it the axis reads "Time".
 - **ROC** — chance diagonal, AUC annotation, operating-point marker. Optional `auc_ci` prints the
   95% CI. For several models pass `models` (each with `name`, `fpr`, `tpr`, `auc`, and optionally
-  `auc_ci` and `operating_point`) and, for each paired test, an entry in `comparisons` (`diff`, and
+  `auc_ci` and `operating_point`; at least one model needs an operating point) and, for each paired test, an entry in `comparisons` (`diff`, and
   optionally `ci`, `p`, `label`, `test`). An interval that excludes its own estimate is refused.
 - **Calibration** — identity (y = x) line, slope + intercept annotation,
   predicted-vs-observed axes, and a fitted curve that follows the logit-scale model

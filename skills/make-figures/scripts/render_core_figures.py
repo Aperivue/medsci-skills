@@ -144,13 +144,32 @@ def _interval(low, high, value, what: str) -> tuple[float, float]:
     return low, high
 
 
+def _signed(x: float) -> str:
+    """Three decimals with a true minus sign, and no "-0.000"."""
+    return f"{round(x, 3) + 0.0:.3f}".replace("-", "−")
+
+
+def _p_text(p: float) -> str:
+    if not 0 <= p <= 1:
+        raise AssertionError(f"ROC: P = {p} is not a probability")
+    if p < 0.001:
+        return "P < 0.001"
+    if p > 0.99:
+        return "P > 0.99"
+    digits = 3
+    while p != 0.05 and round(p, digits) == 0.05 and digits < 6:  # 0.0496 is not "0.050"
+        digits += 1
+    return f"P = {p:.{digits}f}"
+
+
 def roc_models(models: list[dict], *, comparisons: list[dict] | None = None,
                title: str = "") -> plt.Figure:
     """ROC curves of one or more models on the same cases, from already-computed estimates.
 
     models:      [{name, fpr, tpr, auc, auc_ci: [low, high]?, operating_point: {fpr, tpr, label}?}]
                  auc_ci is the 95% CI (DeLong, or a cluster bootstrap when patients contribute
-                 several rows).
+                 several rows). At least one model needs an operating_point:
+                 ``assert_structure`` refuses a ROC figure without one.
     comparisons: [{diff, ci: [low, high]?, p?, label?, test?}]: each paired test of an AUC
                  difference. Two CIs that do or do not overlap are not that test.
     The legend sits below the axes, where it cannot cover a curve.
@@ -161,6 +180,8 @@ def roc_models(models: list[dict], *, comparisons: list[dict] | None = None,
     handles = []                                                      # in legend order
     for i, m in enumerate(models):
         auc = float(m["auc"])
+        if not 0 <= auc <= 1:
+            raise AssertionError(f"ROC: AUC = {auc} for {m['name']} is not between 0 and 1")
         text = f"{m['name']}: AUC = {auc:.3f}"
         if m.get("auc_ci") is not None:
             low, high = _interval(*m["auc_ci"], auc, f"the AUC of {m['name']}")
@@ -180,13 +201,12 @@ def roc_models(models: list[dict], *, comparisons: list[dict] | None = None,
                        label="Chance")                                # diagonal
     for comparison in comparisons or []:
         diff = float(comparison["diff"])
-        text = f"{comparison.get('label', 'AUC difference')}: {diff:.3f}"
+        text = f"{comparison.get('label', 'AUC difference')}: {_signed(diff)}"
         if comparison.get("ci") is not None:
             low, high = _interval(*comparison["ci"], diff, "the AUC difference")
-            text += f" (95% CI {low:.3f} to {high:.3f})"
+            text += f" (95% CI {_signed(low)} to {_signed(high)})"
         if comparison.get("p") is not None:
-            p = float(comparison["p"])
-            text += ", P < 0.001" if p < 0.001 else f", P = {p:.3f}"
+            text += f", {_p_text(float(comparison['p']))}"
         if comparison.get("test"):
             text += f" ({comparison['test']})"
         handles += ax.plot([], [], " ", label=_wrapped(text, 56))
@@ -194,16 +214,19 @@ def roc_models(models: list[dict], *, comparisons: list[dict] | None = None,
     ax.set_ylim(0, 1.02)
     ax.set_xlabel("1 − specificity (false-positive rate)")
     ax.set_ylabel("Sensitivity (true-positive rate)")
-    ax.set_title(title or "Receiver operating characteristic")
-    rows = sum(h.get_label().count("\n") + 1 for h in handles)
-    legend_h = 0.19 * rows + 0.1                                      # inches
-    width, plot_h, top, gap = 5.2, 4.3, 0.4, 0.6
+    title = _wrapped(title or "Receiver operating characteristic", 44)
+    ax.set_title(title)
+    # Fixed plot size in inches; the figure grows with the title and the measured legend.
+    width, plot_h, gap = 5.2, 4.3, 0.6
+    top = 0.2 + 0.2 * (title.count("\n") + 1)
+    legend = ax.legend(handles=handles, fontsize=9, frameon=False, loc="upper left",
+                       bbox_to_anchor=(0, -gap / plot_h), borderaxespad=0)
+    fig.canvas.draw()
+    legend_h = legend.get_window_extent().height / fig.dpi + 0.1
     height = top + plot_h + gap + legend_h
     fig.set_size_inches(width, height)
     fig.subplots_adjust(left=0.7 / width, right=1 - 0.2 / width,
                         top=1 - top / height, bottom=(gap + legend_h) / height)
-    ax.legend(handles=handles, fontsize=9, frameon=False,
-              loc="upper left", bbox_to_anchor=(0, -gap / plot_h), borderaxespad=0)
     fig._mf_kind = "roc"
     return fig
 
