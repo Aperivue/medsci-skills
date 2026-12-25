@@ -112,7 +112,7 @@ When writing Methods, keep the reporting checklist open and verify 1:1 coverage:
 | Observational | STROBE | Selection criteria, bias direction, confounders, missing data handling |
 | Meta-analysis | PRISMA | Search strategy, selection process, data extraction, risk of bias tool |
 | AI study | CLAIM 2024 | Data partitioning, model architecture, training details, external validation |
-| LLM/MLLM study | TRIPOD-LLM (+ CLAIM 2024 if it interprets images; + MI-CLEAR-LLM if accuracy is an outcome) | Model version and access date, full prompts, generation settings, repeated runs, test-data independence |
+| LLM/MLLM study | TRIPOD-LLM (+ CLAIM 2024 if it interprets images; + MI-CLEAR-LLM if accuracy is an outcome; + STARD-AI if diagnostic accuracy is claimed) | Model version and access date, full prompts, generation settings, repeated runs, test-data independence |
 
 After drafting, go through the checklist item by item. For each item, confirm there is
 a corresponding sentence in your Methods. Missing items are the most common reason for

@@ -32,7 +32,7 @@ Gather essential information from the user before any writing begins.
    - Diagnostic accuracy study: STARD / STARD-AI
    - Prediction model: TRIPOD+AI
    - AI study in radiology: CLAIM 2024
-   - LLM/MLLM study: TRIPOD-LLM, plus CLAIM 2024 when the model interprets medical images, plus MI-CLEAR-LLM when LLM accuracy is an outcome
+   - LLM/MLLM study: TRIPOD-LLM, plus CLAIM 2024 when the model interprets medical images, plus MI-CLEAR-LLM when LLM accuracy is an outcome, plus STARD-AI when diagnostic accuracy is claimed
    - RCT: CONSORT / CONSORT-AI
    - Systematic review: PRISMA 2020
    - Observational study: STROBE

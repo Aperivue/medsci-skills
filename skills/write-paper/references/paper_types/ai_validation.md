@@ -2,7 +2,7 @@
 
 ## Overview
 
-Template for studies that develop, validate, or compare AI/ML models for medical imaging tasks. Must follow at least one of STARD-AI, TRIPOD+AI, CLAIM, or TRIPOD-LLM depending on the study type. This template extends the standard IMRAD structure with AI-specific requirements.
+Template for studies that develop, validate, or compare AI/ML models for medical imaging tasks, and for LLM studies, including text-only ones. Must follow at least one of STARD-AI, TRIPOD+AI, CLAIM, or TRIPOD-LLM depending on the study type. This template extends the standard IMRAD structure with AI-specific requirements.
 
 ---
 
@@ -17,8 +17,8 @@ Select based on study type (multiple may apply):
 | AI prediction model (validation) | TRIPOD+AI (Type 2a/2b/3) | CLAIM |
 | Any AI study in medical imaging | CLAIM 2024 | STARD-AI or TRIPOD+AI |
 | AI-assisted reader study | STARD-AI + reader study guidelines | CLAIM |
-| LLM study, text only (question answering, report extraction, summarization) | TRIPOD-LLM | MI-CLEAR-LLM when LLM accuracy is an outcome |
-| LLM/MLLM that interprets medical images | TRIPOD-LLM + CLAIM 2024 | MI-CLEAR-LLM when LLM accuracy is an outcome |
+| LLM study, text only (question answering, report extraction, summarization) | TRIPOD-LLM | MI-CLEAR-LLM when LLM accuracy is an outcome; STARD-AI when diagnostic accuracy is claimed |
+| LLM/MLLM that interprets medical images | TRIPOD-LLM + CLAIM 2024 | MI-CLEAR-LLM when LLM accuracy is an outcome; STARD-AI when diagnostic accuracy is claimed |
 
 For LLM and MLLM studies:
 
