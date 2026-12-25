@@ -3988,13 +3988,13 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/clinical_prediction_model.md",
-      "size": 14919,
-      "sha256": "977623367a1537dd1263decde4b50b07cb997ea09be2b2bf522012a95ae2d95b"
+      "size": 15467,
+      "sha256": "3d1cc3bd0f8acd10221bfa3e97ca1d09a06ffdda0e6160dac0a443e031e39996"
     },
     {
       "path": "skills/peer-review/references/domain-probes/diagnostic_accuracy.md",
-      "size": 26710,
-      "sha256": "490cb58dedb177a80b4cf661e4fce3d4e8bc077e4dfb519e8a39d7629affa0d5"
+      "size": 27992,
+      "sha256": "42081550638d62be473e0b281949dd116d2daa3a04b383dbb04147fb926497db"
     },
     {
       "path": "skills/peer-review/references/domain-probes/equity_fairness.md",
@@ -4058,8 +4058,8 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/rct_trial.md",
-      "size": 9293,
-      "sha256": "23bdfcd9899f02792f4afcd28f1301822c6a5da8fc9223353b3354ca010913cf"
+      "size": 10263,
+      "sha256": "94cfbeab3d72b2e493a8b0d1175c45b86c1049940c56798221701e2ffe6f91f8"
     },
     {
       "path": "skills/peer-review/references/domain-probes/record_routinely_collected_data.md",
@@ -5443,13 +5443,13 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/clinical_prediction_model.md",
-      "size": 14919,
-      "sha256": "977623367a1537dd1263decde4b50b07cb997ea09be2b2bf522012a95ae2d95b"
+      "size": 15467,
+      "sha256": "3d1cc3bd0f8acd10221bfa3e97ca1d09a06ffdda0e6160dac0a443e031e39996"
     },
     {
       "path": "skills/self-review/references/domain-probes/diagnostic_accuracy.md",
-      "size": 26710,
-      "sha256": "490cb58dedb177a80b4cf661e4fce3d4e8bc077e4dfb519e8a39d7629affa0d5"
+      "size": 27992,
+      "sha256": "42081550638d62be473e0b281949dd116d2daa3a04b383dbb04147fb926497db"
     },
     {
       "path": "skills/self-review/references/domain-probes/equity_fairness.md",
@@ -5513,8 +5513,8 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/rct_trial.md",
-      "size": 9293,
-      "sha256": "23bdfcd9899f02792f4afcd28f1301822c6a5da8fc9223353b3354ca010913cf"
+      "size": 10263,
+      "sha256": "94cfbeab3d72b2e493a8b0d1175c45b86c1049940c56798221701e2ffe6f91f8"
     },
     {
       "path": "skills/self-review/references/domain-probes/record_routinely_collected_data.md",
