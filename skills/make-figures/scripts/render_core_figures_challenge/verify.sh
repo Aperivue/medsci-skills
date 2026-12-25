@@ -66,10 +66,41 @@ names = ["Normal", "Pneumonia", "Tuberculosis", "Nodule", "Effusion"]
 fig = r.confusion_matrix([[9] * 5] * 5, names)
 fig.canvas.draw()
 assert fig.axes[0].get_xticklabels()[0].get_rotation() == 45, "confusion: class names collide"
-fig = r.bland_altman(**{k: inputs["bland_altman"][k] for k in ("mean_vals", "diff_vals", "bias", "sd_diff")})
-fig.canvas.draw()
-ax = fig.axes[0]
-assert not ax.get_legend().get_window_extent().overlaps(ax.get_window_extent()), "Bland–Altman: legend covers data"
+r.plt.close("all")
+# long names: nothing cut off, and the legend stays off the data
+ba, dca, scan = (inputs[k] for k in ("bland_altman", "dca", "manhattan"))
+long_name = "Clinical, radiomics and deep learning combined model"
+study = dict(est=1.3, lo=0.9, hi=1.9)
+for width in (3.0, 3.5, 7.0):
+    figs = [r.bland_altman(ba["mean_vals"], ba["diff_vals"], bias=-1234.5, sd_diff=400, width=width),
+            r.decision_curve(dca["thresholds"], dca["net_benefit_model"], dca["prevalence"],
+                             model_label=long_name, width=width),
+            r.manhattan(scan["x"], scan["neglogp"], scan["threshold"], labels=scan.get("labels"), width=width),
+            r.forest_plot([dict(study, name="Hernández-Rodríguez et al. 2019 (validation)"),
+                           dict(study, name="Smith 2020")],
+                          dict(study, label="Random-effects (REML, I2 = 32%)"),
+                          effect_label="Odds ratio for in-hospital mortality (95% CI)", width=width)]
+    for fig in figs:
+        fig.canvas.draw()
+        drawn, legend = fig.get_tightbbox(), fig.axes[0].get_legend()
+        assert drawn.x0 >= -0.01 and drawn.x1 <= width + 0.01 and drawn.y0 >= -0.01, (fig._mf_kind, width, drawn)
+        assert not legend or not legend.get_window_extent().overlaps(fig.axes[0].get_window_extent()), \
+            (fig._mf_kind, "legend covers data")
+        rows = [t.get_window_extent() for t in fig.axes[0].get_yticklabels()]
+        assert not any(a.overlaps(b) for i, a in enumerate(rows) for b in rows[i + 1:]), fig._mf_kind
+    # events close together: every label readable and inside the figure
+    events = [dict(time=t, label=l) for t, l in (
+        (0, "Admission with fever and dyspnoea"), (1, "Chest CT"), (2, "Intubation and transfer to ICU"),
+        (3, "Methylprednisolone started"), (5, "Bronchoscopy with lavage"), (6, "Extubation"),
+        (60, "Discharge"))]
+    fig = r.clinical_timeline(events, width=width)
+    r.assert_structure(fig)
+    fig.canvas.draw()
+    boxes = [t.get_window_extent() for t in fig.axes[0].texts]
+    assert not any(a.overlaps(b) for i, a in enumerate(boxes) for b in boxes[i + 1:]), "timeline: labels overlap"
+    assert all(b.x0 >= 0 and b.x1 <= fig.bbox.x1 for b in boxes), "timeline: label cut off"
+    assert any("Methylprednisolone" in t.get_text() for t in fig.axes[0].texts), "timeline: word broken"
+    r.plt.close("all")
 PY
 grep -q "PASS: 10 figure" "$TMP/log" || { echo "FAIL: not all ten figures verified" >&2; cat "$TMP/log" >&2; exit 1; }
 

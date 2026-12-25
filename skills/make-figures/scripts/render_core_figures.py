@@ -102,6 +102,24 @@ def _legend_below(fig: plt.Figure, ax: plt.Axes, handles: list, title: str, widt
         strip.set_position([left / width, below / height, plot / width, strip_h / height])
 
 
+def _legend_row(fig: plt.Figure, ax: plt.Axes, width: float) -> None:
+    """Legend along the bottom edge, in as many columns as fit, and the axes above it.
+    Inside the axes it would cover data. The figure grows by the height of the legend."""
+    handles, labels = ax.get_legend_handles_labels()
+    labels = [_wrapped(label, _chars(width - 0.6, TEXT_PT)) for label in labels]
+    for ncol in range(len(labels), 0, -1):
+        legend = ax.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 0),
+                           bbox_transform=fig.transFigure, ncol=ncol, frameon=False,
+                           columnspacing=1.0, handlelength=1.8)
+        box = legend.get_window_extent(fig.canvas.get_renderer())
+        if box.width <= fig.bbox.width:
+            break
+    legend.set_in_layout(False)
+    legend_h, height = box.height / fig.dpi, fig.get_figheight()
+    fig.set_figheight(height + legend_h)
+    fig.tight_layout(rect=(0, legend_h / (height + legend_h), 1, 1))
+
+
 # --------------------------------------------------------------------------- KM
 def _wrapped(name: str, width: int) -> str:
     """Break a long group name (between words, or inside one that is too long itself), so the legend and the table stay in the figure.
@@ -447,9 +465,8 @@ def decision_curve(thresholds, net_benefit_model, prevalence: float, *,
     ax.set_ylim(lo - 0.02, float(np.nanmax(nb_model)) + 0.05)
     ax.set_xlabel("Threshold probability")
     ax.set_ylabel("Net benefit")
-    ax.set_title(title or "Decision-curve analysis")
-    ax.legend(loc="upper right", frameon=False)
-    fig.tight_layout()
+    ax.set_title(_wrapped(title or "Decision-curve analysis", _chars(0.7 * width, TITLE_PT)))
+    _legend_row(fig, ax, width)
     fig._mf_kind = "dca"
     return fig
 
@@ -466,7 +483,10 @@ def forest_plot(studies: list[dict], pooled: dict, *, null_value: float = 1.0,
     pooled diamond; the pooled row is always last. For a ratio measure keep log_x=True and
     null_value=1.0; for a mean difference pass log_x=False, null_value=0.0."""
     n = len(studies)
-    fig, ax = plt.subplots(figsize=(_figure_width(width), 0.24 * n + 1.2))
+    labels = [_wrapped(name, _chars(0.36 * width, TEXT_PT))
+              for name in [s["name"] for s in studies] + [pooled.get("label", "Pooled")]]
+    lines = max(label.count("\n") + 1 for label in labels)
+    fig, ax = plt.subplots(figsize=(_figure_width(width), (0.12 + 0.12 * lines) * n + 1.2))
     ys = list(range(n, 0, -1))  # top study at the highest y
     weights = np.asarray([s.get("weight", 1.0) for s in studies], float)
     wnorm = weights / weights.max() if weights.max() > 0 else np.ones(n)
@@ -481,14 +501,13 @@ def forest_plot(studies: list[dict], pooled: dict, *, null_value: float = 1.0,
     ax.add_patch(Polygon([[d["lo"], yd], [d["est"], yd + 0.35],
                           [d["hi"], yd], [d["est"], yd - 0.35]],
                          closed=True, facecolor="crimson", edgecolor="black", zorder=5))
-    labels = [s["name"] for s in studies] + [pooled.get("label", "Pooled")]
     ax.set_yticks(ys + [yd])
     ax.set_yticklabels(labels)
     ax.set_ylim(-1, n + 1)
     if log_x:
         ax.set_xscale("log")
-    ax.set_xlabel(effect_label)
-    ax.set_title(title or "Meta-analysis forest plot")
+    ax.set_xlabel(_wrapped(effect_label, _chars(0.55 * width, LABEL_PT)))
+    ax.set_title(_wrapped(title or "Meta-analysis forest plot", _chars(0.7 * width, TITLE_PT)))
     fig.tight_layout()
     fig._mf_kind = "forest"
     fig._mf_n_studies = n
@@ -511,16 +530,8 @@ def bland_altman(mean_vals, diff_vals, *, bias: float, sd_diff: float,
     ax.axhline(loa_lo, linestyle="--", color="0.4", label=f"−1.96 SD {loa_lo:.2f}".replace("-", "−"))
     ax.set_xlabel("Mean of the two measurements")
     ax.set_ylabel("Difference between measurements")
-    ax.set_title(title or "Bland–Altman agreement")
-    # under the plot: inside it, the legend covers the upper limit and nearby points
-    for ncol in (3, 1):                                               # one row if it fits
-        legend = ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.2), ncol=ncol,
-                           frameon=False, columnspacing=1.0, handlelength=1.6)
-        if legend.get_window_extent(fig.canvas.get_renderer()).width <= 0.92 * fig.bbox.width:
-            break
-    if ncol == 1:
-        fig.set_figheight(fig.get_figheight() + 0.35)                 # room for the two extra rows
-    fig.tight_layout()
+    ax.set_title(_wrapped(title or "Bland–Altman agreement", _chars(0.7 * width, TITLE_PT)))
+    _legend_row(fig, ax, width)
     fig._mf_kind = "bland_altman"
     fig._mf_loa = (loa_lo, loa_hi)
     return fig
@@ -548,7 +559,7 @@ def confusion_matrix(matrix, labels, *, title: str = "",
     ax.set_yticks(range(k)); ax.set_yticklabels(labels)
     ax.set_xlabel("Predicted")
     ax.set_ylabel("Actual")
-    ax.set_title(title or "Confusion matrix")
+    ax.set_title(_wrapped(title or "Confusion matrix", _chars(0.7 * width, TITLE_PT)))
     fig.tight_layout()
     fig._mf_kind = "confusion"
     fig._mf_k = k
@@ -576,12 +587,11 @@ def mrmc_roc(readers: list[dict], averaged: dict, *, delta_auc: dict | None = No
     ax.set_xlim(0, 1); ax.set_ylim(0, 1.02)
     ax.set_xlabel("1 − specificity (false-positive rate)")
     ax.set_ylabel("Sensitivity (true-positive rate)")
-    ax.set_title(title or "Multi-reader multi-case ROC")
+    ax.set_title(_wrapped(title or "Multi-reader multi-case ROC", _chars(0.7 * width, TITLE_PT)))
     if delta_auc:  # a legend row, so it cannot collide with the legend
         ax.plot([], [], " ", label=f"ΔAUC = {delta_auc['value']:.3f} "
                                    f"(margin {delta_auc['margin']:.3f})")
-    ax.legend(loc="lower right", frameon=False)
-    fig.tight_layout()
+    _legend_row(fig, ax, width)
     fig._mf_kind = "mrmc_roc"
     fig._mf_n_readers = len(readers)
     return fig
@@ -606,9 +616,8 @@ def manhattan(x, neglogp, threshold: float, *, labels=None,
                             xytext=(0, 4), textcoords="offset points", ha="center")
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
-    ax.set_title(title or "Manhattan plot")
-    ax.legend(loc="upper right", frameon=False)
-    fig.tight_layout()
+    ax.set_title(_wrapped(title or "Manhattan plot", _chars(0.7 * width, TITLE_PT)))
+    _legend_row(fig, ax, width)
     fig._mf_kind = "manhattan"
     fig._mf_threshold = threshold
     return fig
@@ -619,35 +628,51 @@ def clinical_timeline(events: list[dict], *, time_unit: str = "days from admissi
                       title: str = "", width: float = DOUBLE_COLUMN) -> plt.Figure:
     """Case-report clinical timeline: an event marker + label at each time on a single
     time axis (the load-bearing elements of a longitudinal case figure)."""
+    events = sorted(events, key=lambda e: float(e["time"]))
     times = [float(e["time"]) for e in events]
-    fig, ax = plt.subplots(figsize=(_figure_width(width), 2.6))
+    fig, ax = plt.subplots(figsize=(_figure_width(width), 3))
     lo, hi = (min(times), max(times)) if times else (0, 1)
     pad = max(1.0, (hi - lo) * 0.08)
-    ax.axhline(0, color="0.4")                                        # the timeline
+    margin, inner = 0.15, width - 0.3                                 # inches
+    ax.set_position([margin / width, 0.2, inner / width, 0.6])
     ax.set_xlim(lo - pad, hi + pad)
-    ax.set_ylim(-1.6, 1.6)
-    # labels alternate above and below, so each has the room of two events
-    room = _chars(2 * (width - 0.5) / max(2, len(events)), TEXT_PT)
-    last = {1: None, -1: None}                                        # (label, raised?) per side
-    for i, e in enumerate(sorted(events, key=lambda e: float(e["time"]))):
-        t = float(e["time"])
-        up = 1 if i % 2 == 0 else -1
-        label = ax.annotate(_wrapped(e["label"], room), (t, up * 0.55), ha="center",
-                            va="bottom" if up > 0 else "top")
-        # events close in time: a label that would touch its neighbour moves further out
-        raised = bool(last[up]) and not last[up][1] and \
-            label.get_window_extent().x0 < last[up][0].get_window_extent().x1 + 4
-        if raised:
-            label.set_y(up * 1.05)
-        last[up] = (label, raised)
-        ax.plot([t, t], [0, up * (1.0 if raised else 0.5)], color="0.6", zorder=1)       # stem
+    ax.axhline(0, color="0.4")                                        # the timeline
+    # Labels alternate above and below. The y axis is in points from the timeline, so a label
+    # that would touch another on its side is moved out until it is clear of all of them.
+    room = _chars(2 * inner / max(2, len(events)), TEXT_PT)
+    renderer, per_px = fig.canvas.get_renderer(), 72 / fig.dpi
+    placed: dict[int, list[tuple]] = {1: [], -1: []}                  # (x0, x1, near, far)
+    for i, e in enumerate(events):
+        t, up = times[i], 1 if i % 2 == 0 else -1
+        word = max((len(w) for w in str(e["label"]).split()), default=1)
+        text = ax.text(t, 0, _wrapped(e["label"], max(room, word)), ha="center", zorder=3,
+                       va="bottom" if up > 0 else "top",
+                       bbox=dict(facecolor="white", edgecolor="none", pad=0.5))
+        box = text.get_window_extent(renderer)
+        half, tall = box.width * per_px / 2, box.height * per_px
+        at = (t - lo + pad) / (hi - lo + 2 * pad) * inner * 72        # points from the left
+        centre = min(max(at, half), inner * 72 - half)                # stay inside the figure
+        near = 20.0
+        for x0, x1, other_near, other_far in sorted(placed[up], key=lambda b: b[2]):
+            if centre - half < x1 + 4 and centre + half > x0 - 4 \
+                    and near < other_far + 4 and near + tall > other_near - 4:
+                near = other_far + 4
+        placed[up].append((centre - half, centre + half, near, near + tall))
+        text.set_position((lo - pad + centre / (inner * 72) * (hi - lo + 2 * pad), up * near))
+        ax.plot([t, t], [0, up * near], color="0.6", zorder=1)        # stem
         ax.scatter([t], [0], s=20, color="crimson", zorder=5)         # event marker
+    above, below = (max([b[3] for b in placed[side]], default=20) + 6 for side in (1, -1))
+    ax.set_ylim(-below, above)
     ax.get_yaxis().set_visible(False)
     for spine in ("left", "right", "top"):
         ax.spines[spine].set_visible(False)
     ax.set_xlabel(f"Time ({time_unit})")
-    ax.set_title(title or "Clinical timeline")
-    fig.tight_layout()
+    title = _wrapped(title or "Clinical timeline", _chars(0.8 * width, TITLE_PT))
+    ax.set_title(title)
+    axes_h, bottom = (above + below) / 72, 0.42
+    height = bottom + axes_h + 0.2 + 0.16 * (title.count("\n") + 1)
+    fig.set_figheight(height)
+    ax.set_position([margin / width, bottom / height, inner / width, axes_h / height])
     fig._mf_kind = "timeline"
     fig._mf_n_events = len(events)
     return fig
@@ -907,8 +932,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Render + structurally verify core clinical figures.")
     ap.add_argument("--inputs", required=True, help="JSON with km/roc/calibration/dca inputs")
     ap.add_argument("--out-dir", required=True, help="directory for the PDF, EPS and PNG files")
-    ap.add_argument("--dpi", type=int, default=600, help="PNG resolution (default 600; RSNA and "
-                    "Springer ask for 1200 when a graph is not sent as vector)")
+    ap.add_argument("--dpi", type=int, default=600, help="PNG resolution (default 600). For a journal "
+                    "that wants a 1200-dpi TIFF, use 1200 and convert with export_portal_tiff.py")
     args = ap.parse_args(argv)
     inputs = json.loads(Path(args.inputs).read_text(encoding="utf-8"))
     try:
