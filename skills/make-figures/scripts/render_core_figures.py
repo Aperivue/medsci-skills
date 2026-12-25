@@ -130,27 +130,89 @@ def km_curve(groups: list[dict], max_follow_up: float, *, time_unit: str | None 
 
 
 # -------------------------------------------------------------------------- ROC
-def roc_curve(fpr, tpr, auc: float, *, operating_point: dict | None = None,
-              title: str = "") -> plt.Figure:
-    """ROC curve with the chance diagonal, the AUC in the legend, and an operating point."""
-    fpr = np.asarray(fpr, float)
-    tpr = np.asarray(tpr, float)
-    fig, ax = plt.subplots(figsize=(5.2, 5.0))
-    ax.plot(fpr, tpr, label=f"Model (AUC = {auc:.3f})")
-    ax.plot([0, 1], [0, 1], linestyle="--", color="0.5", label="Chance")  # diagonal
-    if operating_point:
-        ax.scatter([operating_point["fpr"]], [operating_point["tpr"]],
-                   color="crimson", zorder=5, s=40,
-                   label=operating_point.get("label", "Operating point"))
+# Colour and line style both change between models, so they stay apart in greyscale print.
+ROC_COLORS = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9"]
+ROC_STYLES = ["-", (0, (5, 2)), "-.", ":", (0, (3, 1, 1, 1, 1, 1))]
+ROC_MARKERS = ["o", "s", "^", "D", "v", "P"]
+
+
+def _interval(low, high, value, what: str) -> tuple[float, float]:
+    """A confidence interval as given, refused if it cannot belong to its estimate."""
+    low, high = float(low), float(high)
+    if not low <= value <= high:
+        raise AssertionError(f"ROC: the 95% CI {low}, {high} does not contain {what} ({value})")
+    return low, high
+
+
+def roc_models(models: list[dict], *, comparisons: list[dict] | None = None,
+               title: str = "") -> plt.Figure:
+    """ROC curves of one or more models on the same cases, from already-computed estimates.
+
+    models:      [{name, fpr, tpr, auc, auc_ci: [low, high]?, operating_point: {fpr, tpr, label}?}]
+                 auc_ci is the 95% CI (DeLong, or a cluster bootstrap when patients contribute
+                 several rows).
+    comparisons: [{diff, ci: [low, high]?, p?, label?, test?}]: each paired test of an AUC
+                 difference. Two CIs that do or do not overlap are not that test.
+    The legend sits below the axes, where it cannot cover a curve.
+    """
+    if not models:
+        raise AssertionError("ROC: no model given")
+    fig, ax = plt.subplots()
+    handles = []                                                      # in legend order
+    for i, m in enumerate(models):
+        auc = float(m["auc"])
+        text = f"{m['name']}: AUC = {auc:.3f}"
+        if m.get("auc_ci") is not None:
+            low, high = _interval(*m["auc_ci"], auc, f"the AUC of {m['name']}")
+            text += f" (95% CI {low:.3f}–{high:.3f})"
+        color = ROC_COLORS[i % len(ROC_COLORS)]
+        handles += ax.plot(np.asarray(m["fpr"], float), np.asarray(m["tpr"], float), color=color,
+                           linestyle=ROC_STYLES[i % len(ROC_STYLES)], label=_wrapped(text, 56))
+        op = m.get("operating_point")
+        if op:
+            text = op.get("label", "Operating point")
+            if len(models) > 1:
+                text = f"{m['name']}: {text}"
+            handles.append(ax.scatter(
+                [op["fpr"]], [op["tpr"]], color=color, edgecolor="black", zorder=5, s=40,
+                marker=ROC_MARKERS[i % len(ROC_MARKERS)], label=_wrapped(text, 56)))
+    handles += ax.plot([0, 1], [0, 1], linestyle="--", color="0.6", linewidth=1,
+                       label="Chance")                                # diagonal
+    for comparison in comparisons or []:
+        diff = float(comparison["diff"])
+        text = f"{comparison.get('label', 'AUC difference')}: {diff:.3f}"
+        if comparison.get("ci") is not None:
+            low, high = _interval(*comparison["ci"], diff, "the AUC difference")
+            text += f" (95% CI {low:.3f} to {high:.3f})"
+        if comparison.get("p") is not None:
+            p = float(comparison["p"])
+            text += ", P < 0.001" if p < 0.001 else f", P = {p:.3f}"
+        if comparison.get("test"):
+            text += f" ({comparison['test']})"
+        handles += ax.plot([], [], " ", label=_wrapped(text, 56))
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1.02)
     ax.set_xlabel("1 − specificity (false-positive rate)")
     ax.set_ylabel("Sensitivity (true-positive rate)")
     ax.set_title(title or "Receiver operating characteristic")
-    ax.legend(loc="lower right", frameon=False)
-    fig.tight_layout()
+    rows = sum(h.get_label().count("\n") + 1 for h in handles)
+    legend_h = 0.19 * rows + 0.1                                      # inches
+    width, plot_h, top, gap = 5.2, 4.3, 0.4, 0.6
+    height = top + plot_h + gap + legend_h
+    fig.set_size_inches(width, height)
+    fig.subplots_adjust(left=0.7 / width, right=1 - 0.2 / width,
+                        top=1 - top / height, bottom=(gap + legend_h) / height)
+    ax.legend(handles=handles, fontsize=9, frameon=False,
+              loc="upper left", bbox_to_anchor=(0, -gap / plot_h), borderaxespad=0)
     fig._mf_kind = "roc"
     return fig
+
+
+def roc_curve(fpr, tpr, auc: float, *, auc_ci=None, name: str = "Model",
+              operating_point: dict | None = None, title: str = "") -> plt.Figure:
+    """ROC curve of one model; see ``roc_models``."""
+    return roc_models([{"name": name, "fpr": fpr, "tpr": tpr, "auc": auc, "auc_ci": auc_ci,
+                        "operating_point": operating_point}], title=title)
 
 
 # ------------------------------------------------------------------ calibration
@@ -634,8 +696,11 @@ def render_all(inputs: dict, out_dir: Path) -> dict:
     builders = {
         "km": lambda d: km_curve(d["groups"], d["max_follow_up"],
                                  time_unit=d.get("time_unit"), title=d.get("title", "")),
-        "roc": lambda d: roc_curve(d["fpr"], d["tpr"], d["auc"],
-                                   operating_point=d.get("operating_point")),
+        "roc": lambda d: roc_models(d["models"], comparisons=d.get("comparisons"),
+                                    title=d.get("title", "")) if "models" in d
+        else roc_curve(d["fpr"], d["tpr"], d["auc"], auc_ci=d.get("auc_ci"),
+                       name=d.get("name", "Model"), operating_point=d.get("operating_point"),
+                       title=d.get("title", "")),
         "calibration": lambda d: calibration_plot(
             d["pred_mean"], d["obs_freq"], slope=d["slope"], intercept=d.get("intercept"),
             citl=d.get("citl"),

@@ -202,11 +202,14 @@ def plot_roc(y_true: np.ndarray, score_dict: dict, output_dir: str) -> None:
     fig, ax = plt.subplots(figsize=(3.5, 3.5))
     colors = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#F0E442"]
 
+    styles = ["-", (0, (5, 2)), "-.", ":", (0, (3, 1, 1, 1, 1, 1))]  # readable in greyscale
+
     for i, (name, y_score) in enumerate(score_dict.items()):
         fpr, tpr, _ = roc_curve(y_true, y_score)
         auc, ci_lo, ci_hi = delong_ci(y_true, y_score)
         label = f"{name}: AUC = {auc:.3f} ({ci_lo:.3f}-{ci_hi:.3f})"
-        ax.plot(fpr, tpr, color=colors[i % len(colors)], linewidth=1.5, label=label)
+        ax.plot(fpr, tpr, color=colors[i % len(colors)],
+                linestyle=styles[i % len(styles)], linewidth=1.5, label=label)
 
     ax.plot([0, 1], [0, 1], color="gray", linestyle="--", linewidth=0.8)
     ax.set_xlabel("1 - Specificity (FPR)")

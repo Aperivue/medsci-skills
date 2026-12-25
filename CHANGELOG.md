@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`/make-figures` ROC figures show the AUC with its 95% CI and compare several models.** Pass
+  `auc_ci` for one model, or `models` for several; each gets its own colour and line style, so they stay
+  apart in greyscale. `comparisons` prints a paired test of the AUC difference (such as DeLong) under the
+  curves. The values come from your analysis and are not calculated here. The legend moved below the
+  plot, where it cannot cover a curve.
+
+### Changed
+
+- `/analyze-stats` ROC figures from `diagnostic_accuracy.py` give each model its own line style as well as
+  its own colour.
+
 ### Fixed
 
 - **Six checks no longer report correct manuscripts as wrong.**
