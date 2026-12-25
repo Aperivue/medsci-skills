@@ -86,10 +86,34 @@ RESOLVABLE = re.compile(r"https?://|doi\.org/|\bgithub\.com\b|\bzenodo\b|\bosf\.
 SECTION_LABELS = {
     "data_availability": r"data availability|availability of data|data sharing",
     "code_availability": r"code availability|availability of code|software availability",
-    "funding": r"funding|financial support|grant support",
+    "funding": r"(?:study |research )funding(?=\W*(?:$|[:.*]))|funding|financial support|grant support",
     "coi": (r"conflicts? of interest|competing interests?|"
-            r"declarations? of (?:competing |conflicting )?interests?|disclosure"),
+            r"declarations? of (?:competing |conflicting )?interests?|disclosures?"),
 }
+
+# Some journals print these statements as a sentence, in the acknowledgements or the Methods, with no
+# label of their own. Only a sentence that IS the statement counts, not one that mentions funding.
+STATEMENT_SENTENCES = {
+    "funding": re.compile(
+        r"\b(?:this|the|our)\s+(?:present\s+)?(?:study|work|research|trial|project)\s+(?:was|is|has\s+been)\s+"
+        r"(?:(?:\w+\s+){0,2}(?:funded|sponsored|financed)\s+by\b|(?:\w+\s+){0,2}supported\s+by\b[^.\n]{0,160}?"
+        r"\b(?:grants?|funds?|funding|foundation|institutes?|council|award|ministry|fellowship)\b|not\s+funded\b(?!\s+by\s+(?:the\s+)?(?:industry|commercial)))",
+        re.IGNORECASE),
+    "data_availability": re.compile(
+        r"\bdata\s+(?:that\s+)?(?:support(?:ing)?|underlying)\s+[^.\n]{0,60}?"
+        r"\b(?:findings?|results?|conclusions?|study|article|paper|manuscript|analys[ei]s)\b[^.\n]{0,60}?\b(?:is|are)\s+(?:not\s+)?"
+        r"(?:\w+\s+)?available\b", re.IGNORECASE),
+}
+
+
+def find_statement(text: str, key: str) -> str | None:
+    """The labelled section, else the paragraph that carries the unlabelled statement."""
+    blk = find_section(text, SECTION_LABELS[key])
+    if blk is None and key in STATEMENT_SENTENCES:
+        for para in re.split(r"\n\s*\n", text):
+            if STATEMENT_SENTENCES[key].search(para):
+                return para.strip()
+    return blk
 
 
 def _err(msg: str) -> int:
@@ -171,7 +195,7 @@ def check(text: str, policy: dict, ai_study: bool, require: set[str], strict: bo
                          "detail": "no AI-use disclosure found, but --require ai_disclosure was set"})
 
     # --- Data availability ---
-    data_blk = find_section(text, SECTION_LABELS["data_availability"])
+    data_blk = find_statement(text, "data_availability")
     data_required = policy.get("data_required", False) or ("data_availability" in require)
     if data_blk is None:
         if data_required:
@@ -195,7 +219,7 @@ def check(text: str, policy: dict, ai_study: bool, require: set[str], strict: bo
 
     # --- Funding / COI presence ---
     for key in ("funding", "coi"):
-        blk2 = find_section(text, SECTION_LABELS[key])
+        blk2 = find_statement(text, key)
         if blk2 is None:
             sev = "hard" if key in require else "soft"
             findings.append({"rule": f"{key}_present", "severity": sev,

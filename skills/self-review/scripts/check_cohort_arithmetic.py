@@ -491,6 +491,13 @@ _PART_TOTAL_RE = re.compile(
     r"(?:cases|patients|subjects|participants|individuals|events|records|women|men|"
     r"children|deaths|lesions|nodules|tumou?rs|samples|episodes|visits)\b", re.I)
 _PART_CAT_RE = re.compile(r"\b([0-9][0-9,]{0,})\s*\(\s*([0-9]+(?:\.[0-9]+)?)\s*%\s*\)")
+# "235 (25%) of 923 participants, 104 (11%) of 922 participants": each count carries its own
+# denominator. Such counts are separate prevalences, not one total split into parts.
+# "200 (25%) in 2019" and "in 12 centers" are not denominators, so "in" needs a counted noun.
+_PART_OWN_DENOM_RE = re.compile(
+    r"\(\s*[0-9.]+\s*%\s*\)\s+(?:(?:of|among)\s+(?:the\s+)?|in\s+(?:the\s+)?(?=[0-9][0-9,]*\s+"
+    r"(?:patients|participants|subjects|individuals|people|persons|adults|children|women|men|cases|lesions|"
+    r"samples)\b))([0-9][0-9,]*)", re.I)
 _SENT_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z(\"'])")
 # Bound the scan to a paragraph so an enumeration cannot accrue counts across a
 # blank line or a markdown header (a partition claim lives in one sentence).
@@ -515,6 +522,9 @@ def check_partition_text(text: str) -> list[dict]:
         if not _PART_CUE_RE.search(sent):
             continue  # cue gate: only an exhaustive-split claim, never overlapping attributes
         total = _num(tm.group(1))
+        own = [_num(d) for d in _PART_OWN_DENOM_RE.findall(sent)]
+        if len(own) > 1 and any(d != total for d in own):
+            continue
         counts = [_num(c) for c, _ in cats]
         if total is None or any(c is None for c in counts):
             continue
