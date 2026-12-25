@@ -1,0 +1,2 @@
+cd /tmp/inv/wt; export PATH=/tmp/inv/v/bin:$PATH PYTHONPATH=/tmp/inv/hook INV_TEST="$1"
+timeout 150 bash -c "$1" >/tmp/inv/log.$$ 2>&1; rc=$?; echo "$rc	$1	$(tail -1 /tmp/inv/log.$$ | cut -c1-120)"; rm -f /tmp/inv/log.$$

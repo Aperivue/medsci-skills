@@ -1,0 +1,174 @@
+0	bash skills/self-review/tests/test_editorial_impression.sh	ALL PASS
+0	bash tests/test_frontmatter_scope.sh	test_frontmatter_scope: 8 passed, 0 failed
+0	bash skills/self-review/tests/test_rounded_delta.sh	ALL PASS
+0	bash skills/self-review/tests/test_reference_adequacy.sh	ALL PASS
+0	bash skills/self-review/tests/test_emphasis_density.sh	ALL PASS
+0	bash skills/self-review/tests/test_figure_citation.sh	ALL PASS
+0	bash skills/self-review/tests/test_figure_citation_labels.sh	OK: the summary names the defect it found, and one fact is stated once.
+0	bash skills/self-review/tests/test_cv_leakage.sh	ALL PASS
+0	bash skills/humanize/tests/test_sentence_variety.sh	ALL PASS
+0	bash skills/humanize/tests/test_rewrite_fidelity.sh	ALL PASS
+0	bash skills/peer-review/tests/test_self_improvement_claims.sh	test_self_improvement_claims: 8 passed, 0 failed
+0	bash skills/peer-review/tests/test_scan_pdf_layers_xmp.sh	SKIP: PyMuPDF not installed; end-to-end XMP chain not exercised here.
+0	bash tests/test_detectors_catalog_json.sh	test_detectors_catalog_json: 7 passed, 0 failed
+0	bash skills/peer-review/tests/test_pdf_render_evidence.sh	SKIP: PyMuPDF not installed; end-to-end render-evidence chain not exercised here.
+0	bash skills/model-selection/scripts/check_model_provenance_challenge/verify.sh	PASS: model-provenance gate separates contradictory facts from absent ones and clears a fully stated dossier.
+0	bash skills/manage-refs/scripts/check_citation_keys_challenge/verify.sh	PASS: an undefined citation key fails the gate; a fully-resolved bibliography clears it.
+0	bash skills/peer-review/tests/test_review_draft_gates.sh	PASS: review-draft length and two-box gates fire on the real shapes and clear the near miss.
+0	bash skills/contribute/tests/test_contribution_safety.sh	test_contribution_safety: 49 passed, 0 failed
+0	bash skills/analyze-stats/tests/test_separation.sh	test_separation: 20 passed, 0 failed
+0	bash skills/analyze-stats/scripts/analysis_run_challenge/verify.sh	PASS: synthetic calculation, repeat, stale-input detection and read-only audit
+0	bash skills/sync-submission/tests/test_anonymization_config_scan.sh	OK: the config that draws the figure is scanned like the script that draws it.
+0	bash skills/sync-submission/tests/test_wordcount_heading_forms.sh	OK: the heading syntax an author chose no longer decides whether they are over the cap.
+0	bash skills/sync-submission/tests/test_disclosure_availability.sh	test_disclosure_availability: 16 passed, 0 failed
+0	bash skills/academic-aio/tests/test_summary_box.sh	test_summary_box: 38 passed, 0 failed
+0	bash skills/sync-submission/tests/test_cross_artifact_stale.sh	test_cross_artifact_stale: 16 passed, 0 failed
+0	bash skills/check-reporting/tests/test_checklist_version.sh	test_checklist_version: 14 passed, 0 failed
+0	bash skills/peer-review/scripts/check_review_request_types_challenge/verify.sh	PASS: request-type gate flags unjustified computation and clears a disclosure-led review; --recommendation reject-and-re
+0	bash skills/write-paper/tests/test_placeholders.sh	test_placeholders: 22 passed, 0 failed
+0	bash skills/sync-submission/scripts/check_portal_field_residue_challenge/verify.sh	PASS: positive flags all six residue kinds + the ≥/≤ char-expansion advisory (exit 1); negative with FP traps (incl.
+0	python3 skills/sync-submission/tests/test_submission_bundle.py	OK
+0	bash skills/sync-submission/scripts/figure_portal_readiness_challenge/verify.sh	PASS: figure readiness flags wrong-format + over-cap figures, stays clean on good ones, and wires into the preflight gat
+0	bash skills/verify-refs/tests/test_corporate_author.sh	ALL PASS
+0	bash skills/sync-submission/tests/test_asset_anonymization.sh	test_asset_anonymization: 164 passed, 0 failed
+0	bash skills/verify-refs/tests/test_fabricated_author.sh	ALL PASS
+0	bash skills/sync-submission/tests/test_wordcount_cap.sh	ALL PASS
+0	bash skills/verify-refs/tests/test_biblatex_extended_names.sh	  3 passed, 0 failed
+0	bash skills/verify-refs/tests/test_openalex_tier.sh	ALL PASS
+0	bash skills/verify-refs/tests/test_bib_last_field.sh	OK: the last field parses, brace groups survive, and an absent DOI stays absent.
+0	bash skills/verify-refs/tests/test_bibtex_et_al.sh	OK: `and others` is a declaration, and declaring it does not buy silence on invention.
+0	bash skills/verify-refs/tests/test_audit_source_path.sh	OK: reference_audit.json names its source without naming the machine.
+0	bash skills/verify-refs/tests/test_bib_entry_headers.sh	ALL PASS
+0	bash tests/test_detector_crossfire.sh	detector-crossfire self-test: 15 passed, 0 failed
+0	bash skills/verify-refs/tests/test_identifier_title.sh	test_identifier_title: all checks passed
+0	bash skills/verify-refs/tests/test_markdown_reference_heading.sh	ALL PASS
+0	bash skills/verify-refs/tests/test_title_fallback_guard.sh	ALL PASS
+0	python3 skills/verify-refs/tests/test_claim_evidence.py	OK
+0	bash skills/verify-refs/scripts/claim_fidelity_challenge/verify.sh	claim-fidelity challenge: 26 passed, 0 failed
+0	bash skills/manage-refs/tests/test_bib_title_markup.sh	test_bib_title_markup: 6 passed, 0 failed
+0	bash skills/revise/tests/test_response_claim_sources.sh	test_response_claim_sources: 28 passed, 0 failed
+0	bash skills/revise/scripts/density_complaint_challenge/verify.sh	  4 passed, 0 failed
+0	bash skills/revise/tests/test_density_body_bounds.sh	test_density_body_bounds: 65 passed, 0 failed
+0	bash skills/verify-refs/tests/test_doi_not_registered.sh	ALL PASS
+0	bash skills/self-review/tests/test_paren_spans.sh	ALL PASS
+0	bash skills/self-review/tests/test_classical_style.sh	ALL PASS
+0	bash skills/verify-refs/tests/test_author_normalization.sh	test_author_normalization: 5 passed, 0 failed
+0	bash skills/self-review/tests/test_supplement_hygiene.sh	ALL PASS
+0	bash skills/self-review/tests/test_confounding_completeness.sh	ALL PASS
+0	bash skills/self-review/tests/test_artifact_coverage.sh	ALL PASS
+0	bash skills/self-review/tests/test_null_calibration.sh	ALL PASS
+0	bash skills/clean-data/tests/test_structural_zero.sh	ALL PASS
+0	bash skills/make-figures/tests/test_legend_reconcile.sh	ALL PASS
+0	bash skills/clean-data/tests/test_reverse_coding.sh	ALL PASS
+0	bash skills/sync-submission/tests/test_marked_manuscript.sh	test_marked_manuscript: 136 passed, 0 failed
+0	bash skills/meta-analysis/tests/test_pool_consistency.sh	ran=9 fail=0
+0	bash skills/meta-analysis/scripts/check_exclusion_code_validity_challenge/verify.sh	PASS: positive flags CONTRADICTS+NOT_REGISTERED+RENUMBERED (exit 1); negative is clean (exit 0); undetected column is NO
+0	bash skills/meta-analysis/scripts/check_ratio_ci_symmetry_challenge/verify.sh	PASS: positive flags 2 IMPOSSIBLE (Major) + 2 ASYMMETRIC (Minor), exit 1; negative is clean, exit 0, SEs match R.
+0	bash skills/lit-sync/tests/citekey_provenance_challenge.sh	37 passed, 0 failed
+0	bash skills/meta-analysis/tests/test_ratio_ci_symmetry.sh	ran=18 fail=0
+0	bash skills/present-paper/scripts/check_slide_tells_challenge/verify.sh	slide-tells challenge: all checks passed
+0	bash skills/present-paper/tests/test_slide_page_numbers.sh	OK: a page number in any ordinary form is furniture; everything else is still chrome.
+0	bash skills/present-paper/scripts/check_deck_budget_challenge/verify.sh	deck-budget challenge: all checks passed
+0	bash skills/present-paper/scripts/check_font_portability_challenge/verify.sh	font-portability challenge: all checks passed
+0	bash skills/present-paper/scripts/check_text_overflow_challenge/verify.sh	measured-overflow challenge: all checks passed
+0	bash skills/present-paper/scripts/check_diagram_edges_challenge/verify.sh	diagram-edge challenge: all checks passed
+0	python3 skills/present-paper/tests/test_overflow_pdf.py	OK
+0	python3 skills/present-paper/tests/test_builder_layout.py	OK
+0	python3 skills/present-paper/tests/test_builder_no_chrome.py	test_builder_no_chrome: passed
+0	python3 skills/present-paper/tests/test_deck_reading.py	PASS — tables are measured, slides and notes follow presentation order, template placeholders are measured, the title 
+0	bash skills/manage-refs/tests/test_vN_docx_check.sh	ran=6 fail=0
+0	bash skills/manage-refs/tests/test_xref_separate_supplement.sh	test_xref_separate_supplement: 13 passed, 0 failed
+0	bash skills/manage-refs/tests/test_xref_inline_figures.sh	OK: an embedded figure's caption is a body definition, and the gate still blocks real defects.
+0	bash skills/manage-refs/tests/test_xref_plural_citations.sh	OK: 'Figures 1 and 2' and 'Figure 1 and Figure 2' are the same claim, and both block.
+0	bash skills/manage-refs/tests/test_citation_key_boundaries.sh	OK: the full stop is punctuation, a cross-reference is not a citation, and a ghost key still fails.
+0	bash skills/revise/tests/test_response_claims.sh	test_response_claims: 240 passed, 0 failed
+0	bash skills/manage-refs/tests/test_xref_inline_tables.sh	OK: a caption line beside its table is a body definition, and the gate still blocks real defects.
+0	bash skills/manage-refs/tests/test_render_audit_unverified.sh	ALL PASS
+0	bash skills/polish-language/scripts/lint_challenge/verify.sh	PASS: consistent uk control has zero findings under --strict.
+0	bash skills/manage-refs/tests/test_journal_abbrev_parsing.sh	OK: the tool starts, reads its last field, does not invent a DOI, and writes a bib pandoc can read.
+0	bash skills/polish-language/tests/test_numeral_designators.sh	OK: labels are left alone, counts are still counted.
+0	bash skills/polish-language/scripts/lint_figure_locale_challenge/verify.sh	PASS: figure-source locale drift flags genuine UK spellings in .py labels and .pptx runs, stays silent on universals (ch
+0	bash skills/fulltext-retrieval/fetch_oa_report_challenge/verify.sh	ALL PASS
+0	bash skills/self-review/tests/test_scope_coherence.sh	ALL PASS
+0	bash skills/model-assessment/scripts/check_split_leakage_challenge/verify.sh	PASS: split-leakage gate flags the 2 patient-overlap leaks (P03, P07) and clears the disjoint split.
+0	bash skills/self-review/tests/test_cohort_arithmetic.sh	ALL PASS
+0	bash skills/model-assessment/tests/test_split_leakage.sh	ALL PASS
+0	bash skills/imaging-data/scripts/check_dataset_profile_challenge/verify.sh	PASS: dataset-profile gate flags the 5 Major defects + 5 Minor decisions and clears the declared profile.
+0	bash skills/imaging-data/scripts/check_preprocessing_leakage_challenge/verify.sh	PASS: preprocessing-leakage gate flags the 3 Major leaks + 1 augmentation-on-eval flag and clears the safe manifest.
+0	bash skills/imaging-data/scripts/check_normalizer_domain_challenge/verify.sh	PASS: the gate clears its own CT domain, flags an arbitrary-unit cohort and a mixed split, and refuses an unreadable con
+0	bash skills/imaging-data/tests/test_dataset_profile.sh	ALL PASS (dataset-profile gate)
+0	bash skills/model-assessment/scripts/check_explainability_report_challenge/verify.sh	PASS: explainability-report gate flags the unsanitised, unmeasured, cherry-picked analysis and clears the rigorous one.
+0	bash skills/imaging-data/tests/test_preprocessing_leakage.sh	ALL PASS
+0	bash skills/radiomics-ml/scripts/check_radiomics_ml_challenge/verify.sh	PASS: radiomics/ML gate flags the overfit, leaky, uncalibrated pipeline and clears the rigorous one.
+0	bash skills/model-assessment/tests/test_explainability_report.sh	ALL PASS
+0	bash skills/model-scaffold/scripts/scaffold_challenge/verify.sh	PASS: 6 tasks scaffold to a disjoint+seeded split (frozen) with hygiene-clean code; segmentation forward tier + fine-tun
+1	bash skills/manage-refs/tests/test_csl_render.sh	  1 check(s) failed
+0	bash skills/radiomics-ml/tests/test_radiomics_ml.sh	ALL PASS
+0	bash skills/model-assessment/scripts/check_uncertainty_reporting_challenge/verify.sh	PASS: uncertainty/OOD gate flags the point-prediction deployment claim and clears the calibrated one.
+0	bash skills/model-assessment/tests/test_uncertainty_reporting.sh	ALL PASS
+0	bash skills/model-card/scripts/check_model_card_complete_challenge/verify.sh	PASS: completeness gate accepts a filled Model Card+Datasheet and flags missing/unfilled sections.
+0	bash skills/model-scaffold/tests/test_training_hygiene.sh	ALL PASS
+0	bash skills/model-assessment/scripts/metric_reporting_challenge/verify.sh	PASS: metric-reporting gate flags Dice-only/pixel-accuracy, accuracy-only, detection without an IoU criterion, interacti
+0	bash skills/model-card/tests/test_model_card_complete.sh	ALL PASS
+0	bash skills/mllm-eval/scripts/mllm_eval_completeness_challenge/verify.sh	PASS: MLLM completeness gate flags the n-gram-only/faithfulness-free plan and manifest, clears complete ones, and reject
+0	bash skills/model-scaffold/tests/test_imaging_qc_handoff.sh	ALL PASS
+0	bash skills/mllm-eval/tests/test_mllm_eval_completeness.sh	ALL PASS
+0	bash skills/lit-sync/tests/citekey_provenance_challenge_selftest.sh	all 16 mutations caught
+0	bash skills/self-review/tests/test_table_percent_denominator.sh	OK: an inferred denominator must reconcile something; a declared one is taken at its word.
+0	bash skills/self-review/scripts/check_nested_group_comparison_challenge/verify.sh	PASS: nested-group gate flags subset-vs-parent and clears disjoint + subset-vs-remainder.
+0	bash skills/self-review/scripts/check_table_percentages_challenge/verify.sh	PASS: table-percentage gate flags both mis-rounded cells and clears the correct table + mean(SD) control.
+0	bash skills/self-review/scripts/check_reported_p_from_counts_challenge/verify.sh	PASS: reported-P gate flags the non-reproducible p<0.001 and clears the corrected table.
+0	bash skills/model-assessment/tests/test_metric_reporting.sh	ALL PASS
+0	bash skills/self-review/scripts/check_test_statistic_p_challenge/verify.sh	PASS: test-statistic gate flags the P that t(28) = 1.50 cannot give and clears the corrected sentence.
+0	bash skills/peer-review/scripts/check_pdf_injection_challenge/verify.sh	PASS: pdf-injection gate flags all five hiding vectors, clears the near-miss control, lists off-page labels and letterle
+0	bash skills/self-review/scripts/check_figure_citation_challenge/verify.sh	PASS: panel-cited figures are not orphans (regression); a truly uncited figure still fires.
+0	bash skills/self-review/scripts/check_dta_denominators_challenge/verify.sh	PASS: DTA-denominator gate flags the split mismatch behind a matching grand total.
+0	bash skills/self-review/scripts/check_analysis_definitions_challenge/verify.sh	PASS: same analysis count, opposite verdict — definition is what the gate reads.
+0	bash skills/self-review/scripts/check_paired_difference_estimator_challenge/verify.sh	PASS: paired-difference gate flags the impossible median + degenerate CI + unnamed estimator.
+0	bash skills/self-review/scripts/check_effect_stability_challenge/verify.sh	PASS: effect-stability gate flags the 80-fold interval + low EPV and clears the tight CI + caveat-labelled control.
+0	bash skills/self-review/scripts/check_incorporation_bias_challenge/verify.sh	PASS: incorporation-bias gate flags the trajectory-standard/trajectory-predictor overlap and clears the pathology-standa
+0	bash skills/self-review/tests/test_p_tests_declared.sh	ALL PASS
+0	bash skills/self-review/scripts/refinement_stop_challenge/verify.sh	PASS: refinement-stop classifies the terminal states, counts a findings-schema Major (not just the claims schema), and s
+0	bash skills/self-review/tests/test_qc_severity_vocabulary.sh	OK: a blocker blocks, an advisory stays advisory, and a new word cannot join silently.
+0	bash skills/self-review/scripts/check_baseline_drift_challenge/verify.sh	PASS: baseline-drift flags strength/significance/scope inflation and cumulative hedge accretion vs the human baseline, c
+0	bash skills/self-review/scripts/check_perspective_structure_challenge/verify.sh	PASS: perspective-structure gate flags IMRAD headings + a flat abstract, stays silent on a clean Perspective and on a no
+0	bash skills/self-review/scripts/refinement_regression_challenge/verify.sh	PASS: refinement-regression separates fixed/still-open from broke/resurfaced across the ledger (PROGRESSING / REGRESSION
+0	bash skills/self-review/scripts/check_review_coverage_challenge/verify.sh	PASS: a PASS over a not_assessed category is Major; the same review fully covered is silent; gaps under REVISE are Minor
+0	bash skills/self-review/tests/test_test_statistic_p.sh	PASS: check_test_statistic_p
+0	bash skills/check-reporting/tests/test_framework_naming.sh	ALL PASS
+0	bash skills/self-review/tests/test_review_coverage.sh	ALL PASS
+0	bash skills/check-reporting/tests/test_checklist_fail_fast.sh	30/30 checks passed
+0	bash skills/analyze-stats/tests/test_generated_code.sh	ALL PASS
+0	bash skills/check-reporting/tests/test_checklist_fidelity.sh	  19 passed, 0 failed
+0	bash skills/self-review/scripts/confounding_findings_challenge/verify.sh	confounding findings-contract challenge: 19 passed, 0 failed
+0	bash skills/manage-refs/tests/test_reference_duplication.sh	  ALL PASS
+0	bash skills/self-review/scripts/cohort_arith_binding_challenge/verify.sh	cohort-arithmetic binding challenge: 16 passed, 0 failed
+0	bash skills/check-reporting/tests/test_prisma_figure.sh	  OK
+0	bash skills/self-review/tests/test_binning_consistency.sh	  ALL PASS
+0	bash skills/self-review/tests/test_aphorism_density.sh	ALL PASS
+0	bash skills/self-review/tests/test_rhetorical_density.sh	ALL PASS
+0	bash skills/self-review/tests/test_citation_order.sh	ALL PASS
+0	bash skills/self-review/scripts/disclosure_placement_challenge/verify.sh	AI-disclosure placement challenge: 40 passed, 0 failed
+0	bash skills/self-review/tests/test_claim_artifact.sh	ALL PASS
+0	bash skills/self-review/tests/test_panel_diversity.sh	ALL PASS
+0	bash skills/sync-submission/scripts/portal_mirror_challenge/verify.sh	portal-mirror challenge: 20 passed, 0 failed
+0	bash skills/sync-submission/scripts/credit_integrity_challenge/verify.sh	credit-integrity challenge: 23 passed, 0 failed
+0	bash skills/self-review/tests/test_reviewer_team_consistency.sh	ran=23 fail=0
+0	bash skills/sync-submission/tests/test_copy_divergence.sh	ALL PASS
+0	bash skills/self-review/tests/test_evalues_declared.sh	ALL PASS
+0	bash skills/sync-submission/tests/test_checklist_dump_leak.sh	test_checklist_dump_leak: 8 passed, 0 failed
+0	bash skills/verify-refs/tests/test_pagination_placeholder.sh	ALL PASS
+0	bash skills/design-study/scripts/adjustment_set_challenge/verify.sh	ALL PASS
+0	bash skills/meta-analysis/scripts/extract_assist_challenge/verify.sh	PASS: 11 AI_SUGGESTED candidates with page+quote (1 not_found); human-confirmed CSV clears dta_extraction_qc (DTA QC: 1 
+0	bash skills/make-figures/scripts/export_portal_tiff_challenge/verify.sh	PASS: portal TIFF is LZW + RGB + white-flattened + pixel-identical + under cap; the flatten and size-cap assertions both
+0	bash skills/find-journal/scripts/acceptance_readiness_challenge/verify.sh	PASS: acceptance-readiness pre-flight matches all golden masters and rejects non-text input.
+0	bash skills/search-lit/references/snowball_challenge/verify.sh	PASS: a live fetch that raises exits non-zero and marks the PRISMA line INCOMPLETE.
+0	bash skills/search-lit/scripts/check_doi_record_match_challenge/verify.sh	DOI-record-match challenge: all checks passed
+0	bash skills/model-selection/tests/test_model_provenance.sh	ALL PASS (model-provenance gate)
+0	python3 skills/present-paper/tests/test_backup_off_the_clock.py	PASS — boundary (19 cases), clock stops at backup and closing slides (10 cases), legibility does not
+0	bash tests/test_phase1c_hooks.sh	SKIP: /root/.claude/hooks/verify-refs-guard.sh missing — Phase 1C hook not installed.
+0	bash tests/test_test_wiring.sh	      label-without-a-command all fail; a test wired one hop away stays silent.
+0	bash tests/test_phase1a_gates.sh	All 4 gate(s) passed.
+0	python3 skills/present-paper/tests/test_small_type_credit_lines.py	PASS: small credit lines are information, small body text is TYPE_TOO_SMALL (77 decks: 46 body lines, 24 credit lines, m
+0	bash tests/test_paper_false_alarms.sh	PASS: 43 pairs, 69 more errors, 40 more correct texts
+0	bash skills/make-figures/scripts/render_core_figures_challenge/verify.sh	PASS: 10 core figures render + structurally verify; the gate fails on a non-monotonic KM curve, a non-square confusion m

@@ -1,0 +1,10 @@
+import json,re,glob
+def R(i): return [r for r in (json.load(open(f)) for f in glob.glob(f'/tmp/inv/rec/{i}.*.json')) if '--help' not in r['argv']]
+def cnt(i,ps):
+    rs=R(i); print('==',i,len(rs))
+    for p in ps: print('  ',p,sum(bool(re.search(p,r['out']+r['files'])) for r in rs))
+for r in R('check_pool_consistency')[:9]:
+    try: d=json.loads(r['files'] or r['out']); print({k:(v if not isinstance(v,(list,dict)) or len(str(v))<160 else str(v)[:160]) for k,v in d.items() if k not in('lock_yaml','adjudication_tsv')})
+    except Exception as e: print((r['out']+r['files'])[-200:])
+cnt('check_reviewer_team_consistency',['DUAL claim \\+ SINGLE confession','red flag.*LLM-as-reviewer','red flag.*deferred mitigation',r'Status: \*\*PASS'])
+cnt('check_reference_adequacy',['below_article_type_target','methods_zero_citations','methods_named_method_uncited','reporting_guideline_uncited'])

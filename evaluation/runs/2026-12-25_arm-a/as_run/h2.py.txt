@@ -1,0 +1,17 @@
+import json,re,glob,collections
+def R(i): return [json.load(open(f)) for f in glob.glob(f'/tmp/inv/rec/{i}.*.json')]
+def cnt(i,pats):
+    rs=[r for r in R(i) if '--help' not in r['argv']]
+    print('==',i,len(rs))
+    for p in pats: print('  ',p,'fired',sum(bool(re.search(p,r['out']+r['files'])) for r in rs),'silent',sum(not re.search(p,r['out']+r['files']) for r in rs))
+cnt('check_structural_zero',['△ Review','✗ Fix','✗ Review','REVIEW_'])
+cnt('verify_refs',[r'"duplicate_findings_count": [1-9]',r'duplicate_findings": \[\s*\{','duplicate'])
+cnt('check_pool_consistency',[r'"match": false',r'"submission_safe": false',r'"submission_safe": true',r'lock_integrity_errors": \[\s*"',r'only_in_lock": \[\s*"',r'only_in_tsv": \[\s*"',r'UID\(s\) in both',r'more than once',r'but \w+ lists'])
+cnt('check_portal_field_residue',[r'"kind": "%s"'%k for k in 'hr bold heading link superscript subscript char_expansion'.split()])
+cnt('check_reviewer_team_consistency',['Methods section not found','additional reviewer is deferred','field `','"submission_safe": true','"submission_safe": false','Verdict','PASS','FAIL'])
+cnt('check_citation_keys',['UNDEFINED \(','UNUSED \(','CROSS-REFERENCES','OK: all'])
+cnt('check_csl_render',['without shortjournal will render','in-text \w+ != expected','DOI \d != expected','journal names appear FULL','PASS —','NOT_ASSESSED'])
+cnt('check_checklist_exists',['UNKNOWN_GUIDELINE','MISSING_CHECKLIST','^OK:'])
+cnt('check_reference_adequacy',['methods_named_method_uncited','reporting_guideline_uncited','ADEQUATE  \|  0 major, 0 minor','count_below','"subtype": "[a-z_]+"'])
+print(collections.Counter(x for r in R('check_reference_adequacy') for x in re.findall(r'subtype": "([a-z_]+)"|\[(?:major|minor)\] (\w+)',r['out']+r['files'])))
+for r in R('check_reviewer_team_consistency')[:0]: print(r['files'])

@@ -276,6 +276,8 @@ STILL_REPORTED = [
            "Sensitivity analysis confirmed that growth was associated with malignancy (OR, 4.1).")),
     (SELF + "check_analysis_definitions.py", "MODEL_OUTCOME_UNDEFINED",
      paper("We fitted a mixed model with a random intercept.", "The linear mixed model gave 2.0.")),
+    (SELF + "check_analysis_definitions.py", "SECTIONS_NOT_FOUND",
+     "We used logistic regression. The odds ratio was 2.0.\n"),
     (SELF + "check_citation_order.py", "REFERENCE_ORDER",
      paper("We enrolled adults [1,2].", "It agrees [5] and differs [3,4].\n\n| Study | n |\n|---|---|\n"
            "| A [5] | 9 |")),

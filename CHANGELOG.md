@@ -19,6 +19,10 @@
   of predicted risks.** Pass them as `flexible` and `predicted`. The `/analyze-stats` calibration guide
   now shows how to calculate the band. The legend moved below the plot, and the logistic fit is
   dash-dotted so that it differs from the flexible curve without colour.
+- **First measurement of all 93 detectors on controlled test cases** (`evaluation/runs/2026-12-25_arm-a/`).
+  In two of the six families every result name appeared in the detector-related CI tests; the other four
+  lack one, one, two and three names. This is triggering coverage, not accuracy. Six of the seven now
+  have a test case; the seventh cannot occur.
 
 ### Changed
 
