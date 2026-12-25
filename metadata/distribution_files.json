@@ -458,8 +458,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/survival_analysis.py",
-      "size": 16894,
-      "sha256": "70177c23a1fb9b04f6ae165046c4a47bad8f97c83f62d2a6ce60d998a4396667"
+      "size": 16985,
+      "sha256": "33d03fb76ef72fe38c364821b51fae0b53954f1afae0cd7693ee60cc3a93177e"
     },
     {
       "path": "skills/analyze-stats/references/templates/table1_demographics.py",
@@ -2668,8 +2668,8 @@
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures.py",
-      "size": 35174,
-      "sha256": "4bbe396fe2d216719c2df3695a6d29e7bd1e22a9e2d04738da3145b20a1b093c"
+      "size": 35723,
+      "sha256": "1b60b302037c9cc53dba388b091d5afa70f9bc0bf6d4a77450e124bd1d312d09"
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/fixture/synthetic_inputs.json",
@@ -2678,13 +2678,13 @@
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/problem.md",
-      "size": 4231,
-      "sha256": "d884e57d4f01fd2a9d7aee8bb0af8377690aad68e8f6c30f1fbe662a80593562"
+      "size": 4284,
+      "sha256": "d3f47c81885353c52408ecba23004a6a32907b942c1104229a84c7f22a478caf"
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/verify.sh",
-      "size": 9194,
-      "sha256": "16cc07f7a749aebab2da89a4e30141ec971a15d4a08ed35bf433371e8b7212e2"
+      "size": 10080,
+      "sha256": "0b11ad59aef07acc14b81f1dd642411bd865528b8fb6c623ee44adf201d0d0fd"
     },
     {
       "path": "skills/make-figures/scripts/validate_pptx_mac_compat.py",

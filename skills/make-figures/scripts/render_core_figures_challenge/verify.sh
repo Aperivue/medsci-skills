@@ -92,6 +92,13 @@ except AssertionError as e:
     assert "annotation missing" in str(e), e
 else:
     sys.exit("a missing calibration-in-the-large value was NOT caught")
+# one observed point gives the curve no range to span
+try:
+    r.calibration_plot([0.3], [0.4], slope=0.9, intercept=0.1)
+except AssertionError as e:
+    assert "two different" in str(e), e
+else:
+    sys.exit("a fitted curve with no visible extent was NOT caught")
 only_citl = r.calibration_plot(d["pred_mean"], d["obs_freq"], slope=d["slope"], citl=d["citl"])
 r.assert_structure(only_citl)
 assert not fits(only_citl), "fitted curve drawn from calibration-in-the-large"
@@ -162,6 +169,18 @@ assert km_labels(late, late, end=60)[-1] == "59"
 # a label is the exact time, never a rounded one
 years = [0, 365.25, 730.5, 1095.75]
 assert km_labels(years, years, end=1095.75) == ["0", "365.25", "730.5", "1095.75"]
+
+# long group names wrap instead of running off the figure
+long_names = [dict(g, name=f"{g['name']} neoadjuvant chemoradiotherapy plus surgery") for g in base]
+fig = r.km_curve(long_names, 24, time_unit="months")
+fig.canvas.draw()
+ax, table = fig.axes
+rows = [(t.get_text(), t.get_window_extent()) for t in table.texts]
+no_overlap(rows)
+for box in [ax.get_legend().get_window_extent(), *(b for _, b in rows)]:
+    assert box.x0 >= 0 and box.x1 <= fig.bbox.x1, "KM: a group name runs off the figure"
+assert ax.get_legend().get_window_extent().x1 <= ax.get_window_extent().x1, "KM: legend leaves the axes"
+r.plt.close(fig)
 
 m = d["mrmc_roc"]
 for fig, auc in (
