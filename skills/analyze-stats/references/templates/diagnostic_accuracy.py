@@ -415,7 +415,7 @@ def save_performance_table(results: dict, output_dir: str, notes: dict = None) -
     df.to_csv(csv_path, index=False)
     print(f"\nSaved: {csv_path}")
     print("\n--- Diagnostic Accuracy ---\n")
-    print(df.to_markdown(index=False))
+    print(df.to_string(index=False))
 
 
 def print_results_text(results: dict, notes: dict = None) -> None:

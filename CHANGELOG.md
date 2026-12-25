@@ -25,6 +25,8 @@
 
 ### Fixed
 
+- `diagnostic_accuracy.py`, `agreement_analysis.py` and `table1_demographics.py` no longer stop while printing
+  their table when the optional package `tabulate` is not installed.
 - **The plugins no longer carry a top-level `bin/` folder.** Claude's documentation says claude.ai and
   Cowork refuse to install a plugin that has one, and every MedSci plugin contained the npm launcher there.
   The launcher is now `cli/medsci-skills.js`; `npx medsci-skills` works as before.

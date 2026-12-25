@@ -466,7 +466,7 @@ def save_results(results: list, output_dir: str) -> None:
     df.to_csv(csv_path, index=False)
     print(f"\nSaved: {csv_path}")
     print("\n--- Agreement Analysis Results ---\n")
-    print(df.to_markdown(index=False))
+    print(df.to_string(index=False))
 
 
 def print_results_text(results: list, data_type: str) -> None:
