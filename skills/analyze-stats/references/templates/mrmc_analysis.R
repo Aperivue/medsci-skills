@@ -63,6 +63,11 @@ margin_arg <- function(flag) {
 input_file <- arg("--input")
 reference <- arg("--reference")
 output_dir <- arg("--output-dir", ".")
+# Remove this script's own earlier output first, so a refused run cannot leave old results behind.
+output_files <- c("mrmc_conditions.csv", "mrmc_comparisons.csv", "mrmc_readers.csv",
+                  "mrmc_variance_components.csv", "mrmc_table.md")
+unlink(file.path(output_dir, output_files))
+
 margins <- c(AUC = margin_arg("--margin-auc"), Sensitivity = margin_arg("--margin-sens"),
              Specificity = margin_arg("--margin-spec"))
 if (is.null(input_file) || is.null(reference)) {
@@ -73,11 +78,6 @@ if (!requireNamespace("MRMCaov", quietly = TRUE)) {
   stop("The MRMCaov package is needed: install.packages(\"MRMCaov\")", call. = FALSE)
 }
 suppressPackageStartupMessages(library(MRMCaov))
-
-# Remove this script's own earlier output first, so a refused run cannot leave old results behind.
-output_files <- c("mrmc_conditions.csv", "mrmc_comparisons.csv", "mrmc_readers.csv",
-                  "mrmc_variance_components.csv", "mrmc_table.md")
-unlink(file.path(output_dir, output_files))
 
 # -- data and design checks --------------------------------------------------------------------
 
@@ -116,8 +116,8 @@ readers <- sort(unique(d$reader))
 cases <- unique(d$case)
 conditions <- unique(d$condition)
 if (!reference %in% conditions) {
-  stop("--reference \"", reference, "\" is not in the condition column: ",
-       paste(conditions, collapse = ", "), call. = FALSE)
+  stop("--reference \"", reference, "\" is not in the condition column: ", paste(conditions, collapse = ", "),
+       ". If the names look garbled, save the file as \"CSV UTF-8\"", call. = FALSE)
 }
 if (length(conditions) < 2) stop("Only one condition; there is nothing to compare", call. = FALSE)
 if (length(readers) < 2) stop("Only one reader; reader variability cannot be estimated. ",
@@ -200,9 +200,19 @@ analyse <- function(metric) {
 
   means <- s$test_means[match(tests, rownames(s$test_means)), ]
   zero_se <- !is.finite(means$StdErr) | means$StdErr < TINY_SE
+  # Standard error of each average from case sampling alone (that condition, readers held fixed)
+  se_cases <- vapply(tests, function(t) {
+    v <- covariance[est$test == t, est$test == t]
+    sqrt((mean(diag(v)) + (nrow(v) - 1) * max(mean(v[row(v) != col(v)]), 0)) / nrow(v))
+  }, 0)
+  narrow <- !zero_se & means$StdErr < 0.9 * se_cases
+  if (any(narrow)) {
+    note("CAUTION, ", metric, ": the reader-average interval for ", paste(condition_order[narrow], collapse = ", "),
+         " is narrower than case sampling alone would give, so it may be too narrow. This is common with few readers.")
+  }
   cond <- data.frame(metric = metric, condition = condition_order, estimate = means$Estimate,
                      ci_lower = ifelse(zero_se, NA, means$CI[, 1]), ci_upper = ifelse(zero_se, NA, means$CI[, 2]),
-                     se = means$StdErr, df = means$df)
+                     se = means$StdErr, df = means$df, se_cases_only = se_cases, row.names = NULL)
   if (any(zero_se)) note(metric, ": the estimated standard error of the average is zero in ",
                          paste(condition_order[zero_se], collapse = ", "), ", so no interval is given.")
   if (any(!zero_se & (means$CI[, 1] <= 0 | means$CI[, 2] >= 1))) {
@@ -223,7 +233,7 @@ analyse <- function(metric) {
   if (any(!no_test & pairs$StdErr < 0.9 * se_fixed)) {
     note("CAUTION, ", metric, ": the standard error of the difference (", sprintf("%.4f", min(pairs$StdErr)),
          ") is smaller than case sampling alone would give (", sprintf("%.4f", se_fixed),
-         "). The interval, P value and any non-inferiority verdict may be too optimistic; get statistical advice before reporting them.")
+         "). This is common with few readers, but the interval, P value and any non-inferiority verdict may be too optimistic; ask a statistician before relying on them.")
   }
   lower <- ifelse(no_test, NA, pairs$CI[, 1])
   p <- ifelse(no_test, NA, pairs$`p-value`)
@@ -292,6 +302,12 @@ below <- unique(readers_out$reader[readers_out$metric == "AUC" & readers_out$est
 if (length(below)) {
   note("CAUTION, AUC below 0.5 for reader ", paste(below, collapse = ", "),
        ": check that a higher rating means more suspicious for every reader.")
+}
+if (has_call) for (cn in conditions) {
+  one <- d[d$condition == cn, ]
+  if (all(tapply(one$call, one$case, function(x) length(unique(x))) == 1) && any(one$call != one$truth)) {
+    note("CAUTION: in ", cn, " all readers made the same call on every case. If this is a standalone AI result copied to each reader, this analysis does not apply.")
+  }
 }
 if (length(readers) < 5) note("Only ", length(readers), " readers: the claim about readers in general rests on a very small sample.")
 if (k > 2) note("Holm-adjusted P values cover the ", k - 1, " comparisons with the reference within each metric, not across metrics. ",

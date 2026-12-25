@@ -13,7 +13,7 @@ T="$HERE/../references/templates/mrmc_analysis.R"
 PASS=0; FAIL=0; SKIPPED=0
 ok()  { echo "  PASS: $1"; PASS=$((PASS+1)); }
 bad() { echo "  FAIL: $1"; FAIL=$((FAIL+1)); }
-RUNTIME_CHECKS=24
+RUNTIME_CHECKS=27
 
 if ! command -v Rscript >/dev/null 2>&1 || ! Rscript -e 'quit(status = !requireNamespace("MRMCaov", quietly = TRUE))' >/dev/null 2>&1; then
   echo "  SKIPPED $RUNTIME_CHECKS runtime checks: Rscript/MRMCaov missing"
@@ -42,6 +42,10 @@ eq$call <- as.integer((eq$truth == 1 & (eq$case + 7 * eq$reader) %% 40 < 28) |
                       (eq$condition == "AI" & eq$truth == 1 & (eq$case + 7 * eq$reader) %% 40 %in% 28:33))
 save(eq, "equal")
 eq$call[eq$reader == 3 & eq$condition == "AI" & (eq$case + 21) %% 40 == 34 & eq$truth == 1] <- 1L; save(eq, "near")
+set.seed(2)
+tw <- expand.grid(case = 1:80, reader = 1:2, condition = c("A", "B")); tw$truth <- as.integer(tw$case <= 40)
+tw$call <- as.integer(unlist(lapply(c(28, 29, 30, 33), function(k) c(sample(rep(1:0, c(k, 40 - k))), rbinom(40, 1, .2)))))
+save(tw, "twins")
 x <- vd; x$rating[x$reader == "R1"] <- -x$rating[x$reader == "R1"]; save(x, "reversed")
 x <- vd; x$rating[x$condition == "SE"] <- as.integer(x$case[x$condition == "SE"]) %% 7; save(x, "standalone")
 writeBin(c(as.raw(c(0xef, 0xbb, 0xbf)), readBin(file.path(w, "vd.csv"), "raw", 1e7)), file.path(w, "bom.csv"))
@@ -102,11 +106,21 @@ R
   grep -q "CAUTION" "$W/perfect.log" "$W/shuffled.log" && bad "No caution on the published example" || ok "No caution on the published example"
   # MRMCaov User Guide, fixed-reader analysis of the same data: SE 0.01871748
   expr_ok "Case-only SE equals the published fixed-reader SE" shuffled 'near(cmp$se_cases_only[1], 0.01871748)'
+  # The case-only SE of an average equals sd(per-case mean call) / sqrt(n), recomputed from the raw calls
+  # (true while the covariance between readers is positive, as it is here).
+  expr_ok "Condition averages carry the case-only SE" shuffled \
+    '{raw <- read.csv(file.path(dirname(a[1]), "vd.csv")); m <- with(subset(raw, truth == 1 & condition == "CINE"), tapply(call, case, mean)); m <- m[!is.na(m)]
+      near(cond$se_cases_only[cond$metric == "Sensitivity" & cond$condition == "CINE"], sqrt(var(m) / length(m)))}'
+  # Two readers with nearly equal averages: the reader-average interval is narrower than case sampling allows
+  run twins --reference A
+  grep -q "CAUTION, Sensitivity: the reader-average interval for" "$W/twins.log" && ok "Warns when a condition average is too narrow" || bad "Warns when a condition average is too narrow"
+  grep -q "CAUTION: in SE all readers made the same call" "$W/same.log" && ! grep -q "same call" "$W/perfect.log" "$W/shuffled.log" \
+    && ok "Flags identical calls from every reader, not perfect reading" || bad "Flags identical calls from every reader, not perfect reading"
   run reversed --reference CINE
   grep -q "CAUTION, AUC below 0.5 for reader R1:" "$W/reversed.log" && ok "Names a reader whose scale looks reversed" || bad "Names a reader whose scale looks reversed"
   refuses "Refuses a standalone score copied to every reader" standalone "every reader gave every case the same rating"
   cp "$W/gap.csv" "$W/keep.csv"; run bom --reference CINE; cp "$W/keep.csv" "$W/bom.csv"
-  if [ -s "$W/bom/mrmc_table.md" ] && ! run bom --reference CINE && [ ! -e "$W/bom/mrmc_table.md" ]; then
+  if [ -s "$W/bom/mrmc_table.md" ] && ! run bom --reference CINE --margin-auc 5 && [ ! -e "$W/bom/mrmc_table.md" ]; then
     ok "Reads a CSV with a byte-order mark; a refused rerun leaves no old results"
   else bad "Reads a CSV with a byte-order mark; a refused rerun leaves no old results"; fi
 
