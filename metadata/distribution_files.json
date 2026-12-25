@@ -3933,8 +3933,8 @@
     },
     {
       "path": "skills/orchestrate/SKILL.md",
-      "size": 35577,
-      "sha256": "2f500e8ad1297c9f3ff8a8cb2c64e8cd6a8045b3fde6a2e3d5273e48e8541fd1"
+      "size": 35974,
+      "sha256": "e670dbac88a7d6bb8777817d1ce69c675ccec3bf23b470a1086da5bcb64feed6"
     },
     {
       "path": "skills/orchestrate/references/data_flow_contract.md",
@@ -3943,8 +3943,8 @@
     },
     {
       "path": "skills/orchestrate/references/dialogue_nodes.md",
-      "size": 11062,
-      "sha256": "6a9259da0e00be5c4048c0571c2df65e851be4ca34b7aaa81605e4693042b228"
+      "size": 11125,
+      "sha256": "c857039ba412fbb93ffc82567bee03b7925c8f8ddcdd18a3ce74ff167902c550"
     },
     {
       "path": "skills/orchestrate/references/report_template.md",
