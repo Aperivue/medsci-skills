@@ -248,6 +248,8 @@ cat > "$TMP/layouts.xml" <<'EOF'
   <xref rid="R1" ref-type="bibr">1</xref>,
   <xref rid="R2" ref-type="bibr">2</xref>
 ]. Dose 10<sup><italic>9</italic></sup>.</p>
+<p><xref rid="R2" ref-type="bibr">Smith et al. (2020)</xref> agreed, <xref rid="lost" ref-type="bibr">Jones 2020</xref> did not. See <xref rid="t1">Video 1</xref>. Hyphens [<xref rid="R1" ref-type="bibr">1</xref>&#8208;<xref rid="S1" ref-type="bibr">3</xref>].</p>
+<p>Before.<boxed-text><label>Box 1</label><caption><title>Key points</title></caption><p>In box.</p></boxed-text> After.</p>
 <list><list-item><p>An item.</p><table-wrap><label>Table 2</label><table><tr><td>listcell</td></tr></table></table-wrap></list-item></list>
 <table-wrap-group><label>Table 3</label><caption><p>Group caption.</p></caption><table-wrap><table>
 <tr><td>10<break/>20</td><td><p>12 (30)</p><p>15 (40)</p></td></tr></table></table-wrap></table-wrap-group>
@@ -260,7 +262,9 @@ EOF
 python3 "$R" --xml "$TMP/layouts.xml" --out "$TMP/layouts.md" >/dev/null
 must_contain "layouts" "$TMP/layouts.md" \
   "three papers [1,2,3]." "Pretty-printed [1,2]." "Dose 10^9." "| listcell |" \
-  "**Table 3** Group caption." "| 10 20 | 12 (30) 15 (40) |" "2. Second." "3. Third." "Boxed words."
+  "**Table 3** Group caption." "| 10 20 | 12 (30) 15 (40) |" "2. Second." "3. Third." "Boxed words." \
+  "Smith et al. (2020) [2] agreed, Jones 2020 did not. See Video 1. Hyphens [1–3]." \
+  "Before. After." "**Box 1** Key points" "In box."
 
 # ---------------------------------------------------------------------------------------------
 # The regression that started it: a <body>-only renderer must FAIL this suite, not squeak through.

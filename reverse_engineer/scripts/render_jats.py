@@ -63,17 +63,17 @@ PMC_INTERNAL_META = {"pmc-simple-viewer", "pmc-article-type", "processing-meta",
 # Elements whose text is never article prose.
 DROP_TAGS = {"graphic", "inline-graphic", "media", "label"}
 # Floats are blocks. Inside a paragraph they are rendered after it, never fused into its text.
-BLOCK_TAGS = {"table-wrap", "table-wrap-group", "fig", "fig-group"}
+BLOCK_TAGS = {"table-wrap", "table-wrap-group", "fig", "fig-group", "boxed-text"}
 # Elements that end a line. "10<break/>20" is not 1020, and two paragraphs in a cell are two values.
 SEPARATE_TAGS = {"break", "p", "list-item"}
-# Cross-references that are words of the sentence ("Table 2", "Figure 1"). Every other kind is
-# furniture (affiliation letters, footnote daggers) except "bibr", which becomes a marker.
-WORD_XREFS = {"table", "fig", "sec", "supplementary-material", "app", "boxed-text", "disp-formula"}
+# Cross-references that are furniture (affiliation letters, footnote daggers). "bibr" becomes a
+# marker, and every other kind is words of the sentence ("Table 2", "Figure 1").
+FURNITURE_XREFS = {"aff", "author-notes", "contrib", "corresp", "fn", "table-fn"}
 
 # Private-use brackets around one citation number, merged into "[1,2]" / "[1\u20136]" at the end.
 CITE_OPEN, CITE_CLOSE = "\ue000", "\ue001"
 _CITE = f"{CITE_OPEN}\\d+{CITE_CLOSE}"
-CITE_RUN_RE = re.compile(rf"(?:[\[(]\s*)?{_CITE}(?:\s*[,;\u2013\u2014\-]?\s*{_CITE})*(?:\s*[\])])?")
+CITE_RUN_RE = re.compile(rf"(?:[\[(]\s*)?{_CITE}(?:\s*[,;\u2010-\u2014\-]?\s*{_CITE})*(?:\s*[\])])?")
 
 
 def merge_citations(text: str) -> str:
@@ -84,7 +84,8 @@ def merge_citations(text: str) -> str:
         core = run.strip("[]() ")
         core = re.sub(rf"{CITE_CLOSE}\s*{CITE_OPEN}", ",", core)
         core = core.replace(CITE_OPEN, "").replace(CITE_CLOSE, "")
-        core = re.sub(r"\s*([,;\u2013\u2014\-])\s*", r"\1", core).replace(";", ",")
+        core = re.sub(r"\s*([,;\u2010-\u2014\-])\s*", r"\1", core).replace(";", ",")
+        core = re.sub("[\u2010-\u2012]", "\u2013", core)
         # An unmatched bracket belongs to the sentence: "(as in 12)" must keep its own ")".
         before = run[0] if opened and not closed else ""
         after = run[-1] if closed and not opened else ""
@@ -101,7 +102,8 @@ REF_POSITION = "render-position"
 def cite_numbers(node: ET.Element) -> List[str]:
     """What a citation points at: places in the reference list, else its printed digits."""
     known = [str(REF_NUMBER[rid]) for rid in (node.get("rid") or "").split() if rid in REF_NUMBER]
-    return known or re.findall(r"\d+", "".join(node.itertext()))[:1]
+    # A printed year is not a reference number.
+    return known or re.findall(r"(?<!\d)\d{1,3}(?!\d)", "".join(node.itertext()))[:1]
 
 
 def text_of(el: Optional[ET.Element]) -> str:
@@ -119,10 +121,13 @@ def text_of(el: Optional[ET.Element]) -> str:
         if tag == "xref" and node is not el:
             kind = node.get("ref-type")
             numbers = cite_numbers(node) if kind == "bibr" else []
+            words = "".join(node.itertext())
+            if kind == "bibr" and re.search(r"[^\W\d_]{2,}", words):
+                parts.append(words + " ")  # "Smith et al. (2020)" is part of the sentence.
             if numbers:
                 parts.extend(f"{CITE_OPEN}{n}{CITE_CLOSE}" for n in numbers)
-            elif kind in WORD_XREFS:
-                parts.append("".join(node.itertext()))
+            elif kind != "bibr" and kind not in FURNITURE_XREFS:
+                parts.append(words)
             if node.tail:
                 parts.append(node.tail)
             return
@@ -198,6 +203,12 @@ def render_float(el: ET.Element, out: List[str]) -> None:
     label, caption = text_of(el.find("label")), text_of(el.find("caption"))
     if label or caption:
         out.append((f"**{label}** {caption}" if label else caption).strip() + "\n")
+    if tag == "boxed-text":
+        title = text_of(el.find("title"))
+        if title:
+            out.append(f"**{title}**\n")
+        render_sections(el, 4, out)
+        return
     if tag.endswith("-group"):
         for child in el:
             if child.tag.split("}")[-1] in BLOCK_TAGS:
@@ -206,6 +217,8 @@ def render_float(el: ET.Element, out: List[str]) -> None:
     for table in el.iter("table"):
         out.extend(render_table(table))
         out.append("")
+    if tag == "table-wrap" and el.find(".//table") is None:
+        render_sections(el, 4, out)  # A "table" set as a list or as paragraphs.
     foot = el.find("table-wrap-foot")
     if foot is not None:
         for p in [e for e in foot.iter() if e.tag.split("}")[-1] in ("p", "attrib")] or [foot]:
@@ -292,8 +305,8 @@ def render_sections(parent: ET.Element, level: int, out: List[str]) -> None:
                     t = text_of(p)
                     if t:
                         out.append(t + "\n")
-        elif tag == "boxed-text":
-            render_sections(child, level, out)
+                    for block in nested_floats(p):
+                        render_float(block, out)
         elif tag == "ref-list":
             render_references(child, out)
         elif tag == "title":
@@ -387,6 +400,8 @@ def render_back(back: Optional[ET.Element], out: List[str]) -> None:
                     t = text_of(p)
                     if t:
                         out.append(t + "\n")
+                    for block in nested_floats(p):
+                        render_float(block, out)
         elif tag == "notes":
             title = text_of(child.find("title")) or "Notes"
             out.append(f"\n## {title}\n")
@@ -416,8 +431,7 @@ def render(xml_path: Path) -> str:
         raise SystemExit(f"render_jats: no front/article-meta in {xml_path}")
 
     REF_NUMBER.clear()
-    back = article.find("back")
-    for position, ref in enumerate(back.iter("ref") if back is not None else [], 1):
+    for position, ref in enumerate(article.iter("ref"), 1):
         ref.set(REF_POSITION, str(position))
         if ref.get("id"):
             REF_NUMBER.setdefault(ref.get("id"), position)
