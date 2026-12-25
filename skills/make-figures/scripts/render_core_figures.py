@@ -109,13 +109,41 @@ def roc_curve(fpr, tpr, auc: float, *, operating_point: dict | None = None,
 
 
 # ------------------------------------------------------------------ calibration
-def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float,
+CALIBRATION_FIT_LABEL = "Logistic calibration fit"
+# Papers often use "calibration intercept" for the slope-fixed-at-1 estimate, so say which it is.
+JOINT_INTERCEPT_LABEL = "intercept (fitted with slope)"
+
+
+def logistic_recalibration(p, slope: float, intercept: float) -> np.ndarray:
+    """Observed risk implied by logit(y) = intercept + slope * logit(p), for 0 < p < 1."""
+    p = np.asarray(p, float)
+    lp = np.log(p / (1 - p))
+    with np.errstate(over="ignore"):  # extreme coefficients: exp -> inf, risk -> 0
+        return 1 / (1 + np.exp(-(intercept + slope * lp)))
+
+
+def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | None = None,
+                     citl: float | None = None,
                      ci_low=None, ci_high=None, title: str = "") -> plt.Figure:
     """Calibration plot: binned observed-vs-predicted, the y=x identity line, and the
-    fitted calibration slope/intercept annotation (the load-bearing calibration metrics)."""
+    calibration slope/intercept annotation (the load-bearing calibration metrics).
+
+    All three estimates are on the logit scale (see the /analyze-stats calibration guide):
+      slope, intercept: the two coefficients of ONE model, logit(y) ~ a + b*logit(p).
+                        They define the fitted curve, which is not a straight line on the
+                        probability axes unless a = 0 and b = 1.
+      citl:             calibration-in-the-large (slope fixed at 1). Annotated only: it does
+                        not belong to the fitted curve. Do not pass it as ``intercept``.
+    Without ``intercept`` no fitted curve is drawn.
+    """
+    if intercept is None and citl is None:
+        raise AssertionError("calibration: pass intercept (joint model) and/or citl")
+    for name, value in (("slope", slope), ("intercept", intercept), ("citl", citl)):
+        if value is not None and not np.isfinite(value):
+            raise AssertionError(f"calibration: {name} is not finite")
     pred_mean = np.asarray(pred_mean, float)
     obs_freq = np.asarray(obs_freq, float)
-    fig, ax = plt.subplots(figsize=(5.2, 5.2))
+    fig, ax = plt.subplots(figsize=(5.2, 5.8))
     ax.plot([0, 1], [0, 1], linestyle="--", color="0.5", label="Ideal (y = x)")  # identity
     if ci_low is not None and ci_high is not None:
         yerr = np.vstack([obs_freq - np.asarray(ci_low, float),
@@ -123,19 +151,27 @@ def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float,
         ax.errorbar(pred_mean, obs_freq, yerr=yerr, fmt="o", capsize=3, label="Observed")
     else:
         ax.plot(pred_mean, obs_freq, marker="o", label="Observed")
-    # fitted calibration line
-    xs = np.linspace(0, 1, 50)
-    ax.plot(xs, intercept + slope * xs, color="crimson", label="Calibration fit")
+    # fitted logistic recalibration curve (logit-scale coefficients, probability axes)
+    if intercept is not None:
+        xs = np.linspace(0.001, 0.999, 400)
+        ax.plot(xs, logistic_recalibration(xs, slope, intercept), color="crimson",
+                label=CALIBRATION_FIT_LABEL)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.set_xlabel("Predicted probability")
     ax.set_ylabel("Observed frequency")
-    ax.set_title(title or "Calibration")
-    ax.text(0.05, 0.88, f"slope = {slope:.2f}\nintercept = {intercept:.2f}", fontsize=10,
-            bbox=dict(boxstyle="round", fc="white", ec="0.7"))
+    stats = [f"slope = {slope:.2f}"]
+    if intercept is not None:
+        stats.append(f"{JOINT_INTERCEPT_LABEL} = {intercept:.2f}")
+    if citl is not None:
+        stats.append(f"calibration-in-the-large = {citl:.2f}")
+    # Above the axes: a box inside them can cover observed points.
+    ax.text(0, 1.015, "\n".join(stats), fontsize=9, va="bottom", transform=ax.transAxes)
+    ax.set_title(title or "Calibration", pad=10 + 13 * len(stats))
     ax.legend(loc="lower right", frameon=False)
     fig.tight_layout()
     fig._mf_kind = "calibration"
+    fig._mf_calibration = (slope, intercept, citl)
     return fig
 
 
@@ -404,9 +440,30 @@ def assert_structure(fig: plt.Figure) -> list[str]:
                     and np.allclose(ln.get_ydata(), [0, 1])]
         assert identity, "Calibration: identity y=x line missing"
         passed.append("Calibration identity line present")
-        assert has_text(ax, "slope") and has_text(ax, "intercept"), \
-            "Calibration: slope/intercept annotation missing"
-        passed.append("Calibration slope+intercept annotation present")
+        slope, intercept, citl = getattr(fig, "_mf_calibration")
+        printed = [("slope", slope), (JOINT_INTERCEPT_LABEL, intercept),
+                   ("calibration-in-the-large", citl)]
+        printed = [(name, value) for name, value in printed if value is not None]
+        for name, value in printed:
+            assert has_text(ax, f"{name} = {value:.2f}"), \
+                f"Calibration: {name} annotation missing"
+        passed.append(f"Calibration annotation present ({', '.join(n for n, _ in printed)})")
+        fits = [ln for ln in ax.lines if ln.get_label() == CALIBRATION_FIT_LABEL]
+        if intercept is None:
+            assert not fits, "Calibration: fitted curve drawn without a joint-model intercept"
+            passed.append("Calibration has no fitted curve (no joint-model intercept)")
+        else:
+            assert len(fits) == 1, "Calibration: fitted curve missing"
+            x = np.asarray(fits[0].get_xdata(), float)
+            y = np.asarray(fits[0].get_ydata(), float)
+            assert np.all((x > 0) & (x < 1)) and np.all((y >= 0) & (y <= 1)), \
+                "Calibration: fitted curve leaves the probability range"
+            # Recomputed here, not by calling the function that drew the curve; logaddexp
+            # stays finite for extreme coefficients.
+            z = intercept + slope * (np.log(x) - np.log1p(-x))
+            assert np.allclose(y, np.exp(-np.logaddexp(0, -z)), atol=1e-6), \
+                "Calibration: fitted curve is not the logit-scale slope/intercept model"
+            passed.append("Calibration fitted curve follows the logit-scale model")
         assert "predicted" in ax.get_xlabel().lower(), "Calibration: x not predicted"
         assert "observed" in ax.get_ylabel().lower(), "Calibration: y not observed"
         passed.append("Calibration predicted-vs-observed axes")
@@ -531,7 +588,8 @@ def render_all(inputs: dict, out_dir: Path) -> dict:
         "roc": lambda d: roc_curve(d["fpr"], d["tpr"], d["auc"],
                                    operating_point=d.get("operating_point")),
         "calibration": lambda d: calibration_plot(
-            d["pred_mean"], d["obs_freq"], slope=d["slope"], intercept=d["intercept"],
+            d["pred_mean"], d["obs_freq"], slope=d["slope"], intercept=d.get("intercept"),
+            citl=d.get("citl"),
             ci_low=d.get("ci_low"), ci_high=d.get("ci_high")),
         "dca": lambda d: decision_curve(d["thresholds"], d["net_benefit_model"],
                                         d["prevalence"]),

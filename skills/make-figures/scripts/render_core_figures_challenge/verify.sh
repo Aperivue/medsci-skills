@@ -43,4 +43,55 @@ if python3 "$GEN" --inputs "$TMP/bad_cm.json" --out-dir "$TMP/bc" >/dev/null 2>&
   echo "FAIL: a non-square confusion matrix was NOT caught" >&2; exit 1
 fi
 
-echo "PASS: 10 core figures render + structurally verify; the gate fails on a non-monotonic KM curve and a non-square confusion matrix."
+# (2c) calibration: a straight intercept + slope*p line on the probability axes must fail,
+#      and calibration-in-the-large alone must not produce a fitted curve.
+python3 - "$(dirname "$GEN")" "$FIX" <<'PY' || { echo "FAIL: calibration curve checks" >&2; exit 1; }
+import json, sys
+sys.path.insert(0, sys.argv[1])
+sys.dont_write_bytecode = True
+import render_core_figures as r
+d = json.load(open(sys.argv[2]))["calibration"]
+
+def fits(fig):
+    return [ln for ln in fig.axes[0].lines if ln.get_label() == r.CALIBRATION_FIT_LABEL]
+
+fig = r.calibration_plot(d["pred_mean"], d["obs_freq"], slope=d["slope"],
+                         intercept=d["intercept"], citl=d["citl"])
+r.assert_structure(fig)
+line = fits(fig)[0]
+# hand-computed: p = 0.5 has logit 0, so the curve passes through expit(intercept) there
+import math
+at_half = float(r.np.interp(0.5, line.get_xdata(), line.get_ydata()))
+assert abs(at_half - 1 / (1 + math.exp(-d["intercept"]))) < 1e-4, at_half
+# a line kept inside the axes, so that only the scale check can reject it
+mild = r.calibration_plot(d["pred_mean"], d["obs_freq"], slope=0.8, intercept=0.1)
+r.assert_structure(mild)
+bad = fits(mild)[0]
+bad.set_ydata(0.1 + 0.8 * bad.get_xdata())
+try:
+    r.assert_structure(mild)
+except AssertionError as e:
+    assert "logit-scale" in str(e), e
+else:
+    sys.exit("a straight line on the probability scale was NOT caught")
+# a steep curve rounds to exactly 1.0 near p = 1 and is still valid
+for steep in (5.5, 110.0):
+    r.assert_structure(r.calibration_plot(d["pred_mean"], d["obs_freq"], slope=steep, intercept=0.0))
+# the printed statistics stay outside the axes, so they cannot cover an observed point
+fig.canvas.draw()
+assert fig.axes[0].texts[0].get_window_extent().y0 >= fig.axes[0].get_window_extent().y1
+# a dropped value must be noticed, not only a dropped word
+box = fig.axes[0].texts[0]
+box.set_text(box.get_text().replace(f"{d['citl']:.2f}", ""))
+try:
+    r.assert_structure(fig)
+except AssertionError as e:
+    assert "annotation missing" in str(e), e
+else:
+    sys.exit("a missing calibration-in-the-large value was NOT caught")
+only_citl = r.calibration_plot(d["pred_mean"], d["obs_freq"], slope=d["slope"], citl=d["citl"])
+r.assert_structure(only_citl)
+assert not fits(only_citl), "fitted curve drawn from calibration-in-the-large"
+PY
+
+echo "PASS: 10 core figures render + structurally verify; the gate fails on a non-monotonic KM curve, a non-square confusion matrix, and a calibration fit drawn as a straight line on the probability scale."
