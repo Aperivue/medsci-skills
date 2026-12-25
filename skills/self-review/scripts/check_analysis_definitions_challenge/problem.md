@@ -41,9 +41,9 @@ difference is whether each analysis names its outcome and its reference standard
 
 | verdict | fires when |
 |---|---|
-| `MODEL_NOT_IN_METHODS` | a model carries results but Methods never describes it |
-| `MODEL_OUTCOME_UNDEFINED` | a Cox / Fine–Gray / logistic / Poisson / mixed model is specified with no outcome or dependent variable named near it (and, for time-to-event, no time variable or censoring rule) |
-| `REFERENCE_STANDARD_UNDEFINED` | discrimination (C-index / AUC) or calibration is reported, but Methods names no reference standard or observed outcome to score against |
+| `MODEL_NOT_IN_METHODS` | a model appears in Results and is not recognised in Methods |
+| `MODEL_OUTCOME_UNDEFINED` | a Cox / Fine–Gray / logistic / Poisson / mixed model is specified and no outcome or dependent variable is recognised in Methods |
+| `REFERENCE_STANDARD_UNDEFINED` | discrimination (C-index / AUC) or calibration is reported, but no reference standard or observed outcome is recognised in Methods |
 | `TIER_LABEL_UNDEFINED` | a tier / group label carries results but Methods never states its defining criterion |
 | `ANALYSIS_LOAD` | informational — models, auxiliary analyses, tables. Context for the above; never a verdict on its own |
 
@@ -53,5 +53,5 @@ difference is whether each analysis names its outcome and its reference standard
 ./verify.sh
 ```
 
-Exit 0 and `PASS` when the undefined manuscript is flagged (exit 1 under `--strict`)
+Exit 0 and `PASS` when the undefined manuscript is flagged (verdict `CONFIRM DEFINITIONS`)
 and the defined one — carrying the identical analyses — is clean.

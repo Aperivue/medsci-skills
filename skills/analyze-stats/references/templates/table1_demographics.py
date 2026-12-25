@@ -252,7 +252,7 @@ def save_outputs(table_df: pd.DataFrame) -> None:
 
     # Print markdown table
     print("\n--- Table 1. Baseline Characteristics ---\n")
-    print(export_df.to_markdown(index=False))
+    print(export_df.to_string(index=False))
 
 
 def print_results_text(df: pd.DataFrame, table_df: pd.DataFrame) -> None:

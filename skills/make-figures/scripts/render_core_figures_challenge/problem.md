@@ -58,16 +58,20 @@ numbers, so it has no synthetic generator.)
   all ten figures.
 
 ## Expected (`verify.sh`, network-free)
-- All ten figures render to PNGs (each > 2 KB) **and** every structural invariant holds
+- All ten figures render to PDF, EPS and PNG (each > 2 KB) **and** every structural invariant holds
   → exit 0.
 - Mutated inputs that drop a load-bearing element (a non-monotonic KM curve; a non-square
   confusion matrix) raise `AssertionError`, and so does a calibration figure whose fitted
   curve is replaced by a straight `intercept + slope * p` line → the negative cases in `verify.sh` confirm the
   gate actually fails when it should.
 
+- Print size: figures are one column wide (3.27 in; the Manhattan plot and the timeline 6.83 in), or
+  `width_in` inches when the input gives it. The PNG has 600 dpi (`--dpi`), the PDF and EPS keep
+  embedded text, no text is below 6 pt, and nothing is cut off at 3.0, 3.27 or 6.83 in.
 - Layout: the KM time axis is labelled, every reported time has a tick with its count below it,
   and axis and row-name labels do not cover each other; the ROC figures print the AUC
-  once. Counts are never dropped, so times spaced closer than a count is wide still collide.
+  once. Counts are never dropped: a table too dense for one column takes two, and at a fixed
+  `width_in` the renderer warns when they touch.
 
 Requires matplotlib + numpy (already make-figures runtime deps); the verifier skips with
 a clear message if matplotlib is unavailable, so it never hard-fails a minimal host.

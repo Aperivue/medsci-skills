@@ -61,6 +61,10 @@ OWN_DENOM_RE = re.compile(
 PLAIN_N_PCT_RE = re.compile(r"\b(?:n|no\.?|number)\s*\(\s*%\s*\)", re.I)
 MEAN_RE = re.compile(r"\bmean\b|\bSD\b|\bmedian\b|standard deviation", re.I)
 PCT_LABEL_RE = re.compile(r"%|\bpercent", re.I)
+# "| Lesion count | 705 | 502 |" gives the rows below it their denominator.
+# Not a laboratory count such as "Platelet count, 10^9/L" or "CD4 count".
+LAB_COUNT_RE = re.compile(r"\b(?:platelet|cell|blood|CD\d+|\w+(?:cyte|phil))s?\s+counts?\b|\bcounts?\b[^|]*(?:/|×|\bper\b)", re.I)
+COUNT_LABEL_RE = re.compile(r"\bcounts?\b|^\s*total\s+[a-z]+s\b|\b(?:total\s+)?(?:number|no\.?)\s+of\b|^\s*n\s*$|,\s*n\s*$", re.I)
 TOTAL_LABEL_RE = re.compile(r"^\s*(total|overall|all|entire cohort|full cohort|whole cohort)\b", re.I)
 SEP_RE = re.compile(r"^\s*\|?[\s:|-]*-[\s:|-]*\|?\s*$")
 # A row label that ends in a footnote marker ("Current smoker^a", "Obesity*", "BMI†",
@@ -178,6 +182,42 @@ def _own_denominator_rows(rows: list[list[str]], col: int, head: str) -> set[int
     return own
 
 
+def _second_header(rows: list[list[str]], col: int) -> "re.Match | None":
+    """The column's own n when the header runs over two rows: "| | Day 2 (n=814) | Day 7 (n=1156) |"."""
+    first = rows[0] if rows else []
+    if len(first) <= col or first[0] or sum(bool(HEADER_N_RE.search(c)) for c in first) < 2:
+        return None
+    return HEADER_N_RE.search(first[col])
+
+
+def _n_reconciled(parsed: list, n_match: "re.Match") -> int:
+    """How many of the column's cells a header's n explains."""
+    n = _to_int(n_match.group(1))
+    return sum(1 for _, raw, count, pct, _ in parsed if n and abs(100.0 * count / n - pct) <= _printed_tol(raw))
+
+
+def _count_row_cells(rows: list[list[str]], col: int, header_n: int | None) -> set[int]:
+    """ids of the rows whose percentage is of a count given in a body row above them.
+
+    One cell can fit such a count by chance, so the count must explain at least two cells that the
+    header's n does not.
+    """
+    out: set[int] = set()
+    for i, r in enumerate(rows):
+        m = PLAIN_INT_RE.match(r[col]) if r and col < len(r) else None
+        if not m or not COUNT_LABEL_RE.search(r[0]) or LAB_COUNT_RE.search(r[0]) or not _to_int(m.group(1)):
+            continue
+        fits, unexplained = set(), 0
+        for below in rows[i + 1:]:
+            cp = _cell_count_pct(below[col]) if col < len(below) else None
+            if cp and cp[0] and abs(100.0 * cp[0] / _to_int(m.group(1)) - cp[1]) <= _printed_tol(below[col]):
+                fits.add(id(below))
+                unexplained += not header_n or abs(100.0 * cp[0] / header_n - cp[1]) > _printed_tol(below[col])
+        if unexplained >= 2:
+            out |= fits
+    return out
+
+
 def _is_row_percentage(col: int, data_rows: list[list[str]]) -> bool:
     """True when every percentage in the column is of the integer in ONE other column of its row."""
     cells = []
@@ -233,6 +273,9 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
                         parsed.append((r[0], r[col], *cp))  # label, raw, count, pct, has_pct
             if not parsed:
                 continue
+            hn = HEADER_N_RE.search(header[col]) if col < len(header) else None
+            counted = _count_row_cells(rows, col, _to_int(hn.group(1)) if hn else None)
+            by_count_row = {r[0] + "|" + r[col] for r in data_rows if id(r) in counted}
 
             # is this a percentage column?
             has_pct = any(p[4] for p in parsed)
@@ -245,7 +288,9 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
             denom = None
             src = ""
             if col < len(header):
-                hm = HEADER_N_RE.search(header[col])
+                hm, second = HEADER_N_RE.search(header[col]), _second_header(rows, col)
+                if second and (not hm or _n_reconciled(parsed, second) > _n_reconciled(parsed, hm)):
+                    hm = second
                 if hm:
                     denom, src = _to_int(hm.group(1)), "header n="
             if denom is None:
@@ -293,7 +338,7 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
                 recomputed = 100.0 * count / denom
                 diff = abs(recomputed - pct)
                 cell_tol = _printed_tol(raw) if tol is None else tol
-                if diff > cell_tol:
+                if diff > cell_tol and f"{label}|{raw}" not in by_count_row:
                     shown = 1 if diff >= 0.05 else 2
                     msg = (f"printed {_pct_text(raw) or format(pct, 'g')}% but {count}/{denom} ({src}) = {recomputed:.{max(1, shown)}f}% "
                            f"(Δ{diff:.{shown}f}pp)")

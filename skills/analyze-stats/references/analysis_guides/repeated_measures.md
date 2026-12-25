@@ -75,10 +75,22 @@ Y = Xβ (fixed effects) + Zb (random effects) + ε
 ```
 
 ### Random Effects Selection
-- **Random intercept only**: subjects differ in baseline (default, start here)
-- **Random intercept + slope**: subjects differ in both baseline and rate of change
-- Decision: visualize individual trajectories (spaghetti plot). If slopes vary → add random slope.
-- If model does not converge with random slope → simplify to random intercept only
+- **Random intercept + slope** (default with three or more visits): subjects differ in both
+  baseline and rate of change
+- **Random intercept only**: subjects differ in baseline but all change at the same rate, so two
+  visits are equally correlated however far apart they are. This rarely holds for serial
+  clinical measurements ([Harrell](https://www.fharrell.com/post/re/)). When subjects do change at
+  different rates it gives CIs that are too narrow for time and time × group (Schielzeth &
+  Forstmeier 2009, doi:10.1093/beheco/arn145). In 400 simulated studies with no true difference (60
+  subjects, 4 visits, residual SD 2) the time × group test was positive in 12% of studies with a
+  slope SD of 1 and 21% with a slope SD of 2; with a random slope it was 6-7%.
+- With **two visits** a slope variance cannot be separated from the residual: use the random
+  intercept.
+- **Rescale time to about 0-1 for the random slope** (`repeated_measures.py` does). With days or
+  months, statsmodels can report convergence at a wrong solution with SEs many times too large.
+- Near a zero variance, statsmodels' own `MixedLM` SEs are unstable even when the estimates are right.
+  The template computes them from the fitted covariance, as lme4 does; do the same in custom code.
+- If the random-slope model still does not converge, try another optimizer before simplifying. If you simplify, report it and check time × group against GEE with robust SEs.
 
 ### Covariance Structure Selection
 | Structure | Property | When to use |
@@ -87,7 +99,7 @@ Y = Xβ (fixed effects) + Zb (random effects) + ε
 | **AR(1)** | Correlation decays with time lag | Equally spaced measurements |
 | **UN** (Unstructured) | Free correlation for each pair | Few time points only (many parameters) |
 
-Compare structures using **AIC/BIC** (lower = better).
+Compare structures using **AIC/BIC** (lower = better). statsmodels gives them only for ML fits (`reml=False`).
 
 ### Advantages over RM ANOVA
 - Handles missing data under MAR assumption
