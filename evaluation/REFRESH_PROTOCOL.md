@@ -1,7 +1,8 @@
 # Evaluation refresh protocol — covering the whole detector catalog
 
-**Status: pre-registered protocol. No results exist yet.** Every number below is a target, a
-budget, or a stopping rule fixed *before* any run. This document is written first on purpose:
+**Status: pre-registered protocol. Arm A was first run on 2026-12-25
+([record](runs/2026-12-25_arm-a/README.md)); Arm B has no results yet.** Every number below is a
+target, a budget, or a stopping rule fixed *before* any run. This document is written first on purpose:
 the toolkit's own `estimand-provenance` discipline says an analysis plan chosen after seeing
 results is a re-designation, not a derivation, and an evaluation of that discipline should not
 violate it.
@@ -222,3 +223,9 @@ without a trace is not pre-registered.
 - **2026-07-24 — catalog 81 → 82** (`check_portal_mirror`, reporting compliance). Same
   situation and same reasoning as the entry above: no run exists, so nothing is invalidated.
 - **2026-07-24 — catalog 82 → 83** (`check_credit_integrity`, reporting compliance). No run exists; nothing invalidated.
+- **2026-12-25 — first Arm A run, catalog now 93**
+  ([record](runs/2026-12-25_arm-a/README.md), commit `ca29a33`). The additions from 83 to 93 were not
+  entered here when they were made; § 1 keeps the number it was written with. The run measured the
+  catalog as it stood. It departs from § 3 in two ways: hard-negative results are not
+  recorded and silent runs are recorded per detector and not per verdict, and the denominator was corrected after the first count,
+  when a review found labels counted as verdicts and verdicts left out.

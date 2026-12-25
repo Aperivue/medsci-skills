@@ -131,6 +131,21 @@ PY
 )"
 ck "two DOI-last entries sharing a DOI"  1  "$dup"
 
+echo "==== duplicate detection by PMID ===="
+dup_pmid="$(python3 - "$V" <<'PY'
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("vr", sys.argv[1])
+m = importlib.util.module_from_spec(spec)
+sys.modules["vr"] = m
+spec.loader.exec_module(m)
+entry = "@article{%s,\n  title = {%s},\n  pmid = {%s}\n}\n"
+for second in ("10000001", "10000002"):
+    bib = entry % ("a", "First", "10000001") + entry % ("b", "Second", second)
+    print(*[f["category"] for f in m.detect_duplicates(m.parse_bib(bib))] or ["none"])
+PY
+)"
+ck "same PMID, then two different PMIDs"  "duplicate_pmid none"  "$(echo $dup_pmid)"
+
 echo
 echo "  passed=$pass failed=$fail"
 [ "$fail" -eq 0 ] || exit 1

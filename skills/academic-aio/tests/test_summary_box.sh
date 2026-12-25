@@ -286,6 +286,13 @@ printf '## Key Points\n- The model detected DR. Sensitivity was 0.90.\n- Reading
 run --manuscript "$TMP/kp_dr.md" --journal radiology > /dev/null
 ck "DR. (the disease) still ends a sentence" "ADVISORY soft one_claim_per_bullet" "$(verdict)"
 
+# 33) a custom specs file naming a format the script has no rules for is not passed as conformant
+cat > "$TMP/specs.json" <<'EOF'
+{"formats": {"visual_abstract": {"label": "Key Points", "journals": ["x"]}}}
+EOF
+ck "format without rules: exit" 1 "$(run --manuscript "$TMP/kp_ok.md" --specs "$TMP/specs.json" --format visual_abstract --strict)"
+ck "format without rules: verdict" "NONCONFORMANT hard unknown_format" "$(verdict)"
+
 echo "----"
 echo "test_summary_box: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

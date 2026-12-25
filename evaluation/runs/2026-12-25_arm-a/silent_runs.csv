@@ -1,0 +1,94 @@
+detector,kind,basis
+check_analysis_definitions,context note only,"clean inputs still print ANALYSIS_LOAD, which the source calls context and not a verdict"
+check_aphorism_density,visible run,5 run(s) with a report and no result name
+check_artifact_coverage,visible run,7 run(s) with a report and no result name
+check_asset_anonymization,visible run,8 run(s) with a report and no result name
+check_baseline_drift,visible run,7 run(s) with a report and no result name
+check_bib_title_markup,quiet run,test asserts exit 0 under --strict on clean titles
+check_binning_consistency,visible run,3 run(s) with a report and no result name
+check_checklist_dump_leak,visible run,1 run(s) with a report and no result name
+check_checklist_exists,visible run,read by hand
+check_checklist_version,quiet run,test asserts exit 0 on an in-sync checklist
+check_citation_keys,visible run,read by hand
+check_citation_order,visible run,27 run(s) with a report and no result name
+check_citekey_provenance,visible run,10 run(s) with a report and no result name
+check_claim_artifact,visible run,18 run(s) with a report and no result name
+check_claim_fidelity,visible run,11 run(s) with a report and no result name
+check_classical_style,visible run,32 run(s) with a report and no result name
+check_cohort_arithmetic,visible run,28 run(s) with a report and no result name
+check_confounding_completeness,visible run,18 run(s) with a report and no result name
+check_contribution_safety,visible run,3 run(s) with a report and no result name
+check_credit_integrity,visible run,13 run(s) with a report and no result name
+check_cross_artifact_stale,quiet run,test asserts exit 0 on a clean supplement
+check_csl_render,visible run,read by hand
+check_cv_leakage,visible run,4 run(s) with a report and no result name
+check_dataset_profile,visible run,14 run(s) with a report and no result name
+check_deck_budget,visible run,28 run(s) with a report and no result name
+check_density_complaint,visible run,11 run(s) with a report and no result name
+check_diagram_edges,visible run,2 run(s) with a report and no result name
+check_disclosure_availability,visible run,6 run(s) with a report and no result name
+check_doi_record_match,single items,test asserts that three correct rows of a mixed table are not flagged; no fully clean table was run
+check_dta_denominators,visible run,9 run(s) with a report and no result name
+check_editorial_impression,visible run,5 run(s) with a report and no result name
+check_effect_stability,visible run,4 run(s) with a report and no result name
+check_emphasis_density,visible run,4 run(s) with a report and no result name
+check_exclusion_code_validity,visible run,2 run(s) with a report and no result name
+check_explainability_report,visible run,5 run(s) with a report and no result name
+check_figure_citation,visible run,4 run(s) with a report and no result name
+check_font_portability,visible run,20 run(s) with a report and no result name
+check_framework_naming,visible run,5 run(s) with a report and no result name
+check_generated_code,visible run,8 run(s) with a report and no result name
+check_incorporation_bias,visible run,5 run(s) with a report and no result name
+check_marked_manuscript,visible run,29 run(s) with a report and no result name
+check_metric_reporting,visible run,20 run(s) with a report and no result name
+check_mllm_eval_completeness,visible run,12 run(s) with a report and no result name
+check_model_card_complete,visible run,1 run(s) with a report and no result name
+check_model_provenance,visible run,11 run(s) with a report and no result name
+check_nested_group_comparison,visible run,4 run(s) with a report and no result name
+check_normalizer_domain,visible run,6 run(s) with a report and no result name
+check_null_calibration,visible run,5 run(s) with a report and no result name
+check_paired_difference_estimator,visible run,4 run(s) with a report and no result name
+check_panel_diversity,visible run,6 run(s) with a report and no result name
+check_paren_spans,visible run,3 run(s) with a report and no result name
+check_pdf_injection,visible run,2 run(s) with a report and no result name
+check_perspective_structure,visible run,9 run(s) with a report and no result name
+check_placeholders,visible run,4 run(s) with a report and no result name
+check_pool_consistency,visible run,read by hand
+check_portal_field_residue,visible run,read by hand
+check_portal_mirror,visible run,10 run(s) with a report and no result name
+check_preprocessing_leakage,visible run,10 run(s) with a report and no result name
+check_prisma_figure,visible run,13 run(s) with a report and no result name
+check_radiomics_ml,visible run,14 run(s) with a report and no result name
+check_ratio_ci_symmetry,visible run,4 run(s) with a report and no result name
+check_reference_adequacy,visible run,1 run(s) with a report and no result name
+check_reference_duplication,visible run,5 run(s) with a report and no result name
+check_reported_p_from_counts,visible run,7 run(s) with a report and no result name
+check_response_claims,visible run,43 run(s) with a report and no result name
+check_reverse_coding,visible run,3 run(s) with a report and no result name
+check_review_boxes,visible run,3 run(s) with a report and no result name
+check_review_coverage,visible run,2 run(s) with a report and no result name
+check_review_length,visible run,3 run(s) with a report and no result name
+check_review_request_types,visible run,25 run(s) with a report and no result name
+check_reviewer_team_consistency,visible run,read by hand
+check_rewrite_fidelity,visible run,1 run(s) with a report and no result name
+check_rhetorical_density,visible run,4 run(s) with a report and no result name
+check_rounded_delta,visible run,4 run(s) with a report and no result name
+check_scope_coherence,visible run,13 run(s) with a report and no result name
+check_self_improvement_claims,visible run,4 run(s) with a report and no result name
+check_sentence_variety,visible run,4 run(s) with a report and no result name
+check_separation,visible run,3 run(s) with a report and no result name
+check_slide_tells,visible run,42 run(s) with a report and no result name
+check_split_leakage,visible run,7 run(s) with a report and no result name
+check_structural_zero,visible run,2 run(s) with a report and no result name
+check_summary_box,visible run,15 run(s) with a report and no result name
+check_supplement_hygiene,visible run,2 run(s) with a report and no result name
+check_table_percentages,visible run,17 run(s) with a report and no result name
+check_test_statistic_p,visible run,6 run(s) with a report and no result name
+check_text_overflow,visible run,9 run(s) with a report and no result name
+check_training_hygiene,visible run,11 run(s) with a report and no result name
+check_uncertainty_reporting,visible run,5 run(s) with a report and no result name
+check_wordcount_cap,visible run,11 run(s) with a report and no result name
+check_xref,visible run,11 run(s) with a report and no result name
+derive_figure_legend_counts,visible run,6 run(s) with a report and no result name
+detect_copy_divergence,visible run,2 run(s) with a report and no result name
+verify_refs,single items,tests assert status OK for correct references; no fully clean list was run through the command line

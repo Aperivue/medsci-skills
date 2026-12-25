@@ -1,0 +1,58 @@
+import json,ast,re,glob,collections,os
+d=json.load(open('metadata/detectors_catalog.json'))['detectors']
+L=collections.defaultdict(set);rec=collections.defaultdict(list)
+for f in glob.glob('/tmp/inv/rec/*.json'):
+    r=json.load(open(f))
+    if '--help' in r['argv']: continue
+    if 'lines' in r:
+        for k,v in r['lines'].items(): L[k]|=set(v)
+    else: rec[r['id']].append(r)
+KEYS={'verdict','type','code','kind','check','rule'}
+STR=re.compile(r'^[A-Za-z][A-Za-z0-9]*([_\- ][A-Za-z0-9]+)*$')
+def consts(n):
+    if isinstance(n,ast.Constant) and isinstance(n.value,str): yield n
+    elif isinstance(n,ast.IfExp): yield from consts(n.body); yield from consts(n.orelse)
+tests=[g for g in glob.glob('skills/**/*',recursive=True)+glob.glob('tests/**/*',recursive=True) if os.path.isfile(g) and ('/tests/' in g or 'challenge' in g or g.startswith('tests/')) and g.endswith(('.sh','.py','.txt','.json','.md'))]
+T={g:open(g,errors='ignore').read() for g in tests}
+out={}
+for x in d:
+    p=f"skills/{x['skill']}/scripts/{x['id']}.py"; t=ast.parse(open(p).read()); em=collections.defaultdict(set)
+    for n in ast.walk(t):
+        c=[]
+        if isinstance(n,ast.Dict):
+            for k,v in zip(n.keys,n.values):
+                if isinstance(k,ast.Constant) and k.value in KEYS: c+=consts(v)
+        elif isinstance(n,ast.Call):
+            nm=getattr(n.func,'id',getattr(n.func,'attr',''))
+            if re.search(r'finding|claim|flag|add|emit|issue|report|hit',nm,re.I):
+                for a in n.args: c+=[z for z in consts(a) if re.fullmatch(r'[A-Z][A-Z0-9_]{3,}|[a-z]+(_[a-z]+)+',z.value)]
+            for k in n.keywords:
+                if k.arg in KEYS: c+=consts(k.value)
+        elif isinstance(n,ast.Assign):
+            if any(isinstance(z,ast.Name) and re.search('verdict|code|kind|status',z.id) for z in n.targets): c+=consts(n.value)
+        elif isinstance(n,ast.Constant) and isinstance(n.value,str) and re.fullmatch(r'[A-Z][A-Z0-9]*(_[A-Z0-9]+)+',n.value): c=[n]
+        for z in c:
+            if STR.match(z.value): em[z.value].add(z.lineno)
+    blobs='\n'.join(r['out']+r['files'] for r in rec[x['id']])
+    o={}
+    for c,ls in em.items():
+        line=bool(ls&L[x['id']]); txt=bool(re.search(r'(?<![\w-])'+re.escape(c)+r'(?![\w-])',blobs))
+        mine=[g for g in T if (x['id'] in T[g] or x['id'] in g or os.path.dirname(g) and any(x['id'] in q for q in []))]
+        o[c]=(line,txt,sorted(ls))
+    out[x['id']]=dict(skill=x['skill'],family=x['family'],codes=o)
+json.dump(out,open('/tmp/inv/out.json','w'))
+for k,r in out.items():
+    miss=[f"{c}@{v[2]}{'L' if v[0] else ''}{'T' if v[1] else ''}" for c,v in r['codes'].items() if not (v[0] and v[1])]
+    print(k,len(r['codes']),'full:',sum(v[0] and v[1] for v in r['codes'].values()),'|',' '.join(miss))
+# asserted / targeted
+rec2={i:'\n'.join(r['out']+r['files'] for r in rs if '/demo/' not in ' '.join(r['argv'])) for i,rs in rec.items()}
+print('-----'); units=0
+for i,r in out.items():
+    own=[g for g in T if i in g or i in T[g] or i.replace('check_','') in g]
+    dirs={g.split('_challenge')[0] for g in own if '_challenge' in g}
+    own+=[g for g in T if any(g.startswith(q+'_challenge') for q in dirs) and not g.endswith('problem.md')]
+    own=[g for g in own if not g.endswith('problem.md')]
+    tx='\n'.join(T[g] for g in set(own))
+    a=[c for c,v in r['codes'].items() if (v[0] or v[1]) and c not in tx]
+    b=[c for c,v in r['codes'].items() if v[1] and not re.search(r'(?<![\w-])'+re.escape(c)+r'(?![\w-])',rec2.get(i,''))]
+    if a or b: print(i,'NOTASSERTED',a,'DEMOONLY',b)

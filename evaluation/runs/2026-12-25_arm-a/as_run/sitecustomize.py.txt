@@ -1,0 +1,40 @@
+import sys, os, atexit, json
+try:
+    IDS=set(open('/tmp/inv/ids').read().split())
+    import re
+    a=[x for x in sys.orig_argv[1:] if x.endswith('.py')]
+    stem=os.path.basename(a[0])[:-3] if a else ''
+    lines={}
+    M=sys.monitoring; M.use_tool_id(4,'inv')
+    cache={}
+    def cb(code,ln):
+        f=code.co_filename; k=cache.get(f)
+        if k is None:
+            b=os.path.basename(f)[:-3]; k=cache[f]=b if (b in IDS and '/scripts/' in os.path.abspath(f)) else ''
+        if k: lines.setdefault(k,set()).add((ln,code.co_name=='<module>'))
+        return M.DISABLE
+    M.register_callback(4,M.events.LINE,cb); M.set_events(4,M.events.LINE)
+    def dl():
+        if lines:
+            with open(f'/tmp/inv/rec/L.{os.getpid()}.{os.urandom(3).hex()}.json','w') as h:
+                json.dump({'lines':{k:sorted(l for l,m in v if not m) for k,v in lines.items()},'argv':list(sys.orig_argv)[1:],'test':os.environ.get('INV_TEST')},h)
+    atexit.register(dl)
+    if stem in IDS and '/scripts/' in os.path.abspath(a[0]):
+        buf=[]
+        class Tee:
+            def __init__(s,o): s.o=o
+            def write(s,t): buf.append(t); return s.o.write(t)
+            def __getattr__(s,n): return getattr(s.o,n)
+        sys.stdout=Tee(sys.stdout); sys.stderr=Tee(sys.stderr)
+        t=os.environ.get('INV_TEST','?'); cwd=os.getcwd(); argv=list(sys.orig_argv)
+        def done():
+            out=''.join(buf); files=''
+            for i,x in enumerate(argv):
+                f=x.split('=',1)[1] if x.startswith('--') and '=' in x else x
+                if i>1 and argv[i-1].startswith('--') and ('out' in argv[i-1] or 'json' in argv[i-1]):
+                    try: files+=open(os.path.join(cwd,f)).read()[:400000]
+                    except Exception: pass
+            with open(f'/tmp/inv/rec/{stem}.{os.getpid()}.{os.urandom(3).hex()}.json','w') as h:
+                json.dump({'id':stem,'test':t,'argv':argv[1:],'out':out[:400000],'files':files},h)
+        atexit.register(done)
+except Exception as e: pass

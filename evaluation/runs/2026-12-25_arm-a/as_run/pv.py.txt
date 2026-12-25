@@ -1,0 +1,11 @@
+import json,re,glob,collections
+exec(open('/tmp/inv/arm.py').read().split("fam=")[0])
+T=0;txt=0;neg=0;bad=[]
+for i,r in o.items():
+    if i=='check_checklist_exists': continue
+    for c in r['codes']:
+        if c in S: continue
+        T+=1; h=[bool(re.search(r'(?<![\w-])'+re.escape(c)+r'(?![\w-])',x['out']+x['files'])) for x in rec[i]]
+        txt+=any(h); neg+=not all(h)
+        if not any(h) or all(h): bad.append((i,c,sum(h),len(h),r['codes'][c][0]))
+print(T,txt,neg); [print(b) for b in bad]
