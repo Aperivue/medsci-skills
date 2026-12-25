@@ -12,6 +12,10 @@
   holds:** `intercept` must come from the same model as the slope. If yours is
   calibration-in-the-large, move it to the new `citl` input, which is printed but not drawn; left
   under `intercept` it still gives a wrong curve, and no check can tell.
+- **`/analyze-stats` puts the numbers at risk under the right times. Redraw any Kaplan-Meier figure
+  made with `survival_analysis.py`.** The counts were correct, but each column was drawn to the right
+  of its time, further off towards the end of follow-up (by about 10% of the time shown), and the
+  first row overlapped the axis labels. Each count now sits below its tick, under a "No. at risk" heading.
 
 ## [6.8.0] - 2026-12-16
 

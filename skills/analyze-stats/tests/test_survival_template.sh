@@ -68,6 +68,44 @@ m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 r, se = m.rmst_with_se([1, 2, 3, 4], [1, 1, 0, 1], 3.5)
 assert abs(r - 2.5) < 1e-9 and abs(se - 0.5303301) < 1e-6, (r, se)
 PY
+  python3 - "$TPL" "$WORK" <<'PY' && ok "runtime: numbers at risk sit under their ticks, no overlapping labels" || bad "runtime: at-risk table misplaced"
+import importlib.util, sys
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+tpl, work = sys.argv[1], sys.argv[2]
+sys.argv = ["x"]
+spec = importlib.util.spec_from_file_location("surv", tpl)
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+rng = np.random.RandomState(1)
+plt.close = lambda *a, **k: None            # keep the figure for inspection
+# 1, 2 and 5 groups; 3000 rows give four-digit counts in the first column
+for groups in (None, ["Control", "AI-assisted reading"], ["I", "II", "III", "IV", "Unknown stage"]):
+    d = pd.DataFrame({"t": rng.exponential(20, 3000).clip(0.1, 60), "e": rng.binomial(1, 0.6, 3000)})
+    if groups:
+        d["g"] = rng.choice(groups, 3000)
+    m.km_analysis(d, "t", "e", "g" if groups else None, "Months", f"{work}/geom")
+    fig = plt.gcf(); fig.canvas.draw()
+    km, risk = fig.axes
+    ticks = km.get_xticks()
+    names = sorted(groups) if groups else ["All"]
+    counts = [t for t in risk.texts if t.get_text().isdigit()]
+    assert len(counts) == len(names) * len(ticks), (len(counts), names)
+    box = lambda t: t.get_window_extent()
+    for k, name in enumerate(names):
+        times = d["t"] if groups is None else d.loc[d["g"] == name, "t"]
+        for j, x in enumerate(ticks):
+            text = counts[k * len(ticks) + j]
+            assert int(text.get_text()) == int((times >= x).sum()), (name, x, text.get_text())
+            drawn = (box(text).x0 + box(text).x1) / 2
+            assert abs(drawn - km.transData.transform((x, 0))[0]) < 1.5, (name, x, drawn)
+    labels = [t for t in list(risk.texts) + km.get_xticklabels() + [km.xaxis.label] if t.get_text()]
+    for a in range(len(labels)):
+        for b in range(a):
+            assert not box(labels[a]).overlaps(box(labels[b])), (labels[a].get_text(), labels[b].get_text())
+PY
 else
   echo "  SKIP: lifelines not installed (static checks only)"
 fi

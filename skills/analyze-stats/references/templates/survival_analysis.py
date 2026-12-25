@@ -33,7 +33,6 @@ from datetime import datetime
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-import matplotlib.gridspec as gridspec
 
 try:
     from lifelines import KaplanMeierFitter, CoxPHFitter
@@ -98,19 +97,26 @@ def load_data(filepath, time_col, event_col):
 def km_analysis(df, time_col, event_col, group_col=None,
                 time_unit="Months", output_path="survival"):
     """Kaplan-Meier analysis with at-risk table."""
-    fig = plt.figure(figsize=(7.0, 5.0))
-
     if group_col and group_col in df.columns:
         groups = sorted(df[group_col].dropna().unique())
         n_groups = len(groups)
-        gs = gridspec.GridSpec(2, 1, height_ratios=[3.5, 1.5], hspace=0.05)
     else:
         groups = None
         n_groups = 1
-        gs = gridspec.GridSpec(2, 1, height_ratios=[3.5, 1.5], hspace=0.05)
 
-    ax_km = fig.add_subplot(gs[0])
-    ax_risk = fig.add_subplot(gs[1])
+    # Layout in inches: the curve, then a gap for its tick and axis labels, then one
+    # table row per group under a header row.
+    width, left, right, top, bottom = 7.0, 0.9, 0.15, 0.35, 0.1
+    km_height, gap, row_height = 3.6, 0.55, 0.2
+    risk_height = row_height * (n_groups + 1)
+    height = bottom + risk_height + gap + km_height + top
+    fig = plt.figure(figsize=(width, height))
+    axes_width = (width - left - right) / width
+    ax_km = fig.add_axes([left / width, (bottom + risk_height + gap) / height,
+                          axes_width, km_height / height])
+    # Shared x-axis: each number at risk is placed at its own time, below its tick.
+    ax_risk = fig.add_axes([left / width, bottom / height,
+                            axes_width, risk_height / height], sharex=ax_km)
 
     fitters = {}
 
@@ -177,27 +183,28 @@ def km_analysis(df, time_col, event_col, group_col=None,
     # At-risk table
     ax_risk.set_axis_off()
     time_points = np.linspace(0, df[time_col].max() * 0.95, 6)
-    row_offset = 1.0
+    ax_risk.set_ylim(n_groups + 0.5, -0.5)  # header at y = 0, groups at y = 1, 2, ...
 
+    def row_label(text, y, **kwargs):
+        # Right-aligned clear of the first column, which is centred on time 0.
+        ax_risk.annotate(text, xy=(0, y), xycoords=("axes fraction", "data"),
+                         xytext=(-20, 0), textcoords="offset points",
+                         fontsize=7.5, va="center", ha="right", **kwargs)
+
+    row_label("No. at risk", 0, fontweight="bold")
     for i, (label, kmf) in enumerate(fitters.items()):
         # Number at risk at t = subjects whose time is >= t. (The event table's
         # at_risk column is the risk set at the previous event time, which
         # overstates it by everyone who left between that time and t.)
         at_risk = [int((np.asarray(kmf.durations) >= t).sum()) for t in time_points]
-        ax_risk.text(-0.01, row_offset - i * 0.35, str(label),
-                     transform=ax_risk.transAxes, fontsize=7.5,
-                     va="top", ha="right",
-                     color=WONG_COLORS[i % len(WONG_COLORS)])
-        for j, (t, n) in enumerate(zip(time_points, at_risk)):
-            ax_risk.text(j / (len(time_points) - 1), row_offset - i * 0.35,
-                          str(int(n)), transform=ax_risk.transAxes,
-                          fontsize=7.5, va="top", ha="center")
+        row_label(str(label), i + 1, color=WONG_COLORS[i % len(WONG_COLORS)])
+        for t, n in zip(time_points, at_risk):
+            ax_risk.text(t, i + 1, str(n), fontsize=7.5, va="center", ha="center")
 
     ax_km.set_xticks(time_points)
     ax_km.set_xlabel(time_unit, fontsize=9)
 
-    plt.suptitle("Kaplan-Meier Survival Curves", fontsize=10, y=1.01, fontweight="bold")
-    plt.tight_layout()
+    ax_km.set_title("Kaplan-Meier Survival Curves", fontsize=10, fontweight="bold")
 
     for ext in ["pdf", "png"]:
         outfile = f"{output_path}_km.{ext}"
