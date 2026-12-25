@@ -410,8 +410,8 @@ def analyze_continuous(df: pd.DataFrame, cols: list, output_dir: str) -> list:
         results.append({
             "Metric": "Bland-Altman bias (mean difference)",
             "Value": f"{ba['mean_diff']:.3f}",
-            "95% CI": "not estimable" if np.isnan(half) else
-                      f"({ba['mean_diff'] - half:.3f} to {ba['mean_diff'] + half:.3f}); "
+            "95% CI": ("not estimable; " if np.isnan(half) else
+                       f"({ba['mean_diff'] - half:.3f} to {ba['mean_diff'] + half:.3f}); ") +
                       f"LoA {ba['loa_lower']:.3f} to {ba['loa_upper']:.3f}",
             "Interpretation": "",
             "n_items": n_ba,

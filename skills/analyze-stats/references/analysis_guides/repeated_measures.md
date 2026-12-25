@@ -99,7 +99,7 @@ Y = Xβ (fixed effects) + Zb (random effects) + ε
 | **AR(1)** | Correlation decays with time lag | Equally spaced measurements |
 | **UN** (Unstructured) | Free correlation for each pair | Few time points only (many parameters) |
 
-Compare structures using **AIC/BIC** (lower = better).
+Compare structures using **AIC/BIC** (lower = better). statsmodels gives them only for ML fits (`reml=False`).
 
 ### Advantages over RM ANOVA
 - Handles missing data under MAR assumption

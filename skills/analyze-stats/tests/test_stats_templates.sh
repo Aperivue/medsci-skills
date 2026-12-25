@@ -52,7 +52,7 @@ present dca_plot.R 'net_intervention_avoided' "ST-20 dca: interventions avoided 
 
 echo "--- runtime (python) ---"
 SKIPPED=0
-PY_RUNTIME_CHECKS=32
+PY_RUNTIME_CHECKS=33
 if python3 -c "import numpy, pandas, scipy, sklearn, matplotlib, statsmodels" 2>/dev/null; then
   WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
   OUT="$(python3 - "$T" "$WORK" <<'PY' 2>&1
@@ -176,7 +176,7 @@ except ValueError:
     refused = True
 same2 = quiet(ag.analyze_categorical, pd.DataFrame(dict(a=k1, b=k1)), ["a", "b"], WORK)
 same3 = quiet(ag.analyze_ordinal, pd.DataFrame(dict(a=k1, b=k1)), ["a", "b"], WORK)
-check(refused and all(x["95% CI"] in ("", "not estimable") for x in same2 + same3),
+check(refused and all(x["95% CI"] == "" or x["95% CI"].startswith("not estimable") for x in same2 + same3),
       "TB-1 agreement: text scale needs its order declared; perfect agreement has no zero-width CI")
 
 # --- diagnostic_accuracy.py (ST-13, ST-14) ---
@@ -226,6 +226,27 @@ check(dx.recode_truth(truth12, 2).tolist() == one.tolist()
       and refuses(dx.recode_predictions, np.ones(22), truth12, 2)
       and refuses(dx.recode_predictions, np.r_[np.nan, one[1:]], one, 1),
       "TB-3 diagnostic: POSITIVE_LABEL is applied; ambiguous coding and missing predictions stop")
+
+# the whole script, not only its helpers: 1/2 coding, a missing prediction, and the ROC legend
+r = np.random.RandomState(3); g = np.repeat(np.arange(40), 3); t = np.repeat(r.randint(0, 2, 40), 3)
+e2e = pd.DataFrame(dict(patient_id=g, ground_truth=t + 1, model_pred=np.where(np.arange(120) % 5 == 0, 1 - t, t) + 1,
+                        model_score=0.4 + 0.15 * t + np.repeat(r.normal(0, 0.15, 40), 3)))
+def run_dx(df):
+    df.to_csv(f"{WORK}/e2e.csv", index=False)
+    s = dx_src
+    for a, b in [('INPUT_FILE = "data.csv"', f'INPUT_FILE = "{WORK}/e2e.csv"'), ('OUTPUT_DIR = "."', f'OUTPUT_DIR = "{WORK}"'),
+                 ("POSITIVE_LABEL = 1\n", "POSITIVE_LABEL = 2\n"), ("CLUSTER_COL = None", 'CLUSTER_COL = "patient_id"'),
+                 ("        ax.plot(fpr, tpr,", '        print("LEGEND", label)\n        ax.plot(fpr, tpr,')]:
+        assert s.count(a) == 1, a
+        s = s.replace(a, b)
+    open(f"{WORK}/e2e.py", "w").write(s)
+    return subprocess.run([sys.executable, f"{WORK}/e2e.py"], capture_output=True, text=True)
+import re
+ok = run_dx(e2e); gone = run_dx(e2e.assign(model_pred=e2e["model_pred"].astype(float).mask(e2e.index == 0)))
+leg = re.search(r"LEGEND .*\((\S+-\S+)\)", ok.stdout); txt = re.search(r"AUC of \S+ \(95% CI: (\S+-\S+)\)", ok.stdout)
+check(ok.returncode == 0 and f"Sensitivity of {(e2e.model_pred[t == 1] == 2).mean():.3f} " in ok.stdout and leg and txt and leg[1] == txt[1]
+      and gone.returncode != 0 and "no prediction" in gone.stderr,
+      "TB-3 diagnostic script: 1/2 coding, stop on a missing prediction, ROC legend CI equals the table")
 
 # --- table1_demographics.py (ST-15): Welch ANOVA equals R oneway.test ---
 t1 = load("table1_demographics")

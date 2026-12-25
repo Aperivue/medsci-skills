@@ -52,6 +52,8 @@ COMPARE_MODELS = False            # True to run DeLong test between models
 # Value of TRUTH_COL that means "disease present". Prediction columns may use the same two
 # values as TRUTH_COL, or 0/1 with 1 = positive. If TRUTH_COL is itself 0/1, predictions are read
 # with ITS coding, so POSITIVE_LABEL = 0 means a prediction of 0 is positive.
+# Scores must be HIGHER for the POSITIVE_LABEL class (a probability of that class); they are not
+# reversed for you.
 POSITIVE_LABEL = 1
 # ==============================================
 
@@ -531,6 +533,9 @@ if __name__ == "__main__":
             notes[name]["CI_method"] = ("Wilson; AUC by Newcombe method 5, because the DeLong "
                                         "interval has no width here")
         all_results[name] = metrics
+        if y_score is not None and metrics["AUC"][0] < 0.5:
+            print(f"⚠ AUC below 0.5: check that a higher {score_col} means {TRUTH_COL} == "
+                  f"{POSITIVE_LABEL!r}. If it is the probability of the other class, use 1 - score.")
 
     # ROC curve
     if score_dict:

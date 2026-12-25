@@ -334,8 +334,8 @@ def run_lmm(df_long, id_col, time_col, outcome_col, group_col, random_effects, c
         model = smf.mixedlm(formula, data=df_long, groups=df_long[id_col],
                              re_formula=re_formula)
         # Near a zero variance the gradient optimizers can stop early and still report success.
-        # powell needs no gradient; keep whichever converged fit has the higher likelihood.
-        fits = [model.fit(reml=True, method=m) for m in (["bfgs", "lbfgs", "cg"], "powell")]
+        # Fit with each one (powell needs no gradient) and keep the highest converged likelihood.
+        fits = [model.fit(reml=True, method=m) for m in ("bfgs", "lbfgs", "cg", "powell")]
         result = max(fits, key=lambda f: f.llf if f.converged and np.isfinite(f.llf) else -np.inf)
         if not result.converged or not np.isfinite(result.llf):
             raise RuntimeError("the model did not converge")
@@ -364,9 +364,7 @@ def run_lmm(df_long, id_col, time_col, outcome_col, group_col, random_effects, c
         print(f"  ICC at the first visit (approx): {result.cov_re.iloc[0, 0] / (result.cov_re.iloc[0, 0] + result.scale):.3f}")
 
         # Model fit
-        print(f"\nAIC: {result.aic:.1f}")
-        print(f"BIC: {result.bic:.1f}")
-        print(f"Log-likelihood: {result.llf:.1f}")
+        print(f"\nREML log-likelihood: {result.llf:.1f}")
 
         return result, fe_table
 

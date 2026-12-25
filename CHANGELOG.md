@@ -80,13 +80,12 @@
   the ROC and multi-reader ROC figures the AUC box covered
   the legend. The AUC is now printed once, in the legend, together with any ΔAUC. No curve or value
   changed.
-<<<<<<< HEAD
 - **`/analyze-stats` mixed models no longer assume that every patient changes at the same rate. Re-run
   `repeated_measures.py` if you used `method = "lmm"` with three or more visits.** The default had a
   random intercept only, which makes the CIs for time and time x group too narrow when patients
   change at different rates: in a simulation with no true difference, the time x group test was
   positive in 12-21% of studies, against 6-7% with a random slope.
-  Standard errors now come from the fitted covariance, as in lme4, because those of statsmodels can be
+  Standard errors now come from the fitted covariance, the method lme4 uses, because those of statsmodels can be
   several times too large when a variance is close to zero. The default is now a random intercept and slope. The
   mixed model also stopped whenever an outcome was missing, yet the script reported that it was
   complete; it now uses every observed visit, prints how many rows were left out, and exits with an
@@ -115,14 +114,12 @@
   the lowest validation loss, not the last one. Fine-tuning keeps the pretrained BatchNorm
   statistics, which training overwrote even while the backbone was frozen, and `evaluate.py` rebuilds the
   same backbone, so it can load the checkpoint.
-=======
 - **Edge cases in the same figures.** Long group names in a `/make-figures` Kaplan-Meier figure now
   wrap instead of being cut off (a name with `$...$` math does not wrap; add your own line break), and
   its legend goes where it covers least of the curves.
   `/analyze-stats` skips the log-rank test when there is only one group, where it printed "P = nan". A
   calibration figure given an `intercept` but only one distinct predicted value now stops with a
   message, because its fitted curve would be invisible; pass more bins, or `citl` without `intercept`.
->>>>>>> origin/main
 
 ## [6.8.0] - 2026-12-16
 
