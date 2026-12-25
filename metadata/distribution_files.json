@@ -213,8 +213,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/calibration.md",
-      "size": 8845,
-      "sha256": "37b8a7416586f4dc8674b4ac2f5feab73310bd84e8d4772e0c84336a437583a8"
+      "size": 8997,
+      "sha256": "3fa7e262299d4e5de96dd062cef488519e8ceee4452b07c4052f36bf9fafe13b"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/diagnostic_accuracy.md",
@@ -2668,8 +2668,8 @@
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures.py",
-      "size": 45089,
-      "sha256": "1ed69124d0c068e61cdbfd06e563998ee5bd8cec060849f347d6c493de2ffce5"
+      "size": 45260,
+      "sha256": "baa78e5e58cd2991c4d6804b09af1844716d611f5dc2114e7b387ca76b7d4431"
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/fixture/synthetic_inputs.json",
@@ -2683,8 +2683,8 @@
     },
     {
       "path": "skills/make-figures/scripts/render_core_figures_challenge/verify.sh",
-      "size": 16582,
-      "sha256": "87c9a5acd4a77c7b963ff1724939386943a5462f74a438ee81b5ee92a5c83cc9"
+      "size": 16677,
+      "sha256": "e10dfad6bf27e3bd1d7b36d60cfd8ffe414b5aabc9c388b8bca43b7ffa3dd673"
     },
     {
       "path": "skills/make-figures/scripts/validate_pptx_mac_compat.py",

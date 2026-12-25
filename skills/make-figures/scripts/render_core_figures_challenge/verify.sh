@@ -120,6 +120,7 @@ for bad, why in ((dict(flexible=dict(flex, pred=grid[::-1])), "increasing"),
                  (dict(flexible=dict(flex, ci_high=None)), "both"),
                  (dict(flexible={k: v * 100 if k != "pred" else v for k, v in flex.items()}), "scale"),
                  (dict(flexible=dict(flex, ci_low=flex["obs"] + 0.1, ci_high=flex["obs"] + 0.2)), "match"),
+                 (dict(flexible=dict(flex, ci_low=flex["ci_low"] * float("nan"))), "missing"),
                  (dict(predicted=[0.2, 1.4]), "between 0 and 1")):
     try:
         r.calibration_plot(d["pred_mean"], d["obs_freq"], **args, **bad)

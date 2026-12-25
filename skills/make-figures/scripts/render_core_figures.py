@@ -290,6 +290,8 @@ def _draw_flexible(ax: plt.Axes, curve: dict, predicted: np.ndarray | None) -> l
         raise AssertionError("calibration: the flexible band needs both ci_low and ci_high")
     if curve.get("ci_low") is not None:
         low, high = (np.asarray(curve[k], float) for k in ("ci_low", "ci_high"))
+        if not (np.all(np.isfinite(low)) and np.all(np.isfinite(high))):
+            raise AssertionError("calibration: the flexible band has missing or infinite values")
         if low.shape != x.shape or high.shape != x.shape or not np.all(low <= high) \
                 or np.mean((low <= y) & (y <= high)) < 0.5:
             raise AssertionError("calibration: the flexible band does not match its curve")

@@ -99,7 +99,9 @@ plt.xlabel("Predicted probability"); plt.ylabel("Observed frequency")
 A pointwise 95% band for that curve, by bootstrap (resample patients, not rows, when a patient has
 several rows). The grid stops at the 1st and 99th percentiles, because few patients hold the
 curve up beyond them. The band covers sampling error, not smoothing bias: in simulations with 500
-patients it held the true curve about 91% of the time, not 95%.
+patients it held the true curve about 91% of the time, not 95%. The recipe
+needs near-continuous predictions: with a score of a few levels, `lowess` returns NaN, so show the
+observed frequency at each level instead.
 
 ```python
 grid = np.linspace(*np.quantile(phat, [0.01, 0.99]), 101)
