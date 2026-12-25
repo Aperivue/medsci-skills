@@ -369,7 +369,7 @@ data_preparation,check_split_leakage,SINGLE_PARTITION,"printed, and its line exe
 data_preparation,check_split_leakage,ID_COL_NOT_PATIENT_LEVEL,"printed, and its line executed",1
 data_preparation,check_structural_zero,FIX_STRUCTURAL_ZERO,"printed, and its line executed",1
 data_preparation,check_structural_zero,REVIEW_INVALID_DOSE,"printed, and its line executed",1
-data_preparation,check_structural_zero,REVIEW_MISLABEL,"display mark, and its line executed",1
+data_preparation,check_structural_zero,REVIEW_MISLABEL,printed as a display mark,1
 reporting_compliance,check_summary_box,box_present,"printed, and its line executed",1
 reporting_compliance,check_summary_box,bullet_count,"printed, and its line executed",1
 reporting_compliance,check_summary_box,one_claim_per_bullet,"printed, and its line executed",1

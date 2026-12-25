@@ -226,6 +226,9 @@ without a trace is not pre-registered.
 - **2026-12-25 — first Arm A run, catalog now 93**
   ([record](runs/2026-12-25_arm-a/README.md), commit `ca29a33`). The additions from 83 to 93 were not
   entered here when they were made; § 1 keeps the number it was written with. The run measured the
-  catalog as it stood. It departs from § 3 in two ways: hard-negative results are not
-  recorded and silent runs are recorded per detector and not per verdict, and the denominator was corrected after the first count,
-  when a review found labels counted as verdicts and verdicts left out.
+  catalog as it stood. It departs from § 3 in four ways:
+  1. Hard-negative results are not recorded.
+  2. Silent runs are recorded per detector and not per verdict.
+  3. A verdict counts when it appears in the output, even if no test checks for it (11 verdicts).
+  4. The denominator was corrected after the first count, when a review found labels counted as verdicts
+     and verdicts left out.

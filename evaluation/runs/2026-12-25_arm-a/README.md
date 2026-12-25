@@ -1,10 +1,11 @@
 # Arm A run, 2026-12-25: triggering coverage of 93 detectors
 
-**Every result name fired on a test case in two of the six families; the other four families have one
-to three names that were never seen (seven in all, of 423). For 90 of the 93 detectors the recordings or
-the tests also show a run on a whole input that drew no result.** This is triggering coverage on controlled test
-cases, not accuracy: it does not say how often an alert on a real manuscript is right, nor how many
-real errors are missed.
+**Every result name appeared on a test case in style and review and in data preparation. One name in
+reporting compliance, one in confounding, scope and estimand, two in citation and reference and three in
+numerical and cohort never appeared. For 90 of the 93 detectors the recordings or the tests also show a
+run on a whole input that drew no result.** This is triggering coverage on controlled test cases, not
+accuracy: it does not say how often an alert on a real manuscript is right, nor how many real errors are
+missed.
 
 Pinned at commit `ca29a33e7592f73ccceb9b9f715bbd4e299e73ef`. Rules:
 [`REFRESH_PROTOCOL.md`](../../REFRESH_PROTOCOL.md), Arm A.
@@ -41,11 +42,11 @@ this one.
   with a recorder that kept each detector's arguments, output and executed lines.
 - A result name is a value that a detector gives to one finding. Overall statuses, severities, marks on
   items that are not flagged, and field or location labels are not counted; `excluded_names.csv` lists
-  them. Informational findings are counted, so 423 is not a count of distinct errors.
+  them for the 86 detectors whose names were extracted by script. Informational findings are counted, so 423 is not a count of distinct errors.
 - A name counts as fired when it appears in the output (not as a zero count or a `false` field) and a
   line holding it was executed. For names built at run time or read from a table (16) the output alone
-  decides. `REVIEW_MISLABEL` in `check_structural_zero` is printed as a mark and is counted from the
-  executed line. The column `how_counted` in `per_verdict.csv` says which rule applied.
+  decides. `REVIEW_MISLABEL` in `check_structural_zero` is printed as the mark `△ Review` and is
+  counted from that mark in the recording. The column `how_counted` in `per_verdict.csv` says which rule applied.
 - Seven detectors report without names, or with names that the script could not match. Their 32 kinds of
   result were counted by hand from the recordings.
 - **Correction.** The first count, reported to the maintainer and never committed, was 423 of 426. A review found labels counted as results
@@ -53,6 +54,10 @@ this one.
 
 ## Limits
 
+- **Appeared does not mean that a test checks it.** Eleven of the names that appeared are not named in any
+  test, so renaming them would not fail CI: `THIN_PANEL`, `CITE_MISSING`, `AUTHOR_CONTRIB_FIGURE_REF`,
+  `data_availability_hollow`, `below_article_type_target`, `REVIEW_MISLABEL`, `verify_marker`,
+  `box_present`, `bullet_count`, `subblock_present` and `word_band`.
 - Several patterns can sit behind one result name, and they are not counted separately. Some never
   matched in these runs, for example `dob` and `phone` in `check_contribution_safety` and
   `non_authoritative` in `check_checklist_dump_leak`.
