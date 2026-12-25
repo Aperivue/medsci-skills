@@ -22,6 +22,11 @@
 
 ### Changed
 
+- **`/peer-review` and `/self-review` ask four more questions.** In a non-inferiority or equivalence trial
+  they ask for the full-analysis-set and per-protocol results together, and no longer call a per-protocol
+  primary analysis a major flaw by itself when both are reported. They separate a detection rate from
+  sensitivity, ask whether case mix explains a different C-statistic in an external cohort, and ask
+  whether readers saw the AI result before choosing to use the AI tool.
 - **LLM studies now get the same reporting guidelines from `/write-paper` and `/check-reporting`.**
   `/write-paper` named CLAIM for every LLM evaluation. Both skills now use TRIPOD-LLM for an LLM study, add
   CLAIM 2024 when the model interprets medical images, MI-CLEAR-LLM when LLM accuracy is an outcome, and

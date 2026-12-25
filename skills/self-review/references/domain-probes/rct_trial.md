@@ -2,7 +2,7 @@
      Severity words below (MAJOR / MINOR / major / minor) denote finding severity, NOT a journal
      recommendation. Each consuming skill maps findings to its own output:
        - peer-review: Major / Minor comments + Confidential Comments to the Editor; a design-level
-         flaw (concealment, unblinding, non-ITT primary) is placed as Major #1.
+         flaw (concealment, unblinding, non-ITT primary in a superiority trial) is placed as Major #1.
        - self-review: Anticipated Major / Minor Comments (Fatal / Fixable) mapped to category letters.
      Do NOT edit one copy only — run `python3 scripts/check_domain_probe_sync.py --sync`. -->
 
@@ -23,7 +23,8 @@ A checklist for **randomised controlled trials** (parallel-group, crossover, clu
 - **Functional unblinding**: even a nominally blinded trial can be effectively unblinded when the active arm produces unmistakable effects (a drug with obvious side-effects, an arm with a different experience/intensity) — flag this when the design implies it, and ask for any blinding-success check (guess-the-arm). An open-label trial with a subjective outcome is a MAJOR interpretive limit, not a footnote.
 
 **RC3 — ITT primary + missing-data handling**:
-- Is the **primary analysis intention-to-treat** (all randomised, as randomised)? A per-protocol or completers-only primary breaks randomisation and is a MAJOR; per-protocol belongs as a **sensitivity** analysis.
+- Is the **primary analysis intention-to-treat** (all randomised, as randomised)? In a superiority trial, a per-protocol or completers-only primary breaks randomisation and is a MAJOR; per-protocol belongs as a **sensitivity** analysis.
+- **Non-inferiority and equivalence trials differ.** Neither analysis set is safe by default: the full analysis set is generally not conservative here (ICH E9 5.2.3), and a per-protocol set breaks the randomisation. Ask for both, and for an explanation where they disagree; a primary or co-primary per-protocol analysis reported beside the full analysis set is not by itself a MAJOR. Ask how missing outcomes were counted, since counting them as failures can shrink or widen the difference. For non-inferiority, expect a one-sided alpha of 0.025 (the bound of a two-sided 95% CI; ICH E9 5.5) or a reason for a larger one. For equivalence, check that the level of each one-sided test is stated; 0.05 each (a 90% CI) is conventional in bioequivalence.
 - How were dropouts/missing data handled? Prefer a principled approach (mixed models under MAR, multiple imputation) over **LOCF/single-imputation**; the missing-data assumption should be stated and probed. High or differential attrition without this → MAJOR.
 
 **RC4 — Multiplicity & outcome hierarchy**:
@@ -60,10 +61,10 @@ Co-apply when the trial's intervention **includes an AI/ML component** — the r
 **A5 — Setting integration + code/intervention accessibility**:
 - Are the **onsite/offsite integration** requirements described (how the AI was embedded in the trial setting), and is the **intervention/code accessibility** stated (with restrictions)? Opaque integration or undisclosed accessibility limits reproducibility and external validity → minor–MAJOR depending on the claim.
 
-**Output template (RC2 / RC3 example)**:
+**Output template (RC2 / RC3 example, superiority trial)**:
 > "The trial is described as blinded, but the active intervention produces [obvious effects] and the comparator arm undergoes [a different experience], so participants were likely **functionally unblinded** ([Methods]); with a self-reported primary outcome this is a real interpretive limit. I'd suggest reporting any blinding-success assessment and tempering the causal language accordingly. Relatedly, the primary analysis appears to be [per-protocol / completers]; because that breaks the randomisation, I'd suggest making the **intention-to-treat** analysis (all randomised) the primary, with per-protocol as a sensitivity analysis, and stating the missing-data assumption and method (e.g., a mixed model under MAR rather than LOCF)."
 
 **Discipline — leads vs findings (applies to RC0–RC7)**:
 - A concealment/blinding/ITT concern surfaced by a quick scan is a **lead until the Methods and the CONSORT flow are read together** — distinguish under-reporting (ask to clarify) from a true design flaw (MAJOR).
-- Anchor every comment to the exact item (sequence vs concealment; ITT vs per-protocol; registered vs reported primary) and the location. "The trial is biased" is not actionable; "the primary analysis is per-protocol, which breaks randomisation (Methods, Statistical analysis)" is.
-- Keep severity tied to what the flaw *does*: a broken-randomisation primary, unconcealed allocation, or an open-label subjective outcome is design-level (MAJOR, often Major #1); a reported baseline p-value is MINOR.
+- Anchor every comment to the exact item (sequence vs concealment; ITT vs per-protocol; registered vs reported primary) and the location. "The trial is biased" is not actionable; "the primary analysis is per-protocol, which breaks randomisation (Methods, Statistical analysis)" is (for a superiority trial; see RC3 for non-inferiority and equivalence).
+- Keep severity tied to what the flaw *does*: a primary analysis that breaks randomisation in a superiority trial (for non-inferiority and equivalence see RC3), unconcealed allocation, or an open-label subjective outcome is design-level (MAJOR, often Major #1); a reported baseline p-value is MINOR.
