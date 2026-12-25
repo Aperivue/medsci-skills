@@ -12,7 +12,7 @@
     "url": "https://github.com/Aperivue/medsci-skills/issues"
   },
   "bin": {
-    "medsci-skills": "bin/medsci-skills.js"
+    "medsci-skills": "cli/medsci-skills.js"
   },
   "files": [
     "skills/",
@@ -30,7 +30,7 @@
     "metadata/skills_catalog.json",
     "metadata/distribution_manifest.json",
     "metadata/distribution_files.json",
-    "bin/medsci-skills.js",
+    "cli/medsci-skills.js",
     "README.md",
     "README_FIRST.md",
     "LICENSE",
