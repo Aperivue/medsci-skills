@@ -69,19 +69,21 @@ _CHANGED = re.compile(
     r"restrict(?:ed|ing|ion)|limit(?:ed|ing)|includ(?:ing|ed) only)\b|\bafter [\w-]+ (?:removal|exclusion|omission)\b", re.I)
 _RESULT_HELD = re.compile(
     r"\b(?:results?|findings?|estimat(?:es?|ions?)|associations?|effects?|(?:odds|hazard|risk) ratios?|conclusions?)\b"
-    r".{0,150}?\b(?:remained|persisted|unchanged|robust|similar|consistent|(?:did|does) not (?:\w+ )?(?:change|alter|affect|differ))\b",
-    re.I | re.S)
+    r"[^,;]{0,150}?\b(?:remained (?:\w+ ){0,2}(?:the same|similar|stable|significant|positive|negative|null|associated)|persisted|"
+    r"unchanged|robust|similar|consistent|(?:did|does) not (?:\w+ )?(?:change|alter|affect|differ))\b", re.I)
+_BRACKETED = re.compile(r"\([^()]*\)|\[[^\[\]]*\]")
 
 
 def _reports_stability(text: str) -> bool:
-    return any(_CHANGED.search(s) and _RESULT_HELD.search(s) for s in _sentences(text))
+    return any(_CHANGED.search(s) and _RESULT_HELD.search(s)
+               for s in _sentences(_BRACKETED.sub("", _BRACKETED.sub("", text))))
 
 # Promised analyses: key -> (detect-in-Methods regex, appears-in-Results regex).
 # The Results regex is intentionally looser (the concept can be phrased differently
 # downstream) but still anchored to the analysis name.
 PROMISED = {
     "multiple imputation": (r"multiple imputation|\bm\s*=\s*\d+\s*imput|imputed using",
-                            r"imput-|imputation|imputed|complete[-\s]case|missing (?:not )?at random"),
+                            r"imput-|imputation|imputed|complete[-\s]case (?:\w+ )?analys[ie]s|missing (?:not )?at random"),
     "sensitivity analysis": (r"sensitivity analys[ie]s",
                              r"sensitivity (?:and [\w-]+ )?analys[ie]s"),
     "leave-one-out": (r"leave[-\s]one[-\s]out", r"leave[-\s]one[-\s]out"),
@@ -91,7 +93,8 @@ PROMISED = {
                     r"\bmodif(?:y|ied|ies) the (?:association|effect)"),
     "subgroup": (r"subgroup analys",
                  r"sub-?group|heterogeneity of (?:the )?treatment effects?|"
-                 r"\banalys[ie]s (?:\w+ ){0,2}(?:included only|restricted to|limited to)\b|"
+                 r"\banalys[ie]s (?:\w+ ){0,2}(?:included only|restricted to|limited to)\b"
+                 r"[^.;\n]{0,200}\b(?:associat\w+|effects?|estimates?|ratios?|OR|HR|RR|higher|lower)\b|"
                  r"\bstratified analys[ie]s|\b(?:associations?|effects?|estimates?|(?:odds|hazard|risk) ratios?)\b"
                  r"[^.;\n]{0,200}\bstratified by\b"),
     "mediation": (r"mediation (?:analys|model)", r"mediation|mediat"),
@@ -104,6 +107,12 @@ PROMISED = {
 # Results often report these under another name (a per-protocol analysis, the strata by name) or, for
 # imputation, as the main model itself. A missing name is a question for the author, so it is Minor.
 OFTEN_REWORDED = {"multiple imputation", "sensitivity analysis", "subgroup", "interaction"}
+
+# "A sensitivity analysis used multiple imputation", not "we used multiple imputation, and sensitivity
+# analyses excluded early deaths".
+IMPUTATION_IS_SENSITIVITY = re.compile(
+    r"sensitivity analys[ie]s [^,.;]{0,80}?(?:us(?:ed|ing)|with|by|bas(?:ed|ing)|appl(?:ied|ying)|perform\w+|conduct\w+)\b"
+    r"[^,.;]{0,80}?(?:multipl[ey][-\s])?imput|imput\w+ (?:\w+ ){0,6}(?:as|in|for) (?:an? |the )?(?:\w+ )?sensitivity analys", re.I)
 
 ANALYSIS_TOKENS = (
     "delong", "nested", "added", "addedvalue", "incremental", "interaction",
@@ -194,7 +203,7 @@ def check_forward(text: str) -> list[dict]:
     claims = []
     for key, (mre, rre) in PROMISED.items():
         if key == "multiple imputation" and any(
-                re.search(mre, s, re.I) and re.search(r"sensitivity analys", s, re.I) for s in _sentences(methods)):
+                re.search(mre, s, re.I) and IMPUTATION_IS_SENSITIVITY.search(s) for s in _sentences(methods)):
             # Imputation promised as a sensitivity analysis is reported by "the sensitivity analysis".
             rre += r"|sensitivity (?:and [\w-]+ )?analys[ie]s"
         if re.search(mre, methods, re.I):

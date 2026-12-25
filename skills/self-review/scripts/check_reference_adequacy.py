@@ -247,19 +247,30 @@ def _finding(subtype, severity, location, description, fix):
             "fixable_by_ai": False, "suggested_fix": fix}
 
 
-def body_words(sections) -> int:
-    """Words from Introduction to Discussion, without tables, or 0 when Methods or Results is missing."""
-    texts = {k: section_text(sections, k) for k in SEC_PATTERNS}
-    if not (texts["methods"].strip() and texts["results"].strip()):
-        return 0
-    lines = [ln for t in texts.values() for ln in t.splitlines() if not ln.lstrip().startswith("|")]
-    return len(" ".join(lines).split())
+NOT_BODY = re.compile(
+    r"^(?:.*\babstract|summary|key[- ]points?|references|bibliography|notes|article information|funding|acknowledge?ments?|"
+    r"supplement|supporting information|appendix|author|authors|contributors|conflicts?|competing|declarations?|disclosures?|"
+    r"ethics|data (?:availability|sharing)|code availability|abbreviations)", re.I)
+
+
+def body_words(manuscript: str) -> int:
+    """Words of the main text, without abstract, tables, references and back matter."""
+    words, skip_level = 0, 0
+    for line in manuscript.splitlines():
+        m = re.match(r"(#{1,6})\s+(.*)$", line)
+        if m:
+            level = len(m.group(1))
+            if not skip_level or level <= skip_level:
+                skip_level = level if NOT_BODY.match(re.sub(r"[*_`]", "", m.group(2)).strip()) else 0
+        elif not skip_level and not line.lstrip().startswith("|"):
+            words += len(line.split())
+    return words
 
 
 def assess(manuscript: str, article_type, journal_cap, bib_entry_count) -> dict:
     notes = []
-    type_stated = article_type is not None
-    article_type = article_type or "original_article"
+    type_stated = bool(article_type and article_type.strip())
+    article_type = article_type if type_stated else "original_article"
     key = article_type.strip().lower().replace(" ", "_").replace("-", "_")
     bucket = ALIASES.get(key)
     if bucket is None:
@@ -316,8 +327,8 @@ def assess(manuscript: str, article_type, journal_cap, bib_entry_count) -> dict:
     verdict = "ADEQUATE" if cited_count >= eff_min else "BELOW_TARGET"
     if verdict == "BELOW_TARGET":
         sev = "major" if cited_count < 0.5 * eff_min else "minor"
-        words = body_words(sections)
-        letter_length = not type_stated and 0 < words <= LETTER_MAX_WORDS
+        words = body_words(manuscript)
+        letter_length = not type_stated and words <= LETTER_MAX_WORDS
         if letter_length:
             sev = "minor"
         findings.append(_finding(

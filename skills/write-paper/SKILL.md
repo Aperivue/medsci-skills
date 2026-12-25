@@ -237,7 +237,7 @@ pipeline** if `submission_safe: false`, surfacing every `FABRICATED` / `MISMATCH
 route to 7.4a. **7.3a** numerical claims (text ↔ Table ↔ extraction CSV + primary-source check; a
 direction reversal or a p<0.05↔p≥0.05 crossing is a **P0 blocker**). **7.3b** estimand provenance
 (delegates to `/self-review` 2.5f; `PRIMARY_REASSIGNED`, `EVALUE_ARITHMETIC`, `EVALUE_NON_PRIMARY`
-= **P0**). **7.3c** reference adequacy (every named method cited — resolve via `/search-lit` →
+= **P0**). **7.3c** reference adequacy (Major findings block — resolve via `/search-lit` →
 `/lit-sync` → `/verify-refs --strict`, **never fabricate**). See `phase7_integrity_audits.md`.
 
 **7.4 — Self-Review + Fix Loop.** Call `/self-review --json --fix`: it reviews, applies

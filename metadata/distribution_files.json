@@ -5728,8 +5728,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_artifact_coverage.py",
-      "size": 21732,
-      "sha256": "f5906552ea957fbf7d8b7a0ff9840b415d5a79640e2273d4184e3ed8b8165431"
+      "size": 22481,
+      "sha256": "68109d4f67f216877c2b66c4a9fddb6e84dcc05a354e0fcc71ef878d14d38f32"
     },
     {
       "path": "skills/self-review/scripts/check_baseline_drift.py",
@@ -6213,8 +6213,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_reference_adequacy.py",
-      "size": 19452,
-      "sha256": "6df43ecf7ab906a5436a9a18ecdd7a8c631b6f706819622278466e41e94c33ef"
+      "size": 19992,
+      "sha256": "3444c985916092b3527f2b0e3bb7d30f650b08aa045dfdf80e97eb8c39dc3263"
     },
     {
       "path": "skills/self-review/scripts/check_reported_p_from_counts.py",
@@ -6323,8 +6323,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_scope_coherence.py",
-      "size": 29329,
-      "sha256": "4d8ca11eebd2435ac95c6dda634276bd4f1e4c85f1da9f94979636c95baed782"
+      "size": 30935,
+      "sha256": "a2e1b913f5d5a335f2ce1ec579f7f8c4a08457a667b64824c34402caebe1d555"
     },
     {
       "path": "skills/self-review/scripts/check_supplement_hygiene.py",
@@ -7163,8 +7163,8 @@
     },
     {
       "path": "skills/write-paper/SKILL.md",
-      "size": 37702,
-      "sha256": "96d83be72b214da5bdcf7a2ecb6945bba782ac602b3a21f3ae917e50d1de50c0"
+      "size": 37698,
+      "sha256": "569ce94b9b2121cee08fa1c5d289e5f279ac0efcd9488bd5e7483b2e38a1535b"
     },
     {
       "path": "skills/write-paper/references/exemplar_abstract.md",
