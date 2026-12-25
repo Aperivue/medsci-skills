@@ -190,7 +190,7 @@ def calibration_plot(pred_mean, obs_freq, *, slope: float, intercept: float | No
         ax.plot(pred_mean, obs_freq, marker="o", label="Observed")
     # fitted logistic recalibration curve (logit-scale coefficients, probability axes)
     if intercept is not None:
-        lo, hi = np.clip([np.nanmin(pred_mean), np.nanmax(pred_mean)], 0.001, 0.999)
+        lo, hi = np.clip([np.nanmin(pred_mean), np.nanmax(pred_mean)], 1e-6, 1 - 1e-6)
         xs = np.linspace(lo, hi, 400)
         ax.plot(xs, logistic_recalibration(xs, slope, intercept), color="crimson",
                 label=CALIBRATION_FIT_LABEL)

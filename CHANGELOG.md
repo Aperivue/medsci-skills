@@ -21,9 +21,9 @@
   under a "No. at risk" heading.
 - **`/analyze-stats` no longer counts patients without a group in a grouped Kaplan-Meier analysis.
   Re-run `survival_analysis.py` if your group column has missing values, above all with three or more
-  groups:** those patients were tested as an extra group, so the log-rank P value was wrong. With two
-  groups the P value was right, but a long follow-up among them stretched the time axis. They are now
-  left out of the Kaplan-Meier analysis, and the script prints how many.
+  groups:** missing values added an extra group to the log-rank test, so its P value was wrong. With two
+  groups the P value was right, but a long follow-up among those patients stretched the time axis.
+  They are now left out of the Kaplan-Meier analysis, and the script prints how many.
 - **`/make-figures` Kaplan-Meier and ROC figures from `render_core_figures.py` are readable as drawn.**
   The Kaplan-Meier time axis had no label; it now has one. **Add `time_unit` (for example `"months"`)
   to your `km` input:** without it the axis says only "Time", because the unit is not guessed. Every

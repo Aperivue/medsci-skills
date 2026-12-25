@@ -98,9 +98,9 @@ def load_data(filepath, time_col, event_col):
 def km_analysis(df, time_col, event_col, group_col=None,
                 time_unit="Months", output_path="survival"):
     """Kaplan-Meier analysis with at-risk table."""
-    if group_col and group_col in df.columns:
+    if group_col and group_col in df.columns and df[group_col].notna().any():
         # A row without a group is on no curve, so it must not stretch the time axis or
-        # enter the log-rank test (with 3+ groups it would be tested as a group of its own).
+        # enter the log-rank test (with 3+ groups, missing values add a group to the test).
         n_missing = int(df[group_col].isna().sum())
         if n_missing:
             print(f"  ⚠ Excluded from the KM analysis: {n_missing} rows with no '{group_col}'")
