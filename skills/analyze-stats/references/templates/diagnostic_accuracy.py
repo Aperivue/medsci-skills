@@ -279,8 +279,9 @@ def cluster_bootstrap_ci(y_true: np.ndarray, y_pred: np.ndarray, y_score, groups
     return ci
 
 
-def plot_roc(y_true: np.ndarray, score_dict: dict, output_dir: str) -> None:
-    """Generate ROC curve figure with AUC in legend."""
+def plot_roc(y_true: np.ndarray, score_dict: dict, output_dir: str, auc_ci: dict = None) -> None:
+    """Generate ROC curve figure with AUC in legend. `auc_ci` holds {name: (AUC, low, high)} when
+    the CI is not DeLong (patient-level bootstrap), so figure and table agree."""
     from sklearn.metrics import roc_curve
 
     fig, ax = plt.subplots(figsize=(3.5, 3.5))
@@ -290,7 +291,7 @@ def plot_roc(y_true: np.ndarray, score_dict: dict, output_dir: str) -> None:
 
     for i, (name, y_score) in enumerate(score_dict.items()):
         fpr, tpr, _ = roc_curve(y_true, y_score)
-        auc, ci_lo, ci_hi = delong_ci(y_true, y_score)
+        auc, ci_lo, ci_hi = (auc_ci or {}).get(name) or delong_ci(y_true, y_score)
         label = f"{name}: AUC = {auc:.3f} ({ci_lo:.3f}-{ci_hi:.3f})"
         ax.plot(fpr, tpr, color=colors[i % len(colors)],
                 linestyle=styles[i % len(styles)], linewidth=1.5, label=label)
@@ -533,7 +534,7 @@ if __name__ == "__main__":
 
     # ROC curve
     if score_dict:
-        plot_roc(y_true, score_dict, OUTPUT_DIR)
+        plot_roc(y_true, score_dict, OUTPUT_DIR, {k: all_results[k]["AUC"] for k in score_dict})
 
     # Confusion matrix
     if pred_dict:

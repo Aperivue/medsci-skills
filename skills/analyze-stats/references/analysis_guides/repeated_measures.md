@@ -81,9 +81,9 @@ Y = Xβ (fixed effects) + Zb (random effects) + ε
   visits are equally correlated however far apart they are. This rarely holds for serial
   clinical measurements ([Harrell](https://www.fharrell.com/post/re/)). When subjects do change at
   different rates it gives CIs that are too narrow for time and time × group (Schielzeth &
-  Forstmeier 2009, doi:10.1093/beheco/arn145). In a simulation with no true difference (60
+  Forstmeier 2009, doi:10.1093/beheco/arn145). In 400 simulated studies with no true difference (60
   subjects, 4 visits, residual SD 2) the time × group test was positive in 12% of studies with a
-  slope SD of 1 and 20% with a slope SD of 2; with a random slope it stayed at 4%.
+  slope SD of 1 and 21% with a slope SD of 2; with a random slope it was 6-7%.
 - With **two visits** a slope variance cannot be separated from the residual: use the random
   intercept.
 - **Rescale time to about 0-1 for the random slope** (`repeated_measures.py` does). With days or

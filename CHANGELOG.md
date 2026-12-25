@@ -85,7 +85,7 @@
   `repeated_measures.py` if you used `method = "lmm"` with three or more visits.** The default had a
   random intercept only, which makes the CIs for time and time x group too narrow when patients
   change at different rates: in a simulation with no true difference, the time x group test was
-  positive in 12-20% of studies instead of 5%.
+  positive in 12-21% of studies, against 6-7% with a random slope.
   Standard errors now come from the fitted covariance, as in lme4, because those of statsmodels can be
   several times too large when a variance is close to zero. The default is now a random intercept and slope. The
   mixed model also stopped whenever an outcome was missing, yet the script reported that it was
@@ -104,6 +104,8 @@
   now gets Newcombe's interval, for example 0.816-1.000 with 10 positive and 12 negative cases.
   With several rows per patient, a value that no resample changes, such as a sensitivity of 100%, gets an interval
   based on the number of patients. The interval for kappa and ICC at perfect agreement is reported as "not estimable".
+  The ROC figure now shows the same patient-level interval as the table when `CLUSTER_COL` is set;
+  it showed the narrower one that treats every row as a separate patient.
 - **`/model-scaffold` repositories allow patient-level confidence intervals and evaluate the model
   that was trained. Regenerate a repository made with an earlier version, or copy the changes over.**
   Prediction files for segmentation, classification, detection and fine-tuning now carry the patient

@@ -278,8 +278,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/repeated_measures.md",
-      "size": 6729,
-      "sha256": "fad764442ca2b5b74539a3d551b269bc16a2bda73151d8676983775d1f382944"
+      "size": 6734,
+      "sha256": "4aa75f1d6855c242fb366b54cc11e9e015b14f3818ccb51b2bbb30d71fbb40f8"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/survey_weighted.md",
@@ -408,8 +408,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/diagnostic_accuracy.py",
-      "size": 25045,
-      "sha256": "029da9da2a40fdce639dce21ee78a53e23e19040c018782c328ab71ab842bb8a"
+      "size": 25266,
+      "sha256": "49cc34082d579f11a5854867dd9170c42b66ccd1224d8b8ecaf18eb10865f55c"
     },
     {
       "path": "skills/analyze-stats/references/templates/dta_meta_analysis.R",
