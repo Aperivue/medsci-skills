@@ -19,6 +19,58 @@ python3 "$GEN" --inputs "$FIX" --out-dir "$TMP/out" >"$TMP/log" 2>&1 \
 for k in km roc calibration dca forest bland_altman confusion mrmc_roc manhattan timeline; do
   [ -s "$TMP/out/$k.png" ] || { echo "FAIL: $k.png not written" >&2; exit 1; }
 done
+# printed size: one journal column (or two), 600 dpi, and vector copies with embedded fonts
+python3 - "$(dirname "$GEN")" "$FIX" "$TMP" <<'PY' || { echo "FAIL: print size, resolution or format" >&2; exit 1; }
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+sys.dont_write_bytecode = True
+import render_core_figures as r
+inputs, tmp = json.load(open(sys.argv[2])), Path(sys.argv[3])
+inputs = {k: v for k, v in inputs.items() if isinstance(v, dict)}
+def pixels(path):  # width and height from the PNG header
+    head = path.read_bytes()[16:24]
+    return int.from_bytes(head[:4], "big"), int.from_bytes(head[4:], "big")
+for kind in inputs:
+    width, height = pixels(tmp / "out" / f"{kind}.png")
+    assert width in (2100, 4200) and height <= 9.1 * 600, (kind, width, height)
+    pdf = (tmp / "out" / f"{kind}.pdf").read_bytes()
+    assert b"/FontFile2" in pdf and b"/Type3" not in pdf, f"{kind}: PDF fonts not embedded as TrueType"
+    eps = tmp / "out" / f"{kind}.eps"
+    assert eps.read_bytes().startswith(b"%!PS-Adobe") and eps.stat().st_size < 1e6, f"{kind}: EPS"
+r.render_all({k: dict(v, width_in=5.0) for k, v in inputs.items()}, tmp / "wide", dpi=100)
+for kind in inputs:
+    assert pixels(tmp / "wide" / f"{kind}.png")[0] == 500, f"{kind}: width_in ignored"
+    # no text below 6 pt at the printed size, none cut off, at any width a journal uses
+    for size in (3.0, 3.5, 7.0):
+        fig = {}
+        keep, r.save_figure = r.save_figure, lambda f, *_: fig.update(f=f)
+        close, r.plt.close = r.plt.close, lambda *_: None
+        r.render_all({kind: dict(inputs[kind], width_in=size)}, tmp / "any")
+        r.save_figure, r.plt.close = keep, close
+        fig["f"].canvas.draw()
+        drawn = fig["f"].get_tightbbox()                              # inches; everything visible
+        assert drawn.x0 >= -0.01 and drawn.x1 <= size + 0.01 and drawn.y0 >= -0.01 \
+            and drawn.y1 <= fig["f"].get_figheight() + 0.01, f"{kind} is cut off at {size} in: {drawn}"
+        small = [t.get_text() for t in fig["f"].findobj(r.matplotlib.text.Text)
+                 if t.get_text().strip() and t.get_fontsize() < 6]
+        assert not small, (kind, small)
+        close("all")
+try:
+    r.km_curve(inputs["km"]["groups"], 24, width=89)                  # millimetres
+except AssertionError as e:
+    assert "inches" in str(e), e
+else:
+    sys.exit("a width in millimetres was NOT caught")
+names = ["Normal", "Pneumonia", "Tuberculosis", "Nodule", "Effusion"]
+fig = r.confusion_matrix([[9] * 5] * 5, names)
+fig.canvas.draw()
+assert fig.axes[0].get_xticklabels()[0].get_rotation() == 45, "confusion: class names collide"
+fig = r.bland_altman(**{k: inputs["bland_altman"][k] for k in ("mean_vals", "diff_vals", "bias", "sd_diff")})
+fig.canvas.draw()
+ax = fig.axes[0]
+assert not ax.get_legend().get_window_extent().overlaps(ax.get_window_extent()), "Bland–Altman: legend covers data"
+PY
 grep -q "PASS: 10 figure" "$TMP/log" || { echo "FAIL: not all ten figures verified" >&2; cat "$TMP/log" >&2; exit 1; }
 
 # (2) Negative — the assertions must actually fire on malformed inputs.

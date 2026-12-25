@@ -31,7 +31,9 @@ ten from a synthetic fixture and confirms the structural gate fails on a malform
 images with panel labels, scale bars, and arrows — an image-arrangement task, not a plot of
 computed numbers — so a synthetic generator would only draw placeholder boxes. Use the
 prose model to compose it against real images.
-Use the generator to produce these four directly; use the prose models below to compose
+The generator draws each figure at its printed width (one 3.5 in column; Manhattan and timeline
+7.0 in; `width_in` in the input sets another) and writes PDF, EPS and a 600-dpi PNG.
+Use the generator to produce these ten directly; use the prose models below to compose
 the figure types that do not yet have a generator.
 
 ## Contents

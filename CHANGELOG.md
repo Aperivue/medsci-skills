@@ -16,11 +16,19 @@
 
 ### Changed
 
+- **`/make-figures` core figures come out at print size and in the formats journals accept.** They are one
+  column wide (3.5 in; the Manhattan plot and the timeline 7.0 in) with 7 to 9 pt text, instead of
+  larger with text that became too small when reduced. `width_in` in the input sets another width. Each
+  is saved as PDF, EPS and a 600-dpi PNG; it was a 120-dpi PNG. Use `--dpi 1200` for a journal that
+  wants graphs as images. The Bland–Altman legend moved below the plot, and long class names in a
+  confusion matrix are slanted so they do not collide.
 - `/analyze-stats` ROC figures from `diagnostic_accuracy.py` give each model its own line style as well as
   its own colour.
 
 ### Fixed
 
+- The `/make-figures` journal table said *Radiology* accepts PNG. It does not; the table now follows the
+  author instructions, and a new one lists what five publishers ask for in graphs, with links.
 - **Eleven more checks no longer flag wording that published papers use correctly.**
   - `check_claim_artifact`: a primary outcome that *is* a change ("the change in blood pressure"), or a
     post hoc subgroup analysis of it, is not a reassigned primary.
