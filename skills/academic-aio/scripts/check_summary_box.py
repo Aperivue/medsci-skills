@@ -200,13 +200,18 @@ def subblock_contents(block: str, subblocks: list[str]) -> dict[str, str | None]
     return result
 
 
+# Abbreviations whose period does not end a sentence, although a capital or a digit may
+# follow. Case matters: "DR." and "CA." are clinical abbreviations that can end a sentence.
+ABBREV_RE = re.compile(r"\b(vs|e\.g|i\.e|cf|ca(?=\.\s*\d)|approx|[Ff]igs?|Dr|Prof|[Nn]o(?=\.\s*\d))\.")
+
+
 def multi_claim(bullet: str) -> bool:
     """Heuristic: a one-claim bullet should not pack two independent assertions.
     Flags a sentence-final period followed by a capitalized new sentence, or a
     semicolon joining two clauses."""
     if ";" in bullet:
         return True
-    return bool(re.search(r"[.!?]\s+[A-Z0-9]", bullet.rstrip(".")))
+    return bool(re.search(r"[.!?]\s+[A-Z0-9]", ABBREV_RE.sub(r"\1", bullet).rstrip(".")))
 
 
 def word_count(block: str) -> int:

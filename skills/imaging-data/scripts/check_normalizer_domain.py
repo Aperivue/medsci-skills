@@ -32,9 +32,9 @@ travels with the artifacts.
 
 Verdicts:
 
-  NORMALIZER_DOMAIN_MISMATCH  (Major)  the contract assumes Hounsfield units and the split contains
-                                       no negative voxels — HU is defined by an air floor near
-                                       -1000, so a cohort that never goes negative is not in it
+  NORMALIZER_DOMAIN_MISMATCH  (Major)  the contract assumes Hounsfield units and no case in the
+                                       split goes below -50. Air is near -1000 and fat near -100,
+                                       so even CT cropped to soft tissue goes below that
   NORMALIZER_SPLIT_DIVERGENCE (Flag)   splits inside one cohort disagree about the intensity domain,
                                        so one contract cannot be right for all of them
 
@@ -53,7 +53,11 @@ import json
 import sys
 from pathlib import Path
 
-HU_AIR_CEILING = -500.0     # a genuine HU volume has voxels below this (air is near -1000)
+# A genuine HU volume has voxels below this: air is near -1000, and a volume cropped to soft tissue
+# still holds fat (about -50 to -150). Arbitrary-unit images start at 0 and z-scored ones
+# stay within a few units of it. Resampling can undershoot further when intensities run into the
+# thousands, so this limit trades some of those cases for not rejecting cropped CT.
+HU_NEGATIVE_CEILING = -50.0
 
 
 def load(p: str) -> dict:
@@ -127,24 +131,24 @@ def main() -> int:
         mins = [c["intensity"].get("min") for c in cases if c["intensity"].get("min") is not None]
         if not mins:
             continue
-        n_air = sum(1 for m in mins if m <= HU_AIR_CEILING)
-        looks_hu = n_air == len(mins)
-        domains[split] = "hounsfield" if looks_hu else ("mixed" if n_air else "non-hounsfield")
+        n_hu = sum(1 for m in mins if m <= HU_NEGATIVE_CEILING)
+        looks_hu = n_hu == len(mins)
+        domains[split] = "hounsfield" if looks_hu else ("mixed" if n_hu else "non-hounsfield")
 
-        if contract.get("assumes") == "hounsfield" and n_air == 0:
+        if contract.get("assumes") == "hounsfield" and n_hu == 0:
             claims.append({
                 "verdict": "NORMALIZER_DOMAIN_MISMATCH", "severity": "Major", "split": split,
                 "detail": (f"the contract applies {contract.get('scheme')}, which assumes Hounsfield "
                            f"units, but 0 of {len(mins)} case(s) in '{split}' contain a voxel at or "
-                           f"below {HU_AIR_CEILING:.0f}. Hounsfield units are defined by an air "
-                           f"floor near -1000; a cohort that never goes negative is not in them. "
+                           f"below {HU_NEGATIVE_CEILING:.0f}. In Hounsfield units air is near -1000 "
+                           f"and fat near -100, so CT goes below that even when cropped to soft tissue. "
                            f"Per-case minima range {min(mins):.0f} to {max(mins):.0f}."),
             })
-        elif contract.get("assumes") == "hounsfield" and 0 < n_air < len(mins):
+        elif contract.get("assumes") == "hounsfield" and 0 < n_hu < len(mins):
             claims.append({
                 "verdict": "NORMALIZER_SPLIT_DIVERGENCE", "severity": "Flag", "split": split,
-                "detail": (f"{n_air} of {len(mins)} case(s) in '{split}' bottom out near air and the "
-                           f"rest do not — mixed modality, or a rescale applied to part of the "
+                "detail": (f"{n_hu} of {len(mins)} case(s) in '{split}' go below "
+                           f"{HU_NEGATIVE_CEILING:.0f} and the rest do not — mixed modality, or a rescale applied to part of the "
                            f"cohort. One normalisation contract cannot be right for both."),
             })
 

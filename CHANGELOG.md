@@ -4,6 +4,21 @@
 
 ### Fixed
 
+- **Six checks no longer report correct manuscripts as wrong.**
+  - `check_dta_denominators` reads each table on its own, so an unrelated present/absent table is not
+    added to the reference standard, and leaves out tables and rows that report the index test. In
+    staging text it no longer takes a part ("22 exams") or a subgroup for the total, or a percentage
+    for a count.
+  - `check_reference_duplication` needs the same DOI or a matching title, not only the same first-author
+    surname and year. Different DOIs, or volume and page
+    numbers that all differ, mean two different papers.
+  - `check_normalizer_domain` accepts CT cropped to soft tissue. The limit for "not Hounsfield units"
+    moved from -500 to -50, so an arbitrary-unit cohort whose minima all lie between those values is no
+    longer reported, and one where only some do is reported as mixed (Flag) instead of Major.
+  - `check_prisma_figure` totals records identified from databases and registers when they are listed
+    separately, but not a combined count and its own part. Records found by other methods, such as citation searching, are not added.
+  - `check_checklist_version` accepts a full SHA-256 and a target written with its folder.
+  - `check_summary_box` does not read the period in "vs. 2D" as the end of a sentence.
 - **`/make-figures` draws the calibration fit on the right scale. Redraw any calibration figure made
   with `render_core_figures.py`.** The slope and intercept are logit-scale estimates, but the figure
   drew them as a straight line on the probability axes, so the line could sit far from the observed

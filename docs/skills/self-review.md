@@ -92,7 +92,7 @@
 - `check_confounding_completeness.py`
 - `check_cv_leakage.py`
 - `check_dta_denominators.py`
-- `check_dta_denominators_challenge/` (10 files)
+- `check_dta_denominators_challenge/` (24 files)
 - `check_editorial_impression.py`
 - `check_effect_stability.py`
 - `check_effect_stability_challenge/` (6 files)

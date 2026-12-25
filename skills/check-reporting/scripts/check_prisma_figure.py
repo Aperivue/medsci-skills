@@ -46,8 +46,48 @@ KEYWORDS = {
 }
 
 
+# "300 records identified from registers": the count of one source, not of all of them.
+SOURCE_RE = re.compile(
+    r"\s*(?:from|through|via|in|by)\s+(?:\w+\s+){0,2}?"
+    r"(database|regist|other|citation|website|organi[sz]ation|hand)", re.I)
+SOURCE_BEFORE_RE = re.compile(
+    r"(database|regist|other source|citation search|website|organi[sz]ation)\w*\s*[:=]\s*$", re.I)
+
+# "databases and registers" is one combined count; "of which 200" is part of the count before it.
+_BOTH = r"(?:databases?\s*(?:and|&|/|,)\s*(?:\w+\s+)?regist\w+|regist\w+\s*(?:and|&|/|,)\s*(?:\w+\s+)?databases?)"
+COMBINED_RE = re.compile(rf"\s*(?:from|through|via|in|by)\s+(?:\w+\s+){{0,2}}?{_BOTH}", re.I)
+COMBINED_BEFORE_RE = re.compile(rf"{_BOTH}\s*[:=]\s*$", re.I)
+PART_OF_RE = re.compile(r"\b(?:including|comprising|of (?:which|these|them))\s*,?\s*$", re.I)
+
+
+def _identified_total(text: str) -> int | None:
+    """Records identified from databases and registers together, when they are listed separately.
+    PRISMA 2020 gives one count for each. Records found by other methods (citation searching,
+    websites, organisations) have their own column, do not enter "screened" and are left out.
+    None when the first match is already the count to use."""
+    by_source: dict[str, list[int]] = {"database": [], "regist": [], "": []}
+    for m in re.finditer(KEYWORDS["identified"], text, flags=re.IGNORECASE):
+        n = int(m.group(1).replace(",", ""))
+        before = text[:m.start()]
+        if COMBINED_RE.match(text, m.end()) or COMBINED_BEFORE_RE.search(before):
+            return n
+        if PART_OF_RE.search(before):
+            continue
+        src = SOURCE_RE.match(text, m.end()) or SOURCE_BEFORE_RE.search(before)
+        nums = by_source.get(src.group(1).lower() if src else "")
+        if nums is not None and n not in nums:
+            nums.append(n)
+    databases, registers, plain = by_source["database"], by_source["regist"], by_source[""]
+    if len(databases) == 1 and len(registers) == 1:
+        return databases[0] + registers[0]
+    if len(plain) > 2 and max(plain) == sum(plain) - max(plain):
+        return max(plain)           # unnamed parts and their total are all stated
+    return None
+
+
 def extract_numbers(text: str) -> dict[str, int]:
-    """Return {key: int} for keywords that match. First match wins per key."""
+    """Return {key: int} for keywords that match. First match wins per key, except that
+    "identified" is the total when databases and registers are counted separately."""
     out: dict[str, int] = {}
     for key, pattern in KEYWORDS.items():
         m = re.search(pattern, text, flags=re.IGNORECASE)
@@ -59,6 +99,9 @@ def extract_numbers(text: str) -> dict[str, int]:
                 out[key] = int(num.replace(",", ""))
             except ValueError:
                 continue
+    total = _identified_total(text)
+    if total is not None:
+        out["identified"] = total
     return out
 
 
