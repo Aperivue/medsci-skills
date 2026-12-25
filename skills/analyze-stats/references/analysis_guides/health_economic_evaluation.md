@@ -43,8 +43,10 @@ ratio. This is the analysis-side companion to review probes **HE1–HE8** in
 - **Time horizon** — long enough to capture all differential costs and effects; **lifetime** for
   chronic disease or interventions with lasting effects. Extrapolation beyond trial data must be
   modelled explicitly (e.g. parametric survival extrapolation) and tested.
-- **Discounting** — apply the jurisdiction's reference-case rate (commonly ~3% or 3.5%) to **both
-  costs and outcomes**; sensitivity at alternative rates.
+- **Discounting** — apply the jurisdiction's reference-case rate (commonly ~3% or 3.5%; **4.5%
+  in Korea** since the third HIRA guideline, which was 5% before and also moved from a limited societal
+  to a healthcare-system perspective: Bae 2022, doi:10.1007/s40258-022-00721-4) to **both costs and
+  outcomes**; sensitivity at alternative rates.
 - **Costing** — report **resource quantities and unit costs separately**; state **currency, price
   year**, and inflation/currency conversion. Match cost categories to the perspective.
 - **Model** — justify structure against natural history; state cycle length and half-cycle

@@ -54,7 +54,7 @@ target journals are English-language.
 5. **RoB plan**: tool by type (table above), at least 2 independent assessors, and the
    disagreement-resolution method (consensus, third reviewer).
 
-6. **Synthesis plan**: bivariate random-effects (Reitsma) or HSROC (Rutter & Gatsonis) for DTA;
+6. **Synthesis plan**: bivariate random-effects (binomial likelihood) or HSROC (Rutter & Gatsonis) for DTA;
    random-effects for intervention (Phase 6); heterogeneity, subgroup / sensitivity, and
    publication-bias plans.
 
@@ -307,7 +307,7 @@ against the data dictionary.
 
 | Analysis family | Primary tool | Key output |
 |-----------------|-------------|-----------|
-| DTA | `mada::reitsma()` (bivariate) | Pooled Se/Sp + SROC with confidence/prediction regions |
+| DTA | Bivariate binomial GLMM (`lme4::glmer`); `mada::reitsma()` for the SROC | Pooled Se/Sp + SROC with confidence/prediction regions |
 | Intervention | `meta::metagen()` / `meta::metabin()` | Pooled OR/RR, τ² + I² + prediction interval, measure-matched funnel test (k ≥ 10), leave-one-out |
 | Dual (comparative + single-arm) | `metabin` + `metaprop` | PRIMARY vs SECONDARY per pre-specified protocol |
 
