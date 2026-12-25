@@ -23,6 +23,11 @@
   that wants a 1200-dpi TIFF, use `--dpi 1200` and convert the PNG with `export_portal_tiff.py`. Legends
   that could cover data moved below the plot, long names wrap, forest-plot axes show plain numbers
   (0.5, 1, 2), and timeline labels no longer overlap.
+- **LLM studies now get the same reporting guidelines from `/write-paper` and `/check-reporting`.**
+  `/write-paper` named CLAIM for every LLM evaluation. Both skills now use TRIPOD-LLM for an LLM study, add
+  CLAIM 2024 when the model interprets medical images, MI-CLEAR-LLM when LLM accuracy is an outcome, and
+  STARD-AI when diagnostic accuracy is claimed. `/check-reporting` no longer lists MI-CLEAR-LLM, a
+  supplement, as the primary guideline for LLM accuracy studies.
 - `/analyze-stats` ROC figures from `diagnostic_accuracy.py` give each model its own line style as well as
   its own colour.
 - **Imaging AI work is easier to follow from skill to skill.** `/orchestrate` now has an order of
