@@ -9,6 +9,7 @@ when_NOT_to_use: "Sample-size math (use calc-sample-size); variable definitions 
 
 inputs:
   - "study description / draft protocol"
+  - "references/prior_work_brief.md, if /search-lit has written one"
 outputs:
   - "design and validity review (decision notes)"
 side_effects:

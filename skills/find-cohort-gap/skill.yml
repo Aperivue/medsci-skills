@@ -15,6 +15,7 @@ inputs:
 outputs:
   - "cohort_profile.md + cohort_profile.json (variables enumerated verbatim, with provenance)"
   - "ranked topic proposals with gap evidence"
+  - "references/prior_work_brief.md for the topic the user picks"
 deterministic_scripts:
   - scripts/build_cohort_profile.py
 side_effects:

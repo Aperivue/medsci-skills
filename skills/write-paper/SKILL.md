@@ -22,7 +22,8 @@ Gather essential information from the user before any writing begins.
 6. **Claim sentence**: population, comparison, primary result, boundary. Draft it from inputs 4-5 with
    `${CLAUDE_SKILL_DIR}/references/section_guides/argument.md` and let the user correct it. Take it from the
    pre-specified primary analysis (the guide covers studies without one, and designs without a comparison), and
-   leave the result blank until it exists. Record it in the outline header.
+   leave the result blank until it exists. Record it in the outline header. If `references/prior_work_brief.md`
+   exists, use it only for parts the protocol or analysis plan does not state, and report any mismatch to the user.
 
 **Optional flags:**
 - `--no-llm-disclosure`: skip the LLM writing-assistance disclosure. Default is ON.
@@ -155,7 +156,8 @@ Write Results aligned to the approved tables and figures. **Results = "What did 
 
 #### Step 5a: Discussion Planning (interactive)
 
-Ask the user the following questions. Wait for answers before drafting.
+If `references/prior_work_brief.md` exists, fill Q2 from its key studies and ask the user to confirm or add; include
+those that disagree with the result. Ask the user the following questions. Wait for answers before drafting.
 
 ```
 Q1. List the 3-5 key findings of this study in order of importance.
@@ -170,7 +172,7 @@ Q5. Are there clinical implications you want to emphasize?
 ```
 
 If the user provides partial answers, proceed with what is available and note gaps.
-If the user says "skip", use `/search-lit` to identify anchor papers from the reference list and
+If the user says "skip", use the brief's key studies first, including those that disagree; without a brief, use `/search-lit` to identify anchor papers from the reference list and
 proceed with best-effort defaults.
 
 **Gate:** Do NOT start writing Discussion until user responds (or explicitly skips).

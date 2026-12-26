@@ -32,6 +32,14 @@
   the same claim at the same strength. A new guide, `section_guides/argument.md`, covers wording strength, the
   order of Results, main text or supplement, changes from the plan, and what the study adds. Conflicting advice
   on numbers in the first Discussion paragraph and on limitations was removed.
+- **`/search-lit` turns prior work into a follow-up question.** A new mode, Build on Prior Work, chooses three to seven
+  key studies by the job each does in the argument, records what they established, what they left open and why, and
+  compares two or three follow-up questions by what the answer would change. The user chooses. The brief it saves is
+  read by `/design-study` and `/write-paper`, and the new-project, protocol
+  and observational-cohort chains in `/orchestrate` run the mode before design, unless the question is already fixed.
+- **`/design-study` asks who needs the answer, and strengthens the design before narrowing the claim** while the
+  design can still change. `/find-cohort-gap` ranks finalists by what the answer changes and by feasibility before
+  the pattern score, which no longer predicts a journal tier.
 - **`/self-review`, `/peer-review` and `/humanize` treat a claim weaker than its evidence as a problem too.**
   An overclaim is now corrected by naming what was measured, not by adding "may potentially". `/humanize`
   no longer sets wording strength from the P value.

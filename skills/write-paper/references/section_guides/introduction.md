@@ -38,13 +38,18 @@ achieved. This sets the benchmark your study will build upon or challenge.
 
 ### Step 4: The GAP (critical)
 
+Say what the closest studies established before saying what they left open, and give the reason it is still open
+(design, comparator, selected data, conflict, changed practice). The reason leads to your design; a missing
+population alone rarely does. Credit prior work for what it did: its limits explain your design, they are not faults
+to list.
+
 State clearly what remains unknown, unsolved, or insufficient. This is the pivot point
 of the entire Introduction.
 
 Effective gap statements:
-- "However, [prior approach] has not been validated in [your population/setting]."
+- "However, [prior approach] was developed in [setting], where [reason the result may differ]; its performance in [your setting] is unknown."
 - "Whether [finding] applies to [specific subgroup] remains unclear."
-- "No study has directly compared [A] and [B] in [context]."
+- "Clinicians choose between [A] and [B], but we found no direct comparison in [context]."
 
 Weak gap statements (avoid):
 - "There is limited research on..." (vague)
@@ -86,11 +91,13 @@ This maps directly to Steps 1-2, Step 4, and Step 5 above.
 
 ## Gap Discovery Strategies
 
-When struggling to articulate the gap:
+If `references/prior_work_brief.md` exists, take the gap from its "What is open, and why", and check the search date.
+Otherwise use `/search-lit` (Mode: Build on Prior Work, steps 1-3 only: the study's question is already set), or:
 
 1. Read the Discussion "future research" sections of related papers — authors explicitly state gaps
 2. Read systematic review limitation sections — reviewers synthesize what is missing
-3. Check if prior work was done in a different population, modality, or clinical setting
+3. Check if prior work was done in a different population, modality, or clinical setting, and whether there is a reason
+   to expect a different answer in yours
 4. Look for methodological limitations in prior studies that your design addresses
 
 ---
