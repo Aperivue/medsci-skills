@@ -18,7 +18,7 @@
 
 | Type | Body Word Limit | Abstract | Figures | References |
 |------|----------------|----------|---------|------------|
-| Original Article | 3000 words | 350 words (structured) | ≤6 | No explicit limit (verify) |
+| Original Article | 3000 words (Introduction through Discussion) | 350 words (structured) | ≤6 | No explicit limit (verify) |
 | Review Article (invited) | None specified | 350 words (unstructured) | ≤6 | No explicit limit |
 | Brief Communication | 1500 words | 150 words (unstructured) | ≤3 | Reduced |
 | Case Report | 1500 words | 150 words (unstructured) | ≤4 | Reduced |

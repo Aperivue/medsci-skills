@@ -119,7 +119,7 @@ or
 - **Template:** [EURA-GA.pptx](https://journals.myesr.org/eur-radiol/wp-content/uploads/sites/2/2026/03/EURA-GA.pptx)
 - **Format:** Landscape, single page, 16:9
 - **Structure:** Title → Hypothesis/Question → Methodology + Visual element → Badges (cohort, modality, center) → Main finding → Citation
-- **Generation:** `/make-figures` with `--template european_radiology`
+- **Generation:** `/make-figures` with `--template` and the absolute path of the downloaded `EURA-GA.pptx`
 - **Visual element:** Use the study's actual figure (ROC curve, flow diagram). The editorial states these abstracts should "complement and elevate" the research, not just decorate it.
 
 ---

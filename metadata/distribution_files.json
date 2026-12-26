@@ -2238,8 +2238,8 @@
     },
     {
       "path": "skills/make-figures/SKILL.md",
-      "size": 37914,
-      "sha256": "e5a805a2b1fcf0d287237d49cdb50efdd0bc43e6004cc558008664737f554b62"
+      "size": 37928,
+      "sha256": "7f74e443dd8048ba3e00902637f866f9d4b40218810eb2467edf3b399072b1cc"
     },
     {
       "path": "skills/make-figures/references/critic_rubrics/data_plot.md",
@@ -2598,8 +2598,8 @@
     },
     {
       "path": "skills/make-figures/references/visual_abstract_templates/template_guide.md",
-      "size": 7029,
-      "sha256": "79ff60f7ffb4a330c1cbf1ec8717196dbc5bf32726910ea4cbca575c8a4ecb65"
+      "size": 7015,
+      "sha256": "45316706fafeebf54bb9150354eef281abb77c763d1a3da03442e1c9fdaba61b"
     },
     {
       "path": "skills/make-figures/scripts/_strobe_cascade.py",
@@ -7398,8 +7398,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/European_Radiology.md",
-      "size": 7852,
-      "sha256": "0eb3bb5e6a26cf118838545044aeaf9fde982059e59268e5379da48a1279657a"
+      "size": 7888,
+      "sha256": "a2c8f09527ceaf191c398832b2c2443f80b66ed9ed1038e4a655d9ba7a230078"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Hepatology_Communications.md",
@@ -7473,8 +7473,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JKMS.md",
-      "size": 12804,
-      "sha256": "da4c517d531cc5782f9ffac58b41163312343391f9d79ea94094cf2c780779d9"
+      "size": 12838,
+      "sha256": "3efef49023216108554faee046189927c83e93af7b6ffb3d5ca5bad8bb6076d1"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JMIR.md",
@@ -7738,8 +7738,8 @@
     },
     {
       "path": "skills/write-paper/references/section_guides/title_abstract.md",
-      "size": 7758,
-      "sha256": "d8e3e3f07db01b020ff3c74508181d6c95bb69beb9ef48cd1aab95ad50529b84"
+      "size": 7793,
+      "sha256": "711e951ec2944719bb4ce78b5c4ca56fc910a09b71aa4921d1f00c66273448af"
     },
     {
       "path": "skills/write-paper/references/section_templates/methods_statistical.md",
