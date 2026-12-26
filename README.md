@@ -1,8 +1,8 @@
 <div align="center">
 
-# MedSci Skills
+# MedSci Skills: AI agent skills for medical research papers
 
-English | [简体中文](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/README.zh-CN.md) | [한국어](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/README.ko.md)
+English | [简体中文](https://github.com/Aperivue/medsci-skills/blob/main/README.zh-CN.md) | [한국어](https://github.com/Aperivue/medsci-skills/blob/main/README.ko.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/LICENSE)
 [![Release](https://img.shields.io/github/v/release/Aperivue/medsci-skills?style=flat-square&color=blue)](https://github.com/Aperivue/medsci-skills/releases/latest)
@@ -19,14 +19,17 @@ English | [简体中文](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/R
 </div>
 
 <a id="what-is-medsci-skills"></a>
-MedSci Skills is a set of [Agent Skills](https://agentskills.io) for clinical research: literature and references, study design, statistics, figures, manuscript drafting, reporting-guideline checks and journal submission, plus a lane for building and validating medical-imaging AI models.
+MedSci Skills is a free, open-source set of [Agent Skills](https://agentskills.io) for medical research papers. It checks whether the references in a manuscript exist, audits the manuscript against reporting guidelines such as STROBE, CONSORT, PRISMA and TRIPOD+AI, and recomputes the numbers that can be recomputed from the text. It also helps with literature search, study design, statistics, figures, drafting and journal submission, and with building and validating medical-imaging AI models.
 `/check-reporting` covers 49 reporting guidelines and risk-of-bias tools, `/verify-refs` looks references up in PubMed, CrossRef and OpenAlex, and 93 deterministic detectors recompute or cross-check specific things (reference metadata, arithmetic, checklist items, data leakage).
 It is for physicians and biomedical or medical-engineering researchers who work in Claude Code, Codex, Cursor or GitHub Copilot.
 The skills draft and check, bundled scripts recompute what can be recomputed, and every output still needs review by a qualified researcher; it is not a diagnostic tool or an autonomous author.
 
-## What a check catches
+<a id="what-a-check-catches"></a>
+## Errors it catches in a manuscript
 
-Two checks on a made-up methods paragraph and bibliography with planted errors. The inputs are synthetic; the findings are what the scripts in v6.8.0 returned, shortened.
+**In a real draft.** While building the [NHANES demo](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/demo/03_nhanes_obesity) from public survey data, the toolkit's own first draft wrote "predicts incident" in a cross-sectional study, which cannot show who develops a disease later. `/self-review` flagged it (`CROSS_SECTIONAL_PROGNOSTIC`, Major) and the draft was reworded to an association. The same run also raised false alarms about confounding, which were dismissed; [the review log](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/demo/03_nhanes_obesity/qc/self_review.md) shows them all.
+
+**In a planted example.** Two checks on a made-up methods paragraph and bibliography with planted errors. The inputs are synthetic; the findings are what the scripts in v6.8.0 returned, shortened.
 
 | In the manuscript | What came back |
 |---|---|
@@ -66,19 +69,22 @@ Other ways to install, each described in [docs/install.md](https://github.com/Ap
 <a id="start-here-3-workflows"></a><a id="use-cases"></a>
 Call a skill by name, or describe the task to `/orchestrate`.
 
-**Check a manuscript against its reporting guideline — `/check-reporting`**
+### Check a manuscript against STROBE, CONSORT, PRISMA or another reporting guideline: `/check-reporting`
+
 - You give: your manuscript and, if you know it, the guideline — it covers 49 reporting guidelines and risk-of-bias tools, from STROBE, STARD and CONSORT to PRISMA 2020 and TRIPOD+AI.
 - You get: an item-by-item audit (PRESENT, PARTIAL, MISSING or N/A, with where each item was found), a list of fixes, and a JSON summary in `qc/`; it is a working audit, not the checklist you upload to the journal.
 
-**Analyse a dataset — `/analyze-stats`**
+### Analyse a clinical dataset: `/analyze-stats`
+
 - You give: a de-identified data file (CSV, Excel or TSV) and your research question.
 - You get: an analysis plan to approve, then Python (or R) code that it runs, tables as CSV and Markdown, figures as PDF and 300-dpi PNG, and a manifest that `/make-figures` and `/write-paper` read.
 
-**Verify references — `/verify-refs`**
+### Check whether references are real: `/verify-refs`
+
 - You give: a manuscript or bibliography (`.md`, `.docx`, `.bib`, `.txt` or `.tsv`).
 - You get: `qc/reference_audit.json`, marking each reference OK, MISMATCH, UNVERIFIED or FABRICATED after lookup in PubMed, CrossRef and OpenAlex; it reports and never edits your references.
 
-**Stuck somewhere else?**
+### Other research tasks
 
 | Where you are | Say something like | You get |
 |---|---|---|

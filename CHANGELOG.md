@@ -30,6 +30,11 @@
 
 ### Changed
 
+- **The READMEs, FAQ and package descriptions start from the tasks researchers have.** Titles and section
+  headings name the task (check references, check a reporting guideline, analyse a dataset). The error
+  examples now open with one from a real demo draft, next to false alarms from the same run. The Korean
+  README uses Korean terms such as 보고지침 and answers common questions, and the language links point to one
+  address that does not change with each release.
 - **`/write-paper` and `/write-protocol` statistical templates follow `/analyze-stats` more closely.** They described a Shapiro-Wilk
   gate, covariate selection by univariable P value and a general "appropriate caution" sentence, all of which the
   analysis and argument guides advise against. Reader studies now get a multi-reader multi-case template instead of DeLong

@@ -1,8 +1,8 @@
 <div align="center">
 
-# MedSci Skills
+# MedSci Skills：用于医学论文的 AI 技能
 
-[English](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/README.md) | 简体中文 | [한국어](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/README.ko.md)
+[English](https://github.com/Aperivue/medsci-skills/blob/main/README.md) | 简体中文 | [한국어](https://github.com/Aperivue/medsci-skills/blob/main/README.ko.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/LICENSE)
 [![Release](https://img.shields.io/github/v/release/Aperivue/medsci-skills?style=flat-square&color=blue)](https://github.com/Aperivue/medsci-skills/releases/latest)
@@ -20,14 +20,16 @@
 
 ## 这是什么，适合谁
 
-MedSci Skills 是一套面向临床研究的 [Agent Skills](https://agentskills.io)：涵盖文献与参考文献、研究设计、统计分析、图表、论文撰写、报告规范核查和期刊投稿，另有一条用于构建和验证医学影像 AI 模型的工作线。
+MedSci Skills 是一套面向医学论文的免费开源 [Agent Skills](https://agentskills.io)。它核查稿件中的参考文献是否真实存在，按 STROBE、CONSORT、PRISMA、TRIPOD+AI 等报告规范逐项核对稿件，并复核文中可重新计算的数字；也可协助文献检索、研究设计、统计分析、图表、论文撰写和期刊投稿，以及医学影像 AI 模型的构建和验证。
 `/check-reporting` 涵盖 49 项报告规范和偏倚风险工具，`/verify-refs` 在 PubMed、CrossRef 和 OpenAlex 中查找参考文献，93 个确定性检测器会重新计算或交叉核对特定内容（参考文献元数据、算术、清单条目、数据泄漏）。
 它面向在 Claude Code、Codex、Cursor 或 GitHub Copilot 中工作的医生，以及生物医学和医学工程研究人员。
 技能负责起草和核查，随附的脚本会重新计算能够重新计算的内容；所有输出仍须由合格的研究人员审阅。它不是诊断工具，也不是自主撰写论文的作者。
 
-## 核查能发现什么
+## 能在医学论文稿件中发现哪些错误
 
-下面以一段虚构的稿件文字和参考文献为例，展示两项核查如何发现预先放入的错误。结果摘自 v6.8.0 脚本的实际输出。
+**真实草稿。** 在用公开调查数据制作 [NHANES 示例](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/demo/03_nhanes_obesity)时，本工具自己写的初稿在一项横断面研究中用了 "predicts incident"，而横断面研究无法说明谁将来会患病。`/self-review` 指出了这一点（`CROSS_SECTIONAL_PROGNOSTIC`，Major），初稿随后改为只描述关联。同一次核查还给出了关于混杂因素的误报，已被排除。这些都记录在[审查日志](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/demo/03_nhanes_obesity/qc/self_review.md)（英文）中。
+
+**预设错误的示例。** 下面以一段虚构的稿件文字和参考文献为例，展示两项核查如何发现预先放入的错误。结果摘自 v6.8.0 脚本的实际输出。
 
 | 稿件中的内容 | 核查结果 |
 |---|---|
@@ -58,11 +60,19 @@ npx medsci-skills install
 
 可以直接用名称调用技能，也可以把任务描述给 `/orchestrate`。
 
-- **`/check-reporting`**：按 49 项报告规范和偏倚风险工具（STROBE、STARD、CONSORT、PRISMA 2020、TRIPOD+AI 等）逐条核查稿件，给出 PRESENT / PARTIAL / MISSING / N/A 结果和修改清单。
-- **`/analyze-stats`**：读取去标识化的数据文件（CSV、Excel 或 TSV）和研究问题，先给出分析计划供你确认，再运行 Python（或 R）代码，输出表格、图和 manifest。
-- **`/verify-refs`**：在 PubMed、CrossRef 和 OpenAlex 中查找每条参考文献，标记为 OK、MISMATCH、UNVERIFIED 或 FABRICATED，写入 `qc/reference_audit.json`；只报告，从不修改你的参考文献。
+### 按报告规范核查稿件：`/check-reporting`
 
-**卡在其他阶段？**
+按 49 项报告规范和偏倚风险工具（STROBE、STARD、CONSORT、PRISMA 2020、TRIPOD+AI 等）逐条核查稿件，给出 PRESENT / PARTIAL / MISSING / N/A 结果和修改清单。
+
+### 分析临床数据：`/analyze-stats`
+
+读取去标识化的数据文件（CSV、Excel 或 TSV）和研究问题，先给出分析计划供你确认，再运行 Python（或 R）代码，输出表格、图和 manifest。
+
+### 核查参考文献是否真实：`/verify-refs`
+
+在 PubMed、CrossRef 和 OpenAlex 中查找每条参考文献，标记为 OK、MISMATCH、UNVERIFIED 或 FABRICATED，写入 `qc/reference_audit.json`；只报告，从不修改你的参考文献。
+
+### 其他研究任务
 
 | 当前阶段 | 可以这样说 | 得到什么 |
 |---|---|---|
