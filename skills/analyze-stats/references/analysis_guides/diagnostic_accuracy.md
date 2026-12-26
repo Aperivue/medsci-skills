@@ -193,17 +193,18 @@ def wilson(x, n):
 
 def predictive_values(tp, npos, tn, nneg, prev, draws=100_000):
     """PPV and NPV at a fixed prevalence. Intervals: Jeffreys draws for sensitivity and specificity,
-    with the limit set to 1 when no false positive (PPV) or no false negative (NPV) was seen."""
+    with the upper limit set to 1 when no false positive (PPV) or no false negative (NPV) was seen,
+    and the lower limit to 0 when no true positive (PPV) or no true negative (NPV) was seen."""
     se = np.r_[tp / npos, rng.beta(tp + .5, npos - tp + .5, draws)]
     sp = np.r_[tn / nneg, rng.beta(tn + .5, nneg - tn + .5, draws)]
     with np.errstate(invalid="ignore"):
         ppv = se * prev / (se * prev + (1 - sp) * (1 - prev))
         npv = sp * (1 - prev) / (sp * (1 - prev) + (1 - se) * prev)
     res = {}
-    for name, v, perfect in (("PPV", ppv, tn == nneg), ("NPV", npv, tp == npos)):
+    for name, v, none_right, none_wrong in (("PPV", ppv, tp == 0, tn == nneg), ("NPV", npv, tn == 0, tp == npos)):
         lo, hi = np.quantile(v[1:], [.025, .975])
         res[name] = ("not estimable" if np.isnan(v[0])          # nothing flagged, or everything flagged
-                     else f"{v[0]:.3f} ({lo:.3f}-{1 if perfect else hi:.3f})")
+                     else f"{v[0]:.3f} ({0 if none_right else lo:.3f}-{1 if none_wrong else hi:.3f})")
     return res
 
 for site, g in df.groupby("site"):
