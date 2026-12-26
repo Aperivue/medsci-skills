@@ -1,6 +1,6 @@
 {
   "name": "medsci-skills",
-  "version": "6.8.0",
+  "version": "6.9.0",
   "description": "Agent Skills for medical research papers: check that references exist, audit a manuscript against STROBE, CONSORT, PRISMA and other reporting guidelines, run statistics and make figures. Installer for Claude Code, Codex, Cursor and GitHub Copilot.",
   "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://github.com/Aperivue/medsci-skills#readme",
