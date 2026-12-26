@@ -6,7 +6,7 @@
 - **Abbreviation**: Artif Intell Med
 - **Publisher**: Elsevier
 - **ISSN**: 0933-3657 (print) / 1873-2860 (online)
-- **Frequency**: Continuous
+- **Frequency**: 12 volumes a year, 12 issues
 - **Impact Factor**: ~6.2 (2024)
 - **Open Access**: Hybrid (subscription + Gold OA option)
 - **APC**: USD 3,440, excluding taxes
@@ -82,6 +82,6 @@ Follows ICMJE and SAGER guidelines:
 - Self-archiving: 12-month embargo for subscription articles.
 
 ## Verification
-- **Source:** https://legacyfileshare.elsevier.com/els_com_pricing/article-publishing-charge.xlsx (publisher's price list, prices as of 2 December 2026)
+- **Source:** https://legacyfileshare.elsevier.com/els_com_pricing/article-publishing-charge.xlsx (publisher's price list, prices as of 2 December 2026) and https://shop.elsevier.com/journals/artificial-intelligence-in-medicine/0933-3657
 - **Date:** 2026-12-26
-- **Note:** checked in this list: the APC. Other lines were not re-checked.
+- **Note:** checked in these sources: the APC and the frequency. Other lines were not re-checked.

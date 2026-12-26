@@ -152,7 +152,13 @@ Follow the target journal's format. Include:
 ### 4.6 Statistical Analysis
 - **Primary metric**: AUC, sensitivity, specificity, accuracy, F1 -- state which and why.
 - **Confidence intervals**: 95% CIs for all primary metrics (bootstrap or exact binomial).
-- **Comparison tests**: DeLong test for AUC comparison, McNemar for sensitivity/specificity.
+- **Comparison tests**: for two models on the same cases, one case per patient, DeLong test for AUC and McNemar for
+  sensitivity/specificity; with several per patient, a patient-level cluster bootstrap or another clustered method.
+  One reader only: the same paired tests, with no claim about readers in general.
+  Readers with vs without AI, or modality A vs B, with a claim about readers in general: a multi-reader multi-case
+  analysis with random readers and cases, for sensitivity and specificity as well as AUC. Standalone AI vs the average
+  reader: a method for one AI against a sample of readers; do not copy the AI result to each reader. Both are in
+  `/analyze-stats`, `reader_study.md` (the second under "Not covered").
 - **Adaptation ablation**: when claiming benefit from fine-tuning, LoRA, prompt design, or a wrapper,
   pre-specify the paired comparison against the same-backbone zero-shot/few-shot baseline and report the
   uncertainty for the delta, not only the adapted model's standalone performance.
@@ -186,11 +192,12 @@ Follow the target journal's format. Include:
 - Table 2: Primary performance metrics with 95% CIs.
 - ROC curve (Figure 2) with AUC and CI.
 - At the chosen operating point: sensitivity, specificity, PPV, NPV.
-- How the operating point was selected (Youden, clinical threshold, fixed sensitivity).
+- How the operating point was selected (Youden, clinical threshold, fixed sensitivity) and on which data; a cutoff chosen on the test set makes the results optimistic.
 
 ### 5.3 Reader Comparison (if applicable)
 - Table 3: Reader performance vs AI performance.
-- Statistical comparison (DeLong, McNemar).
+- Statistical comparison, by the method section 4.6 names for that comparison. DeLong or McNemar only for a single reader or two models.
+- Each reader's result beside the reader average.
 - AI-assisted vs unassisted reader performance.
 - Reading time comparison if measured.
 
@@ -207,7 +214,6 @@ Follow the target journal's format. Include:
 ### 5.6 Calibration (for prediction models)
 - Calibration plot (Figure).
 - Brier score, calibration slope, intercept.
-- Hosmer-Lemeshow or similar test.
 
 ---
 

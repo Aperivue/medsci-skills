@@ -26,6 +26,12 @@
 
 ### Changed
 
+- **`/write-paper` and `/write-protocol` statistical templates follow `/analyze-stats` more closely.** They described a Shapiro-Wilk
+  gate, covariate selection by univariable P value and a general "appropriate caution" sentence, all of which the
+  analysis and argument guides advise against. Reader studies now get a multi-reader multi-case template instead of DeLong
+  and McNemar. Welch and Games-Howell are the default group tests, the missing-data and subgroup paragraphs of the protocol
+  template are rewritten, and the Hosmer-Lemeshow test is dropped from the AI validation guide. The analysis plan guide says how to record a reanalysis of published data and what role a second
+  measure has. Found by running the new steps on a public reader study.
 - **`/write-paper` starts from one claim sentence and carries it through the paper.** It asks for the
   population, comparison, primary result and boundary at the start, takes them from the pre-specified primary
   analysis, and checks that the Abstract conclusion, the first Discussion paragraph and the final conclusion make
@@ -74,6 +80,14 @@
 
 ### Fixed
 
+- **`/search-lit` citation searching finds references and citing papers again.** Semantic Scholar
+  rejected the author field the script asked for, so every live backward and forward search failed; the
+  script reported the failure and never counted it as zero. Without an API key the service still limits
+  requests at busy times, which is reported as `FAILED` and needs a re-run.
+- **`/search-lit` no longer marks a reference as checked in CrossRef before the check.** BibTeX made from
+  a PubMed record said `verified_by = {pubmed+crossref}` whenever the record had a DOI. It now says
+  `{pubmed}`, and `+crossref` is added only after CrossRef returned that DOI with a matching title. Entries
+  made by earlier versions may carry the old mark without a CrossRef check; `/verify-refs` checks them again.
 - **Six journal profiles match the journals' current instructions** (issue #813, reported by Zaious of
   [Journal Atlas](https://github.com/Zaious/journal-atlas)). JASN: 4,500 or 3,500 words including Methods,
   a 300-word abstract, 6 figures and 6 tables, and Key Points instead of a Significance Statement. J Korean
@@ -81,6 +95,10 @@
   either spelling, an Introduction, and its P value format. Clinical and Molecular Hepatology: what the
   6,000 words exclude, and 8 panels per figure. Medical Image Analysis: the required Statement of
   Significance and a 250-word abstract. Artificial Intelligence in Medicine: the APC.
+- **Eleven more points in four of those profiles are corrected** (issue #813, Zaious). J Korean Med Sci:
+  units, guideline, opinion and editorial limits, review time. JASN: AI may be used beyond language editing
+  when it is reported. European Radiology: which article types need a graphical abstract, and its current
+  template. Artificial Intelligence in Medicine: publication frequency.
 - **`/self-review` no longer tells J Korean Med Sci authors to remove an AI-use disclosure from the
   manuscript.** The journal asks for it in both the cover letter and the submitted work.
 - **Four `/self-review` alerts that were never judged right on 80 published papers are corrected.**

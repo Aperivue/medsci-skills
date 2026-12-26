@@ -28,9 +28,9 @@ nephrology, glomerulonephritis, acute kidney injury, chronic kidney disease, dia
 - **Field:** Nephrology (general, flagship)
 
 ## Special Notes
-JASN is highly selective. Original Research takes up to three Key Points (≤140 characters each), 4,500 words (basic) or 3,500 words (clinical) including Methods, and up to 6 figures and 6 tables. AI policy: language editing only, disclose in Methods/Acknowledgments, AI images discouraged unless part of the research methods.
+JASN is highly selective. Original Research takes up to three Key Points (≤140 characters each), 4,500 words (basic) or 3,500 words (clinical) including Methods, and up to 6 figures and 6 tables. AI policy: AI use in creating content, writing or editing must be reported in Acknowledgments (Methods when part of the research design), AI images discouraged unless part of the research methods.
 
 ## Verification
 - **Source:** https://journals.lww.com/asnjournals/pages/information-for-authors and https://journals.lww.com/asnjournals/pages/article-processing-charges
 - **Date:** 2026-12-26
-- **Note:** checked on these pages: article types, Key Points, word and display-item limits, and the AI-image rule. This replaces a 2026-07-14 check that recorded different limits. The journal's separate AI policy document was not opened.
+- **Note:** checked on these pages: article types, Key Points, word and display-item limits, and the AI-image rule. This replaces a 2026-07-14 check that recorded different limits. The AI policy was checked in the ASN Journal Portfolio AI policy (https://www.asn-online.org/g/blast/files/ASN%20Journal%20Portfolio%20Artificial%20Intelligence%20Policies.pdf).

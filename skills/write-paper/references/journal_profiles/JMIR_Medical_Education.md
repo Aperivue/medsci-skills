@@ -17,9 +17,9 @@
 |------|----------|----------------|------------|-------|
 | Original Paper | Structured | IMRD format | No cap | Primary research |
 | Review | Structured | No strict cap | No cap | Systematic, scoping reviews |
-| Viewpoint | Varies | No strict cap | No cap | Opinion/perspective |
+| Viewpoint | Unstructured, ≤450 words | No strict cap; ≤5,000 words strongly recommended | No cap | Opinion/perspective |
 | Policy Paper | Varies | No strict cap | No cap | Policy issues in med ed |
-| Students' Corner | Varies | Short | No cap | By students/trainees |
+| Students' Corner | ≤300 words | ≤1,000 words; 1 figure or table | ≤10 | Viewpoints only, by students/trainees |
 
 ## Abstract Format
 
@@ -84,3 +84,8 @@ Follows ICMJE statistical reporting conventions:
 - **10% content overlap** with prior work may be flagged as duplicative.
 - **Generative AI use** must be disclosed per JMIR AI policy.
 - Style emphasis: use *italics* for emphasis, not bold or underline.
+
+## Verification
+- **Source:** https://support.jmir.org/hc/en-us/articles/115004950787 and https://support.jmir.org/hc/en-us/articles/5918923542939
+- **Date:** 2026-12-25
+- **Note:** checked on these pages: the limits for Viewpoint and Students' Corner. Other lines were not re-checked.

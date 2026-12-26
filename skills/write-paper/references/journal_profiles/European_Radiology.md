@@ -114,12 +114,12 @@ or
 
 ## Visual Abstract / Graphical Abstract
 
-- **Status:** Mandatory from first revision for all Original Articles (January 2025)
+- **Status:** Mandatory at the revision stage for Original Articles (including systematic reviews and meta-analyses), Reviews (including narrative reviews), Technical Developments and Guidelines
 - **Reference:** Kelly BS. Eur Radiol 2025;35:5875–5877. doi:10.1007/s00330-025-11555-8
-- **Template:** EURA-GA-Jan2025.pptx (download from journal website)
+- **Template:** [EURA-GA.pptx](https://journals.myesr.org/eur-radiol/wp-content/uploads/sites/2/2026/03/EURA-GA.pptx)
 - **Format:** Landscape, single page, 16:9
 - **Structure:** Title → Hypothesis/Question → Methodology + Visual element → Badges (cohort, modality, center) → Main finding → Citation
-- **Generation:** `/make-figures` with `--template european_radiology`
+- **Generation:** `/make-figures` with `--template` and the absolute path of the downloaded `EURA-GA.pptx`
 - **Visual element:** Use the study's actual figure (ROC curve, flow diagram). The editorial states these abstracts should "complement and elevate" the research, not just decorate it.
 
 ---
@@ -159,9 +159,9 @@ European Radiology is well-suited for:
 - Technical advances with proof-of-concept validation
 - Diagnostic accuracy studies with adequate sample size (typically N ≥ 200)
 
-Not well-suited for: small single-center series (< 50 patients), case reports unless highly unusual, studies where the only novelty is a larger sample of an already well-validated technique.
+Not well-suited for: small single-center series (< 50 patients), case reports (not an accepted article type), studies where the only novelty is a larger sample of an already well-validated technique.
 
 ## Verification
-- **Source:** https://journals.myesr.org/eur-radiol/for-authors/article-types/ and https://journals.myesr.org/eur-radiol/for-authors/mandatory-files/
+- **Source:** https://journals.myesr.org/eur-radiol/for-authors/article-types/ and https://journals.myesr.org/eur-radiol/for-authors/mandatory-files/ and https://journals.myesr.org/eur-radiol/for-authors/optional-files/
 - **Date:** 2026-12-26
-- **Note:** checked on these pages: spelling, P value format, the Introduction and the abstract headings. Other lines were not re-checked.
+- **Note:** checked on these pages: spelling, P value format, the Introduction, the abstract headings, the graphical abstract and the list of article types. Other lines were not re-checked.
