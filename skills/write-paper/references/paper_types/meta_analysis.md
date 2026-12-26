@@ -155,7 +155,7 @@ If ≥10 studies: "Egger's test showed [evidence/no evidence] of funnel plot asy
 
 ## Conclusions (100–150 words)
 
-"In this systematic review and meta-analysis of [N] studies including [N] patients, [index test] demonstrated a pooled [metric] of [value] (95% CI, [lower]–[upper]) for [condition/outcome]. [One sentence on heterogeneity or quality.] These findings suggest that [clinical recommendation or need for further research]."
+"In this systematic review and meta-analysis of [N] studies including [N] patients, [index test] demonstrated a pooled [metric] of [value] (95% CI, [lower]–[upper]) for [condition/outcome]. [One sentence on heterogeneity or quality.] [The implication the certainty of the evidence supports, or the question it leaves open]."
 
 ---
 

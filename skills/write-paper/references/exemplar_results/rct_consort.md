@@ -1,7 +1,8 @@
 # Results structure — randomized controlled trial (CONSORT 2010)
 
 A structure model for the Results of a parallel-group RCT. It follows its Methods CONSORT
-sibling in Methods order. Each heading is a paragraph; each bullet is *what it must establish*.
+sibling in its elements
+(for order, see `section_guides/argument.md` section 3). Each heading is a paragraph; each bullet is *what it must establish*.
 Fill the `[brackets]`; do not copy this text. Report findings only — no interpretation.
 
 ## Participant flow (Figure 1 — CONSORT diagram)

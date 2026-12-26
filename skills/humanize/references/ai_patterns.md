@@ -357,10 +357,14 @@ AI stacks multiple hedging words, making claims weaker than the evidence support
 | 3 | "These findings seem to indicate that AI may perhaps assist" | "These findings indicate that AI assists" (if the data supports it) |
 
 **Calibration guide for radiology manuscripts:**
-- Strong evidence (p < 0.001, large effect, prospective design): State as fact. "AI improved detection."
-- Moderate evidence (p < 0.05, moderate effect, retrospective): Single hedge. "AI may improve detection."
-- Weak evidence (trend, small sample, pilot, single-center): Measured hedge. "These preliminary results suggest AI may improve detection."
-- Exploratory (secondary analysis, post hoc): Explicit qualifier. "In exploratory analysis, AI-assisted reading was associated with higher sensitivity."
+Set the strength from the design, the estimate and its confidence interval, not from the P value. The CI does not cover bias, so a serious design flaw still needs its caveat. In a systematic review, keep wording that reflects the rated certainty of the evidence ("probably", "may").
+- Not tested, such as a mechanism: Single hedge. "This may reflect better detection of small lesions."
+- Exploratory (post hoc, not pre-specified): Always keep the label; the bullets below then set the verb. "In an exploratory analysis, sensitivity was higher for small lesions (difference, 9 points; 95% CI, 2 to 16)."
+- Measured directly, and the CI settles the question (every value in it gives the same answer, judged against the margin or minimal important difference where one exists): State it plainly in the past tense. "Sensitivity was higher with AI assistance (difference, 6 points; 95% CI, 3 to 9)."
+- The CI still admits a different answer: Give the estimate and what remains open. "The difference was 2 points (95% CI, -1 to 5), and the 95% CI cannot exclude a loss of up to 1 point."
+- Association whose CI excludes no association, from a design that does not support a causal reading: "was associated with", with no further hedge. If the CI includes no association, use the rule above.
+
+Removing a stacked hedge must not turn an association into a cause or an accuracy result into a clinical benefit. If the text does not show how strong the evidence is, keep one hedge and flag it for the author.
 
 ---
 

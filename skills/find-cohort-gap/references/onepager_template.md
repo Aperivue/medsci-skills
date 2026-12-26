@@ -10,8 +10,9 @@
 ### Background
 
 [3-4 sentences establishing the clinical problem, current evidence gaps, and why this
-topic matters now. End with the "Zero Papers" claim if applicable: "To our knowledge,
-no study has examined [specific gap] using serial measurements in a [population type]."]
+topic matters now. Say what the closest studies established, what they left open and why. If the search found no
+study, say so with its limits: "We found no study of [specific gap] in [population type], searching [databases] to
+[date]."]
 
 ### Comparison Table
 
@@ -26,7 +27,7 @@ no study has examined [specific gap] using serial measurements in a [population 
 | Follow-up | | | | |
 | Key gap | | | | |
 
-**Unique differentiators: X** (minimum 3 required)
+**Unique differentiators: X** (3 or more scores P5; fewer is acceptable when the answer itself is needed)
 
 ### Objective
 
@@ -77,8 +78,9 @@ no study has examined [specific gap] using serial measurements in a [population 
 | Internal review | X weeks | Co-author feedback |
 | Submission | Target date | [Journal] |
 
-### Clinical Implications ("So What")
+### Who Uses the Answer ("So What")
 
-1. [Implication for clinical practice]
-2. [Implication for screening/prevention policy]
-3. [Implication for future research directions]
+- **Decision and who makes it:** [...]
+- **If the result is positive:** [what changes]
+- **If it is negative or null:** [what changes]
+- **Kept from prior work / changed:** [...]

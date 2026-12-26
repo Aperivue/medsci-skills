@@ -35,7 +35,8 @@ To verify if a meta-analysis already exists:
 AND ("meta-analysis"[Publication Type] OR "systematic review"[Publication Type])
 ```
 
-If a meta-analysis exists → Red grade (avoid unless doing NMA).
+If a recent meta-analysis exists → Red grade: not another study of the same kind (SKILL.md Phase 3 lists what can still
+be worth doing).
 
 ## Population-Specific Queries
 
@@ -119,7 +120,7 @@ AND ("meta-analysis"[PT] OR "systematic review"[PT])
 ```
 Result: 3 MAs → confirmed Red
 
-**Conclusion:** Avoid this topic unless using truly unique data angle.
+**Conclusion:** Not another cohort of the same kind. Read what the meta-analyses leave open before dropping the topic.
 
 ---
 

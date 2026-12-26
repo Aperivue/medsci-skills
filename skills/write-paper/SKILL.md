@@ -19,6 +19,11 @@ Gather essential information from the user before any writing begins.
 3. **Target journal**: load profile from `${CLAUDE_SKILL_DIR}/references/journal_profiles/`
 4. **Research question / hypothesis**
 5. **Available data**: what datasets, tables, analyses already exist
+6. **Claim sentence**: population, comparison, primary result, boundary. Draft it from inputs 4-5 with
+   `${CLAUDE_SKILL_DIR}/references/section_guides/argument.md` and let the user correct it. Take it from the
+   pre-specified primary analysis (the guide covers studies without one, and designs without a comparison), and
+   leave the result blank until it exists. Record it in the outline header. If `references/prior_work_brief.md`
+   exists, use it only for parts the protocol or analysis plan does not state, and report any mismatch to the user.
 
 **Optional flags:**
 - `--no-llm-disclosure`: skip the LLM writing-assistance disclosure. Default is ON.
@@ -83,7 +88,7 @@ will all be `[@NEW:...]` until the first `/lit-sync` run.
 ### Phase 1: Outline
 
 Build the outline on the paper-type template's section structure. Start with a header — working
-title, target journal, paper type, total word limit (excluding abstract, references and legends) —
+title, claim sentence, target journal, paper type, total word limit (excluding abstract, references and legends) —
 then give every section a word budget and a paragraph- or subsection-level plan, with the budgets
 summing within the journal limits. End with the planned tables, figures and supplemental
 materials, one line each.
@@ -113,7 +118,7 @@ Design all tables and figures BEFORE writing prose, so the narrative serves the 
 
 Write Methods first — it is the most objective section and anchors the rest of the paper.
 
-**Before writing:** Load `${CLAUDE_SKILL_DIR}/references/section_guides/methods.md` and skim the matching study type in `${CLAUDE_SKILL_DIR}/references/exemplar_methods/` (diagnostic-accuracy/STARD, AI-validation/TRIPOD+AI·CLAIM, observational-cohort/STROBE, meta-analysis/PRISMA 2020, RCT/CONSORT 2010): what each paragraph must establish, plus the element that type most often omits. Every exemplar used in Phases 3–6 is synthetic, with placeholder specifics — model its structure; it is not prose to copy.
+**Before writing:** Load `${CLAUDE_SKILL_DIR}/references/section_guides/methods.md` and sections 3 and 5 of `${CLAUDE_SKILL_DIR}/references/section_guides/argument.md` (order, changes from the plan), and skim the matching study type in `${CLAUDE_SKILL_DIR}/references/exemplar_methods/` (diagnostic-accuracy/STARD, AI-validation/TRIPOD+AI·CLAIM, observational-cohort/STROBE, meta-analysis/PRISMA 2020, RCT/CONSORT 2010): what each paragraph must establish, plus the element that type most often omits. Every exemplar used in Phases 3–6 is synthetic, with placeholder specifics — model its structure; it is not prose to copy.
 
 **Writing order:** (1) Study Design and Setting; (2) Participants / Dataset (inclusion/exclusion, recruitment period); (3) Procedures / Intervention / AI Model description; (4) Outcome Measures (primary and secondary endpoints); (5) Statistical Analysis (`${CLAUDE_SKILL_DIR}/references/section_templates/methods_statistical.md`); (6) Ethics statement; (7) AI/LLM disclosure (unless `--no-llm-disclosure`): when the target journal wants it in Methods, add the Methods paragraph from [LLM Writing Disclosure](#llm-writing-disclosure).
 
@@ -133,11 +138,12 @@ Write Methods first — it is the most objective section and anchors the rest of
 Write Results aligned to the approved tables and figures. **Results = "What did we find?"
 — nothing more.** Every sentence must be a factual statement backed by a number.
 
-**Before writing:** Load `${CLAUDE_SKILL_DIR}/references/section_guides/results.md` (mirror symmetry with Methods, flowchart, missing data, the anti-interpretation self-check) and skim the matching study type in `${CLAUDE_SKILL_DIR}/references/exemplar_results/` (the same five types, each in its Methods sibling's order).
+**Before writing:** Load `${CLAUDE_SKILL_DIR}/references/section_guides/results.md` and `${CLAUDE_SKILL_DIR}/references/section_guides/argument.md` (order, flowchart, missing data, the anti-interpretation self-check) and skim the matching study type in `${CLAUDE_SKILL_DIR}/references/exemplar_results/` (the same five types, each covering the elements of its Methods sibling).
 
 **Rules:**
-- Order: study population (enrollment, exclusions, demographics → Table 1); primary endpoint results (one paragraph per primary outcome); secondary endpoints; subgroup / sensitivity analyses.
-- Apply the results.md self-check to every sentence: no "why", no prior literature, no causal language ("caused," "led to," "due to" — use "was associated with"), no interpretive hedges ("suggests," "implies," "consistent with," "as expected"), no evaluative adjective without its number.
+- Order: study population (enrollment, exclusions, demographics → Table 1); primary endpoint results (one paragraph per primary outcome); secondary endpoints; subgroup / sensitivity analyses. `argument.md` covers what may come before the primary result, what goes to the supplement, and how to report a change from the plan.
+- Once the primary result is final, fill in the claim sentence with what was found, whichever way it went.
+- Apply the results.md self-check to every sentence: no "why", no prior literature, no causal language ("caused," "led to," "due to" — use "was associated with"; a randomised comparison may say "reduced" or "increased"), no interpretive hedges ("suggests," "implies," "consistent with," "as expected"), no evaluative adjective without its number.
 - **Incremental value must be earned, not asserted.** If the paper claims the model/marker adds value *beyond* / *on top of* an existing tool (a clinical score, a routine test, a baseline model), Results must report the nested-model comparison — a baseline model from the in-routine-use predictors versus the augmented model — with an incremental metric: ΔC-index / ΔAUC (paired CI, e.g. DeLong), NRI, IDI, or decision-curve net benefit. A standalone discrimination number does not support a "beyond X" claim. If the design did not include the baseline comparator (see `/design-study` Phase 3), soften the claim to standalone performance rather than implying added value.
 
 **Process:** critic-fixer loop. **Gate:** Present final Results to user. Confirm before proceeding to Discussion.
@@ -146,11 +152,12 @@ Write Results aligned to the approved tables and figures. **Results = "What did 
 
 ### Phase 5: Discussion
 
-**Before writing:** Load `${CLAUDE_SKILL_DIR}/references/section_guides/discussion.md` and skim the matching study type in `${CLAUDE_SKILL_DIR}/references/exemplar_discussion/` (the same five types, each naming the element that type most often omits). For case reports, use `${CLAUDE_SKILL_DIR}/references/exemplar_case_report.md` instead (literature-boundary wording, n=1 causal caution, bedside teaching points).
+**Before writing:** Load `${CLAUDE_SKILL_DIR}/references/section_guides/discussion.md` and `${CLAUDE_SKILL_DIR}/references/section_guides/argument.md`, and skim the matching study type in `${CLAUDE_SKILL_DIR}/references/exemplar_discussion/` (the same five types, each naming the element that type most often omits). For case reports, use `${CLAUDE_SKILL_DIR}/references/exemplar_case_report.md` instead (literature-boundary wording, n=1 causal caution, bedside teaching points).
 
 #### Step 5a: Discussion Planning (interactive)
 
-Ask the user the following questions. Wait for answers before drafting.
+If `references/prior_work_brief.md` exists, fill Q2 from its key studies and ask the user to confirm or add; include
+those that disagree with the result. Ask the user the following questions. Wait for answers before drafting.
 
 ```
 Q1. List the 3-5 key findings of this study in order of importance.
@@ -160,12 +167,12 @@ Q2. Name 3-5 key prior studies (anchor papers) you want to compare against in th
     - Studies inconsistent with your results: ?
 Q3. Are there methodological or population differences that could explain any disagreement?
 Q4. State up to 3 limitations of this study.
-    (For each, include how it was mitigated and the direction in which it could affect the results.)
+    (For each, say how it could affect the results, and what was done about it, if anything.)
 Q5. Are there clinical implications you want to emphasize?
 ```
 
 If the user provides partial answers, proceed with what is available and note gaps.
-If the user says "skip", use `/search-lit` to identify anchor papers from the reference list and
+If the user says "skip", use the brief's key studies first, including those that disagree; without a brief, use `/search-lit` to identify anchor papers from the reference list and
 proceed with best-effort defaults.
 
 **Gate:** Do NOT start writing Discussion until user responds (or explicitly skips).
@@ -174,15 +181,15 @@ proceed with best-effort defaults.
 #### Step 5b: Discussion Drafting
 
 Write an inverted funnel:
-1. **Summary** (1 paragraph): restate key findings without repeating numbers verbatim, bridging from Results.
+1. **Answer** (1 paragraph): the claim sentence with its key number, then what bounds or explains it. Leave the other numbers in Results.
 2. **Anchor-paper comparisons** (2-3 paragraphs, one theme or finding each): for each anchor paper, state the prior finding with citation, say whether our result agrees, and explain any discrepancy by methodological or population differences.
 3. **Clinical implications** (1 paragraph): what this means for practice or future research.
-4. **Limitations** (1 paragraph, ordered by severity): for each, (a) what it is, (b) how it was mitigated, (c) direction of residual bias. Do NOT open with "our study has several limitations".
+4. **Limitations** (1 paragraph, ordered by severity): for each, (a) what it is, (b) what it does to the result (direction of bias when the data or design show it, or the use it rules out), (c) how it was addressed, only where something was done. Do NOT open with "our study has several limitations".
 5. **Strengths** (optional, 1-2 sentences): only for a genuinely novel contribution.
-6. **Conclusion** (1-2 sentences): the single most important finding and its implication, as a citable statement. No "further studies are needed" as final sentence.
+6. **Conclusion** (1-2 sentences): the claim sentence, then its implication if the result supports one or what it leaves open, as a citable statement. No "further studies are needed" as final sentence.
 
 **Rules:**
-- Do not introduce data not presented in Results; match language to the evidence level; acknowledge alternative explanations for key findings.
+- Do not introduce data not presented in Results; match language to the evidence level, neither above nor below it (`argument.md`, section 2); acknowledge alternative explanations for key findings.
 - **Endpoint↔conclusion scope.** The Clinical-implications and Conclusion sentences must not exceed what the design and endpoint support. A cross-sectional / single-visit / prevalence study cannot license a prognostic or surveillance claim (a rescreen interval, disease progression, predicting future risk) — that requires longitudinal follow-up. A binary surrogate endpoint (present/absent, >0, dichotomized) is risk stratification, not a patient-care directive (defer/withhold/initiate therapy). `/self-review` §D (`check_scope_coherence.py`) flags `CROSS_SECTIONAL_PROGNOSTIC` / `SURROGATE_CARE_DIRECTIVE`; keep the conclusion verb inside the design's reach.
 
 After the first draft, ask the user: any missing anchor papers or comparisons, any change to the
@@ -193,16 +200,18 @@ then run the critic-fixer loop.
 
 ### Phase 6: Introduction + Abstract
 
-Write these LAST because they frame the paper and depend on knowing what was actually found.
+Write these LAST because they frame the paper and depend on knowing what was actually found. First answer the
+three "what this study adds" questions in `argument.md`.
 
-**Before writing:** Load `${CLAUDE_SKILL_DIR}/references/section_guides/introduction.md` and `${CLAUDE_SKILL_DIR}/references/section_guides/title_abstract.md`, and skim the structure models `${CLAUDE_SKILL_DIR}/references/exemplar_introduction.md` and `${CLAUDE_SKILL_DIR}/references/exemplar_abstract.md`. For case reports, use `${CLAUDE_SKILL_DIR}/references/exemplar_case_report.md` for the 150-word Introduction / Case Presentation / Conclusion abstract anatomy rather than the IMRAD abstract model.
+**Before writing:** Load `${CLAUDE_SKILL_DIR}/references/section_guides/introduction.md`, `${CLAUDE_SKILL_DIR}/references/section_guides/title_abstract.md` and `${CLAUDE_SKILL_DIR}/references/section_guides/argument.md`, and skim the structure models `${CLAUDE_SKILL_DIR}/references/exemplar_introduction.md` and `${CLAUDE_SKILL_DIR}/references/exemplar_abstract.md`. For case reports, use `${CLAUDE_SKILL_DIR}/references/exemplar_case_report.md` for the 150-word Introduction / Case Presentation / Conclusion abstract anatomy rather than the IMRAD abstract model.
 
 **Introduction (3-4 paragraphs):** clinical context establishing importance (prevalence, burden, current practice) → the knowledge gap this study addresses → the study objective, stated precisely, with the hypothesis if applicable. For AI/LLM extraction studies, state the decision-impact path: what clinical or research workflow step changes if the model works, not only that the extracted label is interesting.
 
-**Abstract:** self-contained; all numbers match the main text and tables; the final sentence is a clinical implication, not "further studies are needed."
-**Lead with the pre-specified primary estimand, not the largest effect** — even when a critic or peer-sim pass suggests foregrounding the strongest number. Tightening effect-size language is fine; promoting a secondary, exploratory, or post-hoc estimate to the headline is estimand shopping. The Abstract's primary result must be the registered/protocol primary contrast — the same one Step 7.3b checks. If the primary is null or underpowered, report it as such (see `/self-review` category C, power-aware null) rather than substituting a more favourable secondary estimate.
+**Abstract:** self-contained; all numbers match the main text and tables; the final sentence is the clinical implication the result supports, or what it leaves open, not "further studies are needed."
+**Lead with the pre-specified primary estimand, not the largest effect** — even when a critic or peer-sim pass suggests foregrounding the strongest number. Tightening effect-size language is fine; promoting a secondary, exploratory, or post-hoc estimate to the headline is estimand shopping. The Abstract's primary result must be the registered/protocol primary contrast (or the primary set by a dated amendment made before the results were known; where no plan was recorded, the analysis chosen under `argument.md` section 1, not called pre-specified) — the same one Step 7.3b checks. If the primary is null or underpowered, report it as such (see `/self-review` category C, power-aware null) rather than substituting a more favourable secondary estimate.
 
-**Process:** critic-fixer loop.
+**Process:** critic-fixer loop. Then compare the Abstract conclusion, the first Discussion paragraph and the final
+conclusion side by side: same population, comparison, direction and strength. Repeat after 7.4 if any of them changed.
 
 ---
 
@@ -297,7 +306,8 @@ Phases 3–6 each run writer → critic → fixer: draft the section, have the c
 line-level feedback, revise, and repeat for up to 3 rounds. After 3 rounds without a pass, present
 the best version to the user with the remaining issues listed, and ask for guidance.
 
-The critic reviews six dimensions, with line-level feedback: **Accuracy** (every
+The critic reviews seven dimensions, with line-level feedback: **Argument** (the section supports, bounds or
+explains the claim sentence; its strength is neither above nor below the evidence, per `argument.md`), **Accuracy** (every
 claim matches data/tables; effect directions correct), **Completeness** (all reporting-guideline
 elements and subsections present), **Clarity** (parseable on first read; no ambiguous referents; every study-specific term, such as a named system, construct, label or category, defined in plain words at first use; a stated analysis unit; one name per concept, as the humanize pattern list already requires),
 **Conciseness** (no filler or redundant hedging; within word budget), **Reporting** (this

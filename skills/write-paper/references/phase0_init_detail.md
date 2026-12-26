@@ -20,6 +20,7 @@ Gather essential information from the user before any writing begins.
 3. **Target journal**: load profile from `${CLAUDE_SKILL_DIR}/references/journal_profiles/`
 4. **Research question / hypothesis**
 5. **Available data**: what datasets, tables, analyses already exist
+6. **Claim sentence**: see SKILL.md Phase 0; for a case report or series, what the cases show
 
 **Optional flags:**
 - `--no-llm-disclosure`: Skip LLM writing assistance disclosure. Default is ON (disclosure included). See [LLM Disclosure](#llm-writing-disclosure) section below.
