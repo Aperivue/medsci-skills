@@ -9,7 +9,7 @@
 - **Frequency**: Continuous
 - **Impact Factor**: ~6.2 (2024)
 - **Open Access**: Hybrid (subscription + Gold OA option)
-- **APC**: USD 3,310
+- **APC**: USD 3,440, excluding taxes
 
 ## Manuscript Types and Word Limits
 
@@ -80,3 +80,8 @@ Follows ICMJE and SAGER guidelines:
 - **Median review time**: submission to first decision ~12 days; to acceptance ~303 days.
 - Preprints allowed; free posting on SSRN during submission.
 - Self-archiving: 12-month embargo for subscription articles.
+
+## Verification
+- **Source:** https://legacyfileshare.elsevier.com/els_com_pricing/article-publishing-charge.xlsx (publisher's price list, prices as of 2 December 2026)
+- **Date:** 2026-12-26
+- **Note:** checked in this list: the APC. Other lines were not re-checked.

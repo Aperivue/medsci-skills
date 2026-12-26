@@ -1518,8 +1518,8 @@
     },
     {
       "path": "skills/find-journal/references/journal_profiles/European_Radiology.md",
-      "size": 2511,
-      "sha256": "af21c7aa473f0be18fe2e843a7d6c34bf3171a177ae3f407f54847964b898679"
+      "size": 2716,
+      "sha256": "57286949b18583a56593ccfc76d4a61afb920a98105e416e4c1141f8f17e139d"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/Hepatology_Communications.md",
@@ -1588,8 +1588,8 @@
     },
     {
       "path": "skills/find-journal/references/journal_profiles/JASN.md",
-      "size": 2099,
-      "sha256": "2b4afcac75abd0e344c3cbf491c7f48a34055ecbecce54759a956d90c42d1731"
+      "size": 2033,
+      "sha256": "7dae311b6350f0cf2157c9da88dd7d6f1d4ac2bc2842996b4d567d961302361e"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/JCSM.md",
@@ -1598,8 +1598,8 @@
     },
     {
       "path": "skills/find-journal/references/journal_profiles/JKMS.md",
-      "size": 2492,
-      "sha256": "2cac2d72b48ff8dabd2f9212d535ea3b8f8c61dcf97f015574595af30f9867f2"
+      "size": 2840,
+      "sha256": "e653f59c222ce3fb03073ca929ce5d3334d9ea49713de24b220ad745c02bbfa4"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/JMIR.md",
@@ -1728,8 +1728,8 @@
     },
     {
       "path": "skills/find-journal/references/journal_profiles/Medical_Image_Analysis.md",
-      "size": 1768,
-      "sha256": "96c0e1bf48e998f5d63ea412ea66c6cb218c21eabc876de660014a2e8f989e67"
+      "size": 2130,
+      "sha256": "6d167fd3377f0511e9a35da6b3017b184bd14a77a2e674e7809a484f4d84a8fe"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/NEJM.md",
@@ -7318,8 +7318,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Artificial_Intelligence_in_Medicine.md",
-      "size": 3492,
-      "sha256": "12a515fe526cb9cfcd09cabf168b9c47f2d1b6cb6918c74751bbb0f91d6558ff"
+      "size": 3778,
+      "sha256": "e104fd164152ec4a7a1c91c39fe07b86c23ace9c061cc9e10ac3854631258d46"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/British_Journal_of_Clinical_Pharmacology.md",
@@ -7358,8 +7358,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Clinical_and_Molecular_Hepatology.md",
-      "size": 8585,
-      "sha256": "b268d9cf8caa255e72ab4cbc7960473de7666e8c65e86cb3d2e41ea6791a0642"
+      "size": 8848,
+      "sha256": "caa10d7fdf96cb045da209cfbadbbd0228a8566cfc6fc264ecbaabacbe3d7689"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Diabetes_Metabolism_Journal.md",
@@ -7388,8 +7388,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/European_Radiology.md",
-      "size": 7230,
-      "sha256": "414c8b21de8f343b407b4e336c93c7d2512151216b337e83795fcda55400a6a3"
+      "size": 7522,
+      "sha256": "9b1c121652b4df0f2eef37fc1c4185e6c892abfd85444a06e3a6626c71497ce9"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Hepatology_Communications.md",
@@ -7453,8 +7453,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JASN.md",
-      "size": 6619,
-      "sha256": "9f64bc923ec708e10f514636fa31cac57f1611167304ea9d4d86920a18b6bd58"
+      "size": 7153,
+      "sha256": "0f0ddc4c6d35f4fd36f0c2c5a2f8b9204475d5dc8832e52689f4f79f0be27b0e"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JCSM.md",
@@ -7463,8 +7463,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JKMS.md",
-      "size": 11442,
-      "sha256": "bd4fb2f56caf9d6b9a4ad2afb9bd30b7dd50a3e7889689039202a726e499351a"
+      "size": 12261,
+      "sha256": "355d459a02ee71e9f8e601c5e08fd6a146c921b2ae575f7254a36686f419f07a"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JMIR.md",
@@ -7538,8 +7538,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Medical_Image_Analysis.md",
-      "size": 6828,
-      "sha256": "3f0c2d9ccc70e8b163326334f8ce52ef2eca83ad94b1b3738d44fb3661902cf8"
+      "size": 7652,
+      "sha256": "aa038dbd7e0945445127532c03578030ca02b32ce9d75ab2f3b94747569de6f8"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/NEJM.md",

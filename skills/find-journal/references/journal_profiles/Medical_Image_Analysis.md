@@ -25,4 +25,9 @@ medical image analysis, image segmentation, image registration, object detection
 - **Field:** Medical AI / Medical image computing
 
 ## Special Notes
-Medical Image Analysis is the premier journal for computational medical image analysis research. It expects rigorous technical methodology with quantitative evaluation on medical datasets. Papers typically require comparison against state-of-the-art methods, ablation studies, and evaluation on multiple datasets. Clinical validation is valued but not required if the technical contribution is substantial. The journal has high standards for reproducibility.
+Medical Image Analysis is the premier journal for computational medical image analysis research. It expects rigorous technical methodology with quantitative evaluation on medical datasets. Papers typically require comparison against state-of-the-art methods, ablation studies, and evaluation on multiple datasets. Clinical validation is valued but not required if the technical contribution is substantial. The journal has high standards for reproducibility. A Statement of Significance is required; a missing or incomplete one means desk rejection with no opportunity to resubmit.
+
+## Verification
+- **Source:** https://www.sciencedirect.com/journal/medical-image-analysis/publish/guide-for-authors
+- **Date:** 2026-12-26
+- **Note:** checked on this page: the Statement of Significance. Other lines were not re-checked.
