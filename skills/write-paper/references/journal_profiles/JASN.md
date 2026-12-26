@@ -17,9 +17,9 @@
 | Type | Body Word Limit | Abstract | References | Figures | Tables |
 |------|----------------|----------|------------|---------|--------|
 | Original Research | 4,500 words (basic) or 3,500 words (clinical) | 300 words (structured) | No limit | 6 | 6 |
-| Research Letter | 800 words | None | 7 | 1 figure or table | (combined) |
-| Review | 3,500 words | 300 words (unstructured) | No limit | 10 figures and tables | (combined) |
-| Perspective | 1,500 words (1,200 with a figure or table) | None | 10 | 1 figure or table | (combined) |
+| Research Letter | 800 words | None | 7 | 1 combined with tables | 1 combined with figures |
+| Review | 3,500 words | 300 words (unstructured) | No limit | 10 combined with tables | 10 combined with figures |
+| Perspective | 1,500 words (1,200 with a figure or table) | None | 10 | 1 combined with tables | 1 combined with figures |
 
 *Note: The Original Research limit includes Introduction, Methods, Results and Discussion. Systematic reviews and meta-analyses are submitted as Original Research. JASN also publishes its own series, such as Clinical Nephrology Insights and Mechanisms of Kidney Diseases; see the instructions for their limits.*
 
@@ -41,7 +41,7 @@ Headings must be exactly:
 
 ---
 
-## Required Sections (Original Article)
+## Required Sections (Original Research)
 
 1. **Title Page**
 2. **Key Points** (up to three, 140 characters each)
@@ -103,7 +103,7 @@ Should include:
 - **Permitted scope:** Language editing only — AI tools cannot write scientific content or interpret data, and cannot be listed as authors.
 - **Disclosure location:** Methods and/or Acknowledgments (must specify the tool name, version, and exact purpose).
 - **AI-generated images:** Discouraged unless part of the formal research design or methods, and not permitted without a clear description of the content created and the name, version and manufacturer of the tool.
-- **Policy URL:** https://journals.lww.com/jasn/Pages/editorial-policies.aspx
+- **Policy URL:** https://www.asn-online.org/g/blast/files/ASN%20Journal%20Portfolio%20Artificial%20Intelligence%20Policies.pdf
 
 ---
 

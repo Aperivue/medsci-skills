@@ -318,8 +318,8 @@
     },
     {
       "path": "skills/analyze-stats/references/table-standards/journal-profiles/european_radiology.yaml",
-      "size": 1337,
-      "sha256": "c3b435367bbd16f66e1e5ad850936da8523dbc50d572e509b6e9ace5fb67a19c"
+      "size": 1334,
+      "sha256": "fbf13e301bc86e8993f7dc4772a5d5a23a395b29384881cd5614e25b3c88dd51"
     },
     {
       "path": "skills/analyze-stats/references/table-standards/journal-profiles/jama.yaml",
@@ -343,8 +343,8 @@
     },
     {
       "path": "skills/analyze-stats/references/table-standards/table-standards.md",
-      "size": 10376,
-      "sha256": "41627018af3e9d822130367660fd552a766167951fca9418aae4c04def0829e1"
+      "size": 10386,
+      "sha256": "77ed834c1b2366fe288022e71574ee1d7e49da7dcd1b7958f827797a258db9f4"
     },
     {
       "path": "skills/analyze-stats/references/table-standards/table-types/agreement.md",
@@ -7388,8 +7388,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/European_Radiology.md",
-      "size": 7522,
-      "sha256": "9b1c121652b4df0f2eef37fc1c4185e6c892abfd85444a06e3a6626c71497ce9"
+      "size": 7542,
+      "sha256": "417a6964eb56b878069e63979017c050ef725ba80f7322665d8044823fb82a45"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Hepatology_Communications.md",
@@ -7453,8 +7453,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JASN.md",
-      "size": 7153,
-      "sha256": "0f0ddc4c6d35f4fd36f0c2c5a2f8b9204475d5dc8832e52689f4f79f0be27b0e"
+      "size": 7256,
+      "sha256": "66feada1fbbab476b4ce5a56e8bfa72c8e1de8436005e93e3cc3fc2adc0adbc6"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JCSM.md",
