@@ -3728,8 +3728,8 @@
     },
     {
       "path": "skills/model-scaffold/SKILL.md",
-      "size": 12452,
-      "sha256": "d0c0d20bbeab5a428ce1054cf2dbba42c37a7248eb0734295a4cdd810c14273b"
+      "size": 12716,
+      "sha256": "154c1b9ffb915a7e871312bf3454b469ab045e32fc57e3e8c534118f70a713ee"
     },
     {
       "path": "skills/model-scaffold/references/finetuning_guide.md",
@@ -3753,8 +3753,8 @@
     },
     {
       "path": "skills/model-scaffold/scripts/scaffold.py",
-      "size": 84182,
-      "sha256": "db054f5086d4fa33fca2c97e48bf22605d121db28e41e3b72c5cabaf28a63373"
+      "size": 87901,
+      "sha256": "fee8877ebaa44e5492ccd4306ccffef424284c65ad9a30795aa41e902d6ff69c"
     },
     {
       "path": "skills/model-scaffold/scripts/scaffold_challenge/expected/split_assignment.csv",
@@ -3773,8 +3773,8 @@
     },
     {
       "path": "skills/model-scaffold/scripts/scaffold_challenge/verify.sh",
-      "size": 9122,
-      "sha256": "3397b65a28d90437552d02744ae7a951141343701c357c9bfbd9daa55a732cb9"
+      "size": 12168,
+      "sha256": "fd02b4fb55768d835dca4f992c78ae81878734cbe3319efda7a557580c9aebdd"
     },
     {
       "path": "skills/model-scaffold/skill.yml",
