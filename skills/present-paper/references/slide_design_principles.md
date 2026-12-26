@@ -88,7 +88,7 @@ under that ceiling.
 | Element | Slide ceiling | Reason |
 |---|---|---|
 | Body text lines | ≤ 6 | Beyond 6, audience reads instead of listening |
-| Distinct colors | ≤ 3 + 1 accent | More colors fragment attention |
+| Distinct colors | ≤ 3 + 2 accents | More colors fragment attention |
 | Fonts | ≤ 2 (title + body) | Mixed fonts break institutional brand and look unfinished |
 | Bullet levels | ≤ 2 | Deep nesting (3 indents) signals reading-document |
 | Chart types per slide | 1 | Two charts compete for attention |
@@ -177,7 +177,7 @@ Before exporting to PPTX, walk every slide:
 - [ ] One-sentence key message stated at slide top (sentence-headline).
 - [ ] Body text ≤ 6 lines.
 - [ ] Glance test ≤ 3 seconds.
-- [ ] Colors ≤ 3 + 1 accent; carry meaning, not decoration.
+- [ ] Colors ≤ 3 + 2 accents, each accent with one meaning; carry meaning, not decoration.
 - [ ] Fonts ≤ 2 throughout deck; ≥ 18 pt body for slides; ≥ 24 pt for posters.
 - [ ] Tables are native objects; charts and diagrams drawn as code, not autoshapes.
 - [ ] No 3-D / drop-shadow / gradient unless data-driven.
@@ -197,8 +197,6 @@ If two or more boxes are unchecked, return to Phase 0 outline before continuing.
 - `workflow-checklist.md` — end-to-end Phase 0 → 4 production checklist
 - `make-figures/references/design_principles.md` — figure-level design (this skill is the
   slide-level companion; both share Reynolds/Knaflic/Tufte foundations)
-- `~/.claude/rules/pptx-mac-compatibility.md` — TIFF, sp3d, app.xml, srcRect defects
+- `make-figures/scripts/validate_pptx_mac_compat.py` — TIFF, sp3d, app.xml, srcRect defects
 - `make-figures/SKILL.md` → *Journal AI-Image Policies* — AI-image policy (JACC prohibits, Radiology
   allows with disclosure)
-- `~/.claude/rules/manuscript-style-classical.md` — heading style for slides paired with
-  manuscript submission

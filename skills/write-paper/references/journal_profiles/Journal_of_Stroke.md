@@ -167,7 +167,7 @@ Journal of Stroke is appropriate when:
 - The target audience includes the Asia-Pacific stroke community
 - Clinical practice guidelines or special reports with regional relevance
 
-Journal of Stroke is less appropriate for: pure basic-science vascular biology (consider ATVB), purely interventional neuroradiology device papers (consider JNIS or INSI), or work with no cerebrovascular endpoint.
+Journal of Stroke is less appropriate for: pure basic-science vascular biology (consider ATVB), purely interventional neuroradiology device papers (consider JNIS or Interventional Neuroradiology), or work with no cerebrovascular endpoint.
 
 ---
 

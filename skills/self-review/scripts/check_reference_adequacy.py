@@ -17,7 +17,8 @@ INPUTS
   --manuscript    manuscript markdown/qmd (required).
   --bib           optional refs.bib; reports the bib entry count for cross-check.
   --article-type  repo paper-type name or target bucket (see ALIASES); default
-                  original_article.
+                  original_article. State it: without it, a text of letter length
+                  gets a Minor count finding that asks for the type.
   --journal-cap   optional journal reference cap (int).
 
 OUTPUT  (--out path)
@@ -79,6 +80,7 @@ ALIASES = {
     "editorial": "editorial",
     "commentary": "editorial",
     "letter": "letter",
+    "research_letter": "letter",
     "perspective": "perspective",
     "viewpoint": "perspective",
 }
@@ -87,7 +89,7 @@ ALIASES = {
 # citations; methods_zero_citations escalates to Major only for these.
 METHODS_SECTION_EXPECTED = {"original_research", "ai_validation", "meta_analysis"}
 
-# Named methods whose mention without a citation is a Major adequacy gap.
+# Named methods whose mention without a citation is an adequacy gap (severity: SOURCE_NEEDED).
 STATISTICAL = [
     "Cox proportional hazards", "Cox",
     "Fine-Gray", "competing risk", "subdistribution hazard",
@@ -97,6 +99,15 @@ STATISTICAL = [
     "decision curve", "net benefit", "propensity score",
     "inverse probability weighting",
 ]
+# Of these, the ones where the reader needs the source to know which model or equation was used. The
+# others (DeLong, bootstrap, multiple imputation, ...) are routine, and published papers in good
+# journals often name them without a citation, so they are Minor.
+SOURCE_NEEDED = {
+    "Fine-Gray", "competing risk", "subdistribution hazard", "White-Royston", "E-value", "CKD-EPI",
+}
+# A research letter carries about 5 to 10 references. When the caller does not state the article type
+# and the text is this short, the target of a full original article cannot be assumed.
+LETTER_MAX_WORDS = 1500
 # Reporting/diagnostic standards whose mention without a citation is Minor.
 GUIDELINE_REPORTING = [
     "GOLD", "FEV1/FVC", "STROBE", "TRIPOD", "CONSORT", "PRISMA", "STARD",
@@ -236,8 +247,32 @@ def _finding(subtype, severity, location, description, fix):
             "fixable_by_ai": False, "suggested_fix": fix}
 
 
-def assess(manuscript: str, article_type: str, journal_cap, bib_entry_count) -> dict:
+NOT_BODY = re.compile(
+    r"^(?:.*\babstract|summary|key[- ]points?|references|bibliography|notes|article information|funding|acknowledge?ments?|"
+    r"supplement(?:s|ary|al)?(?: (?:information|materials?|data|content|files?))?$|supporting information|appendix|"
+    r"authors?'?(?: contributions?| information| affiliations?)?$|contributors|conflicts? of interest|competing interests?|"
+    r"declarations?|disclosures?|ethics|data (?:availability|sharing)(?: statement)?$|code availability|abbreviations)", re.I)
+
+
+def body_words(manuscript: str) -> int:
+    """Words of the main text, without abstract, tables, references and back matter."""
+    words, skip_level, title = 0, 0, True
+    for line in manuscript.splitlines():
+        m = re.match(r"(#{1,6})\s+(.*)$", line)
+        if m:
+            level = len(m.group(1))
+            if not skip_level or level <= skip_level:
+                skip_level = level if not title and NOT_BODY.match(re.sub(r"[*_`]", "", m.group(2)).strip()) else 0
+            title = False
+        elif not skip_level and not line.lstrip().startswith("|"):
+            words += len(line.split())
+    return words
+
+
+def assess(manuscript: str, article_type, journal_cap, bib_entry_count) -> dict:
     notes = []
+    type_stated = bool(article_type and article_type.strip())
+    article_type = article_type if type_stated else "original_article"
     key = article_type.strip().lower().replace(" ", "_").replace("-", "_")
     bucket = ALIASES.get(key)
     if bucket is None:
@@ -279,7 +314,7 @@ def assess(manuscript: str, article_type: str, journal_cap, bib_entry_count) -> 
         for term in uncited:
             if found[term]["tier"] == "stat":
                 findings.append(_finding(
-                    "methods_named_method_uncited", "major", "Methods - Statistical Analysis",
+                    "methods_named_method_uncited", "major" if term in SOURCE_NEEDED else "minor", "Methods - Statistical Analysis",
                     f"{term} is named in the Statistical Analysis subsection without a citation "
                     f"in its paragraph.",
                     f"Run /search-lit (paper mode) for the canonical {term} source, sync via "
@@ -294,10 +329,16 @@ def assess(manuscript: str, article_type: str, journal_cap, bib_entry_count) -> 
     verdict = "ADEQUATE" if cited_count >= eff_min else "BELOW_TARGET"
     if verdict == "BELOW_TARGET":
         sev = "major" if cited_count < 0.5 * eff_min else "minor"
+        words = body_words(manuscript)
+        letter_length = not type_stated and words <= LETTER_MAX_WORDS
+        if letter_length:
+            sev = "minor"
         findings.append(_finding(
             "below_article_type_target", sev, "Whole manuscript",
             f"Cited references ({cited_count}) are below the {bucket} target "
-            f"({eff_min}-{eff_max}).",
+            f"({eff_min}-{eff_max})."
+            + (f" The article type was not stated and the text has only {words} words: if this is a "
+               f"research letter, rerun with --article-type letter." if letter_length else ""),
             "Run /search-lit (paper mode) to retrieve verified candidates across the six "
             "categories, sync via /lit-sync, then rerun /verify-refs --strict."))
 
@@ -334,8 +375,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Reference adequacy gate (count + section + named-method coverage).")
     ap.add_argument("--manuscript", required=True, help="manuscript markdown/qmd")
     ap.add_argument("--bib", help="optional refs.bib (reports entry count)")
-    ap.add_argument("--article-type", default="original_article",
-                    help="repo paper-type name or target bucket (see ALIASES)")
+    ap.add_argument("--article-type",
+                    help="repo paper-type name or target bucket (see ALIASES); default original_article")
     ap.add_argument("--journal-cap", type=int, help="optional journal reference cap")
     ap.add_argument("--out", help="write JSON artifact to this path")
     ap.add_argument("--strict", action="store_true", help="exit 1 if any Major adequacy finding")

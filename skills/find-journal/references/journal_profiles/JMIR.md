@@ -26,4 +26,4 @@ digital health, mHealth, telemedicine, health informatics, eHealth, wearable dev
 - **Field:** Digital health / Health informatics
 
 ## Special Notes
-Ranked #1 in Medical Informatics by Google Scholar; highly selective with cascading peer review to JMIR sister journals. Fast-track option available (4-week turnaround). No bare URLs in body text — all must be cited as references. AI policy: follows ICMJE — disclose AI use in Methods.
+Ranked #1 in Medical Informatics by Google Scholar; highly selective with cascading peer review to JMIR sister journals. Fast-track option available (4-week turnaround). No bare URLs in body text — all must be cited as references. AI policy: generative AI use during manuscript preparation must be disclosed (Instructions for Authors, Disclosures); where the disclosure goes is not yet verified. Required sections: Introduction; Methods with Ethical Considerations; Results; Discussion; Acknowledgements; Funding Statement; Conflicts of Interest; Data Availability; Authors' Contributions; Abbreviations; References.

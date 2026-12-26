@@ -48,7 +48,12 @@ preferentially through the enablement lens above).
 > per the leverage rubric and saturation tax above, the next discovery pass should
 > target **research-enablement** gaps (figure rendering rigor, executable analysis
 > depth, design-time artifacts) before any further check-only genre lane. See
-> [`ROADMAP.md`](../ROADMAP.md) → *Research throughput (the frontier)*.
+> [`ROADMAP.md`](../ROADMAP.md).
+>
+> **Superseded in part (2026-12-25).** The roadmap now puts measuring the existing
+> detectors first, limits figure work to the correctness of core clinical figures, and
+> pauses new detectors until the Arm A run is complete. New discovery passes follow the roadmap, not the
+> order suggested here.
 
 ## How gaps enter the register
 
@@ -146,13 +151,18 @@ preferentially through the enablement lens above).
 | G78 | design-study | `references/segmentation_failure_characterization_design.md` — designing a segmentation study so it answers **"is this usable?"** and not only "what is the mean Dice": a pre-specified **failure taxonomy** (boundary drift vs missed structure vs hallucinated structure vs catastrophic/anatomically-impossible), a **per-case acceptability endpoint** adjudicated by a reader against a stated rule, the **worst-case tail** (per-case minimum / percentile) reported alongside the mean, and stratification of failures by the case attributes that predict them (size, contrast phase, pathology, scanner). A mean DSC of 0.9 with a 5% catastrophic tail is a different clinical object from a uniform 0.9, and the mean hides which one you have. Distinct from `/model-evaluation` (which metric, computed how) and `/uncertainty-imaging` (per-case uncertainty + abstention): this is **what counts as a failure, and who decides**. **Enablement, leverage 2.0** — the DESIGN pillar of the seg-usability theme; cross-skill-audit-confirmed gap (nothing in the suite defines a failure taxonomy or an acceptability endpoint for autonomous segmentation) | 5 | 4 | 5 | 200 | shipped (this PR) |
 | G79 | calc-sample-size | `references/segmentation_acceptability_sample_size.md` + Test 17 — powering an **acceptability-rate** endpoint rather than a mean-metric precision: size a **proportion** (share of cases clinically acceptable / needing no or only minor edit) to a target CI half-width or against an acceptance threshold; size **reader-adjudicated** acceptability for the reader-clustering the proportion inherits (a rate judged by k readers is not a simple binomial); size the **tail** claim (to bound a catastrophic-failure rate at ≤ p you need enough cases that zero observed failures is informative — rule of three); and size **edit-time / correction-effort** as a paired continuous endpoint against the from-scratch arm. The SIZE counterpart to G78; distinct from `segmentation_metric_sample_size.md` (mean-metric precision, Test 15) — a study sized for Dice precision is routinely far too small to bound a failure rate. **Enablement, leverage 2.0** | 5 | 4 | 5 | 200 | shipped (this PR) |
 | G80 | make-figures | `exemplar_plots/segmentation_failure_panel.md` — the figure that shows the **distribution and its tail**, not a bar of means: per-case metric as a **strip / violin with every case plotted** so the tail is visible, the **acceptability threshold drawn as a line** with the fraction below it labelled, failure cases **faceted by taxonomy class** and by the stratifier that predicts them, and a small **qualitative panel of the actual worst cases** (image + overlay) since a catastrophic anatomically-impossible output is invisible in any summary statistic. Mirrors `model_comparison_leaderboard.md` (across models) and `external_validation_comparison.md` (across cohorts) on the third axis: **across cases, one model**. The PRESENT pillar of the arc G78 (design) → G79 (size) → **G80 (present)**. **Enablement, leverage 1.5** | 4 | 4 | 5 | 160 | shipped (this PR) |
+| G81 | peer-review + self-review | `clinical_prediction_model.md` does not say that a C-statistic moves with case mix. A model that scores higher in external cohorts than in development may only have met a wider age or risk range. Ask for the spread of the linear predictor, or the model-based or refitted C-statistic, before reading the difference as better or worse transport (Nieboer et al., PLoS ONE 2016) | 4 | 4 | 4 | 64 | shipped (this PR) |
+| G82 | peer-review + self-review | Non-inferiority trials have no probe beyond the margin. Missing: the full analysis set is generally not conservative here (ICH E9 5.2.3), and counting missing outcomes as failures can shrink or widen the difference; ask for the per-protocol result and a missing-data sensitivity analysis. Also the one-sided level, which ICH E9 5.5 prefers at half the two-sided level | 5 | 3 | 5 | 75 | shipped (this PR) |
+| G83 | peer-review + self-review | `diagnostic_accuracy.md` does not separate detection yield from accuracy. In screening, a detection rate and a PPV leave missed cases unmeasured, so neither supports a sensitivity claim without follow-up for interval cases, and short follow-up overstates accuracy (Freeman et al., BMJ 2021) | 5 | 3 | 5 | 75 | shipped (this PR) |
+| G84 | peer-review + self-review | No probe for observational AI implementation where the reader sees the AI result before choosing whether to use the AI tool. The exposure then depends on the AI result. Ask how the choice was made, whether the analysis adjusts for reader and AI result, and whether the software version changed during accrual | 4 | 3 | 5 | 60 | shipped (this PR) |
+| G85 | analyze-stats | `agreement_reliability.md` does not warn that kappa falls towards zero when one category is rare, even with near-complete raw agreement. Report observed agreement and category prevalence with it, and consider a prevalence-robust coefficient beside kappa, not instead of it | 3 | 4 | 4 | 48 | dropped: `agreement.md` already asks for observed agreement beside kappa, and AC1 is not a substitute for kappa (Vach and Gerke, MethodsX 2023) |
 
 > Numbering note: G12–G23 are this reverse-engineering batch (decision-curve+TRIPOD-LLM, AI-RCT, prospective-DTA+MRMC, DECIDE-AI); rows are marked shipped (#PR) post-merge.
 
 ## Lane status
 
 - **make-figures** (figure exemplars): forest shipped (#130); km/roc/calibration/bland-altman/
-  confusion/visual-abstract open — **the suite's weakest area, keep returning here.**
+  confusion/visual-abstract open — **limited to the correctness of core clinical figures; see [`ROADMAP.md`](../ROADMAP.md).**
 - **write-paper exemplars**: methods/results/discussion trio + intro/abstract shipped; case-report
   exemplar (incl. adverse-event + diagnostic-pitfall subtypes) + case-series paper type + radiology/
   imaging-led case-report exemplar shipped.

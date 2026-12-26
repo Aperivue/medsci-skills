@@ -1,0 +1,424 @@
+family,detector,result_name,how_counted,fired
+confounding_scope_estimand,check_analysis_definitions,MODEL_NOT_IN_METHODS,"printed, and its line executed",1
+confounding_scope_estimand,check_analysis_definitions,MODEL_OUTCOME_UNDEFINED,"printed, and its line executed",1
+confounding_scope_estimand,check_analysis_definitions,REFERENCE_STANDARD_UNDEFINED,"printed, and its line executed",1
+confounding_scope_estimand,check_analysis_definitions,ANALYSIS_LOAD,"printed, and its line executed",1
+confounding_scope_estimand,check_analysis_definitions,TIER_LABEL_UNDEFINED,"printed, and its line executed",1
+confounding_scope_estimand,check_analysis_definitions,SECTIONS_NOT_FOUND,not seen,0
+style_review,check_aphorism_density,APHORISM_DENSITY,"printed, and its line executed",1
+numerical_cohort,check_artifact_coverage,DISK_UNREPORTED,"printed, and its line executed",1
+numerical_cohort,check_artifact_coverage,PROMISED_STAT_NO_VALUE,"printed, and its line executed",1
+numerical_cohort,check_artifact_coverage,PROMISED_ABSENT,"printed, and its line executed",1
+data_preparation,check_asset_anonymization,figure_script_institution,"printed, and its line executed",1
+data_preparation,check_asset_anonymization,figure_script_name,"printed, and its line executed",1
+data_preparation,check_asset_anonymization,docx_metadata_author,"printed, and its line executed",1
+data_preparation,check_asset_anonymization,docx_metadata_company,"printed, and its line executed",1
+data_preparation,check_asset_anonymization,docx_revision_author,"printed, and its line executed",1
+data_preparation,check_asset_anonymization,docx_reference_manager_id,"printed, and its line executed",1
+data_preparation,check_asset_anonymization,docx_part_unreadable,"printed, and its line executed",1
+data_preparation,check_asset_anonymization,docx_embedded_abs_path,"printed, and its line executed",1
+data_preparation,check_asset_anonymization,pdf_metadata_author,"printed, and its line executed",1
+data_preparation,check_asset_anonymization,figure_rendered_text,"printed, and its line executed",1
+data_preparation,check_asset_anonymization,figure_text_institution,"printed, and its line executed",1
+data_preparation,check_asset_anonymization,figure_text_name,"printed, and its line executed",1
+style_review,check_baseline_drift,STRENGTH_INFLATION,"printed, and its line executed",1
+style_review,check_baseline_drift,SIGNIFICANCE_INFLATION_DRIFT,"printed, and its line executed",1
+style_review,check_baseline_drift,SCOPE_INFLATION_DRIFT,"printed, and its line executed",1
+style_review,check_baseline_drift,HEDGE_ACCRETION,"printed, and its line executed",1
+citation_reference,check_bib_title_markup,TITLE_MARKUP,"printed, and its line executed",1
+citation_reference,check_bib_title_markup,TITLE_FUSION,"printed, and its line executed",1
+data_preparation,check_binning_consistency,BINNING_DRIFT,"printed, and its line executed",1
+data_preparation,check_binning_consistency,DERIVED_DEF_DRIFT,"printed, and its line executed",1
+data_preparation,check_checklist_dump_leak,checklist_dump_token,"printed, and its line executed",1
+reporting_compliance,check_checklist_exists,UNKNOWN_GUIDELINE,counted by hand,1
+reporting_compliance,check_checklist_exists,MISSING_CHECKLIST_CONTRACT_VIOLATION,counted by hand,1
+reporting_compliance,check_checklist_version,checklist_content_stale,"printed, and its line executed",1
+reporting_compliance,check_checklist_version,checklist_no_version_metadata,"printed, and its line executed",1
+reporting_compliance,check_checklist_version,checklist_version_stale,"printed, and its line executed",1
+reporting_compliance,check_checklist_version,checklist_file_mismatch,"printed, and its line executed",1
+citation_reference,check_citation_keys,UNDEFINED,counted by hand,1
+citation_reference,check_citation_keys,UNUSED,counted by hand,1
+reporting_compliance,check_citation_order,DANGLING_SECTION_XREF,"printed, and its line executed",1
+reporting_compliance,check_citation_order,UNCITED_FLOAT,"printed, and its line executed",1
+reporting_compliance,check_citation_order,REFERENCE_ORDER,"printed, and its line executed",1
+reporting_compliance,check_citation_order,REFERENCE_COUNT_MISMATCH,"printed, and its line executed",1
+reporting_compliance,check_citation_order,REFERENCE_GAP,"printed, and its line executed",1
+reporting_compliance,check_citation_order,CITATION_ORDER,"printed, and its line executed",1
+reporting_compliance,check_citation_order,CITATION_GAP,"printed, and its line executed",1
+citation_reference,check_citekey_provenance,NO_IDENTIFIER,"printed, and its line executed",1
+citation_reference,check_citekey_provenance,NO_CITEKEY,"printed, and its line executed",1
+citation_reference,check_citekey_provenance,UNPARSED,"printed, and its line executed",1
+citation_reference,check_citekey_provenance,FILENAME,"printed, and its line executed",1
+citation_reference,check_citekey_provenance,INVENTED,"printed, and its line executed",1
+citation_reference,check_citekey_provenance,UNRESOLVED,"printed, and its line executed",1
+citation_reference,check_citekey_provenance,AMBIGUOUS,"printed, and its line executed",1
+citation_reference,check_citekey_provenance,MISMATCH,"printed, and its line executed",1
+citation_reference,check_citekey_provenance,UNUSABLE,"printed, and its line executed",1
+confounding_scope_estimand,check_claim_artifact,PRIMARY_REASSIGNED,"printed, and its line executed",1
+confounding_scope_estimand,check_claim_artifact,EVALUE_ARITHMETIC,"printed, and its line executed",1
+confounding_scope_estimand,check_claim_artifact,REGISTRATION_CHRONOLOGY,"printed, and its line executed",1
+confounding_scope_estimand,check_claim_artifact,EVALUE_DECLARED_MISMATCH,"printed, and its line executed",1
+confounding_scope_estimand,check_claim_artifact,ESTIMAND_DRIFT,"printed, and its line executed",1
+confounding_scope_estimand,check_claim_artifact,ESTIMAND_CONFIRM,"printed, and its line executed",1
+confounding_scope_estimand,check_claim_artifact,EVALUE_NON_PRIMARY,"printed, and its line executed",1
+confounding_scope_estimand,check_claim_artifact,PRIMARY_LABEL_CODE_DRIFT,"printed, and its line executed",1
+confounding_scope_estimand,check_claim_artifact,PRIMARY_DISCLOSURE_NOTE,"printed, and its line executed",1
+confounding_scope_estimand,check_claim_artifact,EVALUE_UNVERIFIABLE,"printed, and its line executed",1
+confounding_scope_estimand,check_claim_artifact,UNLISTED_METHOD,"printed, and its line executed",1
+confounding_scope_estimand,check_claim_artifact,EVALUE_DECLARED_NOT_ASSESSED,"printed, and its line executed",1
+confounding_scope_estimand,check_claim_artifact,EVALUE_DECLARED_NOT_IN_TEXT,"printed, and its line executed",1
+confounding_scope_estimand,check_claim_artifact,FLAG_NO_PREREG_PRIMARY,"printed, and its line executed",1
+citation_reference,check_claim_fidelity,CITED_QUOTE_ABSENT,"printed, and its line executed",1
+citation_reference,check_claim_fidelity,CITED_QUOTE_UNRESOLVED,"printed, and its line executed",1
+citation_reference,check_claim_fidelity,ATTRIBUTION_UNSUPPORTED,"printed, and its line executed",1
+citation_reference,check_claim_fidelity,ORDINAL_CLAIM_UNSUPPORTED,"printed, and its line executed",1
+style_review,check_classical_style,SECTION_SYMBOL,"printed, and its line executed",1
+style_review,check_classical_style,ELIGIBILITY_PROSE,"printed, and its line executed",1
+style_review,check_classical_style,DECIMAL_INCONSISTENCY,"printed, and its line executed",1
+style_review,check_classical_style,PERCENT_DECIMALS,"printed, and its line executed",1
+style_review,check_classical_style,EM_DASH_OVERUSE,"printed, and its line executed",1
+style_review,check_classical_style,INBODY_AI_DISCLOSURE,"printed, and its line executed",1
+numerical_cohort,check_cohort_arithmetic,FOLLOWUP_VS_CRITERION,"printed, and its line executed",1
+numerical_cohort,check_cohort_arithmetic,ANALYSIS_UNIT_UNDISCLOSED,"printed, and its line executed",1
+numerical_cohort,check_cohort_arithmetic,NESTED_MODEL_NO_BASELINE,"printed, and its line executed",1
+numerical_cohort,check_cohort_arithmetic,RATE_BACKCALC,"printed, and its line executed",1
+numerical_cohort,check_cohort_arithmetic,CASCADE_SUM,"printed, and its line executed",1
+numerical_cohort,check_cohort_arithmetic,PARTITION_OVERLAP,"printed, and its line executed",1
+numerical_cohort,check_cohort_arithmetic,SUBGROUP_DUPLICATE_CI,"printed, and its line executed",1
+confounding_scope_estimand,check_confounding_completeness,UNADJUSTED_IMBALANCED,"printed, and its line executed",1
+data_preparation,check_contribution_safety,PHI_SUSPECTED,"printed, and its line executed",1
+data_preparation,check_contribution_safety,APPROVAL_ID,"printed, and its line executed",1
+data_preparation,check_contribution_safety,MANUSCRIPT_ID,"printed, and its line executed",1
+data_preparation,check_contribution_safety,LOCAL_PATH,"printed, and its line executed",1
+data_preparation,check_contribution_safety,SECRET,"printed, and its line executed",1
+data_preparation,check_contribution_safety,INSTITUTION,"printed, and its line executed",1
+data_preparation,check_contribution_safety,IDENTITY,"printed, and its line executed",1
+reporting_compliance,check_credit_integrity,CREDIT_TERM_INVALID,"printed, and its line executed",1
+reporting_compliance,check_credit_integrity,CREDIT_INITIALS_UNRESOLVED,"printed, and its line executed",1
+reporting_compliance,check_credit_integrity,CREDIT_AUTHOR_UNLISTED,"printed, and its line executed",1
+reporting_compliance,check_credit_integrity,CREDIT_UNCORROBORATED,"printed, and its line executed",1
+data_preparation,check_cross_artifact_stale,retired_framing_survivor,"printed, and its line executed",1
+data_preparation,check_cross_artifact_stale,stale_old_value,"printed, and its line executed",1
+data_preparation,check_cross_artifact_stale,labeled_value_drift,"printed, and its line executed",1
+data_preparation,check_cross_artifact_stale,checklist_version_stale,"printed, and its line executed",1
+data_preparation,check_cross_artifact_stale,version_stale,"printed, and its line executed",1
+citation_reference,check_csl_render,in-text style mismatch,counted by hand,1
+citation_reference,check_csl_render,DOI mismatch,counted by hand,1
+citation_reference,check_csl_render,full journal title rendered,counted by hand,1
+citation_reference,check_csl_render,entry without shortjournal,counted by hand,1
+data_preparation,check_cv_leakage,CV_SELECTION_LEAKAGE,"printed, and its line executed",1
+data_preparation,check_dataset_profile,LABEL_SHAPE_MISMATCH,"printed, and its line executed",1
+data_preparation,check_dataset_profile,LABEL_EMPTY,"printed, and its line executed",1
+data_preparation,check_dataset_profile,LABEL_VALUE_UNEXPECTED,"printed, and its line executed",1
+data_preparation,check_dataset_profile,LABEL_MISSING,"printed, and its line executed",1
+data_preparation,check_dataset_profile,TARGET_LABEL_UNDECLARED,"printed, and its line executed",1
+data_preparation,check_dataset_profile,ORIENTATION_MIXED,"printed, and its line executed",1
+data_preparation,check_dataset_profile,TEST_SET_UNLABELLED,"printed, and its line executed",1
+data_preparation,check_dataset_profile,SPACING_HETEROGENEOUS,"printed, and its line executed",1
+data_preparation,check_dataset_profile,INTENSITY_SCALE_INCONSISTENT,"printed, and its line executed",1
+data_preparation,check_dataset_profile,EXTREME_IMBALANCE,"printed, and its line executed",1
+data_preparation,check_dataset_profile,ACCURACY_UNDER_IMBALANCE,"printed, and its line executed",1
+style_review,check_deck_budget,ZERO_AREA_TEXT,"printed, and its line executed",1
+style_review,check_deck_budget,DECK_OVER_BUDGET,"printed, and its line executed",1
+style_review,check_deck_budget,SMALL_TYPE_CREDIT,"printed, and its line executed",1
+style_review,check_deck_budget,TYPE_TOO_SMALL,"printed, and its line executed",1
+style_review,check_deck_budget,SLIDE_TOO_DENSE,"printed, and its line executed",1
+style_review,check_density_complaint,DENSITY_COMPLAINT_UNADDRESSED,"printed, and its line executed",1
+style_review,check_diagram_edges,DIAGRAM_EDGE_CLIP,"printed, and its line executed",1
+reporting_compliance,check_disclosure_availability,ai_disclosure_tokens,"printed, and its line executed",1
+reporting_compliance,check_disclosure_availability,ai_disclosure_placeholder,"printed, and its line executed",1
+reporting_compliance,check_disclosure_availability,ai_disclosure_present,"printed, and its line executed",1
+reporting_compliance,check_disclosure_availability,data_availability_present,"printed, and its line executed",1
+reporting_compliance,check_disclosure_availability,data_availability_hollow,"printed, and its line executed",1
+reporting_compliance,check_disclosure_availability,code_availability_present,"printed, and its line executed",1
+reporting_compliance,check_disclosure_availability,code_availability_resolvable,"printed, and its line executed",1
+reporting_compliance,check_disclosure_availability,funding_present,printed,1
+reporting_compliance,check_disclosure_availability,coi_present,printed,1
+citation_reference,check_doi_record_match,DOI_UNRESOLVED,"printed, and its line executed",1
+citation_reference,check_doi_record_match,DOI_IS_CONTAINER,"printed, and its line executed",1
+citation_reference,check_doi_record_match,DOI_IS_UPDATE_NOTICE,"printed, and its line executed",1
+citation_reference,check_doi_record_match,DOI_NOT_THIS_RECORD,"printed, and its line executed",1
+numerical_cohort,check_dta_denominators,STAGE_ROWSUM,"printed, and its line executed",1
+numerical_cohort,check_dta_denominators,DTA_DENOMINATOR_MISMATCH,"printed, and its line executed",1
+numerical_cohort,check_dta_denominators,GRAND_TOTAL_AGREES,"printed, and its line executed",1
+style_review,check_editorial_impression,HEDGE_DENSITY,"printed, and its line executed",1
+style_review,check_editorial_impression,AUDIT_IN_BODY,"printed, and its line executed",1
+style_review,check_editorial_impression,LIMITATIONS_VOLUME,"printed, and its line executed",1
+style_review,check_editorial_impression,ABSTRACT_CAVEAT_LOAD,"printed, and its line executed",1
+style_review,check_editorial_impression,HEDGE_REPEAT,"printed, and its line executed",1
+style_review,check_editorial_impression,BURIED_DEFENSE,"printed, and its line executed",1
+numerical_cohort,check_effect_stability,UNSTABLE_EFFECT_ESTIMATE,"printed, and its line executed",1
+numerical_cohort,check_effect_stability,EPV_LOW,"printed, and its line executed",1
+style_review,check_emphasis_density,EMPHASIS_OVERUSE,"printed, and its line executed",1
+reporting_compliance,check_exclusion_code_validity,CODE_NOT_REGISTERED,"printed, and its line executed",1
+reporting_compliance,check_exclusion_code_validity,CODE_CONTRADICTS_ELIGIBILITY,"printed, and its line executed",1
+reporting_compliance,check_exclusion_code_validity,CODE_RENUMBERED,"printed, and its line executed",1
+reporting_compliance,check_explainability_report,SALIENCY_AS_VALIDATION,"printed, and its line executed",1
+reporting_compliance,check_explainability_report,NO_SANITY_CHECK,"printed, and its line executed",1
+reporting_compliance,check_explainability_report,NO_LOCALIZATION_METRIC,"printed, and its line executed",1
+reporting_compliance,check_explainability_report,CHERRY_PICKED_EXAMPLES,"printed, and its line executed",1
+reporting_compliance,check_explainability_report,MISSING_METHOD,"printed, and its line executed",1
+reporting_compliance,check_explainability_report,INSUFFICIENT_SANITY,"printed, and its line executed",1
+reporting_compliance,check_figure_citation,TABLE_ORPHAN,"printed, and its line executed",1
+reporting_compliance,check_figure_citation,FIGURE_ORPHAN,"printed, and its line executed",1
+reporting_compliance,check_figure_citation,FIGURE_NOT_EMBEDDED,"printed, and its line executed",1
+reporting_compliance,check_figure_citation,AUTHOR_CONTRIB_FIGURE_REF,"printed, and its line executed",1
+reporting_compliance,check_figure_citation,FIGURE_ATTR_STALE,"printed, and its line executed",1
+style_review,check_font_portability,FONT_NOT_PORTABLE,"printed, and its line executed",1
+reporting_compliance,check_framework_naming,SELF_COINED_LABEL,"printed, and its line executed",1
+reporting_compliance,check_framework_naming,BASE_MISSING,"printed, and its line executed",1
+reporting_compliance,check_framework_naming,CITE_MISSING,"printed, and its line executed",1
+reporting_compliance,check_framework_naming,HYPHEN_MIX,"printed, and its line executed",1
+reporting_compliance,check_framework_naming,VAGUE_GUIDANCE,"printed, and its line executed",1
+style_review,check_generated_code,MISSING_SEED,"printed, and its line executed",1
+style_review,check_generated_code,HARDCODED_ABS_PATH,"printed, and its line executed",1
+style_review,check_generated_code,INPLACE_SOURCE_OVERWRITE,"printed, and its line executed",1
+style_review,check_generated_code,API_DEFAULT_STUDENT_T,"printed, and its line executed",1
+style_review,check_generated_code,API_DEFAULT_PENALIZED_OR,"printed, and its line executed",1
+style_review,check_generated_code,HARDCODED_DATA_LITERAL,"printed, and its line executed",1
+style_review,check_generated_code,DEBUG_LEFTOVER,"printed, and its line executed",1
+style_review,check_generated_code,UNUSED_IMPORT,"printed, and its line executed",1
+style_review,check_generated_code,API_DEFAULTS_NOT_ASSESSED,"printed, and its line executed",1
+confounding_scope_estimand,check_incorporation_bias,INCORPORATION_BIAS,"printed, and its line executed",1
+style_review,check_marked_manuscript,MARKED_BASE_TRACKED,"printed, and its line executed",1
+style_review,check_marked_manuscript,MARKED_NO_REVISIONS,"printed, and its line executed",1
+style_review,check_marked_manuscript,MARKED_ACCEPT_MISMATCH,"printed, and its line executed",1
+style_review,check_marked_manuscript,MARKED_REJECT_MISMATCH,"printed, and its line executed",1
+style_review,check_marked_manuscript,MARKED_AUTHOR_MIXED,"printed, and its line executed",1
+style_review,check_marked_manuscript,MARKED_TABLE_LOSS,"printed, and its line executed",1
+style_review,check_marked_manuscript,MARKED_BASE_COLOURED,"printed, and its line executed",1
+data_preparation,check_metric_reporting,CI_MISSING,"printed, and its line executed",1
+data_preparation,check_metric_reporting,UNLISTED_METHOD,"printed, and its line executed",1
+data_preparation,check_metric_reporting,PIXEL_ACCURACY_SEG,"printed, and its line executed",1
+data_preparation,check_metric_reporting,NO_BOUNDARY_METRIC,"printed, and its line executed",1
+data_preparation,check_metric_reporting,INTERACTIVE_NO_INTERACTION_COUNT,"printed, and its line executed",1
+data_preparation,check_metric_reporting,INTERACTIVE_NO_CONVERGENCE,"printed, and its line executed",1
+data_preparation,check_metric_reporting,INTERACTIVE_NO_TIME,"printed, and its line executed",1
+data_preparation,check_metric_reporting,ACCURACY_ONLY,"printed, and its line executed",1
+data_preparation,check_metric_reporting,AUPRC_MISSING,"printed, and its line executed",1
+data_preparation,check_metric_reporting,MULTICLASS_NO_AVERAGING,"printed, and its line executed",1
+data_preparation,check_metric_reporting,SEGMENTATION_METRIC_MISSING,"printed, and its line executed",1
+data_preparation,check_metric_reporting,DETECTION_METRIC_MISSING,"printed, and its line executed",1
+data_preparation,check_metric_reporting,CLASSIFICATION_METRIC_MISSING,"printed, and its line executed",1
+data_preparation,check_metric_reporting,GENERATIVE_NO_DOWNSTREAM,"printed, and its line executed",1
+data_preparation,check_metric_reporting,GENERATIVE_NO_SIMILARITY,"printed, and its line executed",1
+reporting_compliance,check_mllm_eval_completeness,CONTAMINATION_UNADDRESSED,"printed, and its line executed",1
+reporting_compliance,check_mllm_eval_completeness,PROMPT_PROVENANCE_MISSING,"printed, and its line executed",1
+reporting_compliance,check_mllm_eval_completeness,ANSWER_MATCHING_MISSING,"printed, and its line executed",1
+reporting_compliance,check_mllm_eval_completeness,FAITHFULNESS_MISSING,"printed, and its line executed",1
+reporting_compliance,check_mllm_eval_completeness,CLASSIFICATION_METRICS_NOT_ASSESSED,"printed, and its line executed",1
+reporting_compliance,check_mllm_eval_completeness,UNLISTED_METHOD,"printed, and its line executed",1
+reporting_compliance,check_mllm_eval_completeness,NGRAM_ONLY,"printed, and its line executed",1
+reporting_compliance,check_mllm_eval_completeness,REFERENCE_STANDARD_MISSING,"printed, and its line executed",1
+reporting_compliance,check_mllm_eval_completeness,READER_STUDY_MISSING,"printed, and its line executed",1
+reporting_compliance,check_model_card_complete,MISSING_SECTION,"printed, and its line executed",1
+reporting_compliance,check_model_card_complete,EMPTY_REQUIRED_SECTION,"printed, and its line executed",1
+reporting_compliance,check_model_card_complete,UNFILLED_FIELD,"printed, and its line executed",1
+data_preparation,check_model_provenance,EVALUATION_ARMS_UNSTATED,"printed, and its line executed",1
+data_preparation,check_model_provenance,DEVELOPED_ON_UNSTATED,"printed, and its line executed",1
+data_preparation,check_model_provenance,BENCHMARK_PROVENANCE_CONFLICT,"printed, and its line executed",1
+data_preparation,check_model_provenance,EVAL_DATA_IN_TRAINING,"printed, and its line executed",1
+data_preparation,check_model_provenance,WEIGHTS_PROVENANCE_UNKNOWN,"printed, and its line executed",1
+data_preparation,check_model_provenance,INTENDED_USE_UNSTATED,"printed, and its line executed",1
+data_preparation,check_model_provenance,LICENCE_UNSTATED,"printed, and its line executed",1
+data_preparation,check_model_provenance,TASK_MISMATCH,"printed, and its line executed",1
+data_preparation,check_model_provenance,NO_VERSION_PIN,"printed, and its line executed",1
+data_preparation,check_model_provenance,VALIDATION_UNREPORTED,"printed, and its line executed",1
+data_preparation,check_model_provenance,HARDWARE_UNVERIFIED,"printed, and its line executed",1
+data_preparation,check_model_provenance,LICENCE_UNVERIFIED,"printed, and its line executed",1
+data_preparation,check_model_provenance,LICENCE_INCOMPATIBLE,"printed, and its line executed",1
+confounding_scope_estimand,check_nested_group_comparison,NESTED_GROUP_TEST,"printed, and its line executed",1
+data_preparation,check_normalizer_domain,NORMALIZER_SPLIT_DIVERGENCE,"printed, and its line executed",1
+data_preparation,check_normalizer_domain,NORMALIZER_DOMAIN_MISMATCH,"printed, and its line executed",1
+confounding_scope_estimand,check_null_calibration,CONFIRM_NULL_NO_MDE,"printed, and its line executed",1
+numerical_cohort,check_paired_difference_estimator,ESTIMATOR_UNNAMED,"printed, and its line executed",1
+numerical_cohort,check_paired_difference_estimator,MEDIAN_PARITY,"printed, and its line executed",1
+numerical_cohort,check_paired_difference_estimator,DEGENERATE_CI,"printed, and its line executed",1
+style_review,check_panel_diversity,THIN_PANEL,"printed, and its line executed",1
+style_review,check_panel_diversity,PANEL_UNDERRETURN,"printed, and its line executed",1
+style_review,check_panel_diversity,UNCOVERED_AXIS,"printed, and its line executed",1
+style_review,check_panel_diversity,FAMILY_MONOCULTURE,"printed, and its line executed",1
+style_review,check_panel_diversity,LENS_COLLAPSE,"printed, and its line executed",1
+style_review,check_panel_diversity,SUBSTRATE_MONOCULTURE,"printed, and its line executed",1
+style_review,check_paren_spans,PAREN_SPAN_ORDINAL,"printed, and its line executed",1
+style_review,check_paren_spans,PAREN_SPAN_SENTENCE,"printed, and its line executed",1
+style_review,check_pdf_injection,LOW_CONTRAST,printed,1
+style_review,check_pdf_injection,TINY_FONT,printed,1
+style_review,check_pdf_injection,OFF_PAGE,"printed, and its line executed",1
+style_review,check_pdf_injection,NOT_RENDERED,printed,1
+style_review,check_pdf_injection,INVISIBLE,"printed, and its line executed",1
+style_review,check_pdf_injection,METADATA,"printed, and its line executed",1
+style_review,check_pdf_injection,INJECTION,"printed, and its line executed",1
+style_review,check_pdf_injection,TRANSPARENT,printed,1
+style_review,check_perspective_structure,PERSPECTIVE_HEADING_NOT_ASSERTION,"printed, and its line executed",1
+style_review,check_perspective_structure,PERSPECTIVE_ABSTRACT_NO_AUTHORIAL_MOVE,"printed, and its line executed",1
+citation_reference,check_placeholders,bare_numeric_cite,"printed, and its line executed",1
+citation_reference,check_placeholders,placeholder_strength_claim,"printed, and its line executed",1
+citation_reference,check_placeholders,new_marker,printed,1
+citation_reference,check_placeholders,ai_disclosure_placeholder,printed,1
+citation_reference,check_placeholders,verify_marker,printed,1
+citation_reference,check_placeholders,generic_todo,printed,1
+citation_reference,check_placeholders,template_url,printed,1
+numerical_cohort,check_pool_consistency,in_lock_not_tsv,counted by hand,1
+numerical_cohort,check_pool_consistency,in_tsv_not_lock,counted by hand,1
+numerical_cohort,check_pool_consistency,tsv_conflicting_uids,counted by hand,1
+numerical_cohort,check_pool_consistency,lock: final_pool_n mismatch,counted by hand,1
+numerical_cohort,check_pool_consistency,lock: sha256 mismatch,counted by hand,1
+numerical_cohort,check_pool_consistency,lock: per-list count mismatch,counted by hand,0
+numerical_cohort,check_pool_consistency,lock: UID repeated in one list,counted by hand,0
+numerical_cohort,check_pool_consistency,lock: UID in two lists,counted by hand,0
+data_preparation,check_portal_field_residue,hr,counted by hand,1
+data_preparation,check_portal_field_residue,bold,counted by hand,1
+data_preparation,check_portal_field_residue,heading,counted by hand,1
+data_preparation,check_portal_field_residue,link,counted by hand,1
+data_preparation,check_portal_field_residue,superscript,counted by hand,1
+data_preparation,check_portal_field_residue,subscript,counted by hand,1
+data_preparation,check_portal_field_residue,char_expansion,counted by hand,1
+reporting_compliance,check_portal_mirror,PORTAL_FIELD_MISSING,"printed, and its line executed",1
+reporting_compliance,check_portal_mirror,PORTAL_FIELD_NOT_MIRRORED,"printed, and its line executed",1
+reporting_compliance,check_portal_mirror,EQUAL_CONTRIBUTION_NOT_IN_PORTAL,"printed, and its line executed",1
+data_preparation,check_preprocessing_leakage,PATIENT_CROSS_SPLIT,"printed, and its line executed",1
+data_preparation,check_preprocessing_leakage,MISSING_SEED,"printed, and its line executed",1
+data_preparation,check_preprocessing_leakage,PREPROCESS_BEFORE_SPLIT,"printed, and its line executed",1
+data_preparation,check_preprocessing_leakage,AUGMENTATION_ON_EVAL,"printed, and its line executed",1
+data_preparation,check_preprocessing_leakage,NORMALIZATION_LEAKAGE,"printed, and its line executed",1
+data_preparation,check_preprocessing_leakage,UNSPECIFIED_FIT_SCOPE,"printed, and its line executed",1
+reporting_compliance,check_prisma_figure,MISSING,"printed, and its line executed",1
+reporting_compliance,check_prisma_figure,MISMATCH,"printed, and its line executed",1
+data_preparation,check_radiomics_ml,NO_NESTED_CV,"printed, and its line executed",1
+data_preparation,check_radiomics_ml,HIGH_DIM_LOW_EVENTS,"printed, and its line executed",1
+data_preparation,check_radiomics_ml,SELECTION_OUTSIDE_CV,"printed, and its line executed",1
+data_preparation,check_radiomics_ml,NO_FEATURE_STABILITY,"printed, and its line executed",1
+data_preparation,check_radiomics_ml,NO_CALIBRATION,"printed, and its line executed",1
+data_preparation,check_radiomics_ml,NO_EXTERNAL_VALIDATION,"printed, and its line executed",1
+data_preparation,check_radiomics_ml,HIGH_DIM_NOT_ASSESSED,"printed, and its line executed",1
+numerical_cohort,check_ratio_ci_symmetry,RATIO_CI_IMPOSSIBLE,"printed, and its line executed",1
+numerical_cohort,check_ratio_ci_symmetry,RATIO_CI_ASYMMETRY_NOT_ASSESSED,"printed, and its line executed",1
+numerical_cohort,check_ratio_ci_symmetry,RATIO_CI_ASYMMETRIC,"printed, and its line executed",1
+citation_reference,check_reference_adequacy,methods_zero_citations,"printed, and its line executed",1
+citation_reference,check_reference_adequacy,below_article_type_target,"printed, and its line executed",1
+citation_reference,check_reference_adequacy,methods_named_method_uncited,"printed, and its line executed",1
+citation_reference,check_reference_adequacy,reporting_guideline_uncited,"printed, and its line executed",1
+citation_reference,check_reference_duplication,DUP_REF_HEADING,"printed, and its line executed",1
+citation_reference,check_reference_duplication,REF_NUMBER_RESTART,"printed, and its line executed",1
+citation_reference,check_reference_duplication,REF_SIGNATURE_DUP,"printed, and its line executed",1
+citation_reference,check_reference_duplication,DUP_REF_ENTRY,"printed, and its line executed",1
+numerical_cohort,check_reported_p_from_counts,P_NOT_ASSESSED,"printed, and its line executed",1
+numerical_cohort,check_reported_p_from_counts,UNLISTED_METHOD,"printed, and its line executed",1
+numerical_cohort,check_reported_p_from_counts,P_ALPHA_CROSSING,"printed, and its line executed",1
+numerical_cohort,check_reported_p_from_counts,P_NOT_REPRODUCIBLE,"printed, and its line executed",1
+style_review,check_response_claims,RESPONSE_VALUE_NOT_ASSESSED,"printed, and its line executed",1
+style_review,check_response_claims,RESPONSE_VALUE_MISMATCH,"printed, and its line executed",1
+style_review,check_response_claims,RESPONSE_QUOTE_UNRESOLVED,"printed, and its line executed",1
+style_review,check_response_claims,RESPONSE_CITATION_IN_EXTRA_SOURCE,"printed, and its line executed",1
+style_review,check_response_claims,RESPONSE_CITATION_UNVERIFIED,"printed, and its line executed",1
+style_review,check_response_claims,RESPONSE_QUOTE_IN_EXTRA_SOURCE,"printed, and its line executed",1
+style_review,check_response_claims,RESPONSE_QUOTE_UNVERIFIED,"printed, and its line executed",1
+data_preparation,check_reverse_coding,REVERSE_CODING_LIKELY,"printed, and its line executed",1
+data_preparation,check_reverse_coding,REVERSE_CODING_SUSPECT,"printed, and its line executed",1
+style_review,check_review_boxes,BOX_MISSING,"printed, and its line executed",1
+style_review,check_review_boxes,RECOMMENDATION_IN_AUTHOR_BOX,"printed, and its line executed",1
+style_review,check_review_boxes,BOX_DUPLICATION,"printed, and its line executed",1
+style_review,check_review_coverage,COVERAGE_NOT_RECORDED,"printed, and its line executed",1
+style_review,check_review_coverage,COVERAGE_GAP,"printed, and its line executed",1
+style_review,check_review_coverage,COVERAGE_GAP_PASS,"printed, and its line executed",1
+style_review,check_review_length,HARD_CAP,"printed, and its line executed",1
+style_review,check_review_length,MAJOR_OVERLONG,"printed, and its line executed",1
+style_review,check_review_length,RATIO_HIGH,"printed, and its line executed",1
+style_review,check_review_length,AUTHOR_BLOCK_NOT_FOUND,"printed, and its line executed",1
+style_review,check_review_length,TIER_EXCEEDED,"printed, and its line executed",1
+style_review,check_review_request_types,COMPUTATION_HEAVY,"printed, and its line executed",1
+style_review,check_review_request_types,REREAD_SCOPE,"printed, and its line executed",1
+style_review,check_review_request_types,NESTED_P_REQUESTED,"printed, and its line executed",1
+style_review,check_review_request_types,ESTIMATOR_UNNAMED,"printed, and its line executed",1
+style_review,check_review_request_types,NEW_DATA_REQUESTED,"printed, and its line executed",1
+style_review,check_review_request_types,COMPUTATION_UNJUSTIFIED,"printed, and its line executed",1
+style_review,check_reviewer_team_consistency,DUAL claim + SINGLE confession,counted by hand,1
+style_review,check_reviewer_team_consistency,LLM-as-reviewer,counted by hand,1
+style_review,check_reviewer_team_consistency,deferred mitigation,counted by hand,1
+style_review,check_reviewer_team_consistency,Methods section not found (WARN),counted by hand,1
+style_review,check_rewrite_fidelity,EDIT_FOOTPRINT_HIGH,"printed, and its line executed",1
+style_review,check_rewrite_fidelity,NUMBER_DRIFT,"printed, and its line executed",1
+style_review,check_rewrite_fidelity,NUMBER_REASSIGNED,"printed, and its line executed",1
+style_review,check_rewrite_fidelity,CITATION_DROP,"printed, and its line executed",1
+style_review,check_rewrite_fidelity,CITATION_MOVED,"printed, and its line executed",1
+style_review,check_rhetorical_density,ANTITHESIS_DENSITY,"printed, and its line executed",1
+style_review,check_rhetorical_density,CLEFT_DENSITY,"printed, and its line executed",1
+numerical_cohort,check_rounded_delta,ROUNDED_DELTA_MISMATCH,"printed, and its line executed",1
+confounding_scope_estimand,check_scope_coherence,UNIVERSAL_NEGATIVE_UNSCOPED,"printed, and its line executed",1
+confounding_scope_estimand,check_scope_coherence,SURROGATE_CARE_DIRECTIVE,"printed, and its line executed",1
+confounding_scope_estimand,check_scope_coherence,CROSS_SECTIONAL_PROGNOSTIC,"printed, and its line executed",1
+confounding_scope_estimand,check_scope_coherence,CROSS_SECTIONAL_YIELD_LANGUAGE,"printed, and its line executed",1
+confounding_scope_estimand,check_scope_coherence,GRADIENT_WITHOUT_INTERACTION,"printed, and its line executed",1
+style_review,check_self_improvement_claims,UNGROUNDED_SELF_LOOP,"printed, and its line executed",1
+style_review,check_self_improvement_claims,SELF_CONFIRMING_EVALUATOR,"printed, and its line executed",1
+style_review,check_self_improvement_claims,SELF_TRAINING_NO_REAL_DATA,"printed, and its line executed",1
+style_review,check_sentence_variety,SENTENCE_UNIFORM,"printed, and its line executed",1
+style_review,check_sentence_variety,SENTENCE_OVERLONG,"printed, and its line executed",1
+data_preparation,check_separation,COMPLETE_SEPARATION,"printed, and its line executed",1
+data_preparation,check_separation,QUASI_SEPARATION,"printed, and its line executed",1
+style_review,check_slide_tells,CHROME_ON_EVERY_SLIDE,"printed, and its line executed",1
+style_review,check_slide_tells,TOPIC_TITLE,"printed, and its line executed",1
+style_review,check_slide_tells,SHAPE_MONOTONY,"printed, and its line executed",1
+style_review,check_slide_tells,DEAD_SPACE_BAND,"printed, and its line executed",1
+style_review,check_slide_tells,ARROW_NO_SEMANTICS,"printed, and its line executed",1
+style_review,check_slide_tells,SCAFFOLD_PHRASE,"printed, and its line executed",1
+data_preparation,check_split_leakage,PATIENT_OVERLAP,"printed, and its line executed",1
+data_preparation,check_split_leakage,MISSING_SEED,"printed, and its line executed",1
+data_preparation,check_split_leakage,SINGLE_PARTITION,"printed, and its line executed",1
+data_preparation,check_split_leakage,ID_COL_NOT_PATIENT_LEVEL,"printed, and its line executed",1
+data_preparation,check_structural_zero,FIX_STRUCTURAL_ZERO,"printed, and its line executed",1
+data_preparation,check_structural_zero,REVIEW_INVALID_DOSE,"printed, and its line executed",1
+data_preparation,check_structural_zero,REVIEW_MISLABEL,printed as a display mark,1
+reporting_compliance,check_summary_box,box_present,"printed, and its line executed",1
+reporting_compliance,check_summary_box,bullet_count,"printed, and its line executed",1
+reporting_compliance,check_summary_box,one_claim_per_bullet,"printed, and its line executed",1
+reporting_compliance,check_summary_box,subblock_present,"printed, and its line executed",1
+reporting_compliance,check_summary_box,word_band,"printed, and its line executed",1
+reporting_compliance,check_summary_box,subblock_content,"printed, and its line executed",1
+reporting_compliance,check_summary_box,unknown_format,not seen,0
+reporting_compliance,check_supplement_hygiene,SUPP_INTERNAL_LABEL,printed,1
+reporting_compliance,check_supplement_hygiene,SUPP_PLACEHOLDER,printed,1
+reporting_compliance,check_supplement_hygiene,SUPP_BUILD_MARKER,printed,1
+reporting_compliance,check_supplement_hygiene,SUPP_RESPONSE_FRAMING,printed,1
+reporting_compliance,check_supplement_hygiene,SUPP_PLANNING_RESIDUE,printed,1
+reporting_compliance,check_supplement_hygiene,SUPP_PARTICIPANT_PII_TIE,"printed, and its line executed",1
+reporting_compliance,check_supplement_hygiene,SUPP_XREF_UNRESOLVED,"printed, and its line executed",1
+numerical_cohort,check_table_percentages,PERCENT_DENOM_UNKNOWN,"printed, and its line executed",1
+numerical_cohort,check_table_percentages,PERCENT_MISMATCH,"printed, and its line executed",1
+numerical_cohort,check_table_percentages,PERCENT_PRECISION_NOTE,"printed, and its line executed",1
+numerical_cohort,check_test_statistic_p,P_STAT_NOT_ASSESSED,"printed, and its line executed",1
+numerical_cohort,check_test_statistic_p,P_STAT_DECISION_ERROR,"printed, and its line executed",1
+numerical_cohort,check_test_statistic_p,P_STAT_INCONSISTENT,"printed, and its line executed",1
+numerical_cohort,check_test_statistic_p,GRIM_NOT_ASSESSED,"printed, and its line executed",1
+numerical_cohort,check_test_statistic_p,GRIM_INCONSISTENT,"printed, and its line executed",1
+style_review,check_text_overflow,UNRENDERED,"printed, and its line executed",1
+style_review,check_text_overflow,OFF_SLIDE,"printed, and its line executed",1
+style_review,check_text_overflow,CARD,"printed, and its line executed",1
+style_review,check_training_hygiene,SEED_INCOMPLETE,"printed, and its line executed",1
+style_review,check_training_hygiene,CUDNN_NONDETERMINISTIC,"printed, and its line executed",1
+style_review,check_training_hygiene,PRETRAINED_PROVENANCE_MISSING,"printed, and its line executed",1
+style_review,check_training_hygiene,MISSING_EVAL_MODE,"printed, and its line executed",1
+style_review,check_training_hygiene,TRAIN_ON_NONTRAIN_SPLIT,"printed, and its line executed",1
+style_review,check_training_hygiene,EVAL_SHUFFLE,"printed, and its line executed",1
+reporting_compliance,check_uncertainty_reporting,POINT_PREDICTION_NO_UNCERTAINTY,"printed, and its line executed",1
+reporting_compliance,check_uncertainty_reporting,CONFORMAL_NO_COVERAGE_VALIDATION,"printed, and its line executed",1
+reporting_compliance,check_uncertainty_reporting,OOD_NO_HELDOUT_SET,"printed, and its line executed",1
+reporting_compliance,check_uncertainty_reporting,MCDROPOUT_DISABLED_AT_INFERENCE,"printed, and its line executed",1
+reporting_compliance,check_uncertainty_reporting,SELECTIVE_NO_TARGET,"printed, and its line executed",1
+reporting_compliance,check_uncertainty_reporting,NO_CALIBRATION_UNDER_SHIFT,"printed, and its line executed",1
+reporting_compliance,check_uncertainty_reporting,ENSEMBLE_NOT_INDEPENDENT,"printed, and its line executed",1
+reporting_compliance,check_wordcount_cap,WORDCOUNT_OVER_CAP,"printed, and its line executed",1
+reporting_compliance,check_wordcount_cap,WORDCOUNT_NEAR_CAP,"printed, and its line executed",1
+citation_reference,check_xref,MISSING_DOCX,"printed, and its line executed",1
+citation_reference,check_xref,MISSING_BODY,"printed, and its line executed",1
+citation_reference,check_xref,MISMATCH,"printed, and its line executed",1
+citation_reference,check_xref,UNCITED,"printed, and its line executed",1
+citation_reference,check_xref,NOT_CITED_NO_BODY,not seen,0
+numerical_cohort,derive_figure_legend_counts,MISMATCH,"printed, and its line executed",1
+numerical_cohort,detect_copy_divergence,STALE_COPY,"printed, and its line executed",1
+citation_reference,verify_refs,MISMATCH,counted by hand,1
+citation_reference,verify_refs,FABRICATED,counted by hand,1
+citation_reference,verify_refs,UNVERIFIED,counted by hand,1
+citation_reference,verify_refs,duplicate_doi (function-level test),counted by hand,1
+citation_reference,verify_refs,duplicate_pmid,counted by hand,0

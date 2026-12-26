@@ -35,7 +35,10 @@ manuscript content, no editor names.
    and link each one. If a page cannot be opened, link it without summarising it, or leave the item
    out.
 3. Name the file `{JOURNAL_SHORTNAME}.md` with the established abbreviation (KJR, RYAI, INSI, AJR,
-   EURE), or the full name when there is none.
+   EURE), or the full name when there is none. One stem identifies one journal in every skill
+   that ships profiles (find-journal and write-paper too): where two journals share an
+   abbreviation, the abbreviation stays with the journal that already holds it and the other file
+   takes the full title, and a stem is never reused for a different journal in another skill.
 4. Add a row to the table above and to the Journal-Specific Formatting table in
    `skills/peer-review/SKILL.md`.
 

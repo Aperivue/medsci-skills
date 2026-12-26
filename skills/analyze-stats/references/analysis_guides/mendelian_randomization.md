@@ -44,7 +44,11 @@ the analysis-side companion to review probes **MR1–MR8** in `mendelian_randomi
 - **IVW** (random-effects) as the primary estimator.
 - **MR-Egger** (its **intercept** tests directional pleiotropy), **weighted median** (valid if ≤50 %
   of weight is invalid), **weighted mode**, **MR-PRESSO** (outlier detection/correction).
-- **Heterogeneity**: Cochran's Q, I²_GX; **leave-one-out** and **single-SNP** diagnostics.
+- **I²_GX is not a heterogeneity measure**: it gives the expected dilution of the **MR-Egger** slope
+  from imprecise SNP-exposure estimates. Below 90%, the Egger estimate is biased towards the null and
+  its intercept test gives too many false positives; use SIMEX or interpret with caution (Bowden 2016,
+  doi:10.1093/ije/dyw220).
+- **Heterogeneity**: Cochran's Q; **leave-one-out** and **single-SNP** diagnostics.
 - **Concordance across methods is the robustness claim** — not the IVW point estimate alone.
 
 ```r

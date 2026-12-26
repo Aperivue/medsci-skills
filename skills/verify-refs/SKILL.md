@@ -122,7 +122,12 @@ and writes no TSV and no `library.bib`.
   first author does not establish the rest of the list. Plain-text / TSV inputs, and lists that
   cannot be parsed confidently, degrade to the first-author check (skipped if even that is
   empty). A PubMed title-only match is `OK` only when the matched record's esummary authors were
-  compared with the cited ones and agree; otherwise it stays `UNVERIFIED`. A declared
+  compared with the cited ones and agree; otherwise it stays `UNVERIFIED`. A group in the cited list
+  or in CrossRef's ("for the CONSORT Group") is left out and the named people are still compared; a
+  BibTeX list shorter than the source's is then noted in `evidence`, not flagged. The comparison is
+  skipped, with a note, when one of those lists names no people, or when a plain-text entry does not
+  open with a surname and initials. A reference cited only by its
+  issuing body also keeps `OK` on a title-only match. A declared
   truncation — BibTeX `and others`, or a `_audit_truncated = <N>` field — turns a
   shorter-than-source count into a note; citing more authors than the source is always flagged.
 - Gate 5: verbatim PMID or normalized-DOI duplicates in the reference list are MAJOR findings in
@@ -177,6 +182,12 @@ Only the quote verdict can fail `--strict`; the others are prompts to go read th
 because paraphrase is legitimate. Read the "not checked" lines: a citation with no full text on
 disk is reported unresolved, and a source whose extracted text is an abstract is reported as too
 short to judge. Silence means "nothing checkable was wrong", not "everything is right".
+
+The same limit applies to a citation audit done by hand or by another model from abstracts: a claim
+the abstract does not mention is unresolved, not a finding, so do not propose changing the citing
+sentence until the full text has been read, and record for each verdict what was actually read (full
+text, a complete or truncated abstract, a supplement). A retrieved abstract can itself be cut short in retrieval, so an abstract that
+ends abruptly is a retrieval problem to check before it is read as what the paper leaves out.
 
 Known limits: a quote whose words all appear in order with source tokens between them
 (`INTERLEAVED`) is treated as verified, so a quotation that drops a source word such as "not"

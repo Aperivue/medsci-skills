@@ -26,7 +26,9 @@ Phase 3.5 slide critic scores against them.
 ## 2. Text — the 24-point floor
 
 - **If a font is smaller than 24 pt, treat it as invisible.** Body text ≥ 24 pt for a
-  large room; titles larger (28–40 pt). Footnotes/captions may go to ~14–18 pt but
+  large room is the target; titles larger (28–40 pt). The hard floor is 20 pt: that is what
+  `check_deck_budget.py` enforces for a conference talk or a lecture, and what the medsci
+  template's smallest body slots use. Between 20 and 24 pt is allowed, not aimed for. Footnotes/captions may go to ~14–18 pt but
   carry nothing the audience must read in real time.
 - **≤ 6 lines of body text per slide**; ≤ ~10–12 words per line. Prefer phrases to
   sentences in bullets.
@@ -37,13 +39,30 @@ Phase 3.5 slide critic scores against them.
 
 - **30–35% of every content slide should be empty.** Negative space focuses attention
   and reads as confident, not unfinished.
-- Consistent margins and a single alignment grid. One coral/accent element per slide,
+- Consistent margins and a single alignment grid. One or two accented elements per slide,
   not five.
 
 ## 4. Color — restraint + accessibility (non-negotiable for medical talks)
 
-- **Two to three colors maximum** per deck: one neutral background, one primary
-  (text/structure), one accent (reserved for the single thing that matters on a slide).
+- **A neutral background, one text colour, and at most two accents** per deck. Each accent
+  means one thing from the first slide to the last: the first marks the point of the slide, the
+  second what it is set against (the comparator, the exception, the caution). The colour of a
+  term in the text is the colour of its curve, bar, arrow or table cell. Colour is never the only
+  carrier: the two accents can look alike to a colour-blind reader and do in a greyscale print,
+  so the wording, the position or a label says the same thing.
+- **Emphasise with colour before weight.** A phrase in the accent colour is found at a glance; a
+  bold phrase in the text colour is found only by reading. Mark a phrase, not a sentence, and not
+  more than one or two phrases a slide: when half the slide is coloured, nothing is.
+- **A figure sits on the slide's own ground.** Draw it on pure white (or transparent) for a white
+  slide and on black for a black one. A plot saved on an off-white or grey panel shows on the
+  slide as a tinted rectangle; set the figure and axes face colour, and look at the render.
+- **A slide of text alone gets one thing to look at, taken from the study.** A small table of the
+  actual values, the paper's own panel, a plot drawn from the data. Not a row of three or four
+  oversized numbers with captions, which reads as a dashboard and as generated (see
+  `ai_slide_tells.md` §3), and not an icon or stock picture that carries no information.
+- **Short lines do not wrap.** A take-home line, a headline or a label set in large type is cut
+  until it fits on one line; a stray last word on a second line is the first thing the eye lands
+  on. In a two-column arrangement the column of short names is the narrow one.
 - **Contrast ≥ 4.5:1** for all body text (WCAG AA). Dark text on off-white, or light
   text on deep navy — never mid-gray on white.
 - **Do not encode meaning by red/green alone.** ~8% of men have red-green color
@@ -62,6 +81,30 @@ Phase 3.5 slide critic scores against them.
 - **Never paste a raw screenshot of a journal table or a multi-panel figure.** Re-draw
   the 2–4 numbers that matter into a clean, large-font native table, or crop to the
   single panel you will narrate.
+- **A talk about your own paper may show that paper's own panels.** Crop to the one panel the
+  slide narrates and use it when its labels can be read at slide size; redraw when they cannot, or
+  when no published panel carries the slide's claim. Showing a figure in a room and handing out
+  the deck are different acts: check the article's licence before the file is shared.
+- **A crop keeps what is needed to read the evidence.** Before a cropped panel goes on a slide,
+  look at it at the size it will be shown and check that none of these is cut or covered: the
+  panel letter the slide refers to; both axes with their titles, ticks and units; the legend, the
+  colour bar and the scale bar; group and condition names; a table's header row. On an image:
+  the side marker, the orientation and the plane or sequence label stay; patient fields go (from
+  the pixels and the metadata, not under a shape). Leave a small margin instead of cutting at
+  the ink, and keep the slide's own label or arrow off the figure's labels. If the crop cannot
+  keep them and stay legible, widen it, give the figure the whole slide, split it over two
+  slides, or redraw the few numbers as a table.
+- **Every borrowed figure carries a source line, and a row in the image log.** On the slide, at
+  least: figure and panel, first author, journal, year (`Fig. 2b · Author, Journal 2024`),
+  through the layout's source slot or `new_deck.credit`. A figure you redrew from someone's data
+  says so (`Redrawn from Fig. 2b · ...`); your own unpublished figure needs no line. That line is
+  a citation, not a licence notice: a copy of the deck that leaves the room carries whatever the
+  licence or permission asks for as well (for CC BY, the licence name or link and a note that the
+  panel was cropped or adapted), on the slide or on a credits slide at the end. The log is the one
+  in `references/generated_illustrations.md` §4, `assets/SOURCES.md`; for a panel taken from a
+  paper its row also gives the source figure and panel, the page, how it was extracted and
+  cropped, what was left out on purpose and the slide it is on, so a corrected figure can be
+  re-cut the same way.
 - A slide table is **≤ ~5 rows × ≤ ~5 columns** at ≥ 16 pt. More than that → move it to
   a backup slide or hand it out.
 - Figure captions on a slide are written **for a listener** (one phrase), not the
@@ -71,7 +114,9 @@ Phase 3.5 slide critic scores against them.
 
 ## 6. Animation & transitions — sparing
 
-- Use builds **only** to reveal layered data step-by-step (e.g. add one curve at a time).
+- Use builds **only** where one step is needed to follow the next: layered data (e.g. add one
+  curve at a time), or blocks the speaker walks through in that order. Items meant to be
+  compared stay on screen together.
 - **No decorative transitions** (cube, dissolve, fly-in). Excessive motion distracts the
   audience from the content and reads as amateur.
 
@@ -88,13 +133,15 @@ Phase 3.5 slide critic scores against them.
 ## 8. Delivery-facing rules (carried by other skill assets)
 
 - **Body language = English; speaker notes = the presenter's language** for non-native
-  English presenters (`~/.claude/rules/academic-lecture-style.md`). Notes 150–300
-  characters/slide (30–60 s).
+  English presenters. Size each slide's notes to the time that slide gets, at
+  speaking pace: about 130–150 words a minute in English, about 300 characters a minute in
+  Korean. The notes of the presented slides together fill the slot; a 10-minute talk is about
+  1,300–1,500 English words or about 3,000 Korean characters, not 300 characters times the
+  number of slides.
 - **Mac PowerPoint compatibility** is mandatory before delivery — TIFF→PNG, no `sp3d`,
   app.xml count sync, no raw `**markdown**` leaking into notes
-  (`~/.claude/rules/pptx-mac-compatibility.md`; checklist in each visual-style spec).
-- For a multidisciplinary audience, add a glossary slide
-  (`~/.claude/rules/multidisciplinary-presentation.md`).
+  (checklist: `references/slide_visual_styles/nature_lancet.md` §7).
+- For a multidisciplinary audience, add a glossary slide.
 
 ---
 
@@ -106,7 +153,7 @@ Phase 3.5 slide critic scores against them.
 | G2 | One idea per slide | ≤ 2 assertions; ≤ 6 body lines |
 | G3 | 24-pt floor | Body ≥ 24 pt; nothing the audience must read < 24 pt |
 | G4 | Negative space | ≥ ~30% of the slide is empty |
-| G5 | Color restraint | ≤ 3 colors; 1 accent use per slide |
+| G5 | Color restraint | ≤ 2 accents in the deck, each with one meaning; 1–2 accented phrases per slide |
 | G6 | CVD-safe | No meaning by red/green alone (redundant letter/shape, or Okabe–Ito) |
 | G7 | Contrast | Body text ≥ 4.5:1 on its background |
 | G8 | Tables redrawn | No raw journal-table screenshot; ≤ 5×5 native |

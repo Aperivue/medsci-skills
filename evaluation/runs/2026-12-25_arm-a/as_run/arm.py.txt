@@ -1,0 +1,20 @@
+import json,glob,collections,re,sys
+o=json.load(open('/tmp/inv/out.json'))
+S=set('MAJOR_CANDIDATE OK REVIEW FLAG MAJOR MINOR CLEAN ADVISORY BLOCKER NOT_ASSESSED NOT_CHECKED CONFORMANT NONCONFORMANT DRIFT_FLAGS PRESENT IMPRESSION_FLAGS pandoc_args table figure SECTIONS_NOT_FOUND unknown_format NOT_CITED_NO_BODY INCLUDE_MIXED NCBI_API_KEY MEDSCI_CONTACT_EMAIL NCBI_EMAIL PASS FAIL ERROR INFO WARN Major Minor Flag'.split())
+rec=collections.defaultdict(list)
+for f in glob.glob('/tmp/inv/rec/*.json'):
+    r=json.load(open(f))
+    if 'lines' not in r and '--help' not in r['argv']: rec[r['id']].append(r)
+fam=collections.defaultdict(lambda:[0,0,0,0]); 
+for i,r in o.items():
+    u=[c for c in r['codes'] if c not in S]
+    if i=='check_checklist_exists': u=[]
+    fired=[c for c in u if r['codes'][c][0] or r['codes'][c][1]]
+    n=len(rec[i]); 
+    def hit(x):
+        b=x['out']+x['files']; return any(re.search(r'(?<![\w-])'+re.escape(c)+r'(?![\w-])',b) for c in u)
+    sil=sum(not hit(x) for x in rec[i]) if u else -1
+    f=fam[r['family']]; f[0]+=1; f[1]+=len(u); f[2]+=len(fired); f[3]+=sil!=0
+    flag='' if u and sil and len(fired)==len(u) else '  <<<'
+    print(f"{i} units={len(u)} fired={len(fired)} runs={n} silent={sil}{flag}", [c for c in u if c not in fired], u if len(sys.argv)>1 else '')
+for k,v in fam.items(): print(k,v)

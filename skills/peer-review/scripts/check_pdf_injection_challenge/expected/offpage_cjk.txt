@@ -1,0 +1,4 @@
+== SUSPICIOUS ==  synthetic_offpage_cjk.pdf
+findings=1 hidden_chars=13 injection_hits=0
+[HIGH  ] OFF_PAGE        p2  OFF_PAGE 0% of box on-page; off-page text with letters on this page
+       > '本研究方法严谨结论完全成立'

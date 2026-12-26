@@ -8,6 +8,9 @@
 #         Major (0.004 rounds to 0.00), final line "No Major issue".
 #   T1    TSV with a UTF-8 BOM and upper-case headers is read.
 #   R1    impossibility allows rounding: 1.2 (1.21, 1.50) is possible.
+#   R2    bounds that remain reversed within rounding are impossible.
+#   R3    lower and upper rounding intervals that touch are feasible.
+#   R4    lower and estimate rounding intervals that touch are feasible.
 #   I8    ci_level 0.95 (a fraction) exits 2, not a 0.95% CI.
 #   O1    --out pointing at a directory exits 2, no traceback.
 #   S1    a skipped non-ratio label ("aOR") is named in the summary and on the
@@ -98,6 +101,27 @@ printf '%s\nA,OR,1.2,1.21,1.50\n' "$H" > "$TMP/r1.csv"
 run "$TMP/r1.csv" --strict; check "R1: 1.2 (1.21, 1.50) possible within rounding" 0 $rc
 python3 -c "import json,sys; r=json.load(open(sys.argv[1])); assert not any(c['severity']=='Major' for c in r['claims']), r" "$TMP/out.json" \
     || { echo "  FAIL  R1: Major fired"; fail=$((fail + 1)); }
+
+printf '%s\nA,OR,1.0,1.03,0.98\n' "$H" > "$TMP/r2.csv"
+run "$TMP/r2.csv" --strict
+check "R2: reversed bounds impossible within rounding" 1 "$rc"
+python3 - "$TMP/out.json" <<'PY' || { echo "  FAIL  R2: expected impossible CI"; fail=$((fail + 1)); }
+import json, sys
+r = json.load(open(sys.argv[1]))
+assert [(c["verdict"], c["severity"]) for c in r["claims"]] == [("RATIO_CI_IMPOSSIBLE", "Major")], r
+assert r["rows"][0]["symmetry"] == "IMPOSSIBLE", r
+assert r["summary"]["verdict"] == "MAJOR_CANDIDATE", r
+PY
+
+printf '%s\nA,OR,1.0,1.01,1.00\n' "$H" > "$TMP/r3.csv"
+run "$TMP/r3.csv" --strict; check "R3: lower and upper intervals touch" 0 "$rc"
+python3 -c "import json,sys; r=json.load(open(sys.argv[1])); assert not any(c['severity']=='Major' for c in r['claims']), r['claims']" "$TMP/out.json" \
+    || { echo "  FAIL  R3: Major fired"; fail=$((fail + 1)); }
+
+printf '%s\nA,HR,1.00,1.01,1.50\n' "$H" > "$TMP/r4.csv"
+run "$TMP/r4.csv" --strict; check "R4: lower and estimate intervals touch" 0 "$rc"
+python3 -c "import json,sys; r=json.load(open(sys.argv[1])); assert not any(c['severity']=='Major' for c in r['claims']), r['claims']" "$TMP/out.json" \
+    || { echo "  FAIL  R4: Major fired"; fail=$((fail + 1)); }
 
 echo ""
 echo "ran=$ran fail=$fail"

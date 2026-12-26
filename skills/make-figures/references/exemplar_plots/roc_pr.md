@@ -14,7 +14,8 @@ must show* and the errors to avoid; not an image to copy. Pairs with `analyze-st
 - **Operating point(s)** marked on the curve — the threshold actually proposed for use, with its
   sensitivity/specificity; state how it was chosen (and on which data, not the test set).
 - **Multiple models**: distinguish by line style as well as colour; report a **test of the AUC
-  difference** (DeLong) rather than two standalone AUCs.
+  difference** (DeLong) rather than two standalone AUCs. `render_core_figures.py` draws this from
+  the `models` and `comparisons` inputs.
 - **A precision–recall (PR) curve alongside ROC when classes are imbalanced** — ROC looks
   optimistic under low prevalence because FPR has a huge negative denominator; report **AUPRC**
   and note the **baseline = prevalence** (the PR "chance" line is not 0.5).

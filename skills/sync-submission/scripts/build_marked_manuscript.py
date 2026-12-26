@@ -97,7 +97,7 @@ def run_compare(original: Path, revised: Path, out: Path, author: str, timeout: 
 
     # Nothing may sit at --out unless this run produced it. A Compare that dies must not leave a
     # plausible .docx at exactly the path the user asked the marked manuscript to be written to:
-    # observed on an AJNR major revision, where an earlier version of this script seeded --out
+    # observed on a major revision, where an earlier version of this script seeded --out
     # with the original, the AppleEvent failed -1712, and the copy it left carried zero tracked
     # changes yet was indistinguishable by inspection from a marked manuscript with nothing to
     # mark. A file left by an earlier run is no better, so it goes before Word starts.
@@ -212,10 +212,9 @@ def main() -> int:
     )
     ap.add_argument("--line-numbers", action="store_true", help="inject continuous line numbering")
     # 180 was the old default and it is not enough. A major revision is measured in whole
-    # sections moved, not sentences edited, and Word's Compare on one (149 paragraphs and no
-    # tables against 193 paragraphs and two) ran past 180s and failed; the same pair completed
-    # in well under 600. Waiting is cheap here — the cost of the low default was a failed run
-    # and a file that looked like a result.
+    # sections moved, not sentences edited, and Word's Compare on a large rewrite ran past 180s
+    # and failed; the same pair completed well inside 600. Waiting is cheap here — the cost of
+    # the low default was a failed run and a file that looked like a result.
     ap.add_argument(
         "--timeout",
         type=int,

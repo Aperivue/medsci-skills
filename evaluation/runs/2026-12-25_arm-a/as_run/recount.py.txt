@@ -1,0 +1,29 @@
+import json,glob,collections,re,csv,sys
+o=json.load(open('/tmp/inv/out.json')); exec(open('/tmp/inv/arm.py').read().split("fam=coll")[0])
+cat=json.load(open('/tmp/inv/wt/metadata/detectors_catalog.json'))['detectors']
+DROP={'check_claim_artifact':['registration','estimand','evalue','evalue_declared'],'check_confounding_completeness':['EXPOSURE_DEFINING_EXEMPT','ADJUSTED'],
+'check_marked_manuscript':['style'],'check_pdf_injection':['HIGH'],'check_binning_consistency':['cut','derived'],'check_contribution_safety':['submission_id','home_dir'],
+'check_metric_reporting':['ci_reported'],'check_reference_adequacy':['ADEQUATE','BELOW_TARGET'],'check_xref':['Figure','Table'],'check_ratio_ci_symmetry':['SKIPPED_DECLARED_METHOD'],
+'check_training_hygiene':['INCOMPLETE'],'detect_copy_divergence':['DIVERGENT']}
+ADD={'check_analysis_definitions':['SECTIONS_NOT_FOUND'],'check_summary_box':['unknown_format'],'check_xref':['MISMATCH','UNCITED','NOT_CITED_NO_BODY'],
+'check_citekey_provenance':['AMBIGUOUS','MISMATCH','UNUSABLE'],'check_placeholders':['new_marker','ai_disclosure_placeholder','verify_marker','generic_todo','template_url'],
+'check_pdf_injection':['TRANSPARENT'],'check_disclosure_availability':['funding_present','coi_present']}
+lines=collections.defaultdict(set)
+for f in glob.glob('/tmp/inv/rec/*.json'):
+    r=json.load(open(f))
+    for k,v in r.get('lines',{}).items(): lines[k]|=set(v)
+def nz(c,b):
+    e=re.escape(c); b=re.sub(r'"%s": *(?:0\b|false\b)|(?<![\w-])%s *[=:] *0\b'%(e,e),'',b)
+    return re.search(r'(?<![\w-])'+e+r'(?![\w-])',b)
+if __name__=='__main__':
+  n=0
+  for x in cat:
+    i=x['id']; src=open(f"/tmp/inv/wt/skills/{x['skill']}/scripts/{i}.py").read().split('\n')
+    names=[c for c in o[i]['codes'] if c not in S and c not in DROP.get(i,[])]+ADD.get(i,[])
+    for c in names:
+        n+=1
+        t=[r for r in rec[i] if nz(c,r['out']+r['files'])]
+        L=[k+1 for k,s in enumerate(src) if re.search(r'["\']'+re.escape(c)+r'["\']',s)]
+        h=[k for k in L if k in lines[i]]
+        if not t or not h or not o[i]['codes'].get(c,[1])[0]: print(i,c,'text',len(t),'src',L,'exec',h,o[i]['codes'].get(c))
+  print(n)

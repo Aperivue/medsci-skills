@@ -8,7 +8,7 @@
 
 # Narrative / Review-Article probes (RV1–RV9)
 
-A 9-probe checklist for a Review / narrative review / primer / state-of-the-art / educational review — i.e., a non-systematic synthesis rather than original research. Supporting appraisal material (the SANRA appraisal items, a consolidated evaluation checklist, and a candidate-additions catalog for AI/LLM-in-radiology reviews) is maintained separately by the peer-review skill and is not required to apply RV1–RV9 below.
+A 9-probe checklist for a Review / narrative review / primer / state-of-the-art / educational review — i.e., a non-systematic synthesis rather than original research. Supporting appraisal material (the SANRA appraisal items, a consolidated evaluation checklist, and a candidate-additions catalog for AI/LLM-in-radiology reviews) is maintained separately by the peer-review skill and is not required to apply RV1–RV9 below. A Perspective, viewpoint or commentary that makes practice recommendations gets only the RV6 recommendation-strength sub-probe.
 
 The original-research probes (the generic Phase 2 issue checklist, and the SR-MA / Survival / Radiomics probes) do not transfer to review articles. The key inversion: for original research, reviewers are discouraged from scope-expanding requests, but **for narrative reviews, identifying thematic gaps and proportionately suggesting missing content is an expected part of the reviewer's role** — error-spotting alone is necessary but not sufficient. Keep SANRA in its lane: it is a 6-item *critical appraisal tool, not a reporting guideline*, so do not over-enforce it (only RV3 is SANRA-aligned, and as a suggestion; do not demand PRISMA — narrative ≠ systematic).
 
@@ -29,6 +29,8 @@ The original-research probes (the generic Phase 2 issue checklist, and the SR-MA
 > **Source/cause vs masking/amplifying-factor sub-probe**: when the manuscript presents a list of "sources" or "causes" of the error, check that each item is genuinely *generative* of the error rather than a factor that lets it go *undetected* or *amplifies its impact*. A recurring miscategorization: black-box opacity and automation bias are framed as sources of hallucination, but they do not generate hallucinations — opacity hides them and automation bias amplifies their downstream effect. Mis-labeling a masking/amplifying factor as a source is a **sharper conceptual defect than "scattered/ad-hoc taxonomy"** (the framework's own pillars are wrong, not just disorganized) — raise it explicitly rather than folding it into a generic synthesis comment.
 
 **RV6 — Balance, currency, citation accuracy** (SANRA items 4–5): Is conflicting evidence handled fairly (no cherry-picking)? Are citations current and primary-source-weighted? Spot-check citation accuracy (author/year/claim match) — for a review *about* hallucination, citation errors are thematically critical. **Single-anchor overload**: when a load-bearing clinical claim rests on essentially one study (n=1, often abstract-only, paywalled, or unreplicated), check the Abstract↔body register for that anchor — a MAJOR red flag is the Abstract calling it "landmark/definitive" while the body concedes the evidence base "is thin." Soften the anchor to "an early signal" and align both claim sites; if a verifiable independent second study exists, add it rather than leaning the whole stake on one source.
+
+> **Recommendation-strength sub-probe** *(reviews, and any Perspective, viewpoint or commentary that makes practice recommendations)*: for each practice recommendation or proposed safeguard, check that its strength matches the maturity of the evidence cited for it (an early or single-study signal supports "consider" or "evaluate", not a directive); that proposals, normative arguments and the authors' own framework are labelled as such and kept apart from what was implemented, measured or shown; that a worked example demonstrates the claim it is offered for; and that a formal analogy borrowed from another field is used only within its stated assumptions. If any of these fails, write it as a MINOR framing comment. MAJOR when the headline recommendation is a directive that the cited evidence does not support at that strength (thin, a single early study, or none), or when a proposal is presented as implemented or shown.
 
 **RV7 — Load-bearing figures/tables** *(editorial value-add axis; SANRA item 6 secondary)*: Are there standardized comparison tables, a landscape figure, or a concrete clinical worked example? Assess whether figures/tables carry synthesis weight or are decorative — strong radiology-AI reviews tend to use standardized comparison matrices and a worked example.
 
@@ -63,6 +65,6 @@ These probes are out of scope for:
 
 - Original research / development / validation / trial (→ Phase 2 + 2A/2B/2C)
 - Systematic review **with pooling** (meta-analysis) → Phase 2A
-- Case report / editorial / commentary (opinion form; no recommendation gating)
+- Case report / editorial / commentary (opinion form), except that one making practice recommendations gets only the RV6 recommendation-strength sub-probe
 
 Moved here from the consuming skill so the scope travels with the probes.

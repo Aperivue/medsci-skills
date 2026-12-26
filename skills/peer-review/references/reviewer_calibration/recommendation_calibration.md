@@ -3,7 +3,7 @@
 
 # Recommendation Calibration for AI/Method and Review Papers
 
-Before finalizing **Major Revision** (or, for AJR-style forms, a Reconsider tier) for an original AI, LLM,
+Before finalizing **Major Revision** (or a journal's reconsider tier) for an original AI, LLM,
 or methodology paper **— or for a Review / narrative / primer article —** explicitly run this calibration
 gate. It prevents a valid issue list from under-weighting contribution and priority.
 
@@ -14,11 +14,23 @@ gate. It prevents a valid issue list from under-weighting contribution and prior
 3. **Weak novelty**: Is the work hard to distinguish from close prior AI/LLM extraction or validation
    papers, or does it omit the baseline needed to show that the proposed adaptation adds value?
 
-If 2 and 3 both hold, do not default to Major Revision simply because the review is constructive. In the
-confidential comments, state that the manuscript has a priority/contribution problem in addition to the
-fixable technical issues, and calibrate the recommendation toward the journal's stronger option (for
-example, reject/resubmission where that tier exists). If only 1 holds and the value/novelty case is strong,
-Major Revision remains appropriate.
+Judge 2 and 3 separately and record an answer for each; a strong answer to one does not cancel a weak
+answer to the other. For each one that holds, ask two things:
+
+- Does it leave the paper without enough reason to be published in this journal, judged against the
+  journal's stated criteria?
+- Is it beyond what this revision can repair (the fixability levels below)?
+
+If both answers are yes, move toward the journal's stronger option (for example, reject/resubmission where
+that tier exists), even when the other condition does not hold, and say in the confidential comments that
+the manuscript has a contribution problem in addition to any fixable technical issues. Weak value or weak
+novelty on its own is not a Reject: if the rest of the contribution still meets the journal's criteria, or
+the gap can be closed in this revision, Major Revision remains appropriate. When both conditions hold, do
+not default to Major Revision simply because the review is constructive.
+
+Condition 1 is decided on its own, whatever the answers to 2 and 3. A flaw this revision can repair stays in
+the revision tier. One it cannot repair, and that undercuts the main claim, calls for the stronger option
+unless a narrower contribution still meets the journal's criteria.
 
 ## The three questions take evidence, not opinions
 
@@ -51,13 +63,12 @@ log four lines apart and nothing notices.
 apart, a task-formulation audit finding that the claimed task and the measured task differed — and,
 below it, condition 3 answered *no* on the grounds that the contribution was real. Condition 3 had
 been answered by citing the very claim the audit had just invalidated; condition 2 from the clinical
-need rather than the artifact. Neither answer cited anything. The recommendation that followed
-landed well below its tier. The review was strong on execution and still came out in the wrong
-place, because the gate that was supposed to price contribution accepted an unsourced answer.
+need rather than the artifact. Neither answer cited anything. The review was strong on execution,
+and its recommendation was still more lenient than the findings in the same log supported, because
+the gate that was supposed to price contribution accepted an unsourced answer.
 
-*(Written from the reviewer's own QC log. A review is confidential in three directions — the
-manuscript, any co-reviewer's report, and the editor's decision — so none of the three is described
-here. The failure is in the gate, and the gate is what this file is for.)*
+*(Only the gate's failure is described here. See `docs/grounding_without_identifying.md` in the
+repository.)*
 
 **Fixable vs unfixable tier-domination**: separate defects that a revision can repair (extraction errors,
 missing supplementary, a mislabeled table, an over-claiming sentence) from defects that cannot be repaired
@@ -75,16 +86,30 @@ access and timing like level (2). Seeing how a defect could be fixed is not the 
 authors being able to fix it in a revision; when feasibility is unknown, say "unclear" rather than default
 to (1) or (2).
 
+**Check the data a proposed re-analysis would run on.** When the recommendation is softened because an
+analysis of data the authors already hold would repair a defect (level 1), first identify what that
+analysis requires and check those prerequisites in the Methods and supplement (for example, whether
+eligibility for the groups compared is conditioned on events after baseline, and whether the outcome's
+operational definition matches the standard the manuscript names, when they bear on the estimand). If a
+necessary prerequisite is undocumented, record that remedy's fixability as unclear and put the question
+to the authors rather than counting it as level (1). The grading weighs only the defects the review has
+already found, so a problem in data the review has not examined does not lower it.
+
 **Salvage-reframe that shrinks the contribution is NOT a fixable major revision.** When your proposed fix
 for a construct/validity flaw is to *narrow the claim* (a clinical claim reframed as a weaker technical
 signal, a full study reframed as a proof-of-concept), check whether that narrower framing survives
 the novelty/importance bar. If novelty/importance is ALREADY weak — your own scorecard, or a second
-opinion, puts Originality or Reader-interest at or below mid — then the reframe *reduces* the
-contribution and makes the importance problem worse, not better. A contribution shrunk to survive a
-validity flaw is a **Reject-leaning** outcome (the contribution is the product, not
-addressable-in-revision), not an encourage-major-revision. Deterministic trigger to self-audit: if
-your confidential note calls the claim narrower or more modest than the manuscript claims AND your
-recommendation is Reject-family-adjacent, do not upgrade it to major revision on the reframe.
+opinion, puts Originality or Reader-interest at or below mid — then the reframe can *reduce* the
+contribution further and make the importance problem worse, not better. A contribution shrunk to survive a
+validity flaw can be a **Reject-leaning** outcome (the contribution is the product, not
+addressable-in-revision); whether it is depends on the reassessment below, not on the narrowing itself. Trigger the self-audit on the comments
+you have written, not on the recommendation you lean towards (a trigger that requires a Reject-leaning
+recommendation never fires on the lenient draft it exists to catch): fire it whenever a proposed
+remedy materially narrows the claim the paper can support. Then write the narrowed claim out in full
+and decide the recommendation again against the journal's stated criteria, whatever the draft says;
+a narrower claim that still meets them is not by itself grounds for Reject.
+If your scorecard ratings and the recommendation pull in different directions, explain why in the
+confidential note, or change the one whose rationale does not hold.
 
 **Review/narrative/primer escalation** *(the contribution IS the product)*: for a review article there is no
 data to re-analyze; the distinct contribution — novelty, integrative synthesis, domain-specificity — is the
@@ -100,3 +125,13 @@ it already cites," "cannot be resolved by minor editing," or **deferring the val
 editorial board** ("whether the incremental value clears the bar is a scope judgment I leave to the
 board") — that deferral is itself a Reject-grade tell, not a neutral hand-off. Re-examine plain Reject so the
 confidential note and the recommendation are consistent.
+
+## Revised manuscripts (any type)
+
+Start from whether the earlier essential comments are resolved in the revised body, not from the
+first-round default of Major Revision. If you have verified that they are, and no problem that affects the
+main claim remains, new or missed earlier, Accept is the starting point, or Minor Revision where small corrections remain or the
+journal's guidance asks for it. Do not hold the paper for points that could have been raised in an earlier
+round and do not affect its conclusions. A serious flaw missed earlier is still raised, and the
+recommendation reflects it; say that it was missed. If you cannot verify that a comment was resolved (a
+missing file, for example), say so instead of counting it as resolved.

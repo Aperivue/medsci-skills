@@ -1,0 +1,4 @@
+== SUSPICIOUS ==  synthetic_compact_near_miss.pdf
+findings=1 hidden_chars=42 injection_hits=0
+[HIGH  ] TINY_FONT       p1  TINY_FONT 3.0pt
+       > 'Grid lines are shown as an aid to reading.'

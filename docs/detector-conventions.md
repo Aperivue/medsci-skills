@@ -64,3 +64,13 @@ use other conventions (`meta-analysis/scripts/prisma_5way_consistency.py` exits 
 `--strict`; `make-figures/scripts/_strobe_cascade.py` prints a `NOT_ASSESSED:` line per unevaluated link
 and still exits 0 when the evaluated links close). New
 detectors follow exit 2.
+
+**Sweeps.** A detector that reads many files prints how many it read and how many it could not.
+An unreadable input is a claim of its own (`<CHECK>_NOT_ASSESSED` for that input, as **Partial
+coverage** above models partial non-assessment); Major claims from the readable inputs keep
+precedence, and a violation count is never printed without the number of inputs it covers. Exit
+codes are unchanged (see the table: the row for code 2 covers `--strict` with `NOT_ASSESSED`;
+without `--strict` the verdict carries it). Directory traversal is limited to a list of extensions.
+
+**Exit contract in `--help`.** Each detector's `--help` names its exit contract (report-only, or
+gated by `--strict`), so that a caller can tell what an exit 0 means.

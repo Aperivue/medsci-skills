@@ -3,8 +3,8 @@
 #
 # `run_compare` seeds `--out` with a copy of the original so Word has something to open. When the
 # comparison then dies, that copy stays: a plausible .docx, of plausible size, at exactly the path
-# the user asked the marked manuscript to be written to — and carrying zero tracked changes. On an
-# AJNR major revision (149 paragraphs and no tables against 193 and two, i.e. a rewrite) Compare
+# the user asked the marked manuscript to be written to — and carrying zero tracked changes. On a
+# major revision that was a rewrite (many more paragraphs, and tables where there were none) Compare
 # ran past the then-default 180-second timeout and failed -1712. The run said so, but the artifact
 # it left behind could not be told apart by inspection from a revision with nothing to revise.
 #

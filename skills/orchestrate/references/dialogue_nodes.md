@@ -106,7 +106,7 @@ autonomous_rationale: why this default is safe for unattended runs
 - **question:** inferred from flag — no prompt
 - **options:**
   1. Interactive (default) — render every node, pause between skills
-  2. `--e2e` / `--autonomous` — use defaults, skip confirmations, halt only on PHI or validation failure
+  2. `--e2e` / `--autonomous` — use defaults, skip confirmations, halt only on PHI, a pending review registration, a **stop** written in a chain, or validation failure
 - **default:** 1
 - **lock:** affects every downstream node's behavior
 

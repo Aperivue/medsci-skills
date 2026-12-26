@@ -32,6 +32,15 @@ Fires on:
   NEW_DATA_REQUESTED       an ask requiring data that does not exist (a second
                            reader, re-segmentation, a new cohort). Strictly worse
                            than computation: it cannot be satisfied in revision.
+  REREAD_SCOPE             an added reading of cases the authors already hold ("re-read
+                           the same 120 cases"). Advisory, MINOR: additional work on
+                           existing material, which a revision may be able to carry.
+                           State the readers, the cases and whether it fits. It counts
+                           toward --max-computation. Given only when the whole ask is
+                           that reading, at most with "and report agreement"; any
+                           other wording keeps the verdict it would have without this
+                           finding type, and so does an item wrapped over two lines.
+                           Not used under reject-and-resubmit.
   NESTED_P_REQUESTED       an ask for a P value comparing an analysed subset with
                            the parent cohort that contains it. The groups are
                            nested, so the test is invalid — never *request* the
@@ -44,10 +53,28 @@ accuses a disclosure request is worth more than one that catches every
 computation. It cannot know whether a number already exists in the manuscript, so
 it gates on the request's own verbs.
 
+Recommendation tier. NEW_DATA_REQUESTED exists because new data "cannot be
+satisfied within a revision". When the reviewer recommends a decision that invites
+a new submission, new data is what the resubmission needs and listing it is the
+reviewer's job. The reviewer says so explicitly with
+  --recommendation reject-and-resubmit
+and only then, exactly two finding types change, both to INFO (JSON `exempted`):
+NEW_DATA_REQUESTED, and COMPUTATION_HEAVY, whose budget exists because of a
+revision deadline that a new submission does not have (the request counts are
+still shown). COMPUTATION_UNJUSTIFIED, NESTED_P_REQUESTED and ESTIMATOR_UNNAMED are
+raised exactly as without the flag. The script never infers the tier: it does not
+read the draft's Recommendation line or any prose, and the flag must be spelled out
+(an abbreviation such as --rec is refused). The other choices (reject,
+major-revision, minor-revision, accept) and omitting the flag give audit output
+(text, JSON, exit code) byte-identical to the tier-blind gate; --help text is not
+covered. Pass reject-and-resubmit only when the journal's decision option you are
+choosing invites a new submission; for any other wording, or if unsure, omit it.
+
 Stdlib-only. Reads the review draft, never writes it.
 
 Usage:
   python3 check_review_request_types.py --review draft.md [--max-computation N]
+                                        [--recommendation TIER]
                                         [--strict] [--quiet] [--json]
 Exit: 0 clean; with --strict, 1 on any MAJOR finding; 2 on input/usage error.
 """
@@ -99,6 +126,30 @@ NEW_DATA_RE = re.compile(
     r"repeat\s+the\s+validation|external\s+(?:validation\s+)?cohort"
     r")\b", re.I)
 
+# An ask that is ONLY a reading of cases the authors already hold. The whole ask must match, because
+# any list of words that signal extra work ("collect", "scan 30 volunteers", "by calling each patient")
+# is open-ended. Wording outside this shape keeps its ordinary verdict. "patients" is left out on
+# purpose: reassessing the same patients can mean a new visit.
+_READER = (r"(?:(?:(?:neuro)?radiologist|pathologist|clinician|physician)\s+)?"
+           r"(?:readers?|raters?|observers?|(?:neuro)?radiologists?|pathologists?|clinicians?|physicians?)")
+_TO_WHAT = (r"(?:the\s+)?(?:AI|model|algorithm|original|first|initial|index[- ]test|reference)"
+            r"(?:[- ]standard)?(?:\s+(?:outputs?|results?|reads?|readings?|predictions?|scores?))?")
+_HELD = r"(?:cases|examinations|exams|images|scans|studies|radiographs|slides|reports|(?:external\s+)?(?:test|validation)\s+set)"
+REREAD_ONLY_RE = re.compile(
+    r"(?:(?:if\s+(?:feasible|possible),?|please|consider|(?:could|would)\s+(?:you|the\s+authors)|"
+    r"I\s+(?:would\s+)?(?:suggest|recommend|ask))\s+)*"
+    r"(?:(?:have|having|ask|asking)\s+(?:an?|one|two|the)\s+"
+    r"(?:(?:second|third|independent|blinded|separate|experienced|expert)\s+){0,3}" + _READER +
+    r"(?:\s+(?:blinded\s+to|unaware\s+of|without\s+access\s+to|not\s+exposed\s+to|"
+    r"who\s+(?:has|have|had)\s+not\s+seen|who\s+(?:is|are|was|were)\s+blinded\s+to)\s+" + _TO_WHAT + r")?"
+    r"\s+(?:to\s+)?)?"
+    r"(?:(?:independently\s+)?(?:re-?read|read|re-?assess|score|rate|re-?adjudicate)|"
+    r"(?:perform|conduct)\s+an?\s+(?:(?:independent|blinded|double-blind|second)\s+){0,2}re-?read(?:ing)?\s+of)\s+"
+    r"(?:(?:all\s+(?:of\s+)?)?the\s+(?:same|existing)\s+(?:\d[\d,]*\s+)?" + _HELD +
+    r"|the\s+(?:\d[\d,]*\s+)?" + _HELD + r"\s+(?:that\s+)?(?:you|the\s+authors)\s+already\s+(?:hold|have))"
+    r"(?:,?\s+and\s+(?:report|give|state)\s+(?:the\s+)?(?:(?:inter|intra)[- ]?(?:reader|rater|observer)\s+)?agreement)?"
+    r"\s*\.?", re.I)
+
 # Phase 3 requires: "an explicit justification that the existing tables cannot
 # answer the question". Feasibility ("this is cheap") is NOT that justification.
 JUSTIFY_RE = re.compile(
@@ -148,6 +199,33 @@ REQUEST_CUE_RE = re.compile(
     r"I (?:would )?(?:suggest|ask|request|recommend))\b", re.I)
 
 
+# A stem is not a verb. "comput" also begins "computers", "computed tomography" and
+# "computational resources", and "deriv" begins "derivation cohort"; an ask that only names
+# one of those is a disclosure request. The imaging modality is in nearly every radiology
+# review, so the bare stems turned ordinary asks into MAJOR findings. These noun phrases are
+# blanked before COMPUTE_RE reads the ask; the verbs ("compute", "derive", "computing the ...",
+# "computing time to progression") are untouched.
+# "computing <noun>" is a noun phrase only behind a determiner ("the computing time to train the
+# model", "the computing resources used per site"). Bare, "computing" is the verb: "consider
+# computing time to progression", "consider computing resources required per site". A bare noun
+# use ("report computing time on the validation set") therefore still reads as a computation
+# request, as it did before; that direction costs a false flag, the other hides a real request.
+_DET = r"(?:the|their|its|this|that|total|overall|mean|median|average|available|required|training|inference)"
+COMPUTE_NOUN_RE = re.compile(
+    r"\bcomputers?\b|\bcomputeri[sz]ed\b|\bcomputed[- ]tomograph\w*|\bcomputational\b|"
+    r"\b(?:cloud|edge|distributed|parallel|high[- ]performance|GPU)[- ]computing\b|"
+    r"\b" + _DET + r"\s+computing\s+(?:time|power|costs?|resources?|hardware|infrastructure|"
+    r"environments?|clusters?|platforms?)\b|"
+    r"\bderivation(?:\s*(?:and|or|/)\s*(?:validation|test(?:ing)?))?\s+"
+    r"(?:cohort|set|sample|group|population|dataset|data)s?\b",
+    re.IGNORECASE)
+
+
+def _without_compute_nouns(ask: str) -> str:
+    """The ask with domain noun phrases blanked, offsets kept (negators are found by position)."""
+    return COMPUTE_NOUN_RE.sub(lambda m: " " * len(m.group(0)), ask)
+
+
 def _unnegated(pat: re.Pattern, ask: str) -> bool:
     """True iff at least one match of `pat` is not preceded by a negator."""
     return any(not NEGATOR_RE.search(ask[: m.start()]) for m in pat.finditer(ask))
@@ -159,6 +237,12 @@ ESTIMATOR_NAMED_RE = re.compile(
     r"\b(?:Hodges[-–\s]?Lehmann|pseudomedian|Wilcoxon|Mann[-–\s]?Whitney|"
     r"Clopper[-–\s]?Pearson|Wilson|Fisher|Cohen'?s?\s*d|Hedges|Cliff'?s?\s*delta|"
     r"BCa|percentile\s+bootstrap|Agresti[-–\s]?Coull|Newcombe|DeLong)\b", re.I)
+
+
+# --- recommendation tier -----------------------------------------------------
+# Enumerated on the command line (argparse `choices`); never read from the draft.
+TIER_RESUBMIT = "reject-and-resubmit"
+TIERS = (TIER_RESUBMIT, "reject", "major-revision", "minor-revision", "accept")
 
 
 @dataclass
@@ -176,8 +260,12 @@ class Report:
     disclosure: int = 0
     computation: int = 0
     new_data: int = 0
+    reread: int = 0
     descriptive: int = 0
     findings: list[Finding] = field(default_factory=list)
+    # Set only under the reject-and-resubmit tier; otherwise the report is the tier-blind one.
+    tier: str | None = None
+    exempted: list[Finding] = field(default_factory=list)
 
     @property
     def n_major(self) -> int:
@@ -193,9 +281,14 @@ def _clip(s: str, n: int = 78) -> str:
     return s if len(s) <= n else s[: n - 1] + "…"
 
 
-def audit(text: str, source: str, max_computation: int = 2) -> Report:
+def audit(text: str, source: str, max_computation: int = 2,
+          tier: str | None = None) -> Report:
     rep = Report(source=source)
-    for i, raw in enumerate(text.splitlines(), start=1):
+    resubmit = tier == TIER_RESUBMIT
+    if resubmit:
+        rep.tier = tier
+    lines = text.splitlines()
+    for i, raw in enumerate(lines, start=1):
         m = ASK_RE.match(raw)
         if not m:
             continue
@@ -207,14 +300,34 @@ def audit(text: str, source: str, max_computation: int = 2) -> Report:
             continue
 
         is_new_data = _unnegated(NEW_DATA_RE, ask)
-        is_compute = _unnegated(COMPUTE_RE, ask)
+        is_compute = _unnegated(COMPUTE_RE, _without_compute_nouns(ask))
+        # Under reject-and-resubmit nothing needs softening, so that path is left alone.
+        # `read the same cases` with no added reader is not a new reading, hence NEW_DATA_RE.
+        # An item that runs on to the next line may ask for more there.
+        following = lines[i] if i < len(lines) else ""
+        wraps = bool(following.strip()) and not re.match(r"\s*(?:[-*+]|\d{1,2}[.)]|#{1,6})\s", following)
+        reread = (not resubmit and not wraps and bool(REREAD_ONLY_RE.fullmatch(ask))
+                  and bool(NEW_DATA_RE.search(ask)))
+        if reread:
+            is_new_data = is_compute = False  # the whole ask is the reading
+            rep.reread += 1
+            rep.findings.append(Finding(
+                "REREAD_SCOPE", "MINOR", i,
+                f"asks for another reading of cases the authors already hold — state the "
+                f"readers, the cases and whether it fits this revision: \"{_clip(ask)}\""))
 
         if is_new_data:
             rep.new_data += 1
-            rep.findings.append(Finding(
-                "NEW_DATA_REQUESTED", "MAJOR", i,
-                f"asks for data that does not exist — cannot be satisfied within a "
-                f"revision: \"{_clip(ask)}\""))
+            if resubmit:
+                rep.exempted.append(Finding(
+                    "NEW_DATA_REQUESTED", "INFO", i,
+                    f"new-data request exempted — the recommendation is reject-and-resubmit, "
+                    f"so the resubmission can supply it: \"{_clip(ask)}\""))
+            else:
+                rep.findings.append(Finding(
+                    "NEW_DATA_REQUESTED", "MAJOR", i,
+                    f"asks for data that does not exist — cannot be satisfied within a "
+                    f"revision: \"{_clip(ask)}\""))
         elif is_compute:
             rep.computation += 1
             if not JUSTIFY_RE.search(ask):
@@ -223,7 +336,7 @@ def audit(text: str, source: str, max_computation: int = 2) -> Report:
                     f"computation request with no stated reason the existing tables "
                     f"cannot answer it — reword as disclosure or justify: "
                     f"\"{_clip(ask)}\""))
-        else:
+        elif not reread:
             rep.disclosure += 1
 
         if NESTED_P_RE.search(ask) and not NESTED_ACK_RE.search(ask):
@@ -241,11 +354,18 @@ def audit(text: str, source: str, max_computation: int = 2) -> Report:
                 f"estimator; the authors will adopt the loose phrase verbatim: "
                 f"\"{_clip(ask)}\""))
 
-    heavy = rep.computation + rep.new_data
-    if heavy > max_computation:
+    heavy = rep.computation + rep.new_data + rep.reread
+    if heavy > max_computation and resubmit:
+        # The budget guards a revision deadline; a new submission has none.
+        rep.exempted.append(Finding(
+            "COMPUTATION_HEAVY", "INFO", 0,
+            f"{heavy} computation/new-data requests ({rep.computation} computation) exceed "
+            f"the revision budget of {max_computation}; not raised, because "
+            f"reject-and-resubmit invites a new submission with no revision deadline"))
+    elif heavy > max_computation:
         rep.findings.append(Finding(
             "COMPUTATION_HEAVY", "MAJOR", 0,
-            f"{heavy} computation/new-data requests (limit {max_computation}) — each "
+            f"{heavy} computation/new-data{'/reread' if rep.reread else ''} requests (limit {max_computation}) — each "
             f"is a new, unreviewed error surface produced under revision deadline"))
     return rep
 
@@ -257,11 +377,16 @@ def format_report(rep: Report, color: bool) -> str:
     out = [f"{tag}== {rep.verdict} =={end}  {rep.source}",
            f"asks={rep.asks} disclosure={rep.disclosure} "
            f"computation={rep.computation} new_data={rep.new_data} "
-           f"descriptive={rep.descriptive}"]
-    if not rep.findings:
+           f"descriptive={rep.descriptive}"
+           + (f" reread={rep.reread}" if rep.reread else "")]
+    if rep.tier is not None:
+        out.append(f"recommendation={rep.tier}: NEW_DATA_REQUESTED and COMPUTATION_HEAVY "
+                   f"are reported as INFO ({len(rep.exempted)} line(s)); every other "
+                   f"finding is unchanged")
+    if not rep.findings and not rep.exempted:
         out.append("every ask is a disclosure request, or a justified computation.")
         return "\n".join(out)
-    for f in sorted(rep.findings, key=lambda x: (x.line, x.kind)):
+    for f in sorted(rep.findings + rep.exempted, key=lambda x: (x.line, x.kind)):
         out.append(f"[{f.severity}] {f.kind} L{f.line}  {f.detail}")
     return "\n".join(out)
 
@@ -269,28 +394,54 @@ def format_report(rep: Report, color: bool) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--review", required=True, help="the reviewer's draft (markdown/text)")
+    # "--r" and "--re" are listed so that the abbreviations argparse accepted for --review
+    # before --recommendation existed keep working (an exact match beats the ambiguity).
+    ap.add_argument("--review", "--re", "--r", dest="review", required=True,
+                    help="the reviewer's draft (markdown/text)")
     ap.add_argument("--max-computation", type=int, default=2, metavar="N",
-                    help="computation/new-data requests allowed before COMPUTATION_HEAVY (default 2)")
+                    help="computation, new-data and reread requests allowed before COMPUTATION_HEAVY "
+                         "(default 2); under --recommendation reject-and-resubmit an "
+                         "exceeded budget is reported as INFO, not raised")
+    ap.add_argument("--recommendation", choices=TIERS, metavar="TIER",
+                    help="the decision you recommend, one of: " + ", ".join(TIERS) + ". "
+                         "Only reject-and-resubmit changes anything: NEW_DATA_REQUESTED "
+                         "and COMPUTATION_HEAVY are then INFO. Must be spelled out in full. "
+                         "Pass it only when the journal's option you "
+                         "chose invites a new submission; for any other wording, or if "
+                         "unsure, omit it")
     ap.add_argument("--strict", action="store_true", help="exit 1 on any MAJOR finding")
     ap.add_argument("--quiet", action="store_true", help="suppress the report; exit code only")
     ap.add_argument("--json", action="store_true", help="emit JSON instead of a text report")
     args = ap.parse_args(argv)
+    if args.recommendation is not None:
+        # argparse would accept an abbreviation ("--rec"), which was an unknown option before
+        # this flag existed; only the full spelling may switch the exemption on.
+        tokens = sys.argv[1:] if argv is None else argv
+        if not any(t == "--recommendation" or t.startswith("--recommendation=") for t in tokens):
+            print("error: spell out --recommendation in full; abbreviations are not accepted",
+                  file=sys.stderr)
+            return 2
     try:
         text = open(args.review, encoding="utf-8").read()
     except OSError as e:
         print(f"error: cannot read review draft: {e}", file=sys.stderr)
         return 2
-    rep = audit(text, args.review, max_computation=args.max_computation)
+    rep = audit(text, args.review, max_computation=args.max_computation,
+                tier=args.recommendation)
     if not args.quiet:
         if args.json:
-            print(json.dumps({"detector": "check_review_request_types",
-                              "source": rep.source, "verdict": rep.verdict,
-                              "asks": rep.asks, "disclosure": rep.disclosure,
-                              "computation": rep.computation, "new_data": rep.new_data,
-                              "descriptive": rep.descriptive,
-                              "findings": [asdict(f) for f in rep.findings]},
-                             ensure_ascii=False, indent=2))
+            payload = {"detector": "check_review_request_types",
+                       "source": rep.source, "verdict": rep.verdict,
+                       "asks": rep.asks, "disclosure": rep.disclosure,
+                       "computation": rep.computation, "new_data": rep.new_data,
+                       "descriptive": rep.descriptive,
+                       "findings": [asdict(f) for f in rep.findings]}
+            if rep.reread:
+                payload["reread"] = rep.reread
+            if rep.tier is not None:
+                payload["recommendation"] = rep.tier
+                payload["exempted"] = [asdict(f) for f in rep.exempted]
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
         else:
             print(format_report(rep, color=sys.stdout.isatty()))
     return 1 if (args.strict and rep.n_major) else 0

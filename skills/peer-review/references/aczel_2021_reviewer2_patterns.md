@@ -54,12 +54,11 @@ This reference codifies the linguistic patterns to avoid (and the partner-voice 
 
 Add to the existing Pre-Submission QC checklist:
 
-- [ ] **Attitude marker scan**: 0 instances of "reject," "absurd," "ridiculous," "naive," "oblivious," "fail," "wrong"
+- [ ] **Attitude marker scan** (Comments to the Authors): 0 instances of "reject," "absurd," "ridiculous," "naive," "oblivious," "fail," "wrong"
 - [ ] **Personal attack scan**: No "the authors seem...," "the authors do not understand," "the authors are unaware"
 - [ ] **First-person rapport present**: At least 2 instances of "I" in General Comments / Closing Remark (not in attitude-marker contexts)
-- [ ] **Hedged language ratio**: At least 50% of Minor Comment requests use hedged forms ("I'd suggest," "could," "would help") rather than imperative ("must," "Please [verb]")
-- [ ] **Balance check**: General Comments names ≥2 specific strengths before listing concerns
-- [ ] **Length proportionality**: Minor Revision ≤ 600 words total; Major Revision ≤ 1000 words total
+- [ ] **Balance check**: General Comments names ≥2 specific strengths before listing concerns; name clarity or readability as a strength only where the Presentation items that apply to the article type support it
+- [ ] **Length proportionality**: judged against Phase 3 in `SKILL.md` (500-700 words is a reference length, not a limit); a Minor Revision review is shorter than a Major Revision one
 - [ ] **Typo nitpicking limit**: At most 1 grammar/typo Minor Comment, only if in formal section (Acknowledgements, Declarations) or repeated systematically
 
 ## When to escalate tone (override partner voice)
@@ -81,7 +80,6 @@ Even at escalation, retain:
 
 - Skill: `peer-review/SKILL.md` Phase 3 (Draft) and Phase 4 (Self-QC)
 - Companion: `peer-review/references/reviewer_profiles/{JOURNAL}.md` for the journal's public comment structure and reviewer-AI policy
-- Related: `~/.claude/rules/writing-style.md` (active voice, no "we believe/think")
 
 ## Citation
 

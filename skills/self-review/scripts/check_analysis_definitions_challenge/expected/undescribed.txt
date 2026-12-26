@@ -1,0 +1,6 @@
+== CONFIRM DEFINITIONS ==  fixture/undescribed.md
+load: models=2 auxiliary=0 tables=0
+[MINOR] MODEL_NOT_IN_METHODS L9  a logistic regression model appears in Results but Methods does not name it — confirm that Methods describes it
+[MINOR] TIER_LABEL_UNDEFINED L9  'T2' carries results but Methods never states its defining criterion — give the range or rule, and prefer the criterion itself over an invented label
+[MINOR] TIER_LABEL_UNDEFINED L9  'T3' carries results but Methods never states its defining criterion — give the range or rule, and prefer the criterion itself over an invented label
+[INFO] ANALYSIS_LOAD L0  2 model families, 0 auxiliary analyses, 0 tables. Load is context, not a verdict — but it is what crowds the Methods until definitions fall out. If the checks above fired, look here first.

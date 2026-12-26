@@ -71,6 +71,16 @@ AI_AUTHORIAL_USE = re.compile(
     r"no (?:generative )?ai (?:tools? )?(?:was|were) used",
     re.IGNORECASE,
 )
+# The writing purposes above, which disclose AI use even when the tool is named in another sentence.
+AI_WRITING_USE = re.compile(
+    r"\b(?:used|employed|utili[sz]ed)\b[^.\n]{0,60}\b(?:to (?:draft|edit|polish|refine|(?:translate|proofread|rephrase) (?:the|this|our) (?:\w+ )?(?:draft|manuscript|text|paper|article)|(?:improve|assist|help)\b[^.\n]{0,40}\b(?:readab|language|grammar|spelling|writing|english|"
+    r"text|manuscript|clarity|wording)|"
+    # "to check the grammar of 100 leaflets" is a study, not the writing of this paper.
+    r"(?:correct|check) (?:the |our )?(?:english )?(?:grammar|spelling|language)\b(?!(?: and \w+)? (?:of|in) (?!(?:the|this|our) (?:manuscript|paper|article|text|draft)\b)))|"
+    r"for (?:language|writing|editing|drafting|proofreading|grammar|translation of (?:the|this|our) (?:\w+ )?(?:draft|manuscript|text|paper|article)))|"
+    r"writing assistance|language editing|"
+    r"\b(?:helped|assisted) (?:us|the authors) (?:to )?(?:write|draft|edit|polish|refine|translate|proofread)|"
+    r"(?:during|in) (?:the )?preparation of (?:this|the) (?:manuscript|work)|no (?:generative )?ai (?:tools? )?(?:was|were) used", re.IGNORECASE)
 PLACEHOLDER = re.compile(r"\[(?:version|date|tool|name|model|n)\]|\bTODO\b|XXXX|\bTBD\b", re.IGNORECASE)
 
 REASONABLE_REQUEST = re.compile(r"available (?:from the (?:corresponding )?author )?on (?:reasonable )?request", re.IGNORECASE)
@@ -86,10 +96,42 @@ RESOLVABLE = re.compile(r"https?://|doi\.org/|\bgithub\.com\b|\bzenodo\b|\bosf\.
 SECTION_LABELS = {
     "data_availability": r"data availability|availability of data|data sharing",
     "code_availability": r"code availability|availability of code|software availability",
-    "funding": r"funding|financial support|grant support",
+    "funding": r"(?:study |research )funding(?=\W*(?:$|[:.*]))|funding|financial support|grant support|"
+                r"sources? of (?:financial )?(?:support|funding)(?=\W*(?:$|[:.*]))",
     "coi": (r"conflicts? of interest|competing interests?|"
-            r"declarations? of (?:competing |conflicting )?interests?|disclosure"),
+            r"declarations? of (?:competing |conflicting )?interests?|disclosures?"),
 }
+
+# Some journals print these statements as a sentence, in the acknowledgements or the Methods, with no
+# label of their own. Only a sentence that IS the statement counts, not one that mentions funding.
+STATEMENT_SENTENCES = {
+    "funding": re.compile(
+        r"\b(?:this|the|our)\s+(?:present\s+)?(?:study|work|research|trial|project)\s+(?:was|is|has\s+been)\s+"
+        r"(?:(?:\w+\s+){0,2}(?:funded|sponsored|financed)\s+by\b|(?:\w+\s+){0,2}supported\s+by\b[^.\n]{0,160}?"
+        r"\b(?:grants?|funds?|funding|foundation|institutes?|council|award|ministry|fellowship)\b|not\s+funded\b(?!\s+by\s+(?:the\s+)?(?:industry|commercial)))|"
+        # "Funded by the ...", as a line of its own.
+        r"(?m:(?:\A|(?<=\n\n))\W*(?:funded|(?:financially\s+)?supported)\s+by\b)[^.\n]{0,200}?"
+        r"\b(?:grants?|funds?|foundation(?!\s+models?)|institutes?|council|award|ministry|fellowship|program(?:me)?)\b|"
+        # "is grateful for the support received from the ... Program (no. 1234)"
+        r"(?:\bfinancial\s+support|\b(?<!technical\s)(?<!statistical\s)(?<!editorial\s)(?<!administrative\s)(?<!recruited with\s)(?<!\bno\s)support)\s+"
+        r"(?:received\s+)?from\s+(?:the\s+)?[^.\n]{0,120}?\b(?:grants?|foundation|council|ministry|program(?:me)?|fund)\b"
+        r"[^.\n]{0,40}\((?:grant\s+)?(?:nos?\.|numbers?|award)\s*(?=[\w-]*\d{3})",
+        re.IGNORECASE),
+    "data_availability": re.compile(
+        r"\bdata\s+(?:that\s+)?(?:support(?:ing)?|underlying)\s+[^.\n]{0,60}?"
+        r"\b(?:findings?|results?|conclusions?|study|article|paper|manuscript|analys[ei]s)\b[^.\n]{0,60}?\b(?:is|are)\s+(?:not\s+)?"
+        r"(?:\w+\s+)?available\b", re.IGNORECASE),
+}
+
+
+def find_statement(text: str, key: str) -> str | None:
+    """The labelled section, else the paragraph that carries the unlabelled statement."""
+    blk = find_section(text, SECTION_LABELS[key])
+    if blk is None and key in STATEMENT_SENTENCES:
+        for para in re.split(r"\n\s*\n", text):
+            if STATEMENT_SENTENCES[key].search(para):
+                return para.strip()
+    return blk
 
 
 def _err(msg: str) -> int:
@@ -142,7 +184,12 @@ def ai_disclosure_block(text: str) -> str | None:
     # Study-component AI and editorial-writing AI are different disclosures governed by different
     # rules, and only the second one owes these four tokens.
     for para in re.split(r"\n\s*\n", text):
-        if AI_TRIGGER.search(para) and AI_AUTHORIAL_USE.search(para):
+        if not AI_TRIGGER.search(para):
+            continue
+        # The tool and its use belong in one sentence. "We used axial images. [...] Large language
+        # models could help." is a paper about AI, not a disclosure.
+        if AI_WRITING_USE.search(para) or any(
+                AI_TRIGGER.search(s) and AI_AUTHORIAL_USE.search(s) for s in re.split(r"(?<=[.!?])(?<!i\.e\.)(?<!e\.g\.)(?<!Inc\.)\s+(?=[A-Z])", para)):
             return para.strip()
     return None
 
@@ -171,7 +218,7 @@ def check(text: str, policy: dict, ai_study: bool, require: set[str], strict: bo
                          "detail": "no AI-use disclosure found, but --require ai_disclosure was set"})
 
     # --- Data availability ---
-    data_blk = find_section(text, SECTION_LABELS["data_availability"])
+    data_blk = find_statement(text, "data_availability")
     data_required = policy.get("data_required", False) or ("data_availability" in require)
     if data_blk is None:
         if data_required:
@@ -195,7 +242,7 @@ def check(text: str, policy: dict, ai_study: bool, require: set[str], strict: bo
 
     # --- Funding / COI presence ---
     for key in ("funding", "coi"):
-        blk2 = find_section(text, SECTION_LABELS[key])
+        blk2 = find_statement(text, key)
         if blk2 is None:
             sev = "hard" if key in require else "soft"
             findings.append({"rule": f"{key}_present", "severity": sev,

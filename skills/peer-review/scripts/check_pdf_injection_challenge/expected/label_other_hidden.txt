@@ -2,7 +2,7 @@
 findings=4 hidden_chars=35 injection_hits=0
 [HIGH  ] LOW_CONTRAST    p2  LOW_CONTRAST text(255, 255, 255) vs bg(255, 255, 255) (d=0)
        > 'Figure 2'
-[HIGH  ] OFF_PAGE        p4  OFF_PAGE 0% of box on-page
+[HIGH  ] OFF_PAGE        p4  OFF_PAGE 0% of box on-page; off-page text with letters on this page
        > 'See Figure 4'
 [HIGH  ] TINY_FONT       p2  TINY_FONT 1.0pt
        > 'Table 1'

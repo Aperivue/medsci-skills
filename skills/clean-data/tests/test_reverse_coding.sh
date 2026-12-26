@@ -49,6 +49,33 @@ check "verdict OK on clean scale" python3 -c "
 import json; d=json.load(open('$OUT'))
 assert d['verdict']=='OK' and not d['suspects'], d"
 
+# One reversed item among four aligned ones: alpha stays positive (0.75), so only the item-rest
+# correlation shows it -> REVERSE_CODING_SUSPECT. Near-miss: W6 barely correlates with the scale
+# (item-rest 0.11) and lowers alpha, but it is weak, not reversed -> OK.
+SUS="$(mktemp -t rc_sus_XXXX)"
+cat > "$SUS" <<'CSV'
+P1,P2,P3,P4,R5,W6
+1,1,2,1,4,3
+2,2,2,3,3,2
+3,2,3,3,4,5
+4,4,4,3,3,1
+5,4,5,5,2,4
+2,3,1,2,4,1
+4,5,4,5,3,3
+5,5,5,4,2,2
+CSV
+python3 "$SCRIPT" --data "$SUS" --items P1 P2 P3 P4 R5 --out "$OUT" --strict >/dev/null 2>&1
+check "exit 1 on one reversed item under a positive alpha" test "$?" -eq 1
+check "verdict REVERSE_CODING_SUSPECT, R5 only" python3 -c "
+import json; d=json.load(open('$OUT'))
+assert d['verdict']=='REVERSE_CODING_SUSPECT' and d['suspects']==['R5'] and d['alpha_raw']>0, d"
+python3 "$SCRIPT" --data "$SUS" --items P1 P2 P3 P4 W6 --out "$OUT" --strict >/dev/null 2>&1
+check "exit 0 on a weak but not reversed item" test "$?" -eq 0
+check "verdict OK on the weak item" python3 -c "
+import json; d=json.load(open('$OUT'))
+assert d['verdict']=='OK' and not d['suspects'], d"
+rm -f "$SUS"
+
 # Usage guard: a single item is not a scale.
 python3 "$SCRIPT" --data "$FIXTURE" --items E1 >/dev/null 2>&1
 check "exit 2 on <2 items (usage error)" test "$?" -eq 2

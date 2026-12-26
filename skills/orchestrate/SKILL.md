@@ -43,8 +43,8 @@ yourself — invoke the skill that owns it.
 | **define-variables** | Operationalization | Literature-grounded variable definitions, cutoffs, DB-variable mappings; runs between `/search-lit` and `/write-protocol` for observational studies |
 | **verify-refs** | Reference audit | Read-only PubMed/CrossRef audit of manuscript references; first-author cross-check; sole writer of `qc/reference_audit.json`. Never modifies refs |
 | **manage-refs** | Reference lifecycle | Citekey validation, journal-CSL pandoc rendering, manuscript ↔ DOCX cross-reference QC, [N] ↔ [@key] marker conversion, Zotero CWYW field-code injection. Sole writer of `manuscript_final.docx`, `qc/xref_audit.json` |
-| **lit-sync** | Reference sync | Zotero collection ↔ Better BibTeX `manuscript/_src/refs.bib` ↔ Obsidian literature notes. Sole writer of refs.bib (auto-export); upstream of `manage-refs` |
-| **obsidian-paper-vault** | Vault build | A folder of PDFs → templated Obsidian literature notes + atomic concept notes synthesized across them. Enters the same vault folders as `lit-sync` from the PDF side |
+| **lit-sync** | Reference sync | `.bib` / DOI-PMID list / PDF folder → Zotero collection → Better BibTeX `manuscript/_src/refs.bib`. Sole writer of refs.bib (auto-export); upstream of `manage-refs`; writes no notes |
+| **obsidian-paper-vault** | Vault build | A folder of PDFs, or a Zotero collection / refs.bib with stored PDFs → templated Obsidian literature notes + atomic concept notes on request. Sole writer of notes |
 | **humanize** | Quality | AI-pattern density sweep (<2.0/1000 words target); rewrites flagged passages while preserving technical accuracy. Phase 7.5 of write-paper |
 | **academic-aio** | Visibility | AI-search-engine optimization for medical AI papers (Perplexity, ChatGPT web, Elicit, Consensus, SciSpace, RAG tools). Opt-in checklist; never auto-applies edits |
 | **render-pdf-doc** | Document layout | Non-bibliography academic markdown → PDF (proposal, briefing, anchor doc, IRB cover, reference table), CJK-aware. Boundary opposite of `manage-refs scripts/render_pandoc.sh` |
@@ -102,8 +102,8 @@ it. The rows below cover modes and flags, look-alike skills, and non-English phr
 | "Generate a cover letter" / "Write cover letter for submission" | `/write-paper` (Phase 8+, requires completed manuscript) |
 | "Render manuscript to DOCX" / "Build final .docx" / "Cascade reformat references" / "Apply journal CSL" / "Re-render with Vancouver" / "회람용 docx" / "Zotero CWYW injection" | `/manage-refs` |
 | "Render proposal to PDF" / "Anchor doc PDF" / "한글 학술 PDF" / "Briefing handout PDF" / "IRB cover PDF" / "non-bib markdown → PDF" | `/render-pdf-doc` |
-| "Sync Zotero" / "Refresh refs.bib" / "Better BibTeX export" / "Zotero ↔ Obsidian 동기화" / "literature note 만들어줘" | `/lit-sync` |
-| "PDF를 Obsidian 노트로" / "논문 요약 노트 만들어줘" / "이 폴더의 PDF 정리해줘" / "build a paper vault" / "second brain" / "extract concepts from papers" | `/obsidian-paper-vault` |
+| "Sync Zotero" / "Refresh refs.bib" / "Better BibTeX export" / "Zotero에 등록" / "PDF 폴더를 Zotero에" | `/lit-sync` |
+| "PDF를 Obsidian 노트로" / "논문 요약 노트 만들어줘" / "literature note 만들어줘" / "Zotero 컬렉션으로 노트" / "build a paper vault" / "second brain" / "extract concepts from papers" | `/obsidian-paper-vault` |
 | "ICMJE COI 양식 일괄 생성" / "공저자 COI 폼 만들기" / "Disclosure form batch" | `/fill-icmje-coi` |
 | "AI search optimization" / "Perplexity-friendly abstract" / "RAG visibility" / "GEO checklist" / "Elicit/Consensus 노출" | `/academic-aio` |
 | "Remove AI patterns" / "AI 티 제거" / "humanize this section" / "GPT 흔적 지워줘" | `/humanize` |
@@ -134,7 +134,16 @@ below); N1–N11 are defined in `${CLAUDE_SKILL_DIR}/references/dialogue_nodes.m
 | **Data ready, need cleaning first** | `clean-data` -> `analyze-stats` -> `make-figures` -> `write-paper` | N6, N3, N4 |
 | **Full submission chain** | `write-paper` -> `self-review` -> `check-reporting` -> `find-journal` -> `write-paper` (Phase 8+ cover letter) -> `manage-project checklist` | N4, N8 (if recovery triggered), N9 (on re-entry) |
 | **Post-rejection resubmission** | `find-journal` (exclude rejected journal) -> `write-paper` (Phase 8+ new cover letter) | N4 |
+| **Imaging AI study, training a model** | `design-study` -> `imaging-data` (profile first if the data are already in hand) -> `calc-sample-size` -> `model-selection` -> `model-scaffold` -> `model-assessment` (split gate, before training) -> **stop: the user trains and produces the test predictions** -> `model-assessment` (metrics) -> `analyze-stats` -> `make-figures` -> `write-paper` (AI validation) -> `check-reporting` (CLAIM, plus STARD-AI or TRIPOD+AI by claim; this overrides the guideline N3 names) | N6, N3 (option 6 for prediction, option 1 for diagnostic accuracy; skip for segmentation or detection), N4 |
+| **Imaging AI study, validating an existing model** | `design-study` -> `model-selection` (vet the checkpoint: licence, version, benchmark overlap) -> `imaging-data` (profile the new cohort, normaliser-domain check) -> `calc-sample-size` -> `model-assessment` (Part A, validation design) -> **stop: the user runs inference** -> `model-assessment` (metrics) -> `analyze-stats` -> `make-figures` -> `write-paper` (AI validation) -> `check-reporting` (as above) | N6, N3 (as above), N4 |
+| **Radiomics or tabular clinical ML study** | `design-study` -> `calc-sample-size` (Test 12 on the planned number of candidate features; repeat after outcome-blind reduction) -> `radiomics-ml` (plan) -> **stop: the user runs the pipeline** -> `radiomics-ml` (gate) -> `analyze-stats` -> `make-figures` -> `write-paper` -> `check-reporting` (CLEAR for radiomics, plus TRIPOD+AI when it is a prediction model) | N6, N3 (option 6), N4 |
+| **LLM/MLLM evaluation, or AI rated by experts** | `design-ai-benchmarking` (expert panel, rubric) and/or `mllm-eval` (LLM/MLLM output) -> `calc-sample-size` -> **stop: the user runs the model and collects the ratings** -> `analyze-stats` -> `write-paper` -> `check-reporting` (LLM: TRIPOD-LLM, plus MI-CLEAR-LLM when accuracy is an outcome; other AI: STARD-AI, CLAIM or TRIPOD+AI) | N6, N4 |
 | **Case report pipeline** | `search-lit` (similar cases) -> `write-paper` (case-report mode) -> `self-review` -> `check-reporting` (CARE) -> `find-journal` | N2 (option 2), N4 |
+
+A **stop** in a chain also applies under `--e2e`: the user does that step, and the chain resumes only
+when its output files exist. In the imaging AI, radiomics and LLM chains, run N6 before the first step
+that reads patient data, including a model run on it. `/deidentify` does not handle DICOM or free text,
+so those must be de-identified by other means first.
 
 **Panel mode (`/self-review --panel`) is opt-in, never automatic.** The chains above use
 single-pass `self-review`. Add `--panel` only when the user asks for a high-stakes final pass,
@@ -221,8 +230,9 @@ When `--e2e` is passed (or the user says "end-to-end", "Arm A", or "fully autono
    `default` (from `dialogue_nodes.md`) and log the choice to `qc/_pipeline_log.md` as:
    `[orchestrate] N{id}: defaulted to option {n} ({label}) — {autonomous_rationale}`.
 6. DO still respect data-safety gates (PHI Safety Gate / node N6): if PHI status is
-   unknown, HALT the autonomous run with a single prompt. After pre-flight passes, two
-   things can interrupt autonomous mode: PHI, and registration on a systematic-review chain.
+   unknown, HALT the autonomous run with a single prompt. After pre-flight passes, three
+   things can interrupt autonomous mode: PHI, registration on a systematic-review chain, and a
+   **stop** written in a chain.
    `/meta-analysis` writes the protocol, then HALTs with `REGISTRATION_PENDING` before the
    search unless the project records a registration submission date or the user's own choice
    to proceed without one (its Phase 2 entry check). The

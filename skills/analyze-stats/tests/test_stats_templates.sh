@@ -52,7 +52,7 @@ present dca_plot.R 'net_intervention_avoided' "ST-20 dca: interventions avoided 
 
 echo "--- runtime (python) ---"
 SKIPPED=0
-PY_RUNTIME_CHECKS=23
+PY_RUNTIME_CHECKS=37
 if python3 -c "import numpy, pandas, scipy, sklearn, matplotlib, statsmodels" 2>/dev/null; then
   WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
   OUT="$(python3 - "$T" "$WORK" <<'PY' 2>&1
@@ -113,20 +113,38 @@ for h in range(12):
 d = pd.DataFrame(rows)
 svy = load("survey_weighted_analysis")
 design = {"w": d["wt"], "h": d["kstrata"].astype(str),
-          "c": d["kstrata"].astype(str) + "|" + d["psu"].astype(str),
-          "group_domain": pd.Series(True, index=d.index)}
+          "c": d["kstrata"].astype(str) + "|" + d["psu"].astype(str)}
 full = pd.Series(True, index=d.index)
-row = svy.svy_logistic(d, design, "y", "x", ["age", "income"], full, ["income"], {}).iloc[0]
+row = svy.svy_regression(d, design, "y", "x", ["age", "income"], full, ["income"], {}).iloc[0]
 # R: svyglm(y ~ x + age + factor(income), svydesign(~psu, strata = ~kstrata, weights = ~wt, nest = TRUE))
 check(close(row.wOR, 1.702863, 1e-4) and close(row.CI_lower, 1.236736, 1e-4)
       and close(row.CI_upper, 2.344673, 1e-4) and close(row.P, 0.002487, 1e-5)
       and row.design_df == 19, "ST-4 survey: wOR, CI, P and design df equal svyglm")
 dom = d["sex"] == 1
-row = svy.svy_logistic(d, dict(design, group_domain=dom), "y", "x", ["age", "income"], dom,
+row = svy.svy_regression(d, design, "y", "x", ["age", "income"], dom,
                        ["income"], {}).iloc[0]
 check(close(row.wOR, 1.601775, 1e-4) and close(row.CI_lower, 0.984197, 1e-4)
       and close(row.CI_upper, 2.606878, 1e-4) and close(row.P, 0.057199, 1e-5),
       "ST-4 survey: subgroup equals svyglm on subset(design, sex == 1)")
+# linear model on a continuous outcome; R: svyglm(z ~ x + age + factor(income), family = gaussian())
+d["z"] = 120 + 3 * d["x"] + 0.2 * d["age"] + np.random.RandomState(12).normal(0, 8, len(d))
+row = svy.svy_regression(d, design, "z", "x", ["age", "income"], full, ["income"], {}, "beta").iloc[0]
+check(close(row.beta, 2.958324, 1e-4) and close(row.CI_lower, 1.583903, 1e-4)
+      and close(row.CI_upper, 4.332744, 1e-4) and close(row.P, 0.000242, 1e-5),
+      "survey: beta for a continuous outcome equals svyglm(family = gaussian())")
+try:
+    svy.svy_regression(d.assign(y12=d["y"] + 1), design, "y12", "x", ["age"], full, [], {})
+    msg = ""
+except ValueError as e:
+    msg = str(e)
+check("must be coded 0/1" in msg, "survey: an outcome coded 1/2 stops with the reason")
+a01 = svy.weighted_smd(d["age"], d["x"], d["wt"])
+check(close(svy.weighted_smd(d["age"], d["x"] + 1, d["wt"]), a01, 1e-12)
+      and np.isnan(svy.weighted_smd(d["age"], d["income"], d["wt"])),
+      "survey: SMD does not depend on the exposure coding, and is empty for more than two groups")
+rcode = svy.generate_r_code(dict(svy.CONFIG, effect_measure="beta"))
+check("gaussian()" in rcode and "quasibinomial" not in rcode and "exp(" not in rcode,
+      "survey: the R code for beta is a linear model without exponentiation")
 
 # --- propensity_score.py (ST-9, ST-16): equals MatchIt + sandwich ---
 r = np.random.RandomState(5); n = 600
@@ -162,6 +180,22 @@ d = pd.DataFrame({f"r{i}": np.where(r.rand(120) < 0.8, truth, r.choice([1, 2, 3]
 res = quiet(ag.analyze_categorical, d, ["r0", "r1", "r2"], WORK)
 check(res[0]["Metric"] == "Fleiss' kappa" and res[0]["95% CI"].startswith("(0."),
       "ST-23 agreement: Fleiss' kappa carries a CI")
+# Nobody used category 4 of a 1-5 scale. R: psych::cohen.kappa(table over levels 1:5, w = linear /
+# quadratic weights) -> 0.684211 / 0.797980; on the observed labels only it would be 0.724 / 0.857
+k1 = [1, 1, 2, 2, 3, 5, 5, 3, 2, 1, 5, 3]; k2 = [1, 2, 2, 3, 3, 5, 3, 3, 2, 1, 5, 5]
+sc = [1, 2, 3, 4, 5]
+check(close(ag.cohens_weighted_kappa(k1, k2, "linear", sc), 0.684211, 1e-5)
+      and close(ag.cohens_weighted_kappa(k1, k2, "quadratic", sc), 0.797980, 1e-5)
+      and ag.ordinal_levels(k1 + k2) == sc,
+      "TB-1 agreement: weighted kappa uses the whole scale, not only the categories observed")
+try:
+    ag.ordinal_levels(["mild", "none", "severe"]); refused = False
+except ValueError:
+    refused = True
+same2 = quiet(ag.analyze_categorical, pd.DataFrame(dict(a=k1, b=k1)), ["a", "b"], WORK)
+same3 = quiet(ag.analyze_ordinal, pd.DataFrame(dict(a=k1, b=k1)), ["a", "b"], WORK)
+check(refused and all(x["95% CI"] == "" or x["95% CI"].startswith("not estimable") for x in same2 + same3),
+      "TB-1 agreement: text scale needs its order declared; perfect agreement has no zero-width CI")
 
 # --- diagnostic_accuracy.py (ST-13, ST-14) ---
 dx_src = open(f"{T}/diagnostic_accuracy.py").read()
@@ -185,6 +219,53 @@ boot = dx.cluster_bootstrap_ci(yt, yp, None, dd["patient_id"].values, n_boot=500
 check(boot[1] - boot[0] > wil[2] - wil[1],
       "ST-14 diagnostic: patient-level bootstrap CI wider than the row-level Wilson CI")
 
+# Newcombe 2006 method 5; reference values from the CRAN package auRoc
+nc = [dx.newcombe_auc_ci(*q) for q in [(1, 10, 12), (1, 30, 70), (0.9, 20, 40)]]
+check(all(close(a, b, 1e-5) for g, w in zip(nc, [(0.815917, 1), (0.952738, 1), (0.773578, 0.956932)])
+          for a, b in zip(g, w))
+      and dx.delong_ci(np.r_[np.ones(10), np.zeros(12)], np.r_[np.ones(10), np.zeros(12)])[1] < 0.82,
+      "TB-2 diagnostic: an AUC of 1 gets the Newcombe interval, not 1.000-1.000")
+one = np.r_[np.ones(10), np.zeros(12)].astype(int)
+cb = dx.cluster_bootstrap_ci(one, one, one.astype(float), np.repeat(np.arange(11), 2), n_boot=50)
+half = np.tile([1, 0], 40); ht = np.repeat([1, 0], 40)    # every patient: one of two rows right
+hb = dx.cluster_bootstrap_ci(ht, np.where(ht == 1, half, 1 - half), None, np.repeat(np.arange(40), 2), n_boot=50)
+check(hb["Sensitivity"][1] - hb["Sensitivity"][0] > 0.3
+      and close(cb["Sensitivity"][0], 0.565518, 1e-5) and 0 < cb["AUC"][0] < nc[0][0],
+      "TB-2 diagnostic: cluster CI without resampling variance uses the number of patients (5/5 -> 0.566)")
+truth12 = np.where(one == 1, 2, 1)
+def refuses(fn, *a):
+    try: fn(*a)
+    except ValueError: return True
+    return False
+check(dx.recode_truth(truth12, 2).tolist() == one.tolist()
+      and dx.recode_predictions(truth12, truth12, 2).tolist() == one.tolist()
+      and dx.recode_predictions(one, truth12, 2).tolist() == one.tolist()
+      and refuses(dx.recode_truth, truth12, 1.5)
+      and refuses(dx.recode_predictions, np.ones(22), truth12, 2)
+      and refuses(dx.recode_predictions, np.r_[np.nan, one[1:]], one, 1),
+      "TB-3 diagnostic: POSITIVE_LABEL is applied; ambiguous coding and missing predictions stop")
+
+# the whole script, not only its helpers: 1/2 coding, a missing prediction, and the ROC legend
+r = np.random.RandomState(3); g = np.repeat(np.arange(40), 3); t = np.repeat(r.randint(0, 2, 40), 3)
+e2e = pd.DataFrame(dict(patient_id=g, ground_truth=t + 1, model_pred=np.where(np.arange(120) % 5 == 0, 1 - t, t) + 1,
+                        model_score=0.4 + 0.15 * t + np.repeat(r.normal(0, 0.15, 40), 3)))
+def run_dx(df):
+    df.to_csv(f"{WORK}/e2e.csv", index=False)
+    s = dx_src
+    for a, b in [('INPUT_FILE = "data.csv"', f'INPUT_FILE = "{WORK}/e2e.csv"'), ('OUTPUT_DIR = "."', f'OUTPUT_DIR = "{WORK}"'),
+                 ("POSITIVE_LABEL = 1\n", "POSITIVE_LABEL = 2\n"), ("CLUSTER_COL = None", 'CLUSTER_COL = "patient_id"'),
+                 ("        ax.plot(fpr, tpr,", '        print("LEGEND", label)\n        ax.plot(fpr, tpr,')]:
+        assert s.count(a) == 1, a
+        s = s.replace(a, b)
+    open(f"{WORK}/e2e.py", "w").write(s)
+    return subprocess.run([sys.executable, f"{WORK}/e2e.py"], capture_output=True, text=True)
+import re
+ok = run_dx(e2e); gone = run_dx(e2e.assign(model_pred=e2e["model_pred"].astype(float).mask(e2e.index == 0)))
+leg = re.search(r"LEGEND .*\((\S+-\S+)\)", ok.stdout); txt = re.search(r"AUC of \S+ \(95% CI: (\S+-\S+)\)", ok.stdout)
+check(ok.returncode == 0 and f"Sensitivity of {(e2e.model_pred[t == 1] == 2).mean():.3f} " in ok.stdout and leg and txt and leg[1] == txt[1]
+      and gone.returncode != 0 and "no prediction" in gone.stderr,
+      "TB-3 diagnostic script: 1/2 coding, stop on a missing prediction, ROC legend CI equals the table")
+
 # --- table1_demographics.py (ST-15): Welch ANOVA equals R oneway.test ---
 t1 = load("table1_demographics")
 r = np.random.RandomState(8)
@@ -206,6 +287,36 @@ res, tab = quiet(rm.run_lmm, long, "subject_id", "time", "score", "group", "inte
 check(tab is not None and close(res.fe_params["time"], 0.482955, 1e-4)
       and close(res.fe_params["time:group"], 0.335885, 1e-4),
       "ST-33 repeated measures: slope per unit time equals lme4; results table builds")
+check(rm.CONFIG["random_effects"] == "intercept_slope", "TB-4 repeated measures: random slope is the default")
+r = np.random.RandomState(12); rows = []
+for i in range(40):
+    b0, b1 = r.normal(0, 2), r.normal(0, 0.8)
+    for wk in range(4):
+        rows.append(dict(subject_id=i, group=i % 2, time=wk, score=50 + b0 + b1 * wk + r.normal(0, 1)))
+ms = pd.DataFrame(rows); ms.loc[r.choice(160, 12, replace=False), "score"] = np.nan
+res, tab = quiet(rm.run_lmm, ms, "subject_id", "time", "score", "group", "intercept_slope", [])
+two, _ = quiet(rm.run_lmm, ms[ms["time"] < 2], "subject_id", "time", "score", "group", "intercept_slope", [])
+# R: lmer(score ~ time * group + (time | subject_id)) on the 148 observed rows -> time:group
+#    0.049027, SE 0.308254 [lme4 1.1.35.1]
+check(tab is not None and res.nobs == 148 and close(res.fe_params["time:group"], 0.049027, 1e-3)
+      and close(tab["SE"].iloc[-1], 0.308254, 1e-3) and two.cov_re.shape == (1, 1),
+      "TB-4 repeated measures: missing outcomes keep the subject and equal lme4; two visits drop the slope")
+off = []
+for seed in range(6):       # the time unit must not change the answer: days against a 0-1 scale
+    r = np.random.RandomState(seed); b = r.normal(0, 2, 60); u = r.normal(0, 1.5 * (seed % 2), 60)
+    d = pd.DataFrame([dict(subject_id=i, group=i % 2, time=t, score=50 + b[i] + u[i] * t / 365 + r.normal(0, 2))
+                      for i in range(60) for t in (0, 90, 180, 365)])
+    fit = [quiet(rm.run_lmm, d.assign(time=d["time"] / k), "subject_id", "time", "score", "group",
+                 "intercept_slope", [])[1]["SE"].iloc[-1] for k in (1, 365)]
+    off.append(abs(fit[0] * 365 / fit[1] - 1))
+r = np.random.RandomState(2); b = r.normal(0, 2, 20); r.normal(0, 0, 20)     # no slope variance
+d = pd.DataFrame([dict(subject_id=i, group=i % 2, time=t, score=50 + b[i] + r.normal(0, 2))
+                  for i in range(20) for t in range(4)])
+d.loc[r.choice(80, 8, replace=False), "score"] = np.nan
+_, tab = quiet(rm.run_lmm, d, "subject_id", "time", "score", "group", "intercept_slope", [])
+# R: lmer(score ~ time * group + (time | subject_id)) -> SE 0.4937; MixedLM's Hessian gives 1.4-2.0
+check(close(tab["SE"].iloc[-1], 0.4937, 0.01), "TB-4 repeated measures: SE equals lme4 near a zero slope variance")
+check(max(off) < 0.01, "TB-4 repeated measures: visits in days give the same SE as visits in years")
 
 # --- AS-2: known-answer cases for the templates no test exercised before ---
 # Every reference value below was computed on 2026-10-04 with R 4.3.3 and the package
@@ -381,6 +492,25 @@ if command -v Rscript >/dev/null 2>&1 && Rscript -e 'quit(status = !requireNames
 else
   echo "  SKIPPED 3 runtime checks: Rscript/dcurves missing (ST-20 dca)"
   SKIPPED=$((SKIPPED + 3))
+fi
+
+echo "--- runtime (R dta GLMM) ---"
+# fit_glmm() is taken out of the template, so this needs lme4 but not mada.
+if command -v Rscript >/dev/null 2>&1 && Rscript -e 'quit(status = !requireNamespace("lme4", quietly = TRUE))' >/dev/null 2>&1; then
+  # Reference: maximum of the marginal likelihood integrated on a 61 x 61 grid, computed without lme4.
+  Rscript -e 'for (x in parse(commandArgs(TRUE)[1])) if (length(x) == 3 && identical(x[[2]], as.name("fit_glmm"))) eval(x)
+    d <- data.frame(TP = c(20, 48, 18, 38, 27, 60, 22, 24, 55, 25), FN = c(0, 2, 6, 14, 1, 3, 0, 9, 12, 2),
+                    TN = c(40, 45, 33, 80, 30, 70, 38, 52, 60, 47), FP = c(3, 20, 0, 9, 12, 6, 14, 1, 30, 3))
+    set.seed(42); f <- fit_glmm(d); r <- c(0.9103173, 0.8867893)
+    lr <- f$sens[1] / (1 - f$spec[1])
+    quit(status = !(all(abs(c(f$sens[1], f$spec[1]) - r) < 0.004) && abs(f$lr_pos[1] / lr - 1) < 0.05
+      && f$sens[2] < f$sens[1] && f$sens[3] > f$sens[1]
+      && inherits(try(fit_glmm(transform(d, FN = 0)), silent = TRUE), "try-error")))' "$T/dta_meta_analysis.R" >/dev/null 2>&1 \
+    && ok "dta: pooled Se/Sp of the binomial GLMM equal the numerically integrated likelihood; a cell empty in every study stops" \
+    || bad "dta: binomial GLMM does not reproduce the numerically integrated likelihood"
+else
+  echo "  SKIPPED 1 runtime check: Rscript/lme4 missing (dta GLMM)"
+  SKIPPED=$((SKIPPED + 1))
 fi
 
 echo "--- runtime (R sample_size) ---"

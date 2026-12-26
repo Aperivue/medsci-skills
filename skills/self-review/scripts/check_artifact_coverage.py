@@ -44,8 +44,10 @@ INPUTS
 OUTPUT
   A reconciliation table (stdout) and, with --out, a JSON artifact:
     {manuscript, analysis_dir, manifest, claims[{verdict, severity, detail, where}], summary}
-  PROMISED_ABSENT is always Major; DISK_UNREPORTED is Major or Minor per the rule
-  above. Exit 1 (with --strict) when any Major-severity claim exists.
+  PROMISED_ABSENT is Major, or Minor for the analyses that Results often reports under
+  another name (multiple imputation, sensitivity, subgroup, interaction);
+  DISK_UNREPORTED is Major or Minor per the rule above. Exit 1 (with --strict) when
+  any Major-severity claim exists.
 
 Stdlib-only (json / re / argparse / pathlib). Exit codes: 0 clean (or report-only),
 1 Major claim(s) found (with --strict), 2 input/usage error.
@@ -59,24 +61,58 @@ import re
 import sys
 from pathlib import Path
 
+# Results often give a sensitivity analysis without its name: "the estimate remained similar after
+# removing 3 outliers". One sentence has to say what was changed and that the result held. "After
+# removal of duplicates" or "estimates were similar" alone reports nothing of the kind.
+_CHANGED = re.compile(
+    r"\b(?:after|when|by|on) (?:the |further |additionally )?(?:remov(?:ing|al)|exclu(?:ding|sion)|omi(?:tting|ssion)|"
+    r"restrict(?:ed|ing|ion)|limit(?:ed|ing)|includ(?:ing|ed) only)\b|\bafter [\w-]+ (?:removal|exclusion|omission)\b", re.I)
+_RESULT_HELD = re.compile(
+    r"\b(?:results?|findings?|estimat(?:es?|ions?)|associations?|effects?|(?:odds|hazard|risk) ratios?|conclusions?)\b"
+    r"[^,;]{0,150}?\b(?:remained (?:\w+ ){0,2}(?:the same|similar|stable|significant|positive|negative|null|associated)|persisted|"
+    r"unchanged|robust|(?:similar|consistent)(?! (?:in|between|across|among|for) (?:\w+ ){0,3}(?:arms?|groups?))|(?:did|does) not (?:\w+ )?(?:change|alter|affect|differ))\b", re.I)
+_BRACKETED = re.compile(r"\([^()]*\)|\[[^\[\]]*\]")
+
+
+def _reports_stability(text: str) -> bool:
+    return any(_CHANGED.search(s) and _RESULT_HELD.search(s)
+               for s in _sentences(_BRACKETED.sub("", _BRACKETED.sub("", text))))
+
 # Promised analyses: key -> (detect-in-Methods regex, appears-in-Results regex).
 # The Results regex is intentionally looser (the concept can be phrased differently
 # downstream) but still anchored to the analysis name.
 PROMISED = {
     "multiple imputation": (r"multiple imputation|\bm\s*=\s*\d+\s*imput|imputed using",
-                            r"imput-|imputation|imputed"),
-    "sensitivity analysis": (r"sensitivity analys[ie]s", r"sensitivity analys[ie]s"),
+                            r"imput-|imputation|imputed|complete[-\s]case sensitivity|departures? from missing at random|missing not at random"),
+    "sensitivity analysis": (r"sensitivity analys[ie]s",
+                             r"sensitivity (?:and (?!specificity)[\w-]+ )?analys[ie]s"),
     "leave-one-out": (r"leave[-\s]one[-\s]out", r"leave[-\s]one[-\s]out"),
     "interaction": (r"interaction (?:term|test|analys|effect)|tested? for interaction|"
                     r"p[-\s]?(?:for[-\s])?interaction",
-                    r"interaction|p[-\s]?(?:for[-\s])?interaction|effect modif"),
-    "subgroup": (r"subgroup analys", r"subgroup"),
+                    r"interaction|p[-\s]?(?:for[-\s])?interaction|effect modif|"
+                    r"\bmodif(?:y|ied|ies) the (?:association|effect)"),
+    "subgroup": (r"subgroup analys",
+                 r"sub-?group|heterogeneity of (?:the )?treatment effects?|"
+                 r"\bsensitivity analys[ie]s (?:\w+ ){0,2}(?:included only|restricted to|limited to)\b"
+                 r"[^.;\n]{0,200}\b(?:associat\w+|effects?|estimates?|ratios?|OR|HR|RR|higher|lower)\b|"
+                 r"\bstratified analys[ie]s|\b(?:associations?|effects?|estimates?|(?:odds|hazard|risk) ratios?)\b"
+                 r"(?:(?!\b(?:models?|regressions?|Cox|tests?)\b)[^.;\n]){0,200}\bstratified by\b"),
     "mediation": (r"mediation (?:analys|model)", r"mediation|mediat"),
-    "competing risk": (r"competing[-\s]risk|fine[-\s]?gray|subdistribution",
-                       r"competing[-\s]risk|fine[-\s]?gray|subdistribution|cumulative incidence"),
+    "competing risk": (r"competing[-\s]risk|fine(?:[-\s]?|\s+(?:and|&)\s+)gray|subdistribution",
+                       r"competing[-\s]risk|fine(?:[-\s]?|\s+(?:and|&)\s+)gray|subdistribution|cumulative incidence"),
     "landmark": (r"landmark analys", r"landmark"),
-    "E-value": (r"e[-\s]?value", r"e[-\s]?value"),
+    "E-value": (r"\be[-\s]?values?\b", r"\be[-\s]?values?\b"),
 }
+
+# Results often report these under another name (a per-protocol analysis, the strata by name) or, for
+# imputation, as the main model itself. A missing name is a question for the author, so it is Minor.
+OFTEN_REWORDED = {"multiple imputation", "sensitivity analysis", "subgroup", "interaction"}
+
+# "A sensitivity analysis used multiple imputation", not "we used multiple imputation, and sensitivity
+# analyses excluded early deaths".
+IMPUTATION_IS_SENSITIVITY = re.compile(
+    r"sensitivity analys[ie]s [^,.;]{0,80}?(?:us(?:ed|ing)|with|by|bas(?:ed|ing)|appl(?:ied|ying)|perform\w+|conduct\w+)\b"
+    r"[^,.;]{0,80}?(?:multipl[ey][-\s])?imput|imput\w+ (?:\w+ ){0,6}(?:as|in|for) (?:an? |the )?(?:\w+ )?sensitivity analys", re.I)
 
 ANALYSIS_TOKENS = (
     "delong", "nested", "added", "addedvalue", "incremental", "interaction",
@@ -116,6 +152,40 @@ def section_text(sections: list[tuple[str, str]], names: tuple[str, ...]) -> str
     return "\n".join(out)
 
 
+def section_tree_text(text: str, names: tuple[str, ...]) -> str:
+    """section_text, plus the subsections of a heading that IS the named section. A Results section
+    is usually "## Results" followed at once by "### Primary outcome", so its own body is empty.
+    A title that only mentions the word ("# Imaging findings in lung cancer") brings nothing."""
+    starts = re.compile(r"[\W\d]*(?:main\s+|key\s+)?(?:" + "|".join(names) + r")s?\W*$", re.I)
+    out, inside = [section_text(split_sections(text), names)], None  # inside = level we are under
+    for line in text.splitlines():
+        m = re.match(r"^(#{1,6})\s+(.*)", line)
+        if m:
+            level = len(m.group(1))
+            if inside is not None and level <= inside:
+                inside = None
+            if inside is None and starts.match(m.group(2)):
+                inside = level
+                continue
+        if inside is not None:
+            out.append(line)
+    return "\n".join(out)
+
+
+def _displays_text(text: str) -> str:
+    """Captions, legends and supplement sections: an analysis shown only there is still reported."""
+    out, keep, methods = [], False, False
+    for line in text.splitlines():
+        m = re.match(r"^#{1,6}\s+(.*)", line)
+        if m:
+            methods = "method" in m.group(1).lower()
+            keep = not methods and bool(re.search(r"supplement|appendix|legend|\b(?:tables?|figures?)\b", m.group(1), re.I))
+        elif keep or (not methods and re.match(
+                r"\W*(?:(?:supplementa\w+|extended data)\s+)?(?:table|figure|fig\.?)\s+S?\d+\W*[.:|]", line, re.I)):
+            out.append(line)
+    return "\n".join(out)
+
+
 # --- FORWARD: promised-but-absent ------------------------------------------
 
 def check_forward(text: str) -> list[dict]:
@@ -127,15 +197,26 @@ def check_forward(text: str) -> list[dict]:
     # If there is no separate Results section, compare against the whole document
     # minus the Methods text (conservative: avoids matching a promise to itself).
     haystack = results if results.strip() else text
+    # Under "## Results", subheadings, captions and the supplement report an analysis too. They only
+    # ever clear a promise: a Results heading with no text of its own still reads the whole document.
+    elsewhere = section_tree_text(text, ("result", "finding")) + "\n" + _displays_text(text)
     claims = []
     for key, (mre, rre) in PROMISED.items():
+        if key == "multiple imputation" and any(
+                re.search(mre, s, re.I) and IMPUTATION_IS_SENSITIVITY.search(s) for s in _sentences(methods)):
+            # Imputation promised as a sensitivity analysis is reported by "the sensitivity analysis".
+            rre += r"|sensitivity (?:and [\w-]+ )?analys[ie]s"
         if re.search(mre, methods, re.I):
-            if not re.search(rre, haystack, re.I):
+            if key == "sensitivity analysis" and _reports_stability(haystack + "\n\n" + elsewhere):
+                continue
+            if not re.search(rre, haystack, re.I) and not re.search(rre, elsewhere, re.I):
+                reworded = key in OFTEN_REWORDED
                 claims.append({
                     "verdict": "PROMISED_ABSENT",
-                    "severity": "Major",
+                    "severity": "Minor" if reworded else "Major",
                     "detail": (f"Methods promises a '{key}' analysis, but it does not "
-                               f"appear in Results"),
+                               f"appear in Results"
+                               + (" by that name; confirm that its result is given" if reworded else "")),
                     "where": "Methods → Results",
                 })
     return claims

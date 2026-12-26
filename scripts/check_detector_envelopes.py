@@ -108,7 +108,7 @@ GRANDFATHERED: dict[str, tuple[frozenset[str] | None, str]] = {
     "skills/sync-submission/scripts/detect_copy_divergence.py": (None, _TOP + "OK / DIVERGENT"),
     "skills/peer-review/scripts/check_pdf_injection.py": (None, _PROP + "CLEAN / SUSPICIOUS / INJECTION DETECTED"),
     "skills/peer-review/scripts/check_review_request_types.py": (None, _PROP + "OK / REQUEST-TYPE VIOLATIONS"),
-    "skills/self-review/scripts/check_analysis_definitions.py": (None, _PROP + "OK / UNDEFINED ANALYSES"),
+    "skills/self-review/scripts/check_analysis_definitions.py": (None, _PROP + "OK / CONFIRM DEFINITIONS"),
     "skills/self-review/scripts/check_dta_denominators.py": (None, _PROP + "OK / DENOMINATOR MISMATCH"),
     "skills/self-review/scripts/check_nested_group_comparison.py": (None, _PROP + "OK / NESTED COMPARISON FOUND"),
     "skills/self-review/scripts/check_paired_difference_estimator.py": (None, _PROP + "OK / ESTIMATOR PROBLEM"),

@@ -31,11 +31,16 @@ ten from a synthetic fixture and confirms the structural gate fails on a malform
 images with panel labels, scale bars, and arrows — an image-arrangement task, not a plot of
 computed numbers — so a synthetic generator would only draw placeholder boxes. Use the
 prose model to compose it against real images.
-Use the generator to produce these four directly; use the prose models below to compose
+The generator draws each figure at its printed width (one 3.27 in column; Manhattan and timeline
+6.83 in; `width_in` in the input sets another) and writes PDF, EPS and a 600-dpi PNG.
+Use the generator to produce these ten directly; use the prose models below to compose
 the figure types that do not yet have a generator.
 
 ## Contents
 
+- `prisma_flow.md` — PRISMA 2020 study-selection flow (the one flow diagram here, pairing with
+  `exemplar_diagrams/prisma/`): what each box counts (records, reports, studies) and how each
+  transition reconciles against the search, screening, retrieval and eligibility logs.
 - `forest_plot.md` — meta-analysis forest plot: per-study square-by-weight + CI, pooled diamond
   with the model named, prediction interval, I²/τ²/Q, no-pool discipline under extreme
   heterogeneity, subgroup-difference test, funnel/Egger only at k ≥ 10.

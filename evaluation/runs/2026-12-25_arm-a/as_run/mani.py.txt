@@ -1,0 +1,63 @@
+import json,hashlib,subprocess,platform,collections,csv,sys
+W='/tmp/inv/wt'; D=sys.argv[1]; P=open  
+g=lambda *a: subprocess.check_output(['git','-C',W,*a],text=True).strip()
+cat=json.load(open(W+'/metadata/detectors_catalog.json'))['detectors']
+fam=collections.defaultdict(list); [fam[x['family']].append(x['id']) for x in cat]
+corp={}
+for l in g('ls-tree','-r','HEAD','skills','tests','demo').splitlines():
+    m,p=l.split('\t'); s=m.split()[2]
+    if '/tests/' in p or '_challenge/' in p or p.startswith(('tests/','demo/')): corp[p]=s
+ver=hashlib.sha256('\n'.join(f'{k} {v}' for k,v in sorted(corp.items())).encode()).hexdigest()
+exec(open('/tmp/inv/arm.py').read().split("fam=coll")[0],globals())
+from recount import DROP,ADD,nz,lines
+manual={'check_checklist_exists':(['UNKNOWN_GUIDELINE','MISSING_CHECKLIST_CONTRACT_VIOLATION'],[]),
+'check_citation_keys':(['UNDEFINED','UNUSED'],[]),
+'check_csl_render':(['in-text style mismatch','DOI mismatch','full journal title rendered','entry without shortjournal'],[]),
+'check_pool_consistency':(['in_lock_not_tsv','in_tsv_not_lock','tsv_conflicting_uids','lock: final_pool_n mismatch','lock: sha256 mismatch'],['lock: per-list count mismatch','lock: UID repeated in one list','lock: UID in two lists']),
+'check_portal_field_residue':(['hr','bold','heading','link','superscript','subscript','char_expansion'],[]),
+'check_reviewer_team_consistency':(['DUAL claim + SINGLE confession','LLM-as-reviewer','deferred mitigation','Methods section not found (WARN)'],[]),
+'verify_refs':(['MISMATCH','FABRICATED','UNVERIFIED','duplicate_doi (function-level test)'],['duplicate_pmid'])}
+# names built at run time or read from a table: the literal's line is not in executed code, so the output alone decides
+TABLE={'check_disclosure_availability','check_pdf_injection','check_placeholders','check_supplement_hygiene'}
+SKIP=[('bash tests/test_phase1c_hooks.sh','hook not installed'),('bash skills/peer-review/tests/test_scan_pdf_layers_xmp.sh','end-to-end part: PyMuPDF not installed'),('bash skills/peer-review/tests/test_pdf_render_evidence.sh','end-to-end part: PyMuPDF not installed')]
+WHY={'ADEQUATE':'overall status','BELOW_TARGET':'overall status','INCOMPLETE':'overall status','DIVERGENT':'overall status','ADJUSTED':'covariate status, not flagged','EXPOSURE_DEFINING_EXEMPT':'covariate status, not flagged','SKIPPED_DECLARED_METHOD':'row status, not flagged','HIGH':'severity'}
+rows=[];T=collections.defaultdict(lambda:[0,0,0])
+for x in cat:
+    i=x['id']; f=x['family']; T[f][0]+=1
+    if i in manual:
+        a,b=manual[i]; R=[(c,'manual',1) for c in a]+[(c,'manual',0) for c in b]
+    else:
+        R=[]
+        src=open(f"{W}/skills/{x['skill']}/scripts/{i}.py").read().split('\n')
+        for c in [c for c in o[i]['codes'] if c not in S and c not in DROP.get(i,[])]+ADD.get(i,[]):
+            text=any(nz(c,r['out']+r['files']) for r in rec[i])
+            line=any(k+1 in lines[i] for k,z in enumerate(src) if re.search(r'["\']'+re.escape(c)+r'["\']',z))
+            if text and line: R.append((c,'printed, and its line executed',1))
+            elif text and i in TABLE: R.append((c,'printed',1))
+            elif line and (i,c)==('check_structural_zero','REVIEW_MISLABEL'): R.append((c,'printed as a display mark',1))
+            else: R.append((c,'not seen',0))
+    for c,h,k in R: rows.append((f,i,c,h,k)); T[f][1]+=1; T[f][2]+=k
+for i,l in manual.items(): pass
+rows=[(f,i,c,'counted by hand' if h=='manual' else h,k) for f,i,c,h,k in rows]
+with open(D+'/excluded_names.csv','w',newline='') as h:
+    w=csv.writer(h); w.writerow(['detector','name','why_not_a_result'])
+    for x in cat:
+        i=x['id']
+        if i in manual: continue
+        for c in o[i]['codes']:
+            if c not in ADD.get(i,[]) and (c in S or c in DROP.get(i,[])): w.writerow([i,c,'overall status, severity or setting' if c in S else WHY.get(c,'type, field or location label')])
+with open(D+'/per_verdict.csv','w',newline='') as h:
+    w=csv.writer(h); w.writerow(['family','detector','result_name','how_counted','fired']); w.writerows(rows)
+tests=[l.split('\t') for l in open('/tmp/inv/results.tsv')]
+m=dict(arm='A (triggering coverage, not accuracy)',date_utc='2026-12-25',repo='aperivue/medsci-skills',repo_commit=g('rev-parse','HEAD'),
+ protocol_version=g('log','-1','--format=%H','--','evaluation/REFRESH_PROTOCOL.md'),
+ detector_count=len(cat),families={k:sorted(v) for k,v in fam.items()},python=platform.python_version(),os=platform.platform(),
+ corpus_version=ver,corpus_items=len(corp),corpus_git_blob_hashes=corp,
+ tests_run=len(tests),tests_failed=[dict(command=t[1],reason='needs www.zotero.org, blocked by the network of this environment; passes in CI') for t in tests if t[0]!='0'],
+ tests_skipped=[dict(command=c,reason=w) for c,w in SKIP],
+ results_by_family={k:dict(detectors=v[0],result_names=v[1],fired=v[2]) for k,v in T.items()},
+ not_covered=[r[1]+': '+r[2] for r in rows if not r[4]],
+ notes=['Result names of 86 detectors were extracted from source, then corrected by hand after a blind review: labels dropped, missed names added (DROP and ADD in recount.py).','External databases were simulated or unreachable in the verify_refs runs.','_corpus/ is absent from this clone and was not read.','Silent runs are listed per detector in silent_runs.csv; hard-negative results are not recorded.'])
+json.dump(m,open(D+'/manifest.json','w'),indent=1,ensure_ascii=False)
+print({k:v for k,v in T.items()},len(rows),sum(r[4] for r in rows),[r for r in rows if not r[4]],m['protocol_version'],len(corp))
+

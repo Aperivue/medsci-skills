@@ -79,7 +79,7 @@
 - `_prose.py`
 - `_qc_findings.py`
 - `check_analysis_definitions.py`
-- `check_analysis_definitions_challenge/` (6 files)
+- `check_analysis_definitions_challenge/` (8 files)
 - `check_aphorism_density.py`
 - `check_artifact_coverage.py`
 - `check_baseline_drift.py`
@@ -92,7 +92,7 @@
 - `check_confounding_completeness.py`
 - `check_cv_leakage.py`
 - `check_dta_denominators.py`
-- `check_dta_denominators_challenge/` (6 files)
+- `check_dta_denominators_challenge/` (28 files)
 - `check_editorial_impression.py`
 - `check_effect_stability.py`
 - `check_effect_stability_challenge/` (6 files)

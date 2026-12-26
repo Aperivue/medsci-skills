@@ -27,8 +27,8 @@ Gather essential information from the user before any writing begins.
 **Actions:**
 1. Load the journal profile. If none exists, ask for word limits, abstract format, citation style, figure/table limits, and special requirements.
 2. Load the paper-type template from `${CLAUDE_SKILL_DIR}/references/paper_types/`.
-3. Select the reporting guideline: diagnostic accuracy → STARD / STARD-AI · prediction model → TRIPOD+AI · radiology AI → CLAIM 2024 · RCT → CONSORT / CONSORT-AI · systematic review → PRISMA 2020 · observational → STROBE · educational → SQUIRE if applicable.
-4. **AI/LLM design-stage reporting map** (AI validation, LLM/MLLM, NLP extraction, report generation): map every required AI-reporting item to a manuscript section *before* drafting — model/version/access date, input fields, prompt or fine-tuning protocol, same-backbone zero-shot/few-shot baseline if an adaptation claim is made, test-data independence/contamination, repeatability, and the Methods subsection each will land in. **If any item cannot be placed, halt for design clarification** rather than burying it as a Phase 7 limitation.
+3. Select the reporting guideline: diagnostic accuracy → STARD / STARD-AI · prediction model → TRIPOD+AI · radiology AI → CLAIM 2024 · LLM/MLLM → TRIPOD-LLM (+ CLAIM 2024 if it reads images, + MI-CLEAR-LLM if accuracy is an outcome, + STARD-AI if diagnostic accuracy is claimed) · RCT → CONSORT / CONSORT-AI · systematic review → PRISMA 2020 · observational → STROBE · educational → SQUIRE if applicable.
+4. **AI/LLM design-stage reporting map** (AI validation, LLM/MLLM, NLP extraction, report generation): map every required AI-reporting item to a manuscript section *before* drafting — model/version/access date, input fields, prompt or fine-tuning protocol, same-backbone zero-shot/few-shot baseline if an adaptation claim is made, test-data independence/contamination, repeatability, and the Methods subsection each will land in. **If any item cannot be placed, halt for design clarification** rather than burying it as a Phase 7 limitation. The skill that settles a missing item: `/model-assessment` (trained imaging model), `/radiomics-ml` (radiomics or tabular ML), `/mllm-eval` (LLM/MLLM), `/design-ai-benchmarking` (AI vs expert panel).
 5. Create or confirm the project scaffold directory.
 6. Record the `--no-llm-disclosure` and `--autonomous` flag states for Phase 1–7 gate logic.
 7. **Identify a backbone article** — scan `manuscript/_src/refs.bib` first and propose proactively (ranking: Backbone ranking below); ask only as a fallback. Record the chosen citekey in `project.yaml::backbone_article`. Then gate on its full text — **a backbone whose full text is not extracted is a backbone in name only; the draft would follow an abstract:**
@@ -215,7 +215,7 @@ begins.** Every HALT stops the pipeline; none is advisory.
 `manuscript/manuscript.md` in place. Then run the deterministic classical-style lint:
 `python3 "${CLAUDE_SKILL_DIR}/../self-review/scripts/check_classical_style.py" --manuscript manuscript/manuscript.md --strict`.
 For an MA / systematic review, or when a senior co-author review is expected, also work the
-7-grep checklist in `references/section_guides/step7_1_classical_qc.md`. Pattern 19–21 body
+seven-check list in `references/section_guides/step7_1_classical_qc.md`. Pattern 19–21 body
 rewrites (§, self-reference, AI-disclosure boilerplate) go to `/humanize`.
 
 > **HALT — AI-disclosure meta-applicability.** An AI/LLM-use disclosure must itself satisfy the
@@ -231,18 +231,18 @@ Log every insertion to `qc/_pipeline_log.md`.
 `grep -nE '\[@NEW:[^]]+\]' manuscript/index.qmd manuscript/manuscript.md`, looping back to
 `/search-lit` → `/lit-sync`. Then `/verify-refs`: parse `qc/reference_audit.json` and **stop the
 pipeline** if `submission_safe: false`, surfacing every `FABRICATED` / `MISMATCH` and any
-`duplicate_findings[]`.
+`duplicate_findings[]`; then the /verify-refs Claim Fidelity step for sentences that characterise a cited study; a `contradicted` row or an absent quoted span is corrected and rechecked before 7.4 (detail in references/phase7_polish_detail.md).
 
 **7.3a / 7.3b / 7.3c — Integrity audits.** Run all three between 7.3 and 7.4; each can HALT and
 route to 7.4a. **7.3a** numerical claims (text ↔ Table ↔ extraction CSV + primary-source check; a
 direction reversal or a p<0.05↔p≥0.05 crossing is a **P0 blocker**). **7.3b** estimand provenance
 (delegates to `/self-review` 2.5f; `PRIMARY_REASSIGNED`, `EVALUE_ARITHMETIC`, `EVALUE_NON_PRIMARY`
-= **P0**). **7.3c** reference adequacy (every named method cited — resolve via `/search-lit` →
+= **P0**). **7.3c** reference adequacy (Major findings block — resolve via `/search-lit` →
 `/lit-sync` → `/verify-refs --strict`, **never fabricate**). See `phase7_integrity_audits.md`.
 
 **7.4 — Self-Review + Fix Loop.** Call `/self-review --json --fix`: it reviews, applies
 `fixable_by_ai` edits, and re-reviews (≤2 iterations), stopping early on `PASS`. Log the score,
-verdict, iteration count, and residual issues. **Any surviving `severity: "fatal"` issue routes to
+verdict, iteration count, and residual issues; if it changes a sentence that characterises a cited study, rerun claim fidelity before the build steps so the evidence table matches the final text. **Any surviving `severity: "fatal"` issue routes to
 7.4a — do not proceed to 7.5.**
 
 **7.4a — Audit Recovery Branch.** When a finding is structural — the data, protocol, or analysis
@@ -277,7 +277,7 @@ score, reporting-compliance %, FATAL flags. Interactive: present summary, await 
 
 | File | Read it when |
 |---|---|
-| `references/phase7_polish_detail.md` | you reach the build steps (7.5–7.6a), a HALT fires, or the manuscript has an AI-disclosure paragraph |
+| `references/phase7_polish_detail.md` | you reach step 7.3 or the build steps (7.5–7.6a), a HALT fires, or the manuscript has an AI-disclosure paragraph |
 | `references/phase7_integrity_audits.md` | running 7.3a / 7.3b / 7.3c |
 | `references/section_guides/step7_4a_audit_recovery.md` | 7.4 left a fatal finding |
 
@@ -299,7 +299,7 @@ the best version to the user with the remaining issues listed, and ask for guida
 
 The critic reviews six dimensions, with line-level feedback: **Accuracy** (every
 claim matches data/tables; effect directions correct), **Completeness** (all reporting-guideline
-elements and subsections present), **Clarity** (parseable on first read; no ambiguous referents),
+elements and subsections present), **Clarity** (parseable on first read; no ambiguous referents; every study-specific term, such as a named system, construct, label or category, defined in plain words at first use; a stated analysis unit; one name per concept, as the humanize pattern list already requires),
 **Conciseness** (no filler or redundant hedging; within word budget), **Reporting** (this
 section's STARD/TRIPOD/CLAIM/etc. items addressed), **Humanness** (no AI Pattern Avoidance hits).
 The section passes when no dimension carries an issue a journal reviewer would raise; otherwise
@@ -356,6 +356,12 @@ When enabled (default), the skill generates transparency statements that follow 
 Recommendations and COPE. It is ON by default because the ICMJE and major journals require
 disclosure of AI writing assistance and omitting it risks rejection or retraction;
 `--no-llm-disclosure` turns it off for journals with no such policy or when LLM assistance was minimal.
+
+Separate AI that helped write from AI used in the conduct of the study (screening, extraction,
+reading, analysis). The second is reported in Methods from the record of what was done, whatever
+the writing disclosure says: per step the study has, how many people did it, the tool's role and
+whether readings were independent; a later human re-check is a later step, with its timing. Where
+a registration exists, compare it with the conduct; a documented amendment is not a deviation.
 
 ### Disclosure Locations
 
@@ -460,7 +466,7 @@ Severity levels: **ENFORCED** = pipeline halts on failure (cannot proceed to nex
 | 7.0 | `[@NEW:topic]` drain (delegate `/manage-refs`; `check_citation_keys.py` reports them as UNDEFINED, exit 1) | ENFORCED at 7.6 entry | `[@NEW:topic]` markers remain | Resolve each before DOCX render |
 | 7.1 | Classical-style QC (`check_classical_style.py`) | ENFORCED | a § section cross-reference. An AI disclosure in the body halts only when the target's placement is known (`--profile` or `--disclosure-placement`); the 7.1 call above passes neither, so it is reported as Minor and does not halt. More than 25 prose em-dashes is reported as Minor and does not halt | Auto-fix or HALT for senior MA reviewer prep |
 | 7.2 | Reporting guideline compliance (`/check-reporting`) | ENFORCED at submission | <100% mandatory items present | Auto-fix MISSING; ADVISORY for partial |
-| 7.3 | Reference audit (`/verify-refs --strict`) | ENFORCED | `submission_safe: false` (any FABRICATED or MISMATCH row, or a non-empty `duplicate_findings[]`), or any UNVERIFIED row (`--strict` exits 1 on those too) | Halt; fix in Zotero, re-render refs.bib via `/lit-sync` |
+| 7.3 | Reference audit (`/verify-refs --strict`) | ENFORCED | `submission_safe: false` (any FABRICATED or MISMATCH row, or a non-empty `duplicate_findings[]`), or any UNVERIFIED row (`--strict` exits 1 on those too), or a `contradicted` claim-fidelity row or absent quoted span left uncorrected | Halt; fix in Zotero, re-render refs.bib via `/lit-sync` |
 | 7.4 | Self-review fix loop (`/self-review --json --fix`) | ENFORCED | score below threshold after 2 iterations | Route to Step 7.4a Audit Recovery |
 | 7.4a | Audit Recovery branch (route to `/meta-analysis` Phase 10 for MA manuscripts) | ENFORCED in `--e2e` | self-review surfaced structural data issue | HALT with `RECOVERY_HALT_HUMAN_DECISION` if recovery validation fails twice |
 | 7.5 | Humanize density (`/humanize`) | ADVISORY | AI patterns > 2.0 / 1000 words | Sweep + flag remaining; user reviews |

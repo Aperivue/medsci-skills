@@ -269,6 +269,30 @@ ck "research_in_context sub-heading in last sub-block: verdict" "ADVISORY soft s
 printf '## Research in context\n**Evidence before this study** a.\n**Added value of this study** b.\n**Implications of all the available evidence**\n\n## Introduction\nText.\n' > "$TMP/ric_last_empty_heading.md"
 ck "research_in_context empty last sub-block before heading fails" 1 "$(run --manuscript "$TMP/ric_last_empty_heading.md" --journal lancet-digital-health --strict)"
 
+# 31) a bullet that packs two claims -> soft one_claim_per_bullet; a single claim with decimals stays silent
+printf '## Key Points\n- The model improved sensitivity; specificity was unchanged.\n- Reading time fell by 1.5 minutes (P = .003).\n- External validation is still required.\n' > "$TMP/kp_two.md"
+ck "key_points two claims in one bullet: exit" 0 "$(run --manuscript "$TMP/kp_two.md" --journal radiology)"
+ck "key_points two claims in one bullet: verdict" "ADVISORY soft one_claim_per_bullet" "$(verdict)"
+
+# 32) abbreviations before a digit or a capital are not a second claim; a real second sentence is
+printf '## Key Points\n- Specificity vs. 2D models was 0.90.\n- Reading time fell, e.g. CT by 1.5 minutes (Fig. 3).\n- External validation is still required.\n' > "$TMP/kp_abbr.md"
+ck "abbreviations are not a second claim" 0 "$(run --manuscript "$TMP/kp_abbr.md" --journal radiology --strict)"
+ck "...verdict" "CONFORMANT" "$(verdict)"
+printf '## Key Points\n- Specificity vs. 2D models was 0.90. Readers preferred it.\n- Reading time fell.\n- External validation is still required.\n' > "$TMP/kp_abbr2.md"
+run --manuscript "$TMP/kp_abbr2.md" --journal radiology > /dev/null
+ck "a second sentence after an abbreviation is still found" "ADVISORY soft one_claim_per_bullet" "$(verdict)"
+
+printf '## Key Points\n- The model detected DR. Sensitivity was 0.90.\n- Reading time fell.\n- External validation is still required.\n' > "$TMP/kp_dr.md"
+run --manuscript "$TMP/kp_dr.md" --journal radiology > /dev/null
+ck "DR. (the disease) still ends a sentence" "ADVISORY soft one_claim_per_bullet" "$(verdict)"
+
+# 33) a custom specs file naming a format the script has no rules for is not passed as conformant
+cat > "$TMP/specs.json" <<'EOF'
+{"formats": {"visual_abstract": {"label": "Key Points", "journals": ["x"]}}}
+EOF
+ck "format without rules: exit" 1 "$(run --manuscript "$TMP/kp_ok.md" --specs "$TMP/specs.json" --format visual_abstract --strict)"
+ck "format without rules: verdict" "NONCONFORMANT hard unknown_format" "$(verdict)"
+
 echo "----"
 echo "test_summary_box: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

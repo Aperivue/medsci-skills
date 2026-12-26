@@ -231,6 +231,57 @@ python3 "$SCRIPT" --lock "$TMP/c9/lock.yaml" --adjudication-tsv "$TMP/c9/r3.tsv"
     --out "$TMP/c9/report.json" --quiet
 assert_exit "case 9: same-side wording difference (PASS)" 0 $?
 
+# Cases 10-12: the lock contradicts itself in one way only. The agreeing TSV would
+# pass on its own, so each FAIL can come only from the named lock check.
+assert_only_lock_error() {
+    python3 - "$1" "$2" <<'PY' || fail=$((fail + 1))
+import json, sys
+with open(sys.argv[1], encoding="utf-8") as fh: r = json.load(fh)
+assert r["lock_integrity_errors"] == [sys.argv[2]], r
+assert not r["in_lock_not_tsv"] and not r["in_tsv_not_lock"] and not r["tsv_conflicting_uids"], r
+PY
+}
+
+# Case 10: a per-list count disagrees with its list => FAIL
+mkdir -p "$TMP/c10"
+cat > "$TMP/c10/lock.yaml" <<'EOF'
+final_pool_n: 3
+include_count: 5
+include_uids: [UID_001, UID_002, UID_003]
+exclude_uids: [UID_004]
+mixed_uids: []
+EOF
+python3 "$SCRIPT" --lock "$TMP/c10/lock.yaml" --adjudication-tsv "$TMP/agree.tsv" \
+    --out "$TMP/c10/report.json" --quiet
+assert_exit "case 10: include_count mismatch (FAIL)" 1 $?
+assert_only_lock_error "$TMP/c10/report.json" "include_count is 5 but include_uids lists 3 UID(s)"
+
+# Case 11: one UID is listed twice in the same list => FAIL
+mkdir -p "$TMP/c11"
+cat > "$TMP/c11/lock.yaml" <<'EOF'
+final_pool_n: 3
+include_uids: [UID_001, UID_002, UID_003, UID_003]
+exclude_uids: [UID_004]
+mixed_uids: []
+EOF
+python3 "$SCRIPT" --lock "$TMP/c11/lock.yaml" --adjudication-tsv "$TMP/agree.tsv" \
+    --out "$TMP/c11/report.json" --quiet
+assert_exit "case 11: UID repeated in one list (FAIL)" 1 $?
+assert_only_lock_error "$TMP/c11/report.json" "include_uids lists UID(s) more than once: UID_003"
+
+# Case 12: one UID is filed under two decisions => FAIL
+mkdir -p "$TMP/c12"
+cat > "$TMP/c12/lock.yaml" <<'EOF'
+final_pool_n: 3
+include_uids: [UID_001, UID_002, UID_003]
+exclude_uids: [UID_003, UID_004]
+mixed_uids: []
+EOF
+python3 "$SCRIPT" --lock "$TMP/c12/lock.yaml" --adjudication-tsv "$TMP/agree.tsv" \
+    --out "$TMP/c12/report.json" --quiet
+assert_exit "case 12: UID in two lists (FAIL)" 1 $?
+assert_only_lock_error "$TMP/c12/report.json" "UID(s) in both exclude_uids and include_uids: UID_003"
+
 echo ""
 echo "ran=$ran fail=$fail"
 [[ $fail -eq 0 ]]

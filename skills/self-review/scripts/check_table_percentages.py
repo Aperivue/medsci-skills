@@ -16,16 +16,17 @@ parenthetical values (each ≤ 100) sum to ~100 — a percentage partition. Stan
 deviations do not sum to 100 and carry no ``%``, so they are skipped.
 
 Denominator recovery, in order: a ``n = N`` in the column header; a Total/Overall
-row's count; or the column's own counts summing (a partition). A column with no
-recoverable denominator emits ``PERCENT_DENOM_UNKNOWN`` (informational only).
+row's count; or the column's own counts summing (a partition), if that sum explains at least
+half of the cells; or a section's counts, if the sum explains all of its rows but one. Cells with
+no recoverable denominator are not checked, and ``PERCENT_DENOM_UNKNOWN`` says so (informational only).
 
 Tolerance: by default a printed percentage must equal the recomputed one rounded to the
 printed precision, i.e. differ by at most half a unit in its last printed place (0.5 pp
 for ``15%``, 0.05 pp for ``15.0%``). A cell that misses only that printed-precision rule
 (within 0.5 pp) on a row whose label ends in a footnote marker (``^a``, ``*``, ``†``) is a
 MINOR ``PERCENT_PRECISION_NOTE``: the footnote may give the row its own denominator. ``--tol X`` replaces that with a fixed X pp for
-every cell. Whether an INFERRED denominator explains a column is still judged at the
-0.5 pp default, so tightening the cell rule never turns a flagged column into INFO.
+every cell. Whether an INFERRED denominator explains a cell is judged at the printed precision,
+or at X where that is wider.
 
 Stdlib-only. Reads the manuscript, never writes it.
 
@@ -46,8 +47,26 @@ from dataclasses import dataclass, field, asdict
 DEFAULT_TOL = 0.5  # percentage points: half a unit of an integer-printed percentage
 _ROUND_EPS = 1e-9  # float slack so an exact half-unit tie (1/8 = 12.5 -> "13") is not flagged
 
-CELL_RE = re.compile(r"^\s*([0-9][0-9,]*)\s*\(\s*([0-9]+(?:\.[0-9]+)?)\s*(%?)\s*\)\s*$")
-HEADER_N_RE = re.compile(r"\bn\s*=\s*([0-9][0-9,]*)", re.I)
+# "336 772" is one number: many journals group thousands with a (thin) space.
+_INT = r"(?:[0-9]{1,3}(?:[ \u00a0\u2009\u202f][0-9]{3})+(?![0-9])|[0-9][0-9,]*)"
+CELL_RE = re.compile(rf"^\s*({_INT})\s*\(\s*([0-9]+(?:\.[0-9]+)?)\s*(%?)\s*\)\s*$")
+# Not "n = 118 100 mg": the second number is a dose.
+HEADER_N_RE = re.compile(rf"\bn\s*=\s*({_INT})(?!\s*(?:mg|mcg|[µμ]g|g|mL|IU|units?)\b)", re.I)
+PLAIN_INT_RE = re.compile(rf"^\s*({_INT})\s*$")
+# "n (% of cancers detected)": the rows below state their own denominator, not the column's.
+OWN_DENOM_RE = re.compile(
+    r"(?<!\d)(?<!\d\s)%\s+of\s+(?!(?:the\s+)?(?:(?:randomi[sz]ed|enrolled|each|included|treated|analy[sz]ed|eligible|study)\s+)?"
+    r"(?:all|total|overall|entire|whole|column|groups?|arms?|ITT|intention|cohort|sample|population|patients?|participants?|"
+    r"subjects?|individuals?|people|persons?|adults?|children|infants?|neonates?|newborns?|n)\b)", re.I)
+# "Women recalled, n (%)" under such a section is back on the column's denominator.
+PLAIN_N_PCT_RE = re.compile(r"\b(?:n|no\.?|number)\s*\(\s*%\s*\)", re.I)
+MEAN_RE = re.compile(r"\bmean\b|\bSD\b|\bmedian\b|standard deviation", re.I)
+PCT_LABEL_RE = re.compile(r"%|\bpercent", re.I)
+# "| Lesion count | 705 | 502 |" gives the rows below it their denominator.
+# Not a laboratory count such as "Platelet count, 10^9/L" or "CD4 count".
+LAB_COUNT_RE = re.compile(r"\b(?:platelet|cell|blood|CD\d+|\w+(?:cyte|phil))s?\s+counts?\b|\bcounts?\b[^|]*(?:/|×|\bper\b)", re.I)
+COUNT_LABEL_RE = re.compile(r"\bcounts?\b|^\s*total\s+[a-z]+s\b|\b(?:total\s+)?(?:number|no\.?)\s+of\b|^\s*n\s*$|,\s*n\s*$|"
+                            r"^\s*(?:n|no\.?|number|patients|participants)\s+at\s+risk\b", re.I)
 TOTAL_LABEL_RE = re.compile(r"^\s*(total|overall|all|entire cohort|full cohort|whole cohort)\b", re.I)
 SEP_RE = re.compile(r"^\s*\|?[\s:|-]*-[\s:|-]*\|?\s*$")
 # A row label that ends in a footnote marker ("Current smoker^a", "Obesity*", "BMI†",
@@ -108,10 +127,158 @@ def _cell_count_pct(cell: str):
     m = CELL_RE.match(cell)
     if not m:
         return None
-    count = int(m.group(1).replace(",", ""))
+    count = _to_int(m.group(1))
     pct = float(m.group(2))
     has_pct = m.group(3) == "%"
     return count, pct, has_pct
+
+
+def _to_int(s: str) -> int:
+    return int(re.sub(r"[,\s]", "", s))
+
+
+def _is_section_row(row: list[str]) -> bool:
+    """A row that only names the rows below it: one label, alone or repeated across a span."""
+    filled = {c for c in row if c}
+    return bool(row and row[0]) and filled == {row[0]}
+
+
+def _implied_denominators(cell: str) -> tuple[float, float] | None:
+    """The range of denominators that would print this cell's percentage."""
+    cp = _cell_count_pct(cell)
+    if not cp or not cp[0] or not cp[1]:
+        return None
+    tol = _printed_tol(cell)
+    return 100.0 * cp[0] / (cp[1] + tol), 100.0 * cp[0] / max(cp[1] - tol, 1e-9)
+
+
+def _names_own_denominator(label: str, head: str) -> bool:
+    """"% of cancers detected" does, but "% of births" under a "Births (n = 400)" header does not."""
+    m = OWN_DENOM_RE.search(label)
+    noun = re.match(r"(?:the\s+)?(\w{4,})", label[m.end():], re.I) if m else None
+    return bool(m) and not (noun and noun.group(1).lower().rstrip("s") in head.lower())
+
+
+def _own_denominator_rows(rows: list[list[str]], col: int, head: str) -> set[int]:
+    """ids of rows whose label, or whose section heading, names a denominator of its own.
+
+    Nothing in a table marks where a section ends, so a row stays in it only while its percentage
+    fits the denominator that the section's rows share in this column.
+    """
+    own, section, shared = set(), False, None
+    for r in rows:
+        if _is_section_row(r):
+            section, shared = _names_own_denominator(r[0], head), None
+        elif r and _names_own_denominator(r[0], head):
+            own.add(id(r))
+        elif r and section:
+            section = not PLAIN_N_PCT_RE.search(r[0])
+            fit = _implied_denominators(r[col]) if col < len(r) else None
+            if section and fit:
+                both = (max(fit[0], shared[0]), min(fit[1], shared[1])) if shared else fit
+                if both[0] > both[1]:
+                    continue
+                shared = both
+            if section:
+                own.add(id(r))
+    return own
+
+
+def _second_header(rows: list[list[str]], col: int) -> "re.Match | None":
+    """The column's own n when the header runs over two rows: "| | Day 2 (n=814) | Day 7 (n=1156) |"."""
+    first = rows[0] if rows else []
+    if len(first) <= col or first[0] or sum(bool(HEADER_N_RE.search(c)) for c in first) < 2:
+        return None
+    return HEADER_N_RE.search(first[col])
+
+
+def _n_reconciled(parsed: list, n_match: "re.Match") -> int:
+    """How many of the column's cells a header's n explains."""
+    n = _to_int(n_match.group(1))
+    return sum(1 for _, raw, count, pct, _ in parsed if n and abs(100.0 * count / n - pct) <= _printed_tol(raw))
+
+
+def _count_row_cells(rows: list[list[str]], col: int, header_n: int | None) -> set[int]:
+    """ids of the rows whose percentage is of a count given in a body row above them.
+
+    One cell can fit such a count by chance, so the count must explain at least two cells that the
+    header's n does not.
+    """
+    out: set[int] = set()
+    for i, r in enumerate(rows):
+        m = PLAIN_INT_RE.match(r[col]) if r and col < len(r) else None
+        if not m or not COUNT_LABEL_RE.search(r[0]) or LAB_COUNT_RE.search(r[0]) or not _to_int(m.group(1)):
+            continue
+        fits, unexplained = set(), 0
+        for below in rows[i + 1:]:
+            cp = _cell_count_pct(below[col]) if col < len(below) else None
+            if cp and cp[0] and abs(100.0 * cp[0] / _to_int(m.group(1)) - cp[1]) <= _printed_tol(below[col]):
+                fits.add(id(below))
+                unexplained += not header_n or abs(100.0 * cp[0] / header_n - cp[1]) > _printed_tol(below[col])
+        if unexplained >= 2:
+            out |= fits
+    return out
+
+
+def _fits(raw: str, denom: int, tol: float | None = None) -> bool:
+    """The cell's percentage is its count over denom, at the printed precision or within a wider --tol."""
+    count, pct, _ = _cell_count_pct(raw)
+    return bool(denom) and abs(100.0 * count / denom - pct) <= max(_printed_tol(raw), tol or 0)
+
+
+def _section_sums(rows: list[list[str]], col: int, checked: set[int], tol: float | None) -> dict[int, int]:
+    """id of a row -> the sum of its section's counts, where that sum explains the section.
+
+    A section runs from one row without a count in this column to the next. Its rows are a partition
+    when all of them but one fit their own sum ("Age, years": six bands, five that fit).
+    """
+    out: dict[int, int] = {}
+    groups: list[list[list[str]]] = [[]]
+    for r in rows:
+        if id(r) in checked:
+            groups[-1].append(r)
+        else:
+            groups.append([])
+    for g in groups:
+        counts = [_cell_count_pct(r[col])[0] for r in g]
+        total = sum(counts)
+        if len(g) < 3 or not total:
+            continue
+        misfits = [c for r, c in zip(g, counts) if not _fits(r[col], total, tol)]
+        # The rows that fit must hold at least half of the counts: two small rows prove little.
+        if len(misfits) > 1 or 2 * sum(misfits) > total:
+            continue
+        # "Missing" or "Prior stroke" below the smoking rows is not one of them: without it, all the others fit.
+        if misfits and any(all(_fits(r[col], total - c, tol) for r in g if r is not odd) for odd, c in zip(g, counts)):
+            continue
+        # A few patients not listed leave a sum just below the true N, which explains every row.
+        spans = [s for s in (_implied_denominators(r[col]) for r in g) if s]
+        if misfits and max(s[0] for s in spans) <= min(s[1] for s in spans):
+            continue
+        out.update({id(r): total for r in g})
+    return out
+
+
+def _is_row_percentage(col: int, data_rows: list[list[str]]) -> bool:
+    """True when every percentage in the column is of the integer in ONE other column of its row."""
+    cells = []
+    for r in data_rows:
+        cp = _cell_count_pct(r[col]) if col < len(r) else None
+        if cp:
+            cells.append((r, cp[0], cp[1], _printed_tol(r[col])))
+    if len(cells) < 2:
+        return False
+    for other in range(1, max(len(r) for r, *_ in cells)):
+        if other == col:
+            continue
+        for r, count, pct, tol in cells:
+            m = PLAIN_INT_RE.match(r[other]) if other < len(r) else None
+            n = _to_int(m.group(1)) if m else 0
+            if n < count or n == 0 or abs(100.0 * count / n - pct) > tol:
+                break
+        else:
+            return True
+    return False
 
 
 def _pct_text(raw: str) -> str:
@@ -139,13 +306,17 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
         for col in range(1, ncols):  # col 0 is the row label
             # gather count/pct cells in this column
             parsed = []
+            own_denom = _own_denominator_rows(data_rows, col, header[col] if col < len(header) else "")
             for r in data_rows:
-                if col < len(r):
+                if col < len(r) and id(r) not in own_denom:
                     cp = _cell_count_pct(r[col])
                     if cp:
                         parsed.append((r[0], r[col], *cp))  # label, raw, count, pct, has_pct
             if not parsed:
                 continue
+            hn = HEADER_N_RE.search(header[col]) if col < len(header) else None
+            counted = _count_row_cells(rows, col, _to_int(hn.group(1)) if hn else None)
+            by_count_row = {r[0] + "|" + r[col] for r in data_rows if id(r) in counted}
 
             # is this a percentage column?
             has_pct = any(p[4] for p in parsed)
@@ -158,15 +329,17 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
             denom = None
             src = ""
             if col < len(header):
-                hm = HEADER_N_RE.search(header[col])
+                hm, second = HEADER_N_RE.search(header[col]), _second_header(rows, col)
+                if second and (not hm or _n_reconciled(parsed, second) > _n_reconciled(parsed, hm)):
+                    hm = second
                 if hm:
-                    denom, src = int(hm.group(1).replace(",", "")), "header n="
+                    denom, src = _to_int(hm.group(1)), "header n="
             if denom is None:
                 for tr in total_rows:
                     if col < len(tr):
-                        tc = CELL_RE.match(tr[col]) or re.match(r"^\s*([0-9][0-9,]*)\s*$", tr[col])
+                        tc = CELL_RE.match(tr[col]) or PLAIN_INT_RE.match(tr[col])
                         if tc:
-                            denom, src = int(tc.group(1).replace(",", "")), "Total row"
+                            denom, src = _to_int(tc.group(1)), "Total row"
                             break
             # Summing a column's counts is a denominator only for a partition — mutually exclusive
             # categories accounting for everyone. For the most common table in clinical research, a
@@ -186,6 +359,9 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
             if denom is None:
                 denom, src, inferred = sum(p[2] for p in parsed), "column count-sum", True
 
+            if _is_row_percentage(col, data_rows):
+                continue  # each row is a proportion of its own total, and they all reconcile
+
             if not denom:
                 rep.findings.append(Finding("PERCENT_DENOM_UNKNOWN", "INFO", lineno,
                                             f"column {col}", "percentage column with no recoverable denominator"))
@@ -193,13 +369,22 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
 
             column_findings: list[Finding] = []
             reconciled = 0
-            for label, raw, count, pct, _hp in parsed:
+            head = header[col] if col < len(header) else ""
+
+            def is_mean(label: str, hp: bool) -> bool:
+                """"136 (20)" among cells printed with "%": a mean (SD), not a percentage."""
+                says_pct = PLAIN_N_PCT_RE.search(head) or PCT_LABEL_RE.search(label + header[0])
+                return bool(has_pct and not hp and (not says_pct or MEAN_RE.search(f"{label} {header[0]} {head}")))
+
+            for label, raw, count, pct, hp in parsed:
+                if is_mean(label, hp):
+                    continue
                 if count > denom:
                     continue  # not a proportion of this denominator
                 recomputed = 100.0 * count / denom
                 diff = abs(recomputed - pct)
                 cell_tol = _printed_tol(raw) if tol is None else tol
-                if diff > cell_tol:
+                if diff > cell_tol and f"{label}|{raw}" not in by_count_row:
                     shown = 1 if diff >= 0.05 else 2
                     msg = (f"printed {_pct_text(raw) or format(pct, 'g')}% but {count}/{denom} ({src}) = {recomputed:.{max(1, shown)}f}% "
                            f"(Δ{diff:.{shown}f}pp)")
@@ -222,12 +407,38 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
             # that every cell is wrong. Report the gap rather than the accusation. A declared
             # denominator (header `n =`, Total row) is never second-guessed this way: if the author
             # states N and the arithmetic disagrees, that is the finding.
-            if inferred and column_findings and reconciled == 0:
-                rep.findings.append(Finding(
-                    "PERCENT_DENOM_UNKNOWN", "INFO", lineno, f"column {col}",
-                    f"percentage column with no declared denominator; the column count-sum "
-                    f"({denom}) reconciles none of {len(column_findings)} cell(s), so it is not the "
-                    f"denominator — declare N in the column header (n = N) or a Total row to check"))
+            # One small percentage ("2 (0.2%)") fits almost any denominator, so an inferred one has to
+            # explain at least half of the cells.
+            checked = {id(r): r for r in data_rows if id(r) not in own_denom and col < len(r)
+                       and _cell_count_pct(r[col]) and not is_mean(r[0], _cell_count_pct(r[col])[2])}
+            telling = [r[col] for r in checked.values() if _cell_count_pct(r[col])[0]]  # "0 (0%)" fits any
+            exact = sum(1 for raw in telling if _fits(raw, denom, tol))
+            if inferred and column_findings and (reconciled == 0 or (2 * exact < len(telling) and not is_partition)):
+                sums, unchecked = _section_sums(data_rows, col, set(checked), tol), []
+                for r in checked.values():
+                    if id(r) in counted:
+                        continue
+                    if id(r) not in sums:
+                        unchecked.append(f"{r[0]}: {r[col]}")
+                        continue
+                    count, pct, _ = _cell_count_pct(r[col])
+                    recomputed = 100.0 * count / sums[id(r)]
+                    diff = abs(recomputed - pct)
+                    if diff > (_printed_tol(r[col]) if tol is None else tol):
+                        note = tol is None and diff <= DEFAULT_TOL and LABEL_FOOTNOTE_RE.search(r[0])
+                        rep.findings.append(Finding(
+                            "PERCENT_PRECISION_NOTE" if note else "PERCENT_MISMATCH", "MINOR" if note else "MAJOR",
+                            lineno, f"{r[0]}: {r[col]}",
+                            f"printed {_pct_text(r[col])}% but {count}/{sums[id(r)]} (sum of its section, which "
+                            f"the section's other rows fit) = {recomputed:.{1 if diff >= 0.05 else 2}f}%"
+                            + ("; confirm against the row's footnote" if note else "")))
+                if unchecked:
+                    rep.findings.append(Finding(
+                        "PERCENT_DENOM_UNKNOWN", "INFO", lineno, f"column {col}",
+                        f"{len(unchecked)} of {len(checked)} percentage(s) not checked"
+                        + (f" ({'; '.join(unchecked)})" if len(unchecked) <= 3 else "") + ": the column header declares no "
+                        f"denominator, and neither the column's count-sum ({denom}) nor a count row above "
+                        f"explains them — declare N in the column header (n = N) or a Total row to check"))
             else:
                 rep.findings.extend(column_findings)
     return rep
@@ -238,8 +449,11 @@ def format_report(rep: Report, color: bool) -> str:
     end = "\033[0m" if color else ""
     lines = [f"{tag}== {rep.verdict} =={end}  {rep.source}",
              f"mismatches={rep.n_mismatch} findings={len(rep.findings)}"]
+    unchecked = sum(1 for f in rep.findings if f.kind == "PERCENT_DENOM_UNKNOWN")
+    if unchecked:
+        lines.append(f"{unchecked} column(s) not fully checked: no denominator found (see INFO below).")
     if not rep.findings:
-        lines.append("all n (%) cells reconcile with their column denominators.")
+        lines.append("every n (%) cell that was checked reconciles with its denominator.")
         return "\n".join(lines)
     for f in sorted(rep.findings, key=lambda x: (x.kind != "PERCENT_MISMATCH", x.table_line, x.cell)):
         lines.append(f"[{f.severity:<5}] {f.kind:<22} L{f.table_line}  {f.detail}")

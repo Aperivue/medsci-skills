@@ -5,7 +5,7 @@ Companion to SKILL.md Phase 10. The build (`build_marked_manuscript.py`) and the
 
 ## Verdicts
 
-`MARKED_ACCEPT_MISMATCH`, `MARKED_REJECT_MISMATCH` (content dropped, duplicated, or invented), `MARKED_NO_REVISIONS` (Compare produced a clean copy), `MARKED_AUTHOR_MIXED`, `MARKED_TABLE_LOSS`, `MARKED_BASE_TRACKED` (a baseline still carrying live tracked changes, which makes the comparison ill-defined — accept or reject them first).
+`MARKED_ACCEPT_MISMATCH`, `MARKED_REJECT_MISMATCH` (content dropped, duplicated, or invented), `MARKED_NO_REVISIONS` (Compare produced a clean copy), `MARKED_AUTHOR_MIXED`, `MARKED_TABLE_LOSS`, `MARKED_BASE_TRACKED` (a baseline still carrying live tracked changes, which makes the comparison ill-defined — accept or reject them first). `MARKED_BASE_COLOURED` (the clean `--revised` file still shows colour, highlight or shading in its body text; the finding names the first paragraphs by index, kind and first words).
 
 ## A move is not an insert plus a delete
 

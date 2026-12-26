@@ -2,7 +2,7 @@
 name: analyze-stats
 description: Use when data needs statistical analysis. Runs reproducible Python/R code for Table 1, diagnostic accuracy, agreement, regression, survival, propensity score, survey-weighted and repeated-measures models, with publication tables. Sample size is /calc-sample-size; pooling studies is /meta-analysis.
 metadata:
-  triggers: "statistics, statistical analysis, analyze data, run stats, table 1, demographics table, ROC curve, agreement analysis, ICC, kappa, survival analysis, Kaplan-Meier, group comparison, logistic regression, linear regression, regression, propensity score, PSM, IPTW, SIPTW, overlap weighting, repeated measures, mixed model, GEE, longitudinal, survey weighted, KNHANES, NHANES, NHIS cohort, complex survey, wOR, weighted odds ratio, claims-based, ICD-10"
+  triggers: "statistics, statistical analysis, analyze data, run stats, table 1, demographics table, ROC curve, reader study, MRMC, agreement analysis, ICC, kappa, survival analysis, Kaplan-Meier, group comparison, logistic regression, linear regression, regression, propensity score, PSM, IPTW, SIPTW, overlap weighting, repeated measures, mixed model, GEE, longitudinal, survey weighted, KNHANES, NHANES, NHIS cohort, complex survey, wOR, weighted odds ratio, claims-based, ICD-10"
 ---
 
 # Statistical Analysis Skill
@@ -228,7 +228,12 @@ say so and recommend biostatistician review before the results are reported.
    report p < 0.001.
 2. **Confidence intervals**: always report 95% CIs for primary endpoints.
 3. **Effect sizes**: report one alongside every p-value (Cohen's d, eta-squared, odds ratio,
-   risk ratio, etc., as appropriate).
+   risk ratio, etc., as appropriate). State in the Methods which effect-size statistic was
+   computed and how, and which direction is positive. For a paired comparison name the
+   estimator: for example d_z (mean difference over the SD of the differences), a d standardised
+   by the average or pooled SD of the two conditions, a rank-based r (Z/sqrt(n) or the
+   matched-pairs rank-biserial correlation), or for a paired binary outcome the difference in
+   proportions.
 4. **Multiple comparisons**: for 3+ tests on the same dataset, apply Bonferroni or
    Benjamini-Hochberg correction, state the method, and report both uncorrected and corrected
    p-values.
@@ -252,6 +257,18 @@ say so and recommend biostatistician review before the results are reported.
    (`estimate, ci_lower, ci_upper`) or as one text column in `est (lo–hi)` form; never a point
    estimate with no interval beside it. Round ORs/HRs/sHRs to 2 decimals and AUC/C-statistic
    to 3.
+10. **Named clinical scores**: when the code assigns the points of a published score, copy the
+    point table of the score version the analysis uses, from the publication that defines that
+    version, into a comment beside the code with its DOI or PMID, and compare the coded points
+    with it item by item. Rerunning the same code does not independently check the points.
+11. **Estimators written by hand**: when a statistic, test or model is coded directly instead of
+    taken from an established package (for example because the package does not run in this
+    environment), check the implementation before reporting its results, against a published
+    worked example or an independent implementation run on the current data. A package that does
+    not run here can usually be run in a separate environment, so it is not a reason to skip the
+    check. If the Methods say a result was reproduced in another implementation, record the date
+    and the dataset version that reproduction used, and rerun it when the data, the code or its
+    options change.
 
 ### Effect-Size Real-World Translation
 
@@ -301,6 +318,13 @@ expert-elicitation studies, clinical-utility framing, abstracts and figure capti
   column name) and present a fix. Do not rerun the same script more than once without modifying
   it or asking the user.
 - If an R package is unavailable, suggest `install.packages()` and wait for user confirmation.
+- **No stand-in data.** When a required file or column is absent, stop and ask; do not generate
+  numbers so that the script runs or the figure looks complete, because a placeholder saved beside
+  real results can be published as a measurement. Missing values follow the missing-data strategy
+  in the approved plan; if it has none, ask. When you write a script that makes demonstration data,
+  put `SYNTHETIC` in the file name and on every table and figure made from it, and keep it out of
+  the study's data folder. Simulation, imputation and plotting jitter are methods, not stand-ins: name
+  them, with the seed, in the Methods or the figure legend.
 
 ## Output Conventions
 
@@ -346,7 +370,7 @@ Before generating code for any row, read the files listed for it (paths relative
 | Table 1 (demographics) | `references/table-standards/table-types/table1_demographics.md` | `references/templates/table1_demographics.py` |
 | Diagnostic accuracy (Se, Sp, PPV, NPV, AUC) | `references/analysis_guides/diagnostic_accuracy.md` | `references/templates/diagnostic_accuracy.py` |
 | Added value beyond a baseline model (ΔAUC, NRI/IDI, net benefit) | `references/table-standards/table-types/incremental_value.md` | — |
-| Reader study (MRMC) | `references/table-standards/table-types/reader_study.md` | — |
+| Reader study (MRMC): AUC, Se, Sp with vs without AI, or modality A vs B | `references/table-standards/table-types/reader_study.md` | `references/templates/mrmc_analysis.R` (fully crossed designs) |
 | Prediction model (outputs a risk used for a decision) | `references/analysis_guides/calibration.md` | — |
 | Inter-rater agreement (kappa, ICC, Bland–Altman) | `references/analysis_guides/agreement_reliability.md`, `references/table-standards/table-types/agreement.md` | `references/templates/agreement_analysis.py` |
 | Meta-analysis (pairwise, single-arm proportion, DTA) | `references/analysis_guides/meta_analysis.md` | `references/templates/dta_meta_analysis.R` (DTA) |
@@ -369,6 +393,11 @@ Before generating code for any row, read the files listed for it (paths relative
 Comparing models: use a paired DeLong test for two separate scores on the same patients. For a
 nested "baseline + new term" model fitted and evaluated on the same data, DeLong is not the
 added-value test — test the term (likelihood ratio) and report ΔAUC with its CI.
+
+**Imaging or ML model output.** For a trained imaging model, `/model-assessment` comes first: it
+checks split leakage and writes the per-case results this skill analyses. A radiomics or tabular ML
+model still to be built or audited belongs to `/radiomics-ml`, and the evaluation design for an LLM
+to `/mllm-eval`. If those steps are already done, continue here.
 
 The rules below have no separate guide.
 

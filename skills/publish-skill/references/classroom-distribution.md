@@ -24,3 +24,4 @@ Create or update the GitHub Release ZIP assets and test the direct download link
 - [ ] Email announcement uses direct GitHub Release download links
 - [ ] WSL is documented as an advanced option, not a default requirement
 - [ ] First prompts avoid full end-to-end orchestration
+- [ ] Any DEFERRED licence check from Phase 4 was run after push and build (SPDX id, ZIP contents)

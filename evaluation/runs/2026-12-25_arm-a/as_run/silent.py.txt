@@ -1,0 +1,15 @@
+import csv,collections,json,glob
+from recount import *
+rows=list(csv.DictReader(open('/home/user/medsci-skills/evaluation/runs/2026-12-25_arm-a/per_verdict.csv')))
+N=collections.defaultdict(list); H=set()
+for r in rows:
+    N[r['detector']].append(r['result_name'])
+    if r['how_counted']=='counted by hand': H.add(r['detector'])
+INFO={'ANALYSIS_LOAD'}
+if __name__=='__main__':
+  print(rec['check_xref'][0].keys())
+  for i in N:
+    if i in H: print('HAND',i,len(rec[i]));continue
+    q=[r for r in rec[i] if not any(nz(c,r['out']+r['files']) for c in N[i] if c not in INFO)]
+    good=[r for r in q if (r['out']+r['files']).strip() and not re.search(r'^(usage:|error|.*: error:)|ERROR|Traceback|no column',r['out'],re.I|re.M)]
+    if len(good)<3: print(i,len(rec[i]),len(q),len(good),[ (g['test'][-45:],g.get('rc'),(g['out']+g['files'])[:130]) for g in good[:2]])

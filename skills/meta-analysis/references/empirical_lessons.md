@@ -23,7 +23,7 @@ Synthesized from recent SR-MA peer-review cycles. Drives the Phase 4 extraction 
 
 5. **Supplementary 8-file package** is the minimum bar for high-impact journals: PRISMA checklist, PROSPERO PDF, full search strategy, full-text exclusion list with reasons, per-study extraction table, per-study x per-domain RoB, subgroup forests, sensitivity / publication-bias analyses. See `templates/supplementary_8file_checklist.md`.
 
-6. **PROSPERO 14-char ID format** (`^CRD42\d{9}$` = `CRD42` followed by 9 digits, 14 characters, e.g. `CRD42024500001`). A 15-character ID is a stray-digit transcription error. Validate with `grep -oE 'CRD42[0-9]+'` + length assert, and request the live registration URL in the cover letter for protocol cross-check.
+6. **PROSPERO year-aware ID format** (the digits after `CRD4` begin with the registration year: 14 characters up to 2024, e.g. `CRD42024500001`; 15 from 2026, e.g. `CRD420261234567`; either in 2025, when the registry moved to the longer number; regex `^CRD42(0(1[0-9]|2[0-4])[0-9]{6}|025[0-9]{6,7}|0(2[6-9]|[3-9][0-9])[0-9]{7})$`). A length that does not fit the year is a stray- or missing-digit transcription error, which is how the old 14-character rule once caught a real extra digit. Validate by extracting the whole token with `grep -oE '[0-9A-Za-z_]*CRD42[0-9A-Za-z_]*'` and testing it with `grep -E` against the regex, and request the live registration URL in the cover letter for protocol cross-check.
 
 7. **AI Disclosure presence** for SR-MA submissions to RYAI / Radiology / RSNA / Lancet / JAMA / BMJ / Nature families. Absence triggers MINOR-to-MAJOR finding at peer review.
 

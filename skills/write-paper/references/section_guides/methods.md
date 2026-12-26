@@ -24,6 +24,7 @@ Write Methods in PICO order. This provides a natural, logical flow that reviewer
 - Retrospective or prospective
 - IRB approval statement with approval number
 - Informed consent status ("informed consent was waived for this retrospective study")
+- Take the ethics statement from the approval document, not from memory or an earlier manuscript: approving body, approval number, and whether informed consent was obtained (and how) or waived; in a blinded copy mask the institution and number as the journal requires. Add statements the journal asks for separately (for example the Declaration of Helsinki) where it asks for them.
 - Reporting guideline declaration: "This study was reported in accordance with [STARD/STROBE/etc.]"
 
 ### 2. Population (P)
@@ -111,6 +112,7 @@ When writing Methods, keep the reporting checklist open and verify 1:1 coverage:
 | Observational | STROBE | Selection criteria, bias direction, confounders, missing data handling |
 | Meta-analysis | PRISMA | Search strategy, selection process, data extraction, risk of bias tool |
 | AI study | CLAIM 2024 | Data partitioning, model architecture, training details, external validation |
+| LLM/MLLM study | TRIPOD-LLM (+ CLAIM 2024 if it interprets images; + MI-CLEAR-LLM if accuracy is an outcome; + STARD-AI if diagnostic accuracy is claimed) | Model version and access date, full prompts, generation settings, repeated runs, test-data independence |
 
 After drafting, go through the checklist item by item. For each item, confirm there is
 a corresponding sentence in your Methods. Missing items are the most common reason for

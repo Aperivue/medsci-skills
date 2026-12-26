@@ -54,7 +54,7 @@ target journals are English-language.
 5. **RoB plan**: tool by type (table above), at least 2 independent assessors, and the
    disagreement-resolution method (consensus, third reviewer).
 
-6. **Synthesis plan**: bivariate random-effects (Reitsma) or HSROC (Rutter & Gatsonis) for DTA;
+6. **Synthesis plan**: bivariate random-effects (binomial likelihood) or HSROC (Rutter & Gatsonis) for DTA;
    random-effects for intervention (Phase 6); heterogeneity, subgroup / sensitivity, and
    publication-bias plans.
 
@@ -66,10 +66,11 @@ target journals are English-language.
      project's status file (`STATUS.md`, `project_state.json` or `project.yaml`, whichever the
      project keeps). The Phase 2 entry check looks for it. A pilot search is fine before
      submission; the formal search, screening and extraction, AI first-pass drafts included, are not.
-   - **Registration-ID format gate.** A PROSPERO ID is `CRD42` + 9 digits (14 characters total),
-     e.g. `CRD42024500001`. Validate any ID that appears in the manuscript or registration doc with
-     `grep -oE 'CRD42[0-9]+'` and assert a 14-character length / `^CRD42\d{9}$` — a 15-character ID
-     (a stray digit) is a transcription error a reviewer will check against the live record.
+   - **Registration-ID format gate.** A PROSPERO ID's length follows its year (the digits after
+     `CRD4`): 14 characters up to 2024 (`CRD42024500001`), 15 from 2026, either in 2025. Validate
+     any ID in the manuscript or registration doc with `grep -oE '[0-9A-Za-z_]*CRD42[0-9A-Za-z_]*'` (whole token) and test it with `grep -E` against
+     `^CRD42(0(1[0-9]|2[0-4])[0-9]{6}|025[0-9]{6,7}|0(2[6-9]|[3-9][0-9])[0-9]{7})$`; a length that does not fit the year
+     (a stray or missing digit) is a transcription error a reviewer will check against the live record.
    - **Review-type selection.** Pick the *least-wrong* portal review type for the actual design and
      state any portal constraint in the protocol. A descriptive single-arm proportion synthesis is
      not an "Intervention review"; choosing that type only to satisfy a portal field contradicts a
@@ -94,8 +95,16 @@ submission, AI first-pass drafts included, cannot be made prospective afterwards
    Phases 3–4, not to `/search-lit`'s own selection and deep-read steps.
 2. **Report per PRISMA-S** (Rethlefsen et al. 2021, PMID:33499930): one section per database with
    date of search, number of results, and any limits applied.
-3. **Merge and deduplicate** into a single spreadsheet: by DOI first, then PMID. Save raw counts
-   for the PRISMA flow.
+3. **Merge and deduplicate** into a single spreadsheet: by DOI first, then PMID; records the identifier match leaves unmatched (no identifier, or
+   different identifiers on each record) are checked by hand, and the rule used is recorded. Save raw counts
+   for the PRISMA flow, and keep each database's exported record-ID list with them.
+4. **A missing record-ID list is not yet an unreproducible count.** If the IDs behind a PRISMA
+   identification count were not kept but the executed search string was archived verbatim,
+   re-run that string with its original date range and filters (capped at the original search
+   date where the database allows, naming the date field used) before reporting the count as
+   unreproducible. Label the result as a re-run record list, with the re-run date and whether the
+   count matched; a matching count does not show that the list holds the same records. Database contents change after the search date, so a
+   mismatch is recorded as such, not used to overwrite the reported count.
 
 ### Phase 3: Screening & Selection
 
@@ -262,6 +271,8 @@ analysis excluding one of the pair.
 
 **Goal**: Guide structured RoB assessment with the appropriate tool.
 
+If an AI or LLM tool assisted any appraisal (risk-of-bias judgements, quality or reporting-checklist ratings), record it now and describe it in the Methods (for risk-of-bias assessment, PRISMA 2020 item 11 asks for the automation tools used): the tool, its version, how and when it was accessed and by whom, the items it rated, the instructions it received, and how the independent reviewers verified or overrode each of its outputs. Its outputs are suggestions; it is not one of the reviewers and is never entered in a reviewer or rater field.
+
 **DTA**: this phase runs QUADAS-3 **phases 3–6** (flow diagram, identify the estimates to
 assess, assess, overall judgement). Phases 1–2 — the synthesis question and the ideal test
 accuracy trial — were written in Phase 1 above. If they were not, stop and write them before
@@ -296,7 +307,7 @@ against the data dictionary.
 
 | Analysis family | Primary tool | Key output |
 |-----------------|-------------|-----------|
-| DTA | `mada::reitsma()` (bivariate) | Pooled Se/Sp + SROC with confidence/prediction regions |
+| DTA | Bivariate binomial GLMM (`lme4::glmer`); `mada::reitsma()` for the SROC | Pooled Se/Sp + SROC with confidence/prediction regions |
 | Intervention | `meta::metagen()` / `meta::metabin()` | Pooled OR/RR, τ² + I² + prediction interval, measure-matched funnel test (k ≥ 10), leave-one-out |
 | Dual (comparative + single-arm) | `metabin` + `metaprop` | PRIMARY vs SECONDARY per pre-specified protocol |
 

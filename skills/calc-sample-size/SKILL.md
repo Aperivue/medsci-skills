@@ -75,8 +75,16 @@ methodological reference.
 - **Test 10**: NI alpha is one-sided (typically 0.025); orient the difference so > 0 favours the new
   method. Equivalence is TOST, powered jointly. The margin must be clinically justified (see
   `formulas.md` § Margin selection).
-- **Test 11**: EPV ensures model stability, not power for a specific HR. If an HR is available, also
+- **Test 11**: EPV is a rule of thumb for model stability (it does not guarantee it) and does not by itself give power for a specific HR. If testing a specified HR is a study aim, also
   run Test 7 (Schoenfeld) and recommend the larger N.
+- **A proportion reported per item** (per field, per question, per structure; e.g. an error rate
+  for each field of an extraction task): a design that meets a precision target for the rate pooled
+  across items does not thereby meet one for each item, because each item's rate rests on fewer
+  observations and may have a different expected value. Before sizing, decide which item-level
+  rates have a precision target, and whether each target is per item or simultaneous across
+  items; the two need different calculations, and each item is sized on its own evaluable
+  denominator. Several observations from one patient on the same item are not independent
+  (see the pseudoreplication section of `/analyze-stats` `agreement_reliability.md`).
 
 ## Tests 12–17 (specialised designs)
 
@@ -139,6 +147,10 @@ When the dataset already exists, formal power analysis is often impractical. Off
 - **Fixed extract**: read `${CLAUDE_SKILL_DIR}/references/observational_cohort.md` and report
   event budget / confidence-interval precision instead of forcing a prospective recruitment-style
   power calculation.
+- **Requests for more data** (binary or time-to-event outcome): for each proposed request,
+  state how many additional outcome events it is expected to add, writing 0 when it adds only
+  participants without the outcome, because a request that enlarges the total N can add few or no
+  events.
 - **Experience-based justification** (acceptable for IRB and many journals):
   - *Institution volume*: `total exams in period × prevalence × (1 − exclusion rate) = expected N`.
     Ask for the annual exam volume for the modality, study period, prevalence and exclusion rate. This

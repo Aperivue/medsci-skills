@@ -71,6 +71,7 @@ import json
 import math
 import re
 import sys
+from decimal import Decimal, localcontext
 from pathlib import Path
 from statistics import NormalDist
 
@@ -100,6 +101,17 @@ def parse_printed(raw: str, where: str) -> tuple[float, float]:
     if not math.isfinite(value):
         raise InputError(f"{where}: number out of range, got {raw!r}")
     return value, 0.5 * 10.0 ** (-decimals)
+
+
+def rounding_interval(raw: str) -> tuple[Decimal, Decimal]:
+    """Return exact closed rounding bounds for a validated printed decimal."""
+    value = Decimal(raw)
+    _, digits, exponent = value.as_tuple()
+    with localcontext() as ctx:
+        # The half step adds one digit beyond the printed precision.
+        ctx.prec = len(digits) + 1
+        half_step = Decimal(5).scaleb(exponent - 1)
+        return value - half_step, value + half_step
 
 
 def read_rows(path: Path) -> tuple[list[str], list[dict[str, str]]]:
@@ -194,7 +206,14 @@ def analyze(path: Path) -> dict:
         out_rows.append(rec)
 
         negative = [n for n, v in (("estimate", e), ("lower", lo), ("upper", up)) if v[0] < 0]
-        order_bad = (lo[0] - lo[1] > e[0] + e[1]) or (e[0] - e[1] > up[0] + up[1])
+        estimate_min, estimate_max = rounding_interval(r["estimate"])
+        lower_min, _ = rounding_interval(r["lower"])
+        _, upper_max = rounding_interval(r["upper"])
+        order_bad = (
+            lower_min > estimate_max
+            or estimate_min > upper_max
+            or lower_min > upper_max
+        )
         if negative or order_bad:
             why = (f"negative printed value ({', '.join(negative)})" if negative
                    else "lower <= estimate <= upper fails even within printed rounding")

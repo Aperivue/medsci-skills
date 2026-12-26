@@ -77,7 +77,7 @@ manuscript and know its type.
 | **B** | Reference Standard & Ground Truth | definition specificity, timing, annotator independence |
 | **C** | Validation & Statistical Reporting | CIs, **calibration**, comparator, effect size, power-aware nulls, equivalence margins, interaction anchoring |
 | **D** | Clinical Framing & Importance | intended use, overclaiming, novelty, **endpoint↔conclusion scope** |
-| **E** | Reproducibility | preprocessing, model detail, hardware/software, data & code availability |
+| **E** | Reproducibility | preprocessing and analysis parameters, reader measurements, model detail, hardware/software, data & code availability |
 | **F** | Reporting Completeness | abstract↔body consistency, flow diagram, ethics, missing data, word cap |
 | **G** | Reporting Guideline Compliance | match the type to its checklist; `/check-reporting` does the item-level audit |
 | **H** | Circularity | label–feature overlap, tautological prediction, circular validation |
@@ -109,14 +109,15 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/check_perspective_structure.py" \
 
 # Was every reported analysis ever defined (outcome, reference standard)?
 python3 "${CLAUDE_SKILL_DIR}/scripts/check_analysis_definitions.py" \
-  --manuscript manuscript.md --json --strict > qc/analysis_definitions.json
+  --manuscript manuscript.md --json > qc/analysis_definitions.json
 ```
 
 Verdict mapping: `CROSS_SECTIONAL_PROGNOSTIC`, `SURROGATE_CARE_DIRECTIVE`, `SECTION_SYMBOL`,
-`INBODY_AI_DISCLOSURE`, any reviewer-team hit (exit 1), `MODEL_OUTCOME_UNDEFINED` (a Cox /
-Fine–Gray / logistic model with no outcome named), `MODEL_NOT_IN_METHODS`, and
-`REFERENCE_STANDARD_UNDEFINED` (discrimination or calibration with nothing to score against) are
-Anticipated **Major** Comments. `CROSS_SECTIONAL_YIELD_LANGUAGE`, `ELIGIBILITY_PROSE`,
+`INBODY_AI_DISCLOSURE`, and any reviewer-team hit (exit 1) are Anticipated **Major** Comments.
+`MODEL_OUTCOME_UNDEFINED` (a Cox / Fine–Gray / logistic model with no outcome recognised),
+`MODEL_NOT_IN_METHODS`, and `REFERENCE_STANDARD_UNDEFINED` (discrimination or calibration with
+nothing to score against) are **prompts to confirm**: read the Methods, and raise a Major comment
+only if the outcome, the model or the reference standard really is missing there. `CROSS_SECTIONAL_YIELD_LANGUAGE`, `ELIGIBILITY_PROSE`,
 `DECIMAL_INCONSISTENCY`, `EM_DASH_OVERUSE`, `PERSPECTIVE_HEADING_NOT_ASSERTION`,
 `PERSPECTIVE_ABSTRACT_NO_AUTHORIAL_MOVE`, and `TIER_LABEL_UNDEFINED` are **Minor**. The
 per-verdict rationale and resolution paths are in the Phase 2 reference file.
@@ -158,7 +159,8 @@ whose row matches:
 
 | Manuscript type / signal | Probe module |
 |---|---|
-| Systematic Review / Meta-Analysis | `references/domain-probes/sr_ma.md` (P0–P20) |
+| Systematic Review / Meta-Analysis | `references/domain-probes/sr_ma.md` (P0–P21) |
+| Other manuscript with publication checklist adherence as an outcome (meta-research, reporting audit) | `references/domain-probes/sr_ma.md` (P21 only) |
 | Time-to-event / survival / prognostic model (Cox, Fine-Gray, DeepSurv, nomogram, risk-stratification cutoff) | `references/domain-probes/survival_prognostic.md` (S1–S9) |
 | Radiomic feature reproducibility / acquisition-parameter sweep / reliability-based feature filtering | `references/domain-probes/radiomics.md` (R1–R4) |
 | Cross-modality image synthesis (MRI→PET / MRI→CT / non-contrast→contrast / low-dose→full-dose) claiming functional/molecular information or target-modality substitution | `references/domain-probes/image_synthesis.md` (IS1–IS4) |
@@ -205,7 +207,8 @@ Before the report, verify internal consistency:
 
 1. **Abstract vs Body**: every Abstract number matches Results and Tables.
 2. **Table vs Text**: sample sizes, primary outcomes and p-values agree between tables and narrative.
-3. **Figure vs Text**: figure legends match the data described in Results.
+3. **Figure vs Text**: figure legends match the data described in Results, and for each "Figure N" citation, the
+   cited panel, read as its legend describes it, supports the part of the sentence it is cited for (a legend can repeat a claim its figure does not show).
 4. **Percentage arithmetic**: n/N percentages are correct (23/150 = 15.3%, not 15.0%). The gate
    holds each cell to its printed precision (half a unit in the last printed place).
 5. **CI plausibility**: confidence intervals are reasonable for the sample sizes.
@@ -274,10 +277,10 @@ in tables with at least two count rows. It does not flag a reported `<` bound (`
 crude P exceeds, or a P on the other side of alpha, by less than that, nor a lone count row (open
 finding SR-01 in prose-only mode): the table cannot show whether the P is adjusted, paired or on
 another denominator. Check such P values against the stated test by hand, or declare them.
-`check_table_percentages.py` reads one denominator per column. A cell that misses only at its printed
-precision (within 0.5 pp) on a footnoted row (`Current smoker^a | 23 (15.4%)` under n = 150 with 149
-known) is a Minor `PERCENT_PRECISION_NOTE`; an unfootnoted row, or a larger miss, is a
-`PERCENT_MISMATCH`. Confirm footnoted rows against the footnote.
+`check_table_percentages.py` reads one denominator per column. A miss within 0.5 pp on a footnoted row
+(`Current smoker^a | 23 (15.4%)`, n = 150, 149 known) is a Minor `PERCENT_PRECISION_NOTE`: confirm it against
+the footnote. Any other miss is a `PERCENT_MISMATCH`. `PERCENT_DENOM_UNKNOWN` (INFO) names cells that were
+**not checked**: recompute them by hand from the group size before calling the table verified.
 
 ### Phase 2.5a: Numerical Source-Fidelity Audit (External)
 
@@ -482,7 +485,7 @@ python3 "${CLAUDE_SKILL_DIR}/../analyze-stats/scripts/rating_monotonicity.py" \
 |---|---|
 | `PRIMARY_REASSIGNED` | **Major** — the primary was re-designated after results were known |
 | `EVALUE_ARITHMETIC` | **Major** — recompute for the *declared primary* estimate; `EVALUE_NON_PRIMARY` is an advisory flag (check which estimate the E-value bounds) |
-| `PROMISED_ABSENT`, `DISK_UNREPORTED`, `PROMISED_STAT_NO_VALUE` | **Major** |
+| `PROMISED_ABSENT`, `DISK_UNREPORTED`, `PROMISED_STAT_NO_VALUE` | **Major**, or the script's Minor |
 | `SUPP_INTERNAL_LABEL`, `SUPP_PLACEHOLDER`, `SUPP_BUILD_MARKER`, `SUPP_RESPONSE_FRAMING`, `SUPP_PLANNING_RESIDUE`, `SUPP_XREF_UNRESOLVED` | **Major** — a slip in a supplement is as fatal at a technical check as one in the body |
 | `CITATION_ORDER` | **Major**; `CITATION_GAP` **Minor** |
 | `CONFIRM_NULL_NO_MDE` | **Major** |
@@ -507,7 +510,9 @@ finding SR-02 without `--evalues`). Check by hand, or declare them.
    rasterised figure. Read each figure page visually before submission.
 
 Re-run `/sync-submission`'s `check_cross_artifact_stale.py` **after** any reframe, not just once at
-the start. For time-to-event manuscripts, apply probe **S8 (estimand provenance)** of
+the start. After any edit to the text, also re-run the whole-document gates (citation order, cross-references), not
+only the one behind the finding you fixed: removing one citation can reorder first citations elsewhere, and a gate
+that passed before the edit says nothing about the text after it. For time-to-event manuscripts, apply probe **S8 (estimand provenance)** of
 `references/domain-probes/survival_prognostic.md`. Read `references/phases/phase2_5f_claim_artifact.md`
 when a gate above fired and you need the rationale and resolution path, or there is a
 pre-registration to reconcile.
@@ -535,15 +540,30 @@ It exits 0 even under `--strict` and emits up to six verdicts, each tagged with 
 | `ABSTRACT_CAVEAT_LOAD` | several caveat clauses in the Abstract | TIGHTEN |
 | `BURIED_DEFENSE` | strong numeric robustness result only in Limitations/supplement | MOVE (→ Results) |
 
+`HEDGE_REPEAT` matches a fixed list of caveat motifs. A limitation specific to the study, such as an
+upper bound on an accuracy estimate, restated in Results, Discussion and Abstract is not matched:
+read the Limitations paragraph against those sections, state the limitation in full once, in the
+Limitations paragraph, keep the brief statement a required location needs (a structured abstract's
+limitation item, one qualifying clause beside the headline result), and cut the other restatements.
+
 Each finding becomes a Minor `issues[]` entry with `category: "L"`, `category_name: "Editorial
 impression"`, `issue_type: "editorial_impression"`, `subtype: <verdict>`, and `action: "REMOVE" |
 "MOVE" | "TIGHTEN"`, reported in the Phase 3 "Editorial-Impression Risks" block. Mark them
 `fixable_by_ai: false` — tightening a hedge or moving a result is the author's voice-and-judgment
 edit — except a clearly redundant `HEDGE_REPEAT`, which `--fix` may collapse to one statement.
 
-When an earlier phase recommends adding a caveat or disclosure, weigh it against L: an
-integrity-critical disclosure is a must, stated once and crisply; a defensive over-disclosure is a
-cut or move. Place it once and point to the supplement rather than repeating it at every claim site.
+When an earlier phase recommends adding a caveat, disclosure, analysis or explanation, weigh it
+against L and give it a placement. What the journal or the reporting guideline requires in the main
+text (ethics approval and consent, the primary method, a required checklist item) goes where they
+require it, at the detail they require. Anything else gets at most one sentence in the main text and
+the detail in the supplement (or stays concise in the Methods or Limitations where the journal
+accepts no supplement), unless it changes the primary result or how it is read. A robustness result
+moves to Results only when reading confirms that it bears on the primary result; `BURIED_DEFENSE`
+flags candidates by number and phrase. An integrity-critical disclosure is a must, stated once and
+crisply; a defensive over-disclosure is a cut or move. Technical discussion of a method that is
+ancillary to the primary method (agreement statistics, funnel-plot asymmetry, model specification)
+goes to the supplement where the journal accepts one; where it does not, keep it to one sentence in
+the Methods. Place it once and point to it rather than repeating it at every claim site.
 
 ### Phase 2.5h: Baseline Drift (anchor to the last human-approved version)
 
@@ -689,6 +709,13 @@ L2. ...
 
 Keep the ADD / FIX axis (Major / Minor Comments) and the SUBTRACTION axis (Editorial-Impression
 Risks) visually separate; never fold L items into the Minor Comments.
+
+**Anchor each comment that criticises a claim in the current draft.** Quote the sentence it targets, or give
+the table or panel, as found by searching the current manuscript. If the claim cannot be found, search for
+related wording before deciding (it may sit in a nearby passage); if it is still absent, drop the
+comment or mark it `[NOT IN CURRENT DRAFT]`. A comment that something is missing is the opposite case: record
+where you looked. A comment written from memory, notes or an earlier version reads as plausibly as
+one aimed at text that exists.
 
 In suggested fixes and in any text drafted in Phase 4:
 - **References** only from `/search-lit` with a confirmed DOI or PMID; mark any other reference `[UNVERIFIED - NEEDS MANUAL CHECK]` (Phase 2.5c blocks a `FABRICATED` one).

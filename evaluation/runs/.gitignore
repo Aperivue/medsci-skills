@@ -1,6 +1,9 @@
 # Timestamped run packages are local artifacts; only the committed canonical
-# run (the v3.8.0 snapshot evidence) is tracked.
+# run (the v3.8.0 snapshot evidence) and the REFRESH_PROTOCOL.md runs named here
+# are tracked.
 *
 !.gitignore
 !canonical/
 !canonical/**
+!2026-12-25_arm-a/
+!2026-12-25_arm-a/**

@@ -68,6 +68,81 @@ m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 r, se = m.rmst_with_se([1, 2, 3, 4], [1, 1, 0, 1], 3.5)
 assert abs(r - 2.5) < 1e-9 and abs(se - 0.5303301) < 1e-6, (r, se)
 PY
+  python3 - "$TPL" "$WORK" <<'PY' && ok "runtime: numbers at risk sit under their ticks, no overlapping labels" || bad "runtime: at-risk table misplaced"
+import importlib.util, sys
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+tpl, work = sys.argv[1], sys.argv[2]
+sys.argv = ["x"]
+spec = importlib.util.spec_from_file_location("surv", tpl)
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+rng = np.random.RandomState(1)
+plt.close = lambda *a, **k: None            # keep the figure for inspection
+# 1, 2 and 5 groups; 3000 rows give four-digit counts in the first column
+# (scale, decimals): months; whole days, where many times equal a labelled time; fractions of a year
+for groups, scale, digits in ((None, 20, 6), (["Control", "AI-assisted reading"], 600, 0),
+                              (["I", "II", "III", "IV", "Unknown stage"], 0.3, 2)):
+    d = pd.DataFrame({"t": (rng.exponential(scale, 3000).clip(scale / 200, 2.97 * scale)).round(digits),
+                      "e": rng.binomial(1, 0.6, 3000)})
+    if groups:
+        d["g"] = rng.choice(groups, 3000)
+    m.km_analysis(d, "t", "e", "g" if groups else None, "Months", f"{work}/geom")
+    fig = plt.gcf(); fig.canvas.draw()
+    km, risk = fig.axes
+    ticks = km.get_xticks()
+    assert len(ticks) >= 4, ticks
+    printed = [float(t.get_text()) for t in km.get_xticklabels()]   # what the reader sees
+    names = sorted(groups) if groups else ["All"]
+    counts = [t for t in risk.texts if t.get_text().isdigit()]
+    assert len(counts) == len(names) * len(ticks), (len(counts), names)
+    box = lambda t: t.get_window_extent()
+    for k, name in enumerate(names):
+        times = d["t"] if groups is None else d.loc[d["g"] == name, "t"]
+        row = next(t for t in risk.texts if t.get_text() == (name if groups else "All"))
+        for j, x in enumerate(ticks):
+            text = counts[k * len(ticks) + j]
+            assert int(text.get_text()) == int((times >= printed[j]).sum()), (name, printed[j], text.get_text())
+            assert abs(box(text).y0 + box(text).y1 - box(row).y0 - box(row).y1) < 6, (name, "wrong row")
+            drawn = (box(text).x0 + box(text).x1) / 2
+            assert abs(drawn - km.transData.transform((x, 0))[0]) < 1.5, (name, x, drawn)
+    labels = [t for t in list(risk.texts) + km.get_xticklabels() + [km.xaxis.label] if t.get_text()]
+    for a in range(len(labels)):
+        for b in range(a):
+            assert not box(labels[a]).overlaps(box(labels[b])), (labels[a].get_text(), labels[b].get_text())
+PY
+  python3 - "$TPL" "$WORK" <<'PY' && ok "runtime: rows without a group leave the KM figure and log-rank P unchanged" || bad "runtime: rows without a group change the KM analysis"
+import importlib.util, sys
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+tpl, work = sys.argv[1], sys.argv[2]
+sys.argv = ["x"]
+spec = importlib.util.spec_from_file_location("surv", tpl)
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+plt.close = lambda *a, **k: None            # keep the figure for inspection
+rng = np.random.RandomState(0)
+for names in (["A", "B"], ["A", "B", "C"]):
+    full = pd.DataFrame({"t": rng.uniform(1, 24, 90), "e": rng.binomial(1, 0.6, 90),
+                         "g": rng.choice(names, 90)})
+    late = pd.DataFrame({"t": [60.0] * 6, "e": [1] * 6, "g": [None] * 6})
+    seen = []
+    for d in (full, pd.concat([full, late], ignore_index=True)):
+        m.km_analysis(d, "t", "e", "g", "Months", f"{work}/nogroup")
+        km, risk = plt.gcf().axes
+        seen.append((km.get_xlim(), [t.get_text() for t in [*km.texts, *risk.texts]]))
+    assert seen[0] == seen[1], seen
+# one group: nothing to compare, so no P value is printed
+m.km_analysis(full[full["g"] == "A"], "t", "e", "g", "Months", f"{work}/nogroup")
+assert not any("Log-rank" in t.get_text() for t in plt.gcf().axes[0].texts)
+# a wholly empty group column falls back to one curve for everyone
+m.km_analysis(full.assign(g=None), "t", "e", "g", "Months", f"{work}/nogroup")
+assert "All" in [t.get_text() for t in plt.gcf().axes[1].texts]
+PY
 else
   echo "  SKIP: lifelines not installed (static checks only)"
 fi

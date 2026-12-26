@@ -11,7 +11,10 @@ analyses fail review are (1) treating **clustered** measurements as independent
 
 - **Cohen's kappa** — 2 raters, categorical (nominal) labels.
 - **Weighted kappa** — 2 raters, **ordinal** labels (linear or quadratic weights; disagreement
-  by one category counts less than by three).
+  by one category counts less than by three). Give the software the **whole scale**, including
+  categories nobody used: scikit-learn's `cohen_kappa_score` otherwise ranks only the labels it
+  sees, so with no 4s on a 1-5 scale a 3-versus-5 disagreement counts as one step and kappa comes
+  out wrong, usually too high (`labels=[1, 2, 3, 4, 5]`; `ORDINAL_LEVELS` in `agreement_analysis.py`).
 - **Fleiss' kappa** — ≥3 raters, categorical.
 - **Krippendorff's alpha** — any number of raters, any measurement level, tolerates missing data.
 - **ICC (intraclass correlation)** — **continuous** measurements; report the model + type (below).
@@ -154,8 +157,12 @@ while ICC(A,1) on the lesions was 0.977 (pingouin) and 0.977 (the `lmer` model a
 - **Reliability coefficient used to claim agreement** (or vice versa) — a high consistency ICC does
   not establish that the two methods are interchangeable.
 - **Correlation (r) reported as agreement** for two methods — r ignores a constant/proportional bias;
-  Bland–Altman is required.
+  report an agreement measure (Bland–Altman limits of agreement when the question is the within-subject difference between paired quantitative measurements).
 - **Kappa on ordinal labels unweighted** — treats a one-category disagreement as a full disagreement.
+- **Rater columns from different occasions** — a coefficient is computed from whatever columns it is
+  given; confirm that each rater's column refers to the same examination, target and definition, and
+  record the pairing, because a mismatched pair changes the coefficient without any error message and
+  can then read as a finding rather than an error.
 
 ---
 

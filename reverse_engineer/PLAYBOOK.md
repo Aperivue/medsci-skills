@@ -118,7 +118,8 @@ knowledge in `references/` loaded on demand.
   `python3 scripts/check_domain_probe_sync.py --sync`. A genuinely new probe **file**
   requires updating `check_domain_probe_sync.py` `MODULES`, both skills' copies, and any
   generated docs in the **same** commit, or CI fails.
-- **A new detector** follows the 8-step contract (FAMILY_BY_ID in
+- **New detectors are paused until the Arm A run is complete** (see [`ROADMAP.md`](../ROADMAP.md));
+  record a candidate as a gap row. When they resume, **a new detector** follows the 8-step contract (FAMILY_BY_ID in
   `gen_detectors_catalog_json.py`, regenerate + `--check`, PII-free fixture, test,
   `validate.yml` wiring, `catalog_counts.json` bump). A detector ships as P0 only after
   measuring precision on the corpus; otherwise it lands as a P1 warning.
@@ -130,6 +131,23 @@ knowledge in `references/` loaded on demand.
    it only to verify a factual claim: an instrument name, a citation, a statistic). Read the
    output critically; apply only verified findings; record rejections with a reason. A 40-line
    reference markdown does not need a 150k-token review — keep the prompt tight.
+   For a reference document that states **statistical or methodological facts**, also run
+   these three maintainer steps (the checkpoint above is not enough on its own):
+   - **Independent claim check.** List the statistical and methodological claims of the new or
+     edited reference (every added or changed claim) and have them checked once by a reviewer
+     from a **different model family**, with the instruction to try to refute each claim. A
+     same-model self-check does not count as independent.
+   - **Sweep the class.** For every confirmed defect, search the tracked files under `skills/`
+     and `docs/` for the same wording with a fixed-string search
+     (`git grep -n -F -e "<phrase>" -- skills docs`), never scanning `_corpus/`, and fix every
+     document of the same class in the same change. Run the checks of the next step for every
+     skill the sweep touched, not only the first one. A hit is a lead, not a finding: read the
+     context before changing it, because the same words can be correct where the surrounding
+     text already qualifies them.
+   - **Keep copies in step.** When a reference file is edited, check the copies of its wording
+     in `SKILL.md` hooks and exemplar READMEs and bring them in line. If the edited file is a
+     domain probe or another file that `scripts/check_domain_probe_sync.py` vendors, run
+     `python3 scripts/check_domain_probe_sync.py --sync`.
 2. **Checks.** Run the touched skill's tests, `validate_skills.sh --only <skill>`,
    `check_phase_budget.py --strict` and the generators' `--check`; CI runs the rest on the
    PR and must pass before the merge (see `CONTRIBUTING.md` → Running the tests).
@@ -149,16 +167,17 @@ roughly in descending baseline value. The register's score (impact × frequency 
 the cross-skill audit (Step 0.2) decide the actual order — including long-tail skills not listed
 here.
 
-1. **`make-figures` — the standing lane (the suite's weakest area).** `exemplar_plots/` anatomy
+1. **`make-figures` — correctness of the core clinical figures** (see [`ROADMAP.md`](../ROADMAP.md);
+   a wider gallery is no longer a goal). `exemplar_plots/` anatomy
    models + `critic_rubrics/` extensions: forest (done) → KM → ROC/PR → calibration → Bland–Altman
-   → confusion matrix → visual/central illustration → architecture → STARD-AI / CLAIM panels.
+   → confusion matrix → STARD-AI / CLAIM panels.
    Ground each in the linked code/supplementary (Step A.4) that shows the chart's real anatomy.
 2. Review skills: `peer-review` / `self-review` `domain-probes/` + `exemplar_reviews/` for
    uncovered study types (RCT/trial, survey, qualitative, economic), and `reviewer_calibration/`.
 3. `write-paper` exemplars (methods/results/discussion done; intro/abstract open) and
    `analyze-stats` `table-types/` (the reliability/agreement table is open).
 4. `check-reporting` checklists + compliance-floor integration.
-5. New deterministic detectors (corpus-precision-validated) — often seeded by a linked code
+5. New deterministic detectors (paused until the Arm A run is complete; corpus-precision-validated) — often seeded by a linked code
    repo or supplementary that exposes a checkable failure.
 6. **Long-tail audit** (Step 0.2): rotate through the skills the loop rarely touches
    (clean-data, calc-sample-size, design-study, deidentify, present-paper, manage-project,

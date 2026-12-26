@@ -16,7 +16,7 @@ the shared library.
 
 Every public profile must meet **all** of the following. No exceptions. A default appears
 only where the journal states nothing, and only under a `[TODO: verify at journal site]`
-marker (item 3 below).
+marker (item 3 below). Item 4 is the one carve-out, for Portal Mechanics lines.
 
 ### Source discipline
 
@@ -29,6 +29,16 @@ marker (item 3 below).
    either left out or marked `[TODO: verify at journal site]`, including the
    statistical-reporting defaults `/add-journal` supplies, so it is never read as a
    journal requirement.
+4. Carve-out for the optional `## Portal Mechanics` section of a write-paper profile and its
+   `### Technical-check returns` list: these lines record what the submission system or the
+   editorial office actually did, so they come from an actual submission, each with its
+   source class (journal page or editorial-office message). A Technical-check return also
+   names the stage it applies to (initial submission, revision, or both) and the year when
+   known; it is dated to the year, not to the `YYYY-MM` used for a profile's verification date
+   below, because only its age class matters. A line not yet traced to the journal's own
+   pages stays in the private profile or carries the literal marker
+   `[TODO: verify at journal site]`. The `Fields that REPLACE the manuscript:` line holds bare
+   field names only (a script parses it); its source note goes on a separate line.
 
 ### Field-level checks
 
@@ -54,12 +64,27 @@ marker (item 3 below).
   (`$HOME/.claude/private-journal-profiles/find-journal/`). Selectivity is expressed as a
   qualitative band, never a fabricated acceptance percentage.
 
+### Claims of absence
+
+Writing "the journal does not state X", or asking for a value to be removed because the
+cited page lacks it, needs more evidence than confirming a value that is there. An empty
+search means no match in the searchable text.
+
+1. For a numeric value, search the digits (`40`) and the number words (`forty`).
+2. For any value, search the noun (`references`, `figures`, `AI`) and read the body, tables,
+   footnotes and linked instructions for that article type.
+
+Record the result as "not found in <the documents and sections checked>", never "not
+stated"; tables that are images, collapsed sections and unopened attachments are recorded
+as not checked. Compare a sentence a contributor quotes against the page yourself.
+
 ### Proof of verification
 
 Profile authors or maintainers should keep a brief evidence note — either a 1-line
 comment at the bottom of the profile, a PR description, or a commit message — stating
 which pages were opened and on what date. This lets future audits check whether a profile
-has drifted.
+has drifted. Inside the profile text, give that date at month precision (`YYYY-MM`); the
+exact date, URL and section checked go in the PR description.
 
 ## Single entry point for profile creation
 
@@ -90,7 +115,8 @@ repo) into `skills/*/references/journal_profiles/`, confirm each item:
       pages do not state (for example an Impact Factor, or a statistical-reporting rule).
       A value the pages do state is transcribed, not left as a TODO. Defaults that
       `/add-journal` supplies where the journal is silent stay marked, so they are never
-      read as journal requirements.
+      read as journal requirements. An untraced Portal Mechanics or Technical-check line
+      that carries its source class may keep the marker (item 4).
 - [ ] Commit message records which pages were opened and on what date.
 
 Only after all items pass does `git mv` from private to public become appropriate.

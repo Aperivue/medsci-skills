@@ -285,7 +285,7 @@ AI uses "from X to Y" where X and Y are not on a meaningful continuum.
 
 AI uses em dashes far more frequently than human academic writers.
 
-**Threshold:** More than 2 em dashes per 1000 words.
+**Threshold:** More than 2 em dashes per 1000 words. This density is one of two scales: the `/self-review` classical-style check uses a whole-manuscript count (more than 25 prose em dashes), which it reports as a Minor finding without failing the run. The two agree at about 12,500 words; a shorter manuscript reaches the density limit first.
 
 | # | BAD | GOOD |
 |---|-----|------|
@@ -452,8 +452,7 @@ prose, including response letters.
 
 **Legitimate italics — never strip these:** statistical symbols (*P*, *t*, *n*, *F*, *r*),
 Latin (*in vivo*, *et al.*, *post hoc*), gene and species names (*BRCA1*, *E. coli*), journal
-titles. A **bold run-in subheading** at line start is correct Nature/npj style
-(`manuscript-style-classical.md` §1.2) and is not counted.
+titles. A **bold run-in subheading** at line start is correct Nature/npj style and is not counted.
 
 **Detection:** `python3 "${CLAUDE_SKILL_DIR}/../self-review/scripts/check_emphasis_density.py" --manuscript manuscript.md`
 → `EMPHASIS_OVERUSE` (Minor). Counts non-allowlisted *italic* spans per 1,000 body words;
@@ -702,7 +701,7 @@ Run this checklist on the final manuscript before submission:
 - [ ] No "not only X but also Y" (allow max 1 total)
 - [ ] No generic positive conclusions ("paves the way," "the future looks bright")
 - [ ] Consistent terminology throughout (no synonym cycling)
-- [ ] Em dashes: fewer than 2 per 1000 words
+- [ ] Em dashes: no more than 2 per 1000 words
 - [ ] Hedging calibrated to evidence level (no stacked hedges)
 - [ ] Filler phrases eliminated ("It is important to note that," "In order to")
 - [ ] Straight quotation marks (not curly)

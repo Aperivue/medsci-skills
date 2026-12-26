@@ -176,7 +176,8 @@ Source: https://doi.org/10.1038/s41591-025-03953-8
 ### When to Use STARD-AI vs Other AI Guidelines
 
 - **STARD-AI**: When the study evaluates diagnostic accuracy of an AI system as the primary outcome. Includes imaging AI, LLM-based diagnostic tools, pathology AI, EHR-based diagnostic systems.
-- **TRIPOD+AI / TRIPOD-LLM**: When the study develops or validates a prediction/prognostic model using AI/ML.
+- **TRIPOD+AI**: When the study develops or validates a prediction/prognostic model using AI/ML.
+- **TRIPOD-LLM**: When the study develops, tunes, prompts or evaluates an LLM, for any task. Use it alongside STARD-AI when the LLM's diagnostic accuracy is the outcome.
 - **CLAIM 2024**: When the study develops or validates an AI model specifically for medical imaging.
 - **CONSORT-AI**: When the study is a clinical trial of an AI intervention.
 - Authors may refer to multiple checklists and select the one most aligned with the study's primary aim.
@@ -193,7 +194,7 @@ Source: https://doi.org/10.1038/s41591-025-03953-8
 
 ### Relationship to MI-CLEAR-LLM
 
-If the AI system under evaluation is an LLM (e.g., GPT-4, Claude, Gemini), apply MI-CLEAR-LLM (6 items) alongside STARD-AI. MI-CLEAR-LLM addresses LLM-specific concerns (stochasticity, prompt documentation, data contamination) that are not covered by STARD-AI.
+If the AI system under evaluation is an LLM (e.g., GPT-4, Claude, Gemini), apply MI-CLEAR-LLM (8 item categories in the 2025 update) alongside STARD-AI, and TRIPOD-LLM as the guideline for the LLM study itself. MI-CLEAR-LLM addresses LLM-specific concerns (stochasticity, prompt documentation, data contamination) that are not covered by STARD-AI.
 
 ### Common Gaps in AI Diagnostic Accuracy Studies
 

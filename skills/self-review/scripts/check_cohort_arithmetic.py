@@ -175,6 +175,28 @@ PY_NEAR_RE = re.compile(
     r"(?<![A-Za-z0-9.\-\u2013\u2014/])([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:person[-\s]?years?|py\b)", re.I)
 
 
+# With zero events the sentence often carries a number that is not the rate of that group: an upper
+# confidence bound, a "<" value, or the rate of the other arm. None of them recomputes to zero, so a
+# zero count is compared only when the sentence gives one count and a plain rate.
+BOUND_BEFORE_RATE_RE = re.compile(
+    r"(?:[<\u2264]|&lt;|\b(?:below|under|less\s+than|lower\s+than|fewer\s+than|up\s+to|at\s+most|no\s+more\s+than))\s*\.?$"
+    r"|\d\s*(?:[-–—]|to)\s*\.?$"
+    r"|\b(?:(?:confidence|credible|upper|lower)\s+(?:bounds?|limits?|intervals?)|CIs?|upper\s+[\d.]+\s*%)(?![\w])", re.I)
+INTERVAL_AFTER_RATE_RE = re.compile(r"\s*[,;(]?\s*(?:upper\s+)?[\d.]+\s*%\s*(?:CI|confidence)\b(?![^;.]*?\d)"
+                                    r"|\s*(?:or\s+(?:less|lower|below|fewer))\b", re.I)
+PLAIN_NUMBER_RE = re.compile(r"\s*[+-]?(?:\d[\d,]*(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?\s*$", re.I)
+OTHER_ARM_RE = re.compile(
+    r"\b(?:versus|vs|whereas|compared\s+with|compared\s+to|respectively)\b|\band\s+\d[\d,]*\s+(?:in|among|for)\b"
+    r"|\b(?:and|while|but)\s+(?:the\s+)?(?:\w+\s+){0,2}(?:group|arm|cohort|patients|participants|controls)\s+(?:had|has|showed|was|were)\b", re.I)
+
+
+def _zero_count_is_ambiguous(line: str, rate: re.Match) -> bool:
+    return bool(BOUND_BEFORE_RATE_RE.search(line[:rate.start()])
+                or INTERVAL_AFTER_RATE_RE.match(line, rate.end())
+                or OTHER_ARM_RE.search(line)
+                or len(EVENTS_NEAR_RE.findall(line)) > 1)
+
+
 def _sentences(text: str) -> list[str]:
     """Split into sentences after flattening intra-paragraph line wraps, so a
     sentence that the source wrapped across lines is still one unit. Markdown
@@ -212,10 +234,15 @@ def check_rate_text(text: str) -> list[dict]:
         py = max(py_candidates)  # cohort person-time is the larger figure
         if events is None or py <= 0:
             continue
-        expected = events / py * scale
-        if expected <= 0:
+        if events == 0 and _zero_count_is_ambiguous(line, rm):
             continue
-        if abs(rate - expected) / max(expected, 1e-9) > RATE_REL_TOL:
+        expected = events / py * scale
+        # Compare expected <= 0 too. Dropping it let a non-zero rate over zero
+        # events (and a negative event count) pass with no claim. |expected|
+        # keeps the relative tolerance, so a zero recomputation flags any
+        # non-zero rate and never divides by zero. Skipped above: no person-time,
+        # and a zero count whose number is a bound or another arm's rate.
+        if abs(rate - expected) / max(abs(expected), 1e-9) > RATE_REL_TOL:
             claims.append({
                 "verdict": "RATE_BACKCALC",
                 "severity": "Major",
@@ -246,10 +273,15 @@ def check_rate_csv(rows: list[dict]) -> list[dict]:
         scale = _num(row[cols[si]]) if si is not None else 1000.0
         if None in (events, py, rate) or not scale or py <= 0:
             continue
+        if events == 0 and not PLAIN_NUMBER_RE.match(row[cols[ri]]):
+            continue  # "<0.1" or "upper 95% CI 0.37" is a bound, consistent with zero events
         expected = events / py * scale
-        if expected <= 0:
-            continue
-        if abs(rate - expected) / max(expected, 1e-9) > RATE_REL_TOL:
+        # Compare expected <= 0 too. Dropping it let a non-zero rate over zero
+        # events (and a negative event count) pass with no claim. |expected|
+        # keeps the relative tolerance, so a zero recomputation flags any
+        # non-zero rate and never divides by zero. Skipped above: no person-time,
+        # and a zero count whose number is a bound or another arm's rate.
+        if abs(rate - expected) / max(abs(expected), 1e-9) > RATE_REL_TOL:
             claims.append({
                 "verdict": "RATE_BACKCALC",
                 "severity": "Major",
@@ -343,6 +375,32 @@ def _parse_md_tables(text: str) -> list[list[list[str]]]:
     return tables
 
 
+# What a table counts. "Total lesions" covers every row, also the one that is only called "Indeterminate".
+COUNTED_THINGS = {"total", "overall", "patient", "participant", "subject", "lesion", "nodule", "case", "women", "men",
+                  "person", "people", "individual", "image", "scan", "exam", "examination", "event", "study", "studie",
+                  "sample", "group", "cohort", "number", "stage", "with", "tumor", "tumour", "eye", "breast", "node", "risk"}
+
+
+def _subtotal_rows(rows, label_of, value_of, total_row, tot) -> list:
+    """The rows that a qualified total adds up: "All validation cohorts" leaves out the training row.
+
+    Only when the total's label shares a word with each of those rows and with none of the others,
+    and they add up to it. Otherwise all rows, so a missing or extra stratum is still reported.
+    """
+    words = {w.rstrip("s") for w in re.findall(r"[a-z]{4,}", label_of(total_row).lower())} - COUNTED_THINGS
+    named = [r for r in rows if words & {w.rstrip("s") for w in re.findall(r"[a-z]{4,}", label_of(r).lower())}]
+    vals = [value_of(r) for r in named]
+    if 2 <= len(named) < len(rows) and tot is not None and None not in vals and abs(sum(vals) - tot) < 1:
+        return named
+    return rows
+
+
+def _alternatives(vals: list[float], tot: float) -> bool:
+    """Four or more rows that together count everyone twice or more: overlapping selections, such as
+    eligibility under each of several criteria, or several characteristics. Not one partition."""
+    return len(vals) >= 4 and sum(vals) >= 2 * tot > 0 and max(vals) <= tot
+
+
 def _partition_from_rows(label_of, n_of, ev_of, rows, source: str) -> list[dict]:
     claims = []
     body, total_row = [], None
@@ -367,7 +425,8 @@ def _partition_from_rows(label_of, n_of, ev_of, rows, source: str) -> list[dict]
                 "where": source,
             })
             return claims
-        if tot_n is not None and abs(sum(ns) - tot_n) >= 1:
+        ns = [x for x in map(n_of, _subtotal_rows(body, label_of, n_of, total_row, tot_n)) if x is not None]
+        if tot_n is not None and abs(sum(ns) - tot_n) >= 1 and not _alternatives(ns, tot_n):
             claims.append({
                 "verdict": "PARTITION_OVERLAP",
                 "severity": "Major",
@@ -377,10 +436,12 @@ def _partition_from_rows(label_of, n_of, ev_of, rows, source: str) -> list[dict]
                 "where": source,
             })
         # events partition
-        evs = [ev_of(r) for r in body]
-        evs = [x for x in evs if x is not None]
         tot_ev = ev_of(total_row)
-        if len(evs) >= 2 and tot_ev is not None and abs(sum(evs) - tot_ev) >= 1:
+        evs = [ev_of(r) for r in _subtotal_rows(body, label_of, ev_of, total_row, tot_ev)]
+        evs = [x for x in evs if x is not None]
+        is_partition = tot_n is not None and abs(sum(ns) - tot_n) < 1
+        if (len(evs) >= 2 and tot_ev is not None and abs(sum(evs) - tot_ev) >= 1
+                and (is_partition or not _alternatives(evs, tot_ev))):
             claims.append({
                 "verdict": "PARTITION_OVERLAP",
                 "severity": "Major",
@@ -459,6 +520,13 @@ _PART_TOTAL_RE = re.compile(
     r"(?:cases|patients|subjects|participants|individuals|events|records|women|men|"
     r"children|deaths|lesions|nodules|tumou?rs|samples|episodes|visits)\b", re.I)
 _PART_CAT_RE = re.compile(r"\b([0-9][0-9,]{0,})\s*\(\s*([0-9]+(?:\.[0-9]+)?)\s*%\s*\)")
+# "235 (25%) of 923 participants, 104 (11%) of 922 participants": each count carries its own
+# denominator. Such counts are separate prevalences, not one total split into parts.
+# "200 (25%) in 2019" and "in 12 centers" are not denominators, so "in" needs a counted noun.
+_PART_OWN_DENOM_RE = re.compile(
+    r"\(\s*[0-9.]+\s*%\s*\)\s+(?:(?:of|among)\s+(?:the\s+)?|in\s+(?:the\s+)?(?=[0-9][0-9,]*\s+"
+    r"(?:patients|participants|subjects|individuals|people|persons|adults|children|women|men|cases|lesions|"
+    r"samples)\b))([0-9][0-9,]*)", re.I)
 _SENT_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z(\"'])")
 # Bound the scan to a paragraph so an enumeration cannot accrue counts across a
 # blank line or a markdown header (a partition claim lives in one sentence).
@@ -483,6 +551,9 @@ def check_partition_text(text: str) -> list[dict]:
         if not _PART_CUE_RE.search(sent):
             continue  # cue gate: only an exhaustive-split claim, never overlapping attributes
         total = _num(tm.group(1))
+        own = [_num(d) for d in _PART_OWN_DENOM_RE.findall(sent)]
+        if len(own) > 1 and any(d != total for d in own):
+            continue
         counts = [_num(c) for c, _ in cats]
         if total is None or any(c is None for c in counts):
             continue

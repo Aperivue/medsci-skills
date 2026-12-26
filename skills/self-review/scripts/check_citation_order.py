@@ -59,7 +59,7 @@ Verdicts:
 Fix: renumber the series by first-citation order (and reorder the float/supplement
 document + remap ALL cross-references, expanding ranges like "S12–S15" by hand and
 leaving non-float "S1–S6" sensitivity-spec labels untouched), or rephrase to remove
-the early out-of-order citation. See ~/.claude/rules/journal-technical-check-gate.md.
+the early out-of-order citation.
 
 INPUT
   --manuscript  manuscript markdown/text (required).
@@ -90,11 +90,18 @@ BACK_MATTER_RE = re.compile(
     r"(figure\s+legends?|figure\s+captions?|table\s+legends?|table\s+captions?|"
     r"tables?|supplementary|supplement|references|bibliography)\b")
 
-# A "Table(s)/Figure(s) <numlist>" mention. numlist = S?<digits> tokens joined by
+# The panel letters that may follow a number: "1A", "1a-c", "1A, B", "1A and B".
+PANEL = r"(?:[A-Z]\b(?:\s*(?:,\s*and|,|&|–|-|and)\s*[A-Z]\b)*)?"
+# "In Figure 2A, 12 patients had": after a comma, a number that counts people or things is not a figure.
+NOT_A_COUNT = (r"(?!\d+(?:\.\d+)?\s*(?:%|\(\d|(?:of\s+(?:the\s+)?\d+\s+)?(?:[a-z-]+\s+)?(?:patients|participants|subjects|"
+               r"women|men|children|infants|adults|people|individuals|cases|controls|lesions|nodules|tumou?rs|studies|scans|"
+               r"images|eyes|samples|readers|events|deaths|years|months|weeks|days|hours|minutes|mm|cm)\b))")
+# A "Table(s)/Figure(s)/Fig(s). <numlist>" mention. numlist = S?<digits> tokens joined by
 # comma / ampersand / en-dash / hyphen / "and". Captures the kind word + the list.
 MENTION_RE = re.compile(
-    r"\b(Tables?|Figures?)\s+"
-    r"(S?\d+(?:\s*(?:,|&|–|-|and)\s*S?\d+)*)", re.IGNORECASE)
+    r"(?<!Extended Data )\b(Tables?(?=\s)|Figures?(?=\s)|Figs?\.|Figs?(?=\s))\s*"
+    r"(S?\d+" + PANEL + r"(?:\s*(?:(?:,\s*and|,|&|and)\s*" + NOT_A_COUNT + r"|(?:–|-)\s*)S?\d+" + PANEL + r")*)"
+    r"(?!\s+(?:of|in|from)\s+(?:(?-i:[A-Z])[\w-]+\s+(?:et\s+al|and\s+colleagues)|the\s+(?:paper|study|article|work)\s+(?:by|of)\b|ref\b|\[\d))", re.IGNORECASE)
 
 # One citation token inside a numlist: optional S-prefix, a number, and an optional
 # "A–B" range tail. Ranges MUST be expanded before ordering/gap analysis — an
@@ -131,12 +138,43 @@ def _expand_numlist(numlist: str):
 # so it never matches). Only the bracketed Vancouver form is scanned — parenthetical
 # "(1)" is left alone: it is indistinguishable from equation, panel, group-size and
 # CI-bound numbers.
-REF_CITE_RE = re.compile(r"(?<![\[!])\[(\d[\d\s,;&–—-]*)\](?!\s*[:(\[])")
+# "[18]: the authors" and "[27] (see below)" are citations, and so are "[5] [6]".
+REF_CITE_RE = re.compile(r"(?<![\[!])\[(\d[\d\s,;&–—-]*)\](?!\((?:https?:|www\.|[#/.]|[^\s()]*[./#])[^\s()]*\))"
+                         r"(?!:\s*(?:<|https?:|www\.|[#/]))")
 # A numbered entry in the reference list ("1. …", "[1] …", "1) …").
 REF_LIST_ITEM_RE = re.compile(r"(?m)^\s{0,3}(?:\[(\d+)\]|(\d+)[.)])\s+\S")
 # Below this many distinct in-text reference numbers there is too little signal to tell
 # a Vancouver citation apart from a stray "[1]", so the reference-series check stays silent.
 REF_MIN_DISTINCT = 3
+
+# "58 [50-65] years" after "median (IQR) age": an interval in square brackets, not references 50-65.
+INTERVAL_WORD_RE = re.compile(r"\b(?:IQR|interquartile|median|range|quartiles?|CI|confidence\s+interval)\b", re.I)
+SINGLE_RANGE_RE = re.compile(r"\s*(\d+)\s*[–—-]\s*(\d+)\s*")
+
+
+def _is_interval(text: str, m: "re.Match") -> bool:
+    ends = SINGLE_RANGE_RE.fullmatch(m.group(1))
+    if not ends:
+        return False
+    line = text[text.rfind("\n", 0, m.start()) + 1:m.start()]
+    value = re.search(r"(?<![\w.-])(\d+(?:\.\d+)?)\s?(?:%|years?|months?|weeks?|days?|hours?|min(?:utes)?|[mcµμ]?m|[kmµμ]?g|m[Ll]|points?)?(?:(?<=\d)\s?|\s)$", line)
+    # In a table cell the interval stands beside its estimate, with the unit in the row label.
+    # In text a P value or an n may follow it: "62 [55-70] (P = .03)".
+    if value and (line.lstrip().startswith("|") or re.search(r"\(\s*[\d.]+% $", line) or re.match(r"\s*\(\s*(?:[Pn]\s*[=<>]|range|IQR)", text[m.end():], re.I)) and int(ends.group(1)) <= float(value.group(1)) <= int(ends.group(2)):
+        return True
+    # The estimate lies inside its own interval; "after 2020 [3-5]" does not.
+    return bool(value and int(ends.group(1)) <= float(value.group(1)) <= int(ends.group(2))
+                and INTERVAL_WORD_RE.search(line[-160:]))
+
+
+# "**Fig. 3.** Survival": a caption set between the paragraphs, not a citation.
+FIG_CAPTION_RE = re.compile(r"\s{0,3}[*_]*Figs?\.?\s*S?\d+[a-z]?(?:\s*[.:|]|\s*[*_]{1,2}(?:\s|$)|\s+(?-i:[A-Z]))", re.I)
+
+# "supplementary table 5", "Supplementary Table 5": the supplement's own series, like "Table S5".
+SUPP_BEFORE_RE = re.compile(r"\b(?:supplement(?:ary|al)(?:[ \t]+(?:material|appendix|data|file|information)s?)?|suppl\.?|online|(?:data[ \t]+)?supplement|appendix)[ \t]+$|"
+                            r"\b(?:supplement(?:ary|al)[ \t]+(?:material|appendix|data|file|information)s?|data[ \t]+supplement|online[ \t]+resource[ \t]+\d+),?[ \t]+$", re.I)
+
+SUPP_AFTER_RE = re.compile(r"\s*(?:in|of)\s+(?:the\s+)?(?:(?:online|data|electronic)\s+)*(?:supplement|appendix)", re.I)
 
 SERIES_LABEL = {
     ("table", False): "Table",
@@ -152,7 +190,7 @@ SERIES_LABEL = {
 # citation scan keys it, so a defined float and its in-text citation land in the same
 # series and never produce a spurious mismatch.
 FLOAT_DEF_RE = re.compile(
-    r"(?im)^\s{0,3}\**\s*(?:Supplementary\s+|Suppl\.?\s+|Online\s+|e-?)?"
+    r"(?im)^\s{0,3}\**\s*(Supplementa(?:ry|l)\s+|Suppl\.?\s+|Online\s+|Appendix\s+|e-?)?"
     r"(Table|Figure)\s+(S?\d+)\s*[.:|]")
 # The references/bibliography list is back matter too but is not a source of float
 # definitions; truncate the definition scan there so a "Fig. 3" inside a citation string
@@ -210,13 +248,28 @@ def _body(text: str, include_back_matter: bool) -> str:
     return text[: m.start()] if m else text
 
 
+def _own_numbers(text: str, m: "re.Match") -> str:
+    """The numbers that belong to the mention. After one "Fig. 2" or "Table 2", a comma starts a new
+    phrase ("Fig. 2, 14 had a recurrence") unless the next number ends the list or carries a panel."""
+    if m.group(1).lower().rstrip(".").endswith("s"):
+        return m.group(2)
+    for c in re.finditer(r",\s*S?\d+", m.group(2)):
+        if not re.match(r"[A-Za-z]\b|\s*(?:[,;:.)\]&]|and\b|show|illustrat|present|summar|$)", text[m.start(2) + c.end():m.start(2) + c.end() + 8]):
+            return m.group(2)[:c.start()]
+    return m.group(2)
+
+
 def _first_appearance(text: str):
     """Return {series_label: [numbers in order of first appearance]} for the body."""
     seen: dict[str, dict[int, int]] = {}  # label -> {number: first_position}
     for m in MENTION_RE.finditer(text):
+        if FIG_CAPTION_RE.match(text, text.rfind("\n", 0, m.start()) + 1, m.end() + 4):
+            continue
         kind = "table" if m.group(1).lower().startswith("table") else "figure"
-        for supp, num, off in _expand_numlist(m.group(2)):
-            label = SERIES_LABEL[(kind, supp)]
+        named_supp = bool(SUPP_BEFORE_RE.search(text[max(0, m.start() - 32):m.start()])
+                          or SUPP_AFTER_RE.match(text, m.end()))
+        for supp, num, off in _expand_numlist(_own_numbers(text, m)):
+            label = SERIES_LABEL[(kind, supp or named_supp)]
             seen.setdefault(label, {})
             # keep the EARLIEST position for each number
             pos = m.start() + off
@@ -236,9 +289,10 @@ def _defined_floats(text: str) -> set[tuple[str, int]]:
     legends = text[: m.start()] if m else text
     out: set[tuple[str, int]] = set()
     for dm in FLOAT_DEF_RE.finditer(legends):
-        kind = "table" if dm.group(1).lower() == "table" else "figure"
-        supp = dm.group(2)[0].lower() == "s"
-        num = int(dm.group(2).lstrip("Ss"))
+        kind = "table" if dm.group(2).lower() == "table" else "figure"
+        named_supp = (dm.group(1) or "").strip().lower() not in ("", "e", "e-")
+        supp = dm.group(3)[0].lower() == "s" or named_supp
+        num = int(dm.group(3).lstrip("Ss"))
         out.add((SERIES_LABEL[(kind, supp)], num))
     return out
 
@@ -291,18 +345,24 @@ def _reference_series(body: str, full_text: str) -> list[dict]:
     Ranges are expanded first, so a number inside "[4–11]" is never a false gap; citeproc
     "[@key]" manuscripts match nothing here and stay silent."""
     first: dict[int, int] = {}  # reference number -> earliest position
+    in_table: set[int] = set()  # first cited in a table row: numbered where the table is mentioned
     for m in REF_CITE_RE.finditer(body):
+        if _is_interval(body, m):
+            continue
+        in_row = body[body.rfind("\n", 0, m.start()) + 1:].lstrip().startswith("|")
         for _supp, num, off in _expand_numlist(m.group(1)):
             pos = m.start() + off
             if num not in first or pos < first[num]:
                 first[num] = pos
+                (in_table.add if in_row else in_table.discard)(num)
     if len(first) < REF_MIN_DISTINCT:
         return []  # too little signal to distinguish citations from stray brackets
     seq = [n for n, _ in sorted(first.items(), key=lambda kv: (kv[1], kv[0]))]
     pretty = ", ".join(str(n) for n in seq)
     claims: list[dict] = []
-    if seq != sorted(seq):
-        inv = next((seq[i] for i in range(1, len(seq)) if seq[i] < seq[i - 1]), seq[-1])
+    ordered = [n for n in seq if n not in in_table]
+    if ordered != sorted(ordered):
+        inv = next((ordered[i] for i in range(1, len(ordered)) if ordered[i] < ordered[i - 1]), ordered[-1])
         claims.append({
             "verdict": "REFERENCE_ORDER",
             "severity": "Major",
