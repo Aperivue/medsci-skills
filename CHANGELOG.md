@@ -8,11 +8,11 @@
 |---|---|
 | `survival_analysis.py` | Redraw every Kaplan-Meier figure. Re-run the log-rank test if the group column has missing values, above all with three or more groups |
 | `render_core_figures.py`, calibration | Always redraw, after checking which intercept your input holds |
-| `repeated_measures.py`, `method = "lmm"` | Re-run if there were three or more visits, or if any outcome was missing |
+| `repeated_measures.py`, `method = "lmm"` | Always re-run |
 | `agreement_analysis.py`, weighted kappa | Re-run if a category of the scale was never used |
 | `agreement_analysis.py`, kappa or ICC | Re-run if agreement was perfect; the interval of 1.000-1.000 was wrong |
-| `diagnostic_accuracy.py` | Re-run if the reference standard is not coded 0/1, `POSITIVE_LABEL` was not 1, a prediction was missing, or an AUC was exactly 0 or 1. With `CLUSTER_COL` set, always redraw the ROC figure, and re-run if a sensitivity or specificity was exactly 0 or 1 |
-| `dta_meta_analysis.R` | Always re-run |
+| `diagnostic_accuracy.py` | Re-run if the reference standard is not coded 0/1, `POSITIVE_LABEL` was not 1, a prediction was missing, or an AUC was exactly 0 or 1. With `CLUSTER_COL` set, always redraw the ROC figure, and re-run if a row had no patient ID or a sensitivity or specificity was exactly 0 or 1 |
+| `dta_meta_analysis.R`, or the DTA code in the `/meta-analysis` guides | Always re-run |
 | `survey_weighted_analysis.py` | Re-run if a sampling unit (PSU) had no complete case, overall or within a subgroup you analysed |
 | A `/model-scaffold` repository | Regenerate it, or copy the changes over |
 
@@ -258,12 +258,12 @@
   the legend. The AUC is now printed once, in the legend, together with any ΔAUC. No curve or value
   changed.
 - **`/analyze-stats` mixed models no longer assume that every patient changes at the same rate. Re-run
-  `repeated_measures.py` if you used `method = "lmm"` with three or more visits.** The default had a
+  `repeated_measures.py` if you used `method = "lmm"`.** With three or more visits, the default had a
   random intercept only, which makes the CIs for time and time x group too narrow when patients
   change at different rates: in a simulation with no true difference, the time x group test was
   positive in 12-21% of studies, against 6-7% with a random slope.
   Standard errors now come from the fitted covariance, the method lme4 uses, because those of statsmodels can be
-  several times too large when a variance is close to zero. The default is now a random intercept and slope. The
+  several times too large when a variance is close to zero, with two visits as well. The default is now a random intercept and slope. The
   mixed model also stopped whenever an outcome was missing, yet the script reported that it was
   complete; it now uses every observed visit, prints how many rows were left out, and exits with an
   error if no model could be fitted. Repeated-measures ANOVA works with current versions of pingouin.
@@ -276,8 +276,8 @@
   is not coded 0/1, if you set `POSITIVE_LABEL` to anything but 1, or if a prediction was missing.** The setting was
   ignored: with 0 as the disease code, sensitivity and specificity were swapped, and so were PPV and NPV; with 1/2 coding and no score column the script reported a
   sensitivity of 100% whatever the predictions were, if they used the 1/2 coding too. A missing prediction was left out of sensitivity and
-  specificity but counted as wrong in the accuracy. Missing predictions or reference results now stop with an
-  explanation.
+  specificity but counted as wrong in the accuracy. Missing predictions, reference results or patient IDs now stop
+  with an explanation.
 - **`/analyze-stats` diagnostic and agreement templates no longer print an interval of 1.000-1.000.** An AUC of exactly 1 (or 0)
   now gets Newcombe's interval, for example 0.816-1.000 with 10 positive and 12 negative cases.
   With several rows per patient, a value that no resample changes, such as a sensitivity of 100%, gets an interval

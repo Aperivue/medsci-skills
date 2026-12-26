@@ -9,7 +9,8 @@ Fill the `[brackets]`; do not copy this text. Report findings only — no interp
 - The CONSORT flow: assessed → randomized → allocated (received / did not receive) → followed up
   (lost, discontinued, with reasons) → analyzed, **per arm**, with counts.
 - The cascade reconciles (randomized = Σ analyzed + Σ excluded-with-reason); the number
-  **analyzed for the primary outcome** matches the ITT denominator. Numbers match the Abstract,
+  **analyzed for the primary outcome** matches the ITT denominator; a non-inferiority or equivalence trial
+  gives the number in each analysis set, per arm. Numbers match the Abstract,
   Methods, and Table 1.
 
 ## Recruitment and baseline (Table 1)

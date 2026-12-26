@@ -335,10 +335,20 @@ def run_lmm(df_long, id_col, time_col, outcome_col, group_col, random_effects, c
                              re_formula=re_formula)
         # Near a zero variance the gradient optimizers can stop early and still report success.
         # Fit with each one (powell needs no gradient) and keep the highest converged likelihood.
-        fits = [model.fit(reml=True, method=m) for m in ("bfgs", "lbfgs", "cg", "powell")]
-        result = max(fits, key=lambda f: f.llf if f.converged and np.isfinite(f.llf) else -np.inf)
-        if not result.converged or not np.isfinite(result.llf):
-            raise RuntimeError("the model did not converge")
+        # One of them can stop with "Singular matrix" where another fits, above all with two visits.
+        fits, errors = [], []
+        for m in ("bfgs", "lbfgs", "cg", "powell"):
+            try:
+                fit = model.fit(reml=True, method=m)
+            except (np.linalg.LinAlgError, ValueError) as e:
+                errors.append(f"{m}: {e}")
+                continue
+            if fit.converged and np.isfinite(fit.llf):
+                fits.append(fit)
+        if not fits:
+            raise RuntimeError("the model did not converge" +
+                               (f" ({'; '.join(errors)})" if errors else ""))
+        result = max(fits, key=lambda f: f.llf)
         print(f"\nObservations: {model.nobs}; subjects: {model.n_groups}; method: REML")
 
         fe = result.fe_params
