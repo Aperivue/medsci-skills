@@ -1,8 +1,8 @@
 <div align="center">
 
-# MedSci Skills
+# MedSci Skills: 의학 논문을 위한 AI 스킬
 
-[English](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/README.md) | [简体中文](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/README.zh-CN.md) | 한국어
+[English](https://github.com/Aperivue/medsci-skills/blob/main/README.md) | [简体中文](https://github.com/Aperivue/medsci-skills/blob/main/README.zh-CN.md) | 한국어
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/LICENSE)
 [![Release](https://img.shields.io/github/v/release/Aperivue/medsci-skills?style=flat-square&color=blue)](https://github.com/Aperivue/medsci-skills/releases/latest)
@@ -20,14 +20,16 @@
 
 ## 무엇이고, 누구를 위한 것인가
 
-MedSci Skills는 임상 연구를 위한 [Agent Skills](https://agentskills.io) 모음입니다. 문헌과 참고문헌, 연구 설계, 통계 분석, figure, 원고 작성, reporting guideline 점검, 저널 투고를 다루고, 의료영상 AI 모델을 만들고 검증하는 작업도 함께 다룹니다.
-`/check-reporting`은 49개 reporting guideline과 risk-of-bias 도구를 다루고, `/verify-refs`는 참고문헌을 PubMed, CrossRef, OpenAlex에서 조회하며, 93개의 deterministic detector는 정해진 항목(참고문헌 메타데이터, 산술, 체크리스트 항목, data leakage)을 다시 계산하거나 교차 확인합니다.
+MedSci Skills는 의학 논문을 쓰는 연구자를 위한 무료 오픈소스 [Agent Skills](https://agentskills.io) 모음입니다. 원고의 참고문헌이 실제로 있는 논문인지 확인하고, STROBE, CONSORT, PRISMA, TRIPOD+AI 같은 보고지침(reporting guideline)에 맞는지 항목별로 점검하고, 본문에서 다시 계산할 수 있는 숫자를 검산합니다. 문헌 검색, 연구 설계, 통계 분석, 그림, 원고 작성, 저널 투고도 돕고, 의료영상 AI 모델을 만들고 검증하는 작업도 다룹니다.
+`/check-reporting`은 49개 reporting guideline(보고지침)과 비뚤림 위험(risk of bias) 평가 도구를 다루고, `/verify-refs`는 참고문헌을 PubMed, CrossRef, OpenAlex에서 조회하며, 93개의 deterministic detector는 정해진 항목(참고문헌 메타데이터, 산술, 체크리스트 항목, data leakage)을 다시 계산하거나 교차 확인합니다.
 Claude Code, Codex, Cursor, GitHub Copilot에서 일하는 의사와 의생명·의공학 연구자를 위해 만들었습니다.
 스킬은 초안을 쓰고 점검하며, 함께 들어 있는 스크립트는 다시 계산할 수 있는 것을 직접 다시 계산합니다. 그래도 모든 결과물은 자격을 갖춘 연구자가 검토해야 합니다. 진단 도구가 아니며, 스스로 논문을 쓰는 저자도 아닙니다.
 
-## 점검이 잡아내는 것
+## 의학 논문 원고에서 찾아내는 오류
 
-일부러 오류를 넣은 가상의 원고 문장과 참고문헌에 두 가지 점검을 실행한 예입니다. 결과는 v6.8.0 스크립트의 실제 출력을 줄여 옮긴 것입니다.
+**실제 초안에서.** 미국 공개 건강조사 자료로 [NHANES 예제](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/demo/03_nhanes_obesity)를 만들 때, 이 도구가 쓴 첫 초안에 "predicts incident"라는 표현이 들어갔습니다. 단면연구로는 앞으로 누구에게 병이 생길지 알 수 없습니다. `/self-review`가 이를 찾아냈고(`CROSS_SECTIONAL_PROGNOSTIC`, Major), 초안은 연관성을 말하는 표현으로 고쳤습니다. 같은 점검에서 교란변수에 관한 잘못된 경고도 나와 무시했습니다. 모두 [점검 기록](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/demo/03_nhanes_obesity/qc/self_review.md)(영문)에 남아 있습니다.
+
+**오류를 심은 예시에서.** 일부러 오류를 넣은 가상의 원고 문장과 참고문헌에 두 가지 점검을 실행한 예입니다. 결과는 v6.8.0 스크립트의 실제 출력을 줄여 옮긴 것입니다.
 
 | 원고에 적힌 내용 | 점검 결과 |
 |---|---|
@@ -58,11 +60,19 @@ agent를 다시 시작하고 `/orchestrate`를 입력한 뒤 하려는 일을 �
 
 스킬 이름으로 바로 부르거나, 하려는 일을 `/orchestrate`에 설명하면 됩니다.
 
-- **`/check-reporting`**: 원고를 49개 reporting guideline과 risk-of-bias 도구(STROBE, STARD, CONSORT, PRISMA 2020, TRIPOD+AI 등)에 비춰 항목별로 점검하고, PRESENT / PARTIAL / MISSING / N/A 판정과 수정 목록을 줍니다.
-- **`/analyze-stats`**: 비식별화한 데이터 파일(CSV, Excel, TSV)과 연구 질문을 받아 분석 계획을 먼저 확인받은 뒤, Python(또는 R) 코드를 실행해 표, figure, manifest를 만듭니다.
-- **`/verify-refs`**: 참고문헌마다 PubMed, CrossRef, OpenAlex를 조회해 OK, MISMATCH, UNVERIFIED, FABRICATED로 표시하고 `qc/reference_audit.json`에 기록합니다. 보고만 하고 참고문헌을 고치지는 않습니다.
+### 보고지침 점검: `/check-reporting`
 
-**다른 단계에서 막혔다면**
+원고를 49개 reporting guideline과 비뚤림 위험 평가 도구(STROBE, STARD, CONSORT, PRISMA 2020, TRIPOD+AI 등)에 비춰 항목별로 점검하고, PRESENT / PARTIAL / MISSING / N/A 판정과 수정 목록을 줍니다.
+
+### 의학 통계 분석: `/analyze-stats`
+
+비식별화한 데이터 파일(CSV, Excel, TSV)과 연구 질문을 받아 분석 계획을 먼저 확인받은 뒤, Python(또는 R) 코드를 실행해 표, figure, manifest를 만듭니다.
+
+### 참고문헌이 진짜인지 확인: `/verify-refs`
+
+참고문헌마다 PubMed, CrossRef, OpenAlex를 조회해 OK, MISMATCH, UNVERIFIED, FABRICATED로 표시하고 `qc/reference_audit.json`에 기록합니다. 보고만 하고 참고문헌을 고치지는 않습니다.
+
+### 그 밖의 연구 작업
 
 | 지금 상황 | 이렇게 말해 보세요 | 받는 것 |
 |---|---|---|
@@ -79,6 +89,23 @@ agent를 다시 시작하고 `/orchestrate`를 입력한 뒤 하려는 일을 �
 54개 스킬 전체를 연구 단계별로 묶은 표는 영문 README의 [Skills 절](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/README.md#skills)에 있습니다. 스킬 이름마다 설명 페이지가 연결되어 있습니다. 터미널에서는 `npx medsci-skills list`로 같은 분류를 볼 수 있습니다. 어떤 스킬을 써야 할지 모르겠다면 `/orchestrate`부터 시작하세요.
 
 v6에서 이름이 바뀐 스킬(옛 이름은 v7 전까지 계속 동작): `imaging-data` ← `preprocess-imaging`, `profile-imaging`; `model-assessment` ← `explainability`, `model-evaluation`, `model-validation`, `uncertainty-imaging`; `model-selection` ← `architecture-zoo`, `model-sourcing`. v5에서 업그레이드한다면 [MIGRATION-v6.md](https://github.com/Aperivue/medsci-skills/blob/v6.8.0/MIGRATION-v6.md)(영문)를 보세요.
+
+## 자주 묻는 질문
+
+**ChatGPT 같은 AI가 만든 참고문헌이 진짜인지 확인할 수 있나요?**
+네. `/verify-refs`에 원고나 참고문헌 파일을 주면 PubMed, CrossRef, OpenAlex에서 하나씩 찾아봅니다. UNVERIFIED는 조회로 확인하지 못했다는 뜻이지 가짜라는 뜻은 아니므로 직접 확인해야 합니다. 논문이 실제로 있는지를 볼 뿐, 그 논문이 내 문장을 뒷받침하는지까지 보장하지는 않습니다.
+
+**어떤 보고지침을 점검할 수 있나요?**
+관찰연구의 STROBE, 무작위 임상시험의 CONSORT, 진단정확도 연구의 STARD, 체계적 문헌고찰의 PRISMA, 예측모형의 TRIPOD+AI, 증례보고의 CARE 등을 점검합니다. 결과는 원고를 고칠 때 쓰는 점검표이며, 저널에 제출하는 공식 체크리스트는 따로 작성해야 합니다.
+
+**점검 결과를 그대로 믿어도 되나요?**
+아니요. 잘못된 경고가 나올 수 있고, 놓치는 오류도 있습니다. 경고마다 원고와 원자료를 직접 확인하세요.
+
+**프로그래밍을 몰라도 쓸 수 있나요?**
+설치 파일을 더블클릭해 설치하고 한국어로 요청하면 됩니다. 다만 통계 분석은 Python이나 R 코드로 실행되므로, 결과를 검토할 사람이 필요합니다.
+
+**비용이 드나요?**
+MedSci Skills는 무료입니다. 스킬을 실행하는 Claude Code, Codex, Cursor, GitHub Copilot의 요금은 각 서비스의 정책을 따릅니다.
 
 ## 환자 데이터와 안전
 

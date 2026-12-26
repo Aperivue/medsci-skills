@@ -55,11 +55,10 @@ OUT = ROOT / ".claude-plugin" / "marketplace.json"
 SCHEMA_URL = "https://json.schemastore.org/claude-code-marketplace.json"
 MARKETPLACE_NAME = "medsci-skills"  # not a reserved name
 MARKETPLACE_DESCRIPTION = (
-    "Physician-built Claude Code skills for clinical manuscript preparation, with "
-    "deterministic integrity gates — reporting-guideline and risk-of-bias compliance, "
-    "reference/citation verification, and numerical-consistency checks — plus literature "
-    "search, study design, statistics, publication-ready figures, IMRAD drafting, journal "
-    "selection, peer review, and revision. Submission-grade, not a generic skill catalog."
+    "Skills for medical research papers, built by a physician-researcher: check that references "
+    "exist, audit a manuscript against STROBE, CONSORT, PRISMA and other reporting guidelines, "
+    "and recompute the numbers that can be recomputed. Also literature search, study design, statistics, figures, "
+    "drafting, journal selection, peer review and revision."
 )
 OWNER = {"name": "Aperivue"}  # public org; no personal email (PII-safe)
 
