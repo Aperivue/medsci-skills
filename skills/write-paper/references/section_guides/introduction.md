@@ -19,7 +19,7 @@ Loaded on-demand when drafting the Introduction section.
 
 The Introduction is a story that leads the reader inevitably to your research question.
 The GAP is the single most important element — it determines accept vs. reject more than
-methodology alone.
+methodology alone. Answer the three "what this study adds" questions in `argument.md` before writing it.
 
 ### Step 1: Disease Burden and Clinical Significance
 

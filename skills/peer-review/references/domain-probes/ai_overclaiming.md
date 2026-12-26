@@ -15,7 +15,8 @@ Background reading for reviewers of AI studies in imaging: the *Radiology* edito
 **AO0 — Locate the strongest claim, then its support (run before AO1; gates any over-reach finding)**:
 - Identify the load-bearing claims in the Title, Abstract, and Conclusion (the sentences a reader quotes). For each, find the specific evidence cited (which dataset, which comparison, which metric + uncertainty).
 - An over-reach finding is a **lead until the claim and its support are read together against the manuscript** — do not strawman a stray adjective. Escalate only when a headline claim genuinely outruns the cited evidence.
-- If the claim is already appropriately hedged to the evidence, record "claim matched to evidence" and move on.
+- If the claim is already matched to the evidence, record "claim matched to evidence" and move on. Do not ask for a further hedge.
+- If a headline claim is clearly weaker than its evidence (a pre-specified primary result whose CI settles the question, reported only as "may help"), say so as a MINOR, but only after AO1–AO7 and the design probes found nothing that undermines the result, because a CI does not cover bias or leakage. Suggest a plain statement of what was measured. This never extends to outcomes the study did not measure.
 - When the manuscript offers saliency, attention or Grad-CAM maps as evidence of what the model attends to, also apply MD9 (interpretability faithfulness) in `model_development.md`; that module is not loaded for every AI study that makes this claim.
 
 **AO1 — Generalizability claimed from limited external validation**:
@@ -38,7 +39,7 @@ Background reading for reviewers of AI studies in imaging: the *Radiology* edito
 **AO4 — Deployment / clinical-readiness claim from retrospective internal evidence**:
 - Flag "ready for clinical deployment", "can be used to triage/guide treatment", "will reduce workload/cost", or a recommended decision threshold, when the evidence is a retrospective, internally-split (or even external but observational) accuracy study with no prospective, silent-trial, or decision-impact data and (often) no calibration or decision-curve analysis.
 - Discrimination on retrospective data does not establish that acting on the model helps patients; a probability that drives a decision must also be calibrated, and net benefit must be shown.
-- Recommend reframing deployment/utility language to "supports further prospective evaluation", and (where a threshold is proposed) adding calibration + decision-curve evidence. MAJOR when a deployment/care-directive claim is made; MINOR when only a hedged "potential utility" sentence.
+- Recommend replacing deployment/utility language with a plain statement of what was shown and what was not measured (for example, "identified more cancers at the same recall rate; effect on readers was not studied"), and (where a threshold is proposed) adding calibration + decision-curve evidence. MAJOR when a deployment/care-directive claim is made; MINOR when only a hedged "potential utility" sentence.
 - When the intended use sends model positives to a person for verification (triage, flagging, extraction checked by hand), ask what that costs at the operating point: the PPV at the intended-use prevalence, the number of flags and of false flags per 100 cases screened, and the time each flag takes to verify, set against the workload or time saving the paper claims. If verification time was not measured, ask that this be stated as a limitation and that the workload or time-saving claim be worded accordingly. A low PPV is not itself a defect; an unstated verification burden under a workload or efficiency claim is (MAJOR when the saving is a headline claim).
 
 **AO5 — Optimistic / non-reproducible performance reporting (the metric overstates the evidence)**:
@@ -65,7 +66,7 @@ Background reading for reviewers of AI studies in imaging: the *Radiology* edito
 Co-apply when a study claims **clinical utility, deployment, or decision impact** of an AI system, or *is* an early-stage live clinical evaluation. The reporting axis is then DECIDE-AI (early-stage clinical evaluation of AI decision-support); these probes check that a utility/deployment claim rests on real-use evidence, not retrospective accuracy. They sharpen AO4 for the deployment-evaluation case.
 
 **DI1 — Live/prospective evidence vs retrospective accuracy**:
-- Is there any **prospective, in-workflow (silent-trial / shadow-deployment / live)** evidence of how the system performs and is used, or is the deployment/utility claim built only on a retrospective, internally-split accuracy study? A deployment claim from retrospective discrimination alone → MAJOR (reframe to "supports prospective evaluation").
+- Is there any **prospective, in-workflow (silent-trial / shadow-deployment / live)** evidence of how the system performs and is used, or is the deployment/utility claim built only on a retrospective, internally-split accuracy study? A deployment claim from retrospective discrimination alone → MAJOR (replace it with a plain statement of what was shown and what was not measured, as in AO4).
 
 **DI2 — Intended use + deployment pathway within early-stage limits**:
 - Is the **intended use** (condition, decision supported, users, setting) stated, and is the claim kept within what an early-stage evaluation can show? Over-reach to "ready for routine clinical use" from a developmental/exploratory study → MAJOR.

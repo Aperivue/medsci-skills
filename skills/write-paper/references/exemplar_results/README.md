@@ -1,7 +1,7 @@
 # Exemplar Results sections — structure models, not prose to copy
 
-`write-paper` teaches Results *rules* (`section_guides/results.md`: mirror-symmetry with
-Methods, the flow diagram, no interpretation) but had no worked example of what a complete,
+`write-paper` teaches Results *rules* (`section_guides/results.md`: order by the
+research question, the flow diagram, no interpretation) but had no worked example of what a complete,
 well-ordered Results section looks like end to end. This directory fills that gap with
 **structure exemplars** that follow the `exemplar_methods/` siblings in Methods order: each
 shows the Results paragraph order for a study type and, for every paragraph, *what it must

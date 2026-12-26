@@ -260,20 +260,21 @@ Standard limitation categories for cross-national studies:
 
 | # | Category | Template |
 |---|----------|----------|
-| 1 | Cross-sectional design | "The cross-sectional design precludes inference of causality." Mitigation: "the dose-response relationship and consistency across subgroups support plausibility." |
-| 2 | Dataset differences | "Differences exist between {Dataset A} and {Dataset B} in data collection methods, diagnostic criteria, and survey protocols." Mitigation: "we applied harmonized variable definitions and conducted weighting and preprocessing separately for each dataset to preserve internal validity." |
-| 3 | Temporal coverage mismatch | "{Dataset A} included selected survey years, whereas {Dataset B} provided continuous data." Mitigation: "appropriate sampling weights and consistent analytic criteria." |
-| 4 | Self-report bias | "The use of self-reported data may introduce recall bias." Mitigation: "both surveys utilize validated instruments administered by trained personnel." |
-| 5 | Country-specific definitions | "Obesity and income were defined using country-specific standards." Mitigation: "these definitions reflect established national guidelines and were applied consistently within each dataset, allowing for valid within-country comparisons." |
-| 6 | Multiple comparisons | "Subgroup analyses were not adjusted for multiple comparisons." Mitigation: "based on prespecified variables of clinical and epidemiological relevance." |
+| 1 | Cross-sectional design | "The cross-sectional design precludes inference of causality." |
+| 2 | Dataset differences | "Differences exist between {Dataset A} and {Dataset B} in data collection methods, diagnostic criteria, and survey protocols." Mitigation, only if done: "we applied harmonized variable definitions and conducted weighting and preprocessing separately for each dataset to preserve internal validity." |
+| 3 | Temporal coverage mismatch | "{Dataset A} included selected survey years, whereas {Dataset B} provided continuous data." Mitigation, only if done: "appropriate sampling weights and consistent analytic criteria." |
+| 4 | Self-report bias | "The use of self-reported data may introduce recall bias." Mitigation, only if done: "both surveys utilize validated instruments administered by trained personnel." |
+| 5 | Country-specific definitions | "Obesity and income were defined using country-specific standards." Mitigation, only if done: "these definitions reflect established national guidelines and were applied consistently within each dataset, allowing for valid within-country comparisons." |
+| 6 | Multiple comparisons | "Subgroup analyses were not adjusted for multiple comparisons." Mitigation, only if done: "based on prespecified variables of clinical and epidemiological relevance." |
 | 7 | Unmeasured confounders | "Differences in healthcare systems, cultural factors, and unmeasured confounders may influence the relationship." |
 | 8 | Population representativeness | "Both cohorts are from East Asian and Western populations; extrapolation to other regions requires caution." |
 
-Each limitation followed by mitigation. End with strength-as-buffer: "our use of large, nationally representative samples allows for a broad understanding of population-level trends."
+Use only the categories that affect this study, and add a mitigation only where it was actually done and changes
+the reader's judgement. Consistency across subgroups does not remove confounding. End with strength-as-buffer: "our use of large, nationally representative samples allows for a broad understanding of population-level trends."
 
 ### Conclusion
 - Citable statement emphasizing cross-national convergence or divergence.
-- Specific policy or clinical recommendation.
+- A specific policy or clinical implication, only where the design and result support one.
 
 ---
 

@@ -36,7 +36,7 @@ Template for population-based cohort studies using national health insurance cla
 - Three to four sentences maximum.
 
 ### Conclusion
-- One to two sentences. Restate the main finding and population-level implication.
+- One to two sentences. Restate the main finding, then the population-level implication the result supports, or what it leaves open.
 - Be specific about effect magnitude and clinical relevance.
 
 ---
@@ -215,8 +215,8 @@ Common approaches for claims-based cohort studies:
 ## Discussion (4-5 paragraphs, ~800-1200 words)
 
 ### Paragraph 1: Summary of Key Findings
-- Restate principal findings in context of the study aim.
-- Paraphrase, do not repeat exact numbers.
+- Open with the claim sentence (`section_guides/argument.md`), including the primary estimate and its CI.
+- Leave the other numbers in Results.
 
 ### Paragraphs 2-3: Comparison with Prior Literature
 - Anchor paper-driven comparison.
@@ -241,10 +241,11 @@ Standard limitation categories for claims-based cohort studies (ordered by sever
 | 6 | Missing comparator | "{Alternative treatment} was not widely available during the study period, precluding direct comparison." |
 | 7 | Administrative coding accuracy | "ICD-based outcome definitions may not capture all clinically relevant cases." |
 
-Follow each limitation with a mitigation sentence. End with a strengths paragraph.
+Use only the categories that affect this study. For each, say what it does to the estimate, and how it was
+addressed only where something was actually done.
 
 ### Conclusion
-- One to two sentences. Citable statement with effect magnitude and implication.
+- One to two sentences. Citable statement with effect magnitude, then the implication the result supports, or what it leaves open.
 
 ---
 

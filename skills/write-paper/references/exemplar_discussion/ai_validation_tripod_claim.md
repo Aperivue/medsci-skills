@@ -9,7 +9,7 @@ tables/figures**, and the claim must not exceed the validation evidence.
 ## Paragraph 1 — Key finding and why it matters
 - Restate the primary discrimination (and that it held on the external set), plus calibration
   in one phrase — not a single best number.
-- One sentence on the decision the model could support, hedged to the evidence level.
+- One sentence on the decision the result bears on, saying what was shown about it and what was not measured.
 
 ## Paragraphs 2–3 — Interpretation and comparison
 - Compare to existing models / current practice: what the model adds (e.g., extends to a
@@ -31,9 +31,10 @@ tables/figures**, and the claim must not exceed the validation evidence.
   prospective/external validation and, ultimately, the trial needed before deployment.
 
 ## Conclusion
-- Matched to the evidence — "may support / warrants prospective evaluation", never "ready for
-  clinical deployment" or "outperforms clinicians" unless a same-task, difference-tested,
-  prospective comparison supports it.
+- State plainly what the validation showed, with the comparison and the number; then, if useful, the one
+  step that remains before use. Never "ready for clinical deployment" from accuracy data, and never
+  "outperforms clinicians" unless a same-task comparison tested the difference and its CI supports it.
+- "May support clinical decision-making" is not a conclusion: it fits any model and reports no result.
 
 ## Common omission
 - An explicit **evidence-tier separation** (discrimination ≠ clinical benefit) and a candid

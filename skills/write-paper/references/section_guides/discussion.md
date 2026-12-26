@@ -18,7 +18,8 @@ Discussion tells them *so what*.
 - **Word limit**: 800 words for Radiology; check journal profile for others
 - **No Table/Figure citations**: Do not reference Tables or Figures in Discussion
   (journal-specific — verify with loaded profile, but this is the default for Radiology)
-- **No abbreviations**: In the first and last paragraphs, spell out all abbreviations
+- **No abbreviations**: In the first and last paragraphs, spell out all abbreviations, also in the claim
+  sentence ("CI" with a number may stay where the journal allows it)
 - **Structure**: 4-paragraph base (expandable to 5-6 for complex studies)
 
 ---
@@ -27,16 +28,16 @@ Discussion tells them *so what*.
 
 ### Paragraph 1: Summary of Key Findings
 
-- 2-3 sentences restating the main findings
-- Include the primary metric with its value (but do not repeat all numbers verbatim from Results)
-- End with one sentence on clinical importance or implication
+- Open with the claim sentence (`argument.md`): population, comparison, primary result with its number
+- 1-2 further sentences on what explains or bounds it. Leave the other numbers in Results
+- End with what the result means for the decision it addresses, only as far as the result settles it. If the
+  primary result is inconclusive, say what stays open instead of advising
 
 **Template**:
 ```
-In this study, we evaluated [what was done].
-We found that [main finding with key metric].
-[Optional: secondary finding].
-This finding suggests [core clinical interpretation in one sentence].
+In [population], [index] [primary result with number] compared with [comparator].
+[What explains the result, or where it does and does not hold].
+[What this settles for the decision, or what it leaves open].
 ```
 
 ### Paragraphs 2-3 (or 2-4): Interpretation and Literature Comparison
@@ -67,8 +68,10 @@ This is the most scrutinized paragraph. Write it with care.
 
 **Structure for each limitation**:
 1. What the limitation is
-2. How it was mitigated (if at all)
-3. What direction of bias it introduces (overestimate or underestimate)
+2. What it does to the result: the direction of bias (overestimate or underestimate) when the study's data or
+   design show it, or the use of the result it rules out. If the direction is a guess, say "could" and give the
+   reason, or say it is unknown
+3. How it was addressed, only where something was actually done and it changes the reader's judgement
 
 **Checklist-guided limitations** (check the relevant guideline):
 - **STROBE (cohort)**: Potential bias direction, generalizability
@@ -93,7 +96,7 @@ This is the most scrutinized paragraph. Write it with care.
 
 - Must align with the Purpose statement from the Introduction
 - State only conclusions directly supported by Results (no over-interpretation)
-- End with a clinical implication or application, not "further studies are needed"
+- End with the clinical implication the result supports, or what it leaves open, not "further studies are needed"
 - Should be a citable, quotable statement
 
 ---
@@ -116,7 +119,7 @@ Introduction was too broad or the Discussion overclaims.
 2. **Wandering off-topic**: Discussing tangential findings not in your Results
 3. **Introducing new data**: Mentioning analyses not presented in Results
    (if needed, add to Supplementary first, then reference)
-4. **Over-interpretation**: Claiming causation from observational data
+4. **Over-interpretation**: Claiming causation from observational data. Under-interpretation is the opposite error: hedging a result the study measured directly (`argument.md`, section 2)
 5. **Too long**: Exceeding word limits signals lack of focus
 6. **Literature dump**: Paragraphs of prior study summaries with no connection to your findings
 7. **Defensive limitation writing**: Every limitation immediately countered with a strength
@@ -148,9 +151,9 @@ Before finalizing Discussion:
 - [ ] Within word limit (800 words for Radiology)?
 - [ ] No Table/Figure citations in Discussion?
 - [ ] No abbreviations in first and last paragraphs?
-- [ ] Key findings summarized (not just repeated)?
+- [ ] First paragraph opens with the claim sentence and its key number?
 - [ ] Each comparison with prior work includes: their finding, agreement/disagreement, explanation?
-- [ ] Limitations are honest, specific, and include bias direction?
+- [ ] Limitations are honest, specific, and say what each one does to the result, without guessing a direction?
 - [ ] Conclusion matches the Introduction's purpose statement?
 - [ ] No new data introduced that is not in Results?
 - [ ] No AI pattern phrases ("plays a crucial role", "sheds light on")?

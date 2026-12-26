@@ -15,8 +15,8 @@ where the toolkit sits relative to broad agent-skill catalogs and what it does n
 Scripted reference and number checks, reporting-guideline audits and publication
 figures are now common in comparable agent-skill repositories. What is missing here is
 a measurement of how the current version's checks behave as a suite. The near-term
-priority is to produce that evidence, and to add new depth in one place: imaging and
-diagnostic AI papers.
+priority is to produce that evidence, to add new depth in one place (imaging and
+diagnostic AI papers), and to help authors ask better questions and argue them clearly.
 
 ### 1. Measured checks
 
@@ -48,7 +48,14 @@ and pre-submission checks, shown end to end on public data.
 - Executable analysis guides and design-time help (sample size, adjustment sets, target
   trial emulation) are deepened first where this path needs them.
 
-### 3. Reachable installation
+### 3. From question to argument
+
+Help a clinician-researcher ask a question whose answer changes a decision, set up a fair
+comparison, report the result in units that decision uses, and state one claim as strongly
+as the evidence allows, and no more strongly. This work revises guidance in existing skills.
+It adds no detectors.
+
+### 4. Reachable installation
 
 - Make the skills usable from claude.ai, including alongside Claude Science, and state
   what works there only after it has been tried. Some `SKILL.md` files still carry
@@ -83,8 +90,9 @@ Bug fixes continue; new features wait:
 
 - **New detectors**, until the Arm A run is complete. This is a project choice, so that the
   result describes the version users have. Existing detectors may still be fixed.
-- **Presentation and general writing features** (slides, language polishing, general
-  drafting), which are not specific to clinical research.
+- **Presentation and generic writing features** (slides, language polishing, drafting
+  unrelated to a clinical study). Argument-level writing for clinical papers is active work;
+  see "From question to argument".
 
 One-file community contributions (journal profiles, citation styles, locale packs,
 figure exemplars, translations) remain welcome.
