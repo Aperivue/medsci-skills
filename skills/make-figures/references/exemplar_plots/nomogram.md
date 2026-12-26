@@ -23,7 +23,8 @@ show* and the errors to avoid; not an image to copy, no real citations. Pairs `c
   transparent).
 - **Linear predictor axis (optional)** when readers need to check log-odds or log-hazard arithmetic
   directly against the published regression table.
-- **Outcome axis(es) at the bottom**, naming the exact **estimand and time horizon(s)** (e.g.
+- **Outcome axis(es) at the bottom**, naming the exact **estimand** and, for a prognostic model, the
+  **time horizon(s)** (e.g.
   predicted 30-day event probability, 3- and 5-year overall survival, or 5-year cause-specific
   cumulative incidence; probe S8) — never an unlabelled "Risk" or "Survival" axis.
 - **Worked synthetic walkthrough in the caption** (or a single dashed-arrow example on the plot):
@@ -58,7 +59,9 @@ show* and the errors to avoid; not an image to copy, no real citations. Pairs `c
   are reproducible beyond ruler reading (probe T4): the coefficients plus the intercept (logistic),
   the baseline survival or cumulative baseline hazard at each horizon (Cox), the baseline cumulative
   subdistribution hazard at each horizon (Fine–Gray), or every cause's baseline hazard over time up
-  to the horizon (combined cause-specific hazards, as above).
+  to the horizon (combined cause-specific hazards, as above). State the covariate values that each
+  baseline refers to (all at zero/reference, or centred at the means), and give the knots and basis
+  of any spline term.
 - **Do not extrapolate outcome horizons beyond supported follow-up** (probes S5, S6) or let dense
   category ticks collide at print width.
 
