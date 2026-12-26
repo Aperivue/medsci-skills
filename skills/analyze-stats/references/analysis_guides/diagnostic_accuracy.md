@@ -47,8 +47,11 @@ for name, num, den in [("sensitivity", tp, tp+fn), ("specificity", tn, tn+fp),
 ```
 
 PPV and NPV are **prevalence-dependent** — do not transport them to a population with a
-different base rate; report sensitivity/specificity (prevalence-invariant) plus the study
-prevalence, and recompute predictive values at the target prevalence with Bayes' rule.
+different base rate; report sensitivity/specificity plus the study prevalence, and recompute
+predictive values at the target prevalence with Bayes' rule. Sensitivity and specificity do not
+depend on prevalence arithmetically, but they often differ between populations with different
+prevalence because the patients differ (Leeflang et al., *CMAJ* 2013, doi:10.1503/cmaj.121286), so
+the recomputed value also assumes similar diseased and non-diseased patients. Say so.
 
 ---
 
@@ -161,6 +164,74 @@ for name, g in df.groupby("stratum"):
 
 With *k* strata some crossings are expected — frame qualifying strata as hypothesis-generating
 (note the multiplicity), but do **not** deny a row the paper's own table satisfies.
+
+---
+
+## A fixed threshold at several sites
+
+For external validation of an AI score, apply the **development threshold unchanged** at each site and
+keep the cases with no AI output in the table. A pooled row alone hides a site where the threshold
+fails. When to add a locally set threshold, and how to read the pattern, is in `/model-assessment`
+`references/validation_design.md` §2c.
+
+```python
+import numpy as np, pandas as pd
+from statsmodels.stats.proportion import proportion_confint
+
+THRESHOLD = 0.42        # fixed on development data, before the external cases were opened
+TARGET_PREV = 0.02      # prevalence in the intended-use population, with its source
+df = pd.read_csv("external_scores.csv")     # one row per patient: site, truth (0/1), score (NaN = no output)
+if df[["site", "truth"]].isna().any().any() or not set(df.truth.unique()) <= {0, 1}:
+    raise ValueError("Every row needs a site and a reference standard coded 0/1.")
+rng = np.random.default_rng(42)
+
+def wilson(x, n):
+    if n == 0:
+        return "not estimable"
+    lo, hi = proportion_confint(x, n, method="wilson")
+    return f"{x}/{n} = {x/n:.3f} ({lo:.3f}-{hi:.3f})"
+
+def predictive_values(tp, npos, tn, nneg, prev, draws=100_000):
+    """PPV and NPV at a fixed prevalence. Intervals: Jeffreys draws for sensitivity and specificity,
+    with the upper limit set to 1 when no false positive (PPV) or no false negative (NPV) was seen,
+    and the lower limit to 0 when no true positive (PPV) or no true negative (NPV) was seen."""
+    se = np.r_[tp / npos, rng.beta(tp + .5, npos - tp + .5, draws)]
+    sp = np.r_[tn / nneg, rng.beta(tn + .5, nneg - tn + .5, draws)]
+    with np.errstate(invalid="ignore"):
+        ppv = se * prev / (se * prev + (1 - sp) * (1 - prev))
+        npv = sp * (1 - prev) / (sp * (1 - prev) + (1 - se) * prev)
+    res = {}
+    for name, v, none_right, none_wrong in (("PPV", ppv, tp == 0, tn == nneg), ("NPV", npv, tn == 0, tp == npos)):
+        lo, hi = np.quantile(v[1:], [.025, .975])
+        res[name] = ("not estimable" if np.isnan(v[0])          # nothing flagged, or everything flagged
+                     else f"{v[0]:.3f} ({0 if none_right else lo:.3f}-{1 if none_wrong else hi:.3f})")
+    return res
+
+for site, g in df.groupby("site"):
+    out, flag = g.score.notna(), g.score >= THRESHOLD
+    pos, neg = g.truth == 1, g.truth == 0
+    print(f"\n{site}: {len(g)} patients, {pos.sum()} positive; no output "
+          f"{(~out & pos).sum()} positive, {(~out & neg).sum()} negative")
+    print("  flag rate   ", wilson((flag & out).sum(), out.sum()))
+    print("  sensitivity ", wilson((flag & pos).sum(), (out & pos).sum()))
+    print("  specificity ", wilson((out & ~flag & neg).sum(), (out & neg).sum()))
+    for rule, call in (("positive", flag | ~out), ("negative", flag)):      # no-output cases counted as ...
+        if (~out).any():
+            print(f"  no output = {rule}: sensitivity {wilson((call & pos).sum(), pos.sum())}, "
+                  f"specificity {wilson((~call & neg).sum(), neg.sum())}")
+    npos, nneg = (out & pos).sum(), (out & neg).sum()
+    if npos and nneg:
+        pv = predictive_values((flag & pos).sum(), npos, (out & ~flag & neg).sum(), nneg, TARGET_PREV)
+        print("  at the target prevalence:",
+              ", ".join(f"{k} {v}" for k, v in pv.items()))
+```
+
+The first three lines use only cases with an output; the headline follows the rule written in the
+protocol. The AUROC also needs cases with an output and both classes: `h = g[out]`, then
+`roc_auc_score(h.truth, h.score)` with `auc_ci_bootstrap(h.truth, h.score)` from above, or Newcombe's method when it is
+exactly 1. The predictive values also use only cases with an output, treat the target prevalence as known, and are for
+one row per patient: with several rows per patient, resample patients instead. With **case-control or
+enriched sampling**, never report the PPV, NPV, accuracy or flag rate of the sample as if it were the clinic's.
 
 ---
 

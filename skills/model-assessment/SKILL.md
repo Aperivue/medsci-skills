@@ -74,7 +74,9 @@ configuration across all those cohorts** (TTA, ensemble members, threshold, post
 the drop also carries a configuration change; a cross-validated internal estimate keeps its
 out-of-fold predictions instead, and if the external estimate uses a different fitted model its
 gap is not a pure domain-shift estimate. Tie each result to the tool version and resolved
-configuration that produced it (`references/validation_design.md` §4b).
+configuration that produced it (`references/validation_design.md` §4b). At each external site report the
+**transported threshold first**; a locally set threshold is a second, separately named result from cases outside
+the evaluation set. Count the cases with no AI output (§2c).
 
 ### Phase 4 — Comparator
 Clinical-only baseline, incremental value over an existing score, or reader comparison (hand the

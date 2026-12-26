@@ -148,6 +148,7 @@ Check who established ground truth, when, whether it was produced without the in
 #### D. Validation
 
 Classify: apparent only, internal split, cross-validation, temporal, external, or multi-center external.
+For an AI model tested at another site, fix the transported threshold, any separate cases for a local one, and how cases with no AI output count, before the data are opened (`/model-assessment` `references/validation_design.md` §2c).
 
 #### E. Reader / expert-elicitation studies
 

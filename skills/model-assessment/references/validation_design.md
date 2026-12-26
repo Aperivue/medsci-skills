@@ -87,6 +87,71 @@ clinical use, not just discrimination:
 study reaches and scope the claim to it — a retrospective external study must not claim
 deployment readiness, monitoring adequacy, or clinical-outcome benefit.
 
+## 2c. The operating point at a new site
+
+A model can keep its AUROC at a new hospital and still behave differently there. AUROC measures ranking; sensitivity,
+specificity and the flag rate also depend on where the scores fall relative to the threshold, and a change of scanner,
+reconstruction or processing software can move them. Two published cases:
+
+- A commercial mammography AI at its prespecified threshold recalled 48.3% of women at a new UK site, and 13.0% with
+  locally set thresholds. It needed one threshold per mammography software version, because an upgrade during the study
+  had raised recall about threefold (de Vries et al., *Radiol Artif Intell* 2023, doi:10.1148/ryai.220146).
+- Across mammography scanners and pathology sites, ROC-AUC held while sensitivity and specificity at a fixed threshold
+  shifted (Roschewitz et al., *Nat Commun* 2023, doi:10.1038/s41467-023-42396-y).
+
+Not every fall in sensitivity is a threshold problem. On the same 300 low-dose CT examinations, a nodule AI's
+sensitivity for calling a scan positive for a noncalcified solid or part-solid nodule was 77.5% on a medium-soft kernel
+and 31.5% on a sharp one, although it detected the reference nodules about as often (87.4% and 82.0%): the sharp kernel
+mainly changed how it classified them (Mao et al., *Eur Radiol* 2026, doi:10.1007/s00330-025-11949-8). Moving a
+threshold would not address that, so look at the errors before choosing a remedy.
+
+**Plan and report it in this order.**
+
+1. **The transported threshold first.** Fix the threshold on development data, write down its value and the rule that
+   chose it, and apply it unchanged at every external site. This is the external validation result. A threshold chosen
+   on the external cases, such as the Youden point of the external ROC curve, is exploratory (STARD-AI item 15c).
+2. **Then, if useful, the locally set threshold, as a second result with its own name.** It answers another question:
+   how the model performs after a site adjusts it. Set it on local cases that are **not** in the evaluation set, ideally
+   an earlier consecutive period with evaluation on the later one. Report the rule (target sensitivity, specificity or
+   flag rate), the number of cases and of positives used, their dates, and results both before and after.
+3. **Say what was changed.** Moving the threshold, recalibrating the probabilities and updating the weights are three
+   different interventions. After a weight update it is a new model, and it needs evaluation cases that neither the
+   update nor any choice used. One example: at each of three centres, one time-ordered series was used to refine the
+   model and a separate one to test it; hard cases from earlier test cohorts were also used, so those cohorts can no longer
+   test the updated model (Zhou et al., *Nat Med* 2026, doi:10.1038/s41591-026-04656-4).
+
+**A locally set threshold is itself an estimate.** If it is placed where 90% of the local positives are flagged, the
+true sensitivity at that threshold still varies with the number of positives: the central 95% range is about 0.73-0.96
+with 30 positives, 0.82-0.94 with 100 and 0.87-0.93 with 400 (order statistics of independent, continuous scores). An
+interval computed on the evaluation set describes that one threshold; it does not include this variation. Methods that
+align score distributions without labels exist, but the one in Roschewitz et al. assumes a similar prevalence at both
+sites and does not repair ranking.
+
+**Read the pattern before explaining it.**
+
+| At the new site | Consistent with | Next step |
+|---|---|---|
+| AUROC similar, sensitivity and specificity moved in opposite directions | scores shifted relative to the threshold | score distributions by class, scanner and software version; then step 2 |
+| AUROC lower | poorer ranking, or a harder or narrower case mix | severity and alternative diagnoses by site; a new threshold cannot restore ranking |
+| AUROC and sensitivity / specificity similar, PPV different | a different prevalence | report PPV and NPV at the prevalence of intended use |
+
+These are leads, not proof: case mix, the reference standard and sampling error can produce the same patterns.
+
+**Report per site, not only pooled:** cases, positives and how cases were sampled; scanner, protocol and software
+versions; cases with **no usable AI output**, with the reason; the threshold and its source; sensitivity, specificity
+and flag rate with 95% CIs; AUROC; calibration when a probability is used. Describe how each site differs from the
+development data (STARD-AI item 29).
+
+**Cases with no output stay in the count.** Decide in advance how they count, matching what would happen in practice (for
+example, read without AI), and report them by reference-standard result. Leaving them out is likely to bias the estimates.
+A useful sensitivity analysis counts them once as positive and once as negative, an option the FDA describes for equivocal
+results, noting that it may not suit every study (*Statistical Guidance on Reporting Results from Studies Evaluating
+Diagnostic Tests*, 2007); it is applied here to missing output by analogy. STARD-AI asks for
+indeterminate results in item 19 and missing results in item 20.
+
+Code for the per-site table, and for predictive values at another prevalence, is in `/analyze-stats`
+`diagnostic_accuracy.md`.
+
 ## 3. Comparator design
 
 A standalone metric rarely answers the clinical question; decide what the model is measured
@@ -199,6 +264,9 @@ comparison to current practice, reproducibility).
   finding: a reported number describes the configuration that produced it, and holding the
   inference configuration fixed removes one explanation for a difference between cohorts without
   excluding others.
+- **Operating point at a new site (§2c)** — the published examples are quoted from the abstracts or open full texts of the cited
+  papers. The sensitivity ranges are computed, not cited: with *n* positives and the threshold at the *k*-th highest
+  positive score, true sensitivity follows Beta(*k*, *n* − *k* + 1).
 - **Metric selection deferral** — Metrics Reloaded (Maier-Hein & Reinke et al., *Nature Methods*
   2024); detail lives in Part B.
 - **Reporting map** — CLAIM 2024 update (Tejani et al., *Radiology: AI* 2024) on base CLAIM 2020
@@ -207,7 +275,7 @@ comparison to current practice, reproducibility).
   base PROBAST (Wolff et al., *Ann Intern Med* 2019). All four are cross-checked against this
   repository's `check-reporting` verified checklists (CLAIM 2024 = e240300; TRIPOD+AI = e078378;
   STARD-AI = DOI 10.1038/s41591-025-03953-8, PMID 40954311; PROBAST+AI = e082505).
-- **Numbers deliberately not asserted**: the only quantitative figure is the ~100 events/non-events
+- **Numbers deliberately not asserted**: outside §2c and §4, the only quantitative figure is the ~100 events/non-events
   calibration rule of thumb, flagged as a rule of thumb to confirm per design — no dataset names,
   thresholds, or performance numbers are invented here. The reporting-standard DOIs/PMIDs above are
   carried from the repository's verified `check-reporting` checklists; still re-confirm the exact
