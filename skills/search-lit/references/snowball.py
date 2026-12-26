@@ -63,7 +63,9 @@ from pathlib import Path
 
 S2_GRAPH = "https://api.semanticscholar.org/graph/v1/paper"
 S2_REC = "https://api.semanticscholar.org/recommendations/v1/papers/forpaper"
-S2_FIELDS = "title,year,venue,externalIds,authors.name"
+# Plain `authors`, not `authors.name`: the references and citations endpoints reject the nested
+# form with HTTP 400. Each author object still carries `name`.
+S2_FIELDS = "title,year,venue,externalIds,authors"
 
 DIRECTIONS = ("backward", "forward", "similar")
 

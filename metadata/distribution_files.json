@@ -5313,8 +5313,8 @@
     },
     {
       "path": "skills/search-lit/SKILL.md",
-      "size": 20578,
-      "sha256": "f2b86e6499378b8a0eef870613541633d3384bfe04069ef14fe3db75d496dc88"
+      "size": 20867,
+      "sha256": "99c38d7885b21d8ade58747af095c29bbdee4ae8b05e95d3a3c9f1f1221e3254"
     },
     {
       "path": "skills/search-lit/references/embase_browser.md",
@@ -5323,8 +5323,8 @@
     },
     {
       "path": "skills/search-lit/references/parse_pubmed.py",
-      "size": 14111,
-      "sha256": "10a122f9c07e4cc2ee1343767863d66b47b1d387d888a6649e1e8d851909f065"
+      "size": 14265,
+      "sha256": "07d73eee53751eae7f8022411b16db715b38f123e8ae502a488ca78a3989a9c1"
     },
     {
       "path": "skills/search-lit/references/prior_work_to_question.md",
@@ -5338,8 +5338,8 @@
     },
     {
       "path": "skills/search-lit/references/snowball.py",
-      "size": 14990,
-      "sha256": "2c40dd6a42c7383d4c50aba02ac4edbdb8188f77bd3fdca15b2bbd18b26fc401"
+      "size": 15144,
+      "sha256": "e976117b41d95d5272f9d42e71ba54934b3576c6501468211b63e26f5f9ba8bc"
     },
     {
       "path": "skills/search-lit/references/snowball_challenge/expected/snowball.bib",
@@ -5383,8 +5383,8 @@
     },
     {
       "path": "skills/search-lit/references/snowball_challenge/verify.sh",
-      "size": 3125,
-      "sha256": "c11bdd788e03e3bae206ae351f2d1c67699bd5b2d642a6de83c7c61085149f84"
+      "size": 4115,
+      "sha256": "8d9831feb897f01f29987832934552e20e99be661096cd72d5dd044cf35afe75"
     },
     {
       "path": "skills/search-lit/scripts/check_doi_record_match.py",
