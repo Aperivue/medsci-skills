@@ -51,5 +51,19 @@ python3 "$SCRIPT" --manuscript "$MASKED" --out "$OUT" --strict --quiet >/dev/nul
 check "exit 1: masked equivalence in a far Conclusion still flagged" test "$?" -eq 1
 check "CONFIRM_NULL_NO_MDE on the uncaveated claim site" has_verdict CONFIRM_NULL_NO_MDE
 
+# (4) an interval that answers the null, and the same sentence without one
+null_case() {  # name, expected exit under --strict, Results sentence
+  printf '# T\n\n## Abstract\n\n### Results\n\n%s\n' "$3" > "$OUT.md"
+  python3 "$SCRIPT" --manuscript "$OUT.md" --strict --quiet >/dev/null 2>&1
+  check "$1" test "$?" -eq "$2"
+  rm -f "$OUT.md"
+}
+null_case "next sentence starts with 'HR was'" 0 "There was no difference in survival. HR was 0.98 (95% CI 0.8-1.2)."
+null_case "next sentence starts with 'Hazard ratio'" 0 "There was no difference in survival. Hazard ratio was 0.98 (95% CI, 0.8-1.2)."
+null_case "next sentence has no interval" 1 "There was no difference in survival. HR was 0.98."
+null_case "the next sentence's interval is another outcome's" 1 "There was no difference in survival. HR of bleeding was 0.98 (95% CI 0.8-1.2)."
+null_case "the next sentence names another outcome at its end" 1 "Aspirin had no effect on stroke. OR was 1.50 (95% CI, 1.20-1.90) with respect to bleeding."
+null_case "an earlier outcome's interval" 1 "HR for death was 0.5 (95% CI, 0.3-0.8) and aspirin was not associated with stroke."
+
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"

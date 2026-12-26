@@ -333,7 +333,7 @@ _LIST_HEAD_RE = re.compile(
     rf"|{_N}\s+(?:[A-Za-z][\w-]*\s+){{0,3}}?(?:did\s+not|had|could\s+not|lacked)\s[^.;:,\d]{{1,80}}?\band\s+(?:were|was)\s+(?:excluded|removed)\b"
     rf"|\b(?:excluded|excluding|removed|removing|exclusion\s+of|removal\s+of)\s+{_N}(?=\s+[A-Za-z])", re.I)
 _LIST_ITEM_RE = re.compile(
-    rf"(?:[,;]\s*(?:and\s+)?|\band\s+)(?:(?:then|finally|an?|another|further|additional|the\s+other)\s+){{0,3}}{_N}\s+"
+    rf"(?:[,;:]\s*(?:and\s+)?|\band\s+)(?:(?:then|finally|an?|another|further|additional|the\s+other)\s+){{0,3}}{_N}\s+"
     rf"(?:(?:more|other|others|further|additional)\s+)?(?:(?:{_PEOPLE}|{_OTHER_UNITS})\s+)?"
     rf"(?:(?:were|was)\s+(?:\w+\s+)?(?:excluded|removed)\s+)?{_REASON}", re.I)
 _FILL = (r"(?:(?:us|with|an?|the|of|by|total|final|full|overall|only|just|analy(?:tic|tical|sis|ses)|study|sample|cohort|population|"
@@ -346,11 +346,16 @@ _LIST_FINAL_RE = re.compile(
     rf"|\bremaining\s+{_N}"
     rf"|\b(?:finally|ultimately|overall|thus|therefore|in\s+total),?\s+{_N}\s+(?:(?!\d|exclu|remov)[\w-]+\s+){{1,6}}?{_KEPT}"
     rf"|{_N}\s+(?:(?!\d|exclu|remov|(?:with|in|who|from|of|for|without)\b)[\w-]+\s+){{0,2}}?(?:{_PEOPLE}|{_OTHER_UNITS})\s+{_KEPT}"
-    rf"|{_N}\s+{_KEPT}(?=\s*(?:[.,;:]|$|in\s+(?:the|this|our)\s+(?:\w+\s+){{0,2}}?(?:analys[ei]s|study|cohort|sample)\b))", re.I)
+    rf"|{_N}\s+{_KEPT}(?=\s*(?:[.,;:]|$|in\s+(?:the|this|our)\s+(?:\w+\s+){{0,2}}?(?:analys[ei]s|study|cohort|sample)\b))"
+    # "300 excluded, and 850 patients included in the final analysis"; "850 patients comprised the final cohort"
+    rf"|(?:[,;]|\band)\s+{_N}\s+(?:{_PEOPLE}|{_OTHER_UNITS})\s+(?:finally\s+)?(?:included|retained|analy[sz]ed)\s+in\s+the\s+(?:final|present|current)\s+(?:analys[ei]s|study|cohort|sample)(?=\s*(?:[.;]|$))"
+    rf"|{_N}\s+(?:{_PEOPLE}|{_OTHER_UNITS})\s+(?:comprised|constituted|formed|made\s+up)\s+(?:the|our)\s+final\s+(?:(?:study|analytic|patient)\s+)?(?:cohort|sample|population|dataset)\b", re.I)
 # What may follow the final count: nothing, a clause about the whole sample, or up to two adjectives and the
 # start's own unit. An unknown noun ("12 hospitals", "820 pairs") means the number counts something else.
-_LIST_TAIL_RE = re.compile(rf"\s*(?:$|[,.;:)]|(?:for|in|as|to|with|at|who|whose|were|was|remained|remaining\b(?!\s+\w+s\b))\b"
-                           rf"|(?:(?!match|pair)[A-Za-z][\w-]*\s+){{0,2}}?({_PEOPLE}|{_OTHER_UNITS})\b)", re.I)
+_LIST_TAIL_RE = re.compile(rf"\s*(?:$|[,.;:)]|(?:for|in|as|to|with|at|who|whose|were|was|comprised|constituted|formed|made|remained|remaining\b(?!\s+\w+s\b))\b"
+                           rf"|(?:(?![\w-]*match|pair)[A-Za-z][\w-]*\s+){{0,2}}?({_PEOPLE}|{_OTHER_UNITS})\b)", re.I)
+# "300 were excluded for several reasons" gives one total; how the reasons overlap does not change it.
+_LIST_REASONS_RE = re.compile(r"\b(?:for|due\s+to)\s+(?:several|multiple|various|different)\s+(?:other\s+)?reasons\b", re.I)
 _SEXED_RE = re.compile(r"(?:men|women|children)$", re.I)
 _LIST_STOP_RE = re.compile(
     rf"\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty)"
@@ -383,6 +388,12 @@ _LIST_UNCOUNTED_RE = re.compile(rf"\b(?:we|then|further|and)\s+(?:select|restric
 _LIST_WEAK_RE = re.compile(r"\s+(?:[A-Za-z][\w-]*\s+){0,2}?(?:with|without|who|whose|that|had|having|lacking|missing|aged|younger|older|under)\b", re.I)
 _LIST_KEPT_ITEM_RE = re.compile(r"\b(?:retained|kept|included|analy[sz]ed)\b", re.I)
 _LIST_ITEM_UNIT_RE = re.compile(rf"\s+(?:(?!{_REASON}|were\b|was\b)[A-Za-z][\w-]*\s+){{0,2}}?(?:({_PEOPLE})|({_OTHER_UNITS}))\b", re.I)
+# "A total of 2,747 studies were eliminated after screening": also a step.
+_LIST_GONE_RE = re.compile(r"\s+(?:(?!(?:after|that|which|who)\b)[A-Za-z][\w-]*\s+){0,4}?(?:were|was)\s+(?:\w+ly\s+|then\s+|first\s+)?(?:eliminated|discarded|rejected|dropped|omitted)\b", re.I)
+_COMPLETE_OTHER_RE = re.compile(r"\s+(?:(?!(?:with|for|in|after|before|who|from)\b)[\w:-]+\s+){0,2}?(?:[\w-]*match(?:ed|ing)|pairs?)\b", re.I)
+_COMPLETE_UNIT_RE = re.compile(r"\s+(?:(?!(?:with|for|in|after|before|who|from)\b)[a-z][\w-]*\s+)?(?:eyes?|lesions?|nodules?|images?|scans?|samples?|specimens?|visits?|knees?|hips?|breasts?|tumou?rs?|procedures?)\b", re.I)
+_COMPLETE_WORDS_RE = re.compile(r"\band\s+(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty(?:-\w+)?)\s+"
+                                rf"(?:(?:{_PEOPLE}|others?|more)\s+)?(?:for|due|because|with|without|who|had|were|was|withdrew|declined|refused|died)\b", re.I)
 _LIST_REACH = 3000  # characters; a flow longer than this is not one statement
 _LIST_MAX_NUMBERS = 200  # a paragraph with more numbers is pasted data, not a sentence
 # "163 251 patients": several journals group thousands with a space.
@@ -449,7 +460,7 @@ def _read_flow(flat: str, raw: str, sm: re.Match, head: re.Match, fm: re.Match):
     start, sg = _first(sm)
     final, fg = _first(fm)
     lo, hi = sm.end(sg), fm.start(fg)
-    if _LIST_HEAD_RE.match(flat, sm.start(sg)):
+    if _LIST_HEAD_RE.match(flat, sm.start(sg)) or _LIST_GONE_RE.match(flat, sm.end(sg)):
         return None  # "a total of 554 patients were excluded" is a step, not a start
     # The final count stands in the last exclusion's own sentence or in one of the next two.
     items = {}
@@ -461,12 +472,26 @@ def _read_flow(flat: str, raw: str, sm: re.Match, head: re.Match, fm: re.Match):
         items.setdefault(m.start(g), (v, m.end(g), False))
     order = sorted(items)
     values = [items[k][0] for k in order]
+    everything = sum(values)
+    # "We excluded 300 patients: 200 for age and 100 for stroke": the parts repeat the first count. They are
+    # taken out of the sum only after a colon or "including", with no verb of their own, when they add up exactly.
+    parts = set()
+    for i in range(len(order)):
+        for j in range(i + 3, len(order) + 1):
+            if order[i] not in parts and re.search(r":|\bincluding\b", flat[items[order[i]][1]:order[i + 1]], re.I) and sum(values[i + 1:j]) == values[i] and not any(items[k][2] for k in order[i + 1:j]):
+                parts.update(order[i + 1:j])
+                break
+    order = [k for k in order if k not in parts]
+    values = [items[k][0] for k in order]
     if len(re.findall(r"[.;]\s", flat[items[order[-1]][1]:hi])) > 2:
         return None
     region = re.sub(r"\b(?:of|among)\s+(?:whom|which|these|those|them),?\s+(?=\d)", " ", flat[lo:hi], flags=re.I)
     end = re.search(r"[.;]\s|$", flat[fm.end(fg):])
     sentence_end = fm.end(fg) + end.start()
-    if (_LIST_STOP_RE.search(region) or _LIST_UNCOUNTED_RE.search(region) or _LIST_OVERLAP_RE.search(raw[lo:sentence_end + 250])
+    seen = raw[lo:sentence_end + 250]
+    if len(order) == 1:
+        region, seen = _LIST_REASONS_RE.sub(" ", region), _LIST_REASONS_RE.sub(" ", seen)
+    if (_LIST_STOP_RE.search(region) or _LIST_UNCOUNTED_RE.search(region) or _LIST_OVERLAP_RE.search(seen)
             or _LIST_PART_RE.search(flat[hi - 40:sentence_end])):
         return None
     verbs = [m.start() for m in _LIST_VERB_RE.finditer(flat, lo, sentence_end)]
@@ -488,6 +513,8 @@ def _read_flow(flat: str, raw: str, sm: re.Match, head: re.Match, fm: re.Match):
     # Any other whole number must be the running balance ("..., leaving 5,569 adults; of these, 394 ...").
     for m in re.finditer(r"(?<![\d,])\d[\d,]*\d|\d", flat[lo:hi]):
         at = lo + m.start()
+        if at in parts:
+            continue
         so_far = sum(v for k, v in zip(order, values) if k < at)
         if at not in items and (not so_far or int(m.group(0).replace(",", "")) != start - so_far):
             return None
@@ -524,6 +551,8 @@ def _read_flow(flat: str, raw: str, sm: re.Match, head: re.Match, fm: re.Match):
     if expected <= 0 or final >= start:
         return None
     if final != expected:
+        if parts and final == start - everything:
+            return None
         # "300 were excluded because ..., 200 for age and 90 for stroke": the later counts can be parts of the first.
         if len(values) > 1 and start - values[0] == final and sum(values[1:]) < values[0]:
             return None
@@ -562,6 +591,12 @@ def check_cascade_text(text: str) -> list[dict]:
         if re.search(r"\bothers?\b|\bthose\b", between, re.I) or _LIST_UNCOUNTED_RE.search(between):
             continue  # "100 had missing glucose, others lacked insulin": a step without a count
         after = re.split(r"[.;]\s", para[m.end(3):])[0]
+        # "300 for age and ten for stroke": a step without digits. "leaving 1,800 eyes", "640 matched patients":
+        # the last number counts something else.
+        if _COMPLETE_WORDS_RE.search(between) or _COMPLETE_OTHER_RE.match(after):
+            continue
+        if _COMPLETE_UNIT_RE.match(after) and _unit(para[m.end(1):m.start(2)]) == "people":
+            continue
         steps = [c for c in re.split(r"[.;]\s", para[m.end(2):m.start(3)] + after)[1:] if _LIST_VERB_RE.search(c)]
         if steps or _LIST_CONSENT_RE.search(after) or _LIST_SIDE_RE.search(para[m.end(2):m.start(3)] + after):
             continue
