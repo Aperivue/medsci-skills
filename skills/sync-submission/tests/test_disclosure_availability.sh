@@ -197,6 +197,15 @@ ck "same text, neither statement required -> clean" 0 "$(run --manuscript "$TMP/
 ck "code statement without a link -> advisory" 0 "$(run --manuscript "$TMP/code_nolink.md" --journal radiology --ai-study)"
 ck "...named as unresolvable" "soft:code_availability_resolvable" "$(rules)"
 
+# The dates of use, only for a journal that asks for them, however its name is written.
+{ cat "$TMP/no_ai_no_code.md"; printf '\n## Acknowledgments\nThe authors used ChatGPT 5 for language editing and take full responsibility.\n'; } > "$TMP/no_date.md"
+sed 's/^The authors used/In May 2026 the authors used/' "$TMP/no_date.md" > "$TMP/dated.md"
+ck "no date of use, journal does not ask -> clean" 0 "$(run --manuscript "$TMP/no_date.md" --journal radiology --strict)"
+for j in jama JAMA_Network_Open "JAMA Surgery"; do
+  ck "no date of use, $j -> blocker" 1 "$(run --manuscript "$TMP/no_date.md" --journal "$j")"
+done
+ck "dated use, jama -> clean" 0 "$(run --manuscript "$TMP/dated.md" --journal jama --strict)"
+
 echo "----"
 echo "test_disclosure_availability: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

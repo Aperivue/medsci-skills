@@ -3,11 +3,12 @@
 
 Top medical-AI journals (Lancet Digital Health, Radiology / Radiology:AI, npj
 Digital Medicine, Nature Medicine) now require, before peer review:
-  - an AI/LLM-use disclosure that itself names the tool **version**, the **access
-    channel**, the **date / date-range**, and the **responsible party** (the four
-    tokens FLAIR F1.6 / TRIPOD-LLM / MI-CLEAR-LLM demand; the tool NAME, e.g.
-    ChatGPT/Claude, is the applicability identifier that triggers the check, NOT
-    one of the four required tokens), with no unresolved placeholders;
+  - an AI/LLM-use disclosure that names the **tool**, its **version** and the
+    **responsible party** (the authors), and for some journals the **date(s) of
+    use** (policy field ai_date_required), with no unresolved placeholders. This
+    is the statement about help with writing. A model that the study itself tests
+    or uses is reported in the Methods (TRIPOD-LLM, MI-CLEAR-LLM: access route and
+    dates too) and is not read here;
   - a Data Availability statement (not a hollow "available on reasonable request"
     when the journal expects a repository);
   - a Code Availability statement with a resolvable URL/DOI for an AI/ML study.
@@ -50,37 +51,40 @@ from pathlib import Path
 AI_TRIGGER = re.compile(
     r"generative ai|large language model|\bLLM\b|ai[- ]assisted|"
     r"assisted (?:the|with|in) (?:writing|drafting|editing)|"
-    r"\bChatGPT\b|\bGPT-?[0-9]|\bClaude\b|\bCopilot\b|\bGemini\b|\bLlama\b",
+    r"\bChatGPT\b|\bGPT-?[0-9]|(?-i:\bClaude\b(?!\s+(?!Opus|Sonnet|Haiku|Fable|Code|Pro|Max|Instant|AI)[A-Z][a-z]+))|\bCopilot\b|\bGemini\b|\bLlama\b",
     re.IGNORECASE,
 )
-TOKEN_VERSION = re.compile(r"\b\d+\.\d+\b|\bGPT-?\d|\b(?:Claude|Gemini|Llama|GPT)\s+\d", re.IGNORECASE)
-TOKEN_CHANNEL = re.compile(r"\bAPI\b|\bchat\b|\bweb\b|\bBedrock\b|\bAzure\b|\binterface\b|\bapp\b", re.IGNORECASE)
-TOKEN_DATE = re.compile(r"\b20\d{2}\b")
+# The tool itself: "AI-assisted tools were used" names none.
+TOOL_NAME = re.compile(
+    r"ChatGPT|\bGPT\b|GPT-?\d|(?-i:\bClaude\b(?!\s+(?!Opus|Sonnet|Haiku|Fable|Code|Pro|Max|Instant|AI)[A-Z][a-z]+))|\bCopilot\b|\bGemini\b|\bLlama\b|\bDeepSeek\b|\bMistral\b|\bQwen\b|\bGrok\b|(?-i:\bPerplexity\b)|"
+    r"\bDeepL\b|\bGrammarly|\bPaperpal\b|\bWritefull\b|\bQuillBot\b|\bTrinka\b|\bGemma\b|(?-i:\bGoogle\s+Bard\b|\bBard\b(?=\s*\())|\bNotebookLM\b|(?-i:\bElicit\b)", re.IGNORECASE)
+# Services for grammar and translation show their users no version.
+NO_VERSION = re.compile(r"\bGrammarly\b|\bDeepL\b|\bPaperpal\b|\bWritefull\b|\bQuillBot\b|\bTrinka\b", re.IGNORECASE)
+TOKEN_VERSION = re.compile(
+    r"\b(?:Chat)?GPT-?\s?\d|\bo[1-9]\b|\bversions?\W{0,6}\d|\bv\.?\s?\d|"
+    r"\b(?:Claude|Gemini|Llama|Opus|Sonnet|Haiku|Fable|Grok|Qwen|Gemma|DeepSeek[- ][RV])[- ]?\d", re.IGNORECASE)
+# "Gemini 2.5", "DeepL (DeepL SE, 24.3)", not "ChatGPT for language editing of 3.5 pages".
+DECIMAL_AFTER = re.compile(r"[^.\n]{0,40}?\b\d+\.\d+\b(?!\s*(?:%|pages?|words?))")
+TOKEN_DATE = re.compile(r"(?<!-)\b20\d{2}\b")  # not the snapshot in "gpt-4o-2024-08-06"
 TOKEN_RESPONSIBLE = re.compile(
-    r"\bby [A-Z]\.\s?[A-Z]\.|the authors|reviewed by|deployed by|operated by|under the supervision",
-    re.IGNORECASE,
-)
+    r"\bby [A-Z]\.\s?[A-Z]\.|\bauthors?\b|\breviewed by\b|deployed by|operated by|under the supervision|"
+    r"\bwe\b[^.]{0,80}\b(?:review|check|edit|verif|approv|responsib)", re.IGNORECASE)
 # What separates "this paper discloses that its authors used an AI tool" from "this paper is about
-# AI". Only the first owes the four tokens above.
-AI_AUTHORIAL_USE = re.compile(
-    r"\b(?:we|the authors?|author)\b[^.\n]{0,80}\b(?:used|employed|utili[sz]ed|engaged)\b|"
-    r"\b(?:used|employed|utili[sz]ed)\b[^.\n]{0,60}\b(?:to (?:assist|help|draft|edit|improve|"
-    r"polish|refine)|for (?:language|writing|editing|drafting))|"
-    r"writing assistance|language editing|during the preparation of (?:this|the) manuscript|"
-    r"in (?:the )?preparation of (?:this|the) manuscript|"
-    r"no (?:generative )?ai (?:tools? )?(?:was|were) used",
-    re.IGNORECASE,
-)
-# The writing purposes above, which disclose AI use even when the tool is named in another sentence.
+# AI". Only the first owes a disclosure.
+# A writing purpose discloses AI use even when the tool is named in another sentence.
 AI_WRITING_USE = re.compile(
-    r"\b(?:used|employed|utili[sz]ed)\b[^.\n]{0,60}\b(?:to (?:draft|edit|polish|refine|(?:translate|proofread|rephrase) (?:the|this|our) (?:\w+ )?(?:draft|manuscript|text|paper|article)|(?:improve|assist|help)\b[^.\n]{0,40}\b(?:readab|language|grammar|spelling|writing|english|"
+    r"\b(?:used|employed|utili[sz]ed)\b[^.\n]{0,60}\b(?:to (?:(?:write|prepare) (?:the|this|our) (?:[\w-]+ ){0,4}?(?:introduction|discussion|abstract|manuscript|paper|article|draft|text)|draft|edit|polish|refine|(?:translate|proofread|rephrase) (?:the|this|our) (?:\w+ )?(?:draft|manuscript|text|paper|article)|(?:improve|assist|help)\b[^.\n]{0,40}\b(?:readab|language|grammar|spelling|writing|english|"
     r"text|manuscript|clarity|wording)|"
     # "to check the grammar of 100 leaflets" is a study, not the writing of this paper.
     r"(?:correct|check) (?:the |our )?(?:english )?(?:grammar|spelling|language)\b(?!(?: and \w+)? (?:of|in) (?!(?:the|this|our) (?:manuscript|paper|article|text|draft)\b)))|"
-    r"for (?:language|writing|editing|drafting|proofreading|grammar|translation of (?:the|this|our) (?:\w+ )?(?:draft|manuscript|text|paper|article)))|"
+    r"for (?:language|copy-?editing|copy editing|writing|editing|drafting|proofreading|grammar|translation of (?:the|this|our) (?:\w+ )?(?:draft|manuscript|text|paper|article)))|"
     r"writing assistance|language editing|"
     r"\b(?:helped|assisted) (?:us|the authors) (?:to )?(?:write|draft|edit|polish|refine|translate|proofread)|"
     r"(?:during|in) (?:the )?preparation of (?:this|the) (?:manuscript|work)|no (?:generative )?ai (?:tools? )?(?:was|were) used", re.IGNORECASE)
+# In the Methods or the Discussion, "used GPT-4o to draft impressions" is what a study did. Help with this paper names it.
+THIS_PAPER = re.compile(r"\b(?:the|this|our)\s+(?:[\w-]+\s+){0,4}?(?:manuscript|paper|article|text)\b|\b(?:language|copy)[- ]?editing\b|\bproofreading\b|\bpreparation\s+of\s+this\s+work\b", re.IGNORECASE)
+# The paragraph after the disclosure answers for it only when it says who checked the text or takes responsibility.
+TAKES_RESPONSIBILITY = re.compile(r"\b(?:we|authors?)\b[^.\n]{0,120}\b(?:responsib|accountab|review|check|edit|verif|approv)", re.IGNORECASE)
 PLACEHOLDER = re.compile(r"\[(?:version|date|tool|name|model|n)\]|\bTODO\b|XXXX|\bTBD\b", re.IGNORECASE)
 
 REASONABLE_REQUEST = re.compile(r"available (?:from the (?:corresponding )?author )?on (?:reasonable )?request", re.IGNORECASE)
@@ -142,7 +146,9 @@ def _err(msg: str) -> int:
 def load_policy(path: Path, journal: str | None) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     if journal:
-        row = data.get("journals", {}).get(journal.strip().lower())
+        key = re.sub(r"[\s_]+", "-", journal.strip().lower())
+        rows = data.get("journals", {})
+        row = rows.get(key) or (rows.get("jama") if key.startswith("jama-") else None)  # one policy for the JAMA Network
         if row:
             return row
     return data.get("default", {})
@@ -167,50 +173,126 @@ def find_section(text: str, pattern: str) -> str | None:
     return "\n".join(out).strip()
 
 
-def ai_disclosure_block(text: str) -> str | None:
-    """Find the paragraph that carries the AI-use disclosure (the one that trips
-    AI_TRIGGER), preferring an explicit AI-disclosure-style heading if present."""
-    for pat in (r"ai (?:use )?disclosure|use of (?:generative )?ai|artificial intelligence",):
-        blk = find_section(text, pat)
-        if blk and AI_TRIGGER.search(blk):
-            return blk
-    # else: the first paragraph in which the AUTHORS disclose using an AI tool.
-    #
-    # The bar is authorship, not mention. This fallback used to accept any paragraph containing an
-    # AI term, which in a paper whose SUBJECT is AI is the abstract — and then demanded a writing
-    # tool's version, access channel, date and responsible party from it. Measured against an
-    # accepted reader study on AI-assisted pneumothorax detection, that is exactly what happened:
-    # a hard finding, guaranteed, against a paper that never claimed to have used AI to write.
-    # Study-component AI and editorial-writing AI are different disclosures governed by different
-    # rules, and only the second one owes these four tokens.
-    for para in re.split(r"\n\s*\n", text):
-        if not AI_TRIGGER.search(para):
+# "We used ChatGPT", "the authors used an AI tool": the object of the verb is the tool.
+AI_TOOL_USED = re.compile(
+    r"\b(?:we|the authors?)\b[^.\n]{0,40}\b(?:used|employed|utili[sz]ed|engaged)\s+(?:[\w-]+\s+){0,3}?"
+    r"(?:ChatGPT|GPT-?\d|Claude|Copilot|Gemini|Llama|(?:generative |an? )?(?:AI|artificial intelligence|large language model)\b[\w -]{0,20}\b(?:tools?|assistants?))",
+    re.IGNORECASE)
+# "AI use disclosure", "Use of AI tools", "Declaration of generative AI in the writing process"
+_AI = r"(?:\bAI\b|artificial intelligence|language models?|\bLLMs?\b|ChatGPT)"
+_USE = r"(?:disclos\w*|declar\w*|statement|\buse of (?:generative |an? )?(?:AI|artificial|large|language|LLM|ChatGPT)|\buse (?:disclos|statement)|\bin (?:the )?(?:writing|preparation|preparing)\b)"
+AI_LABEL = re.compile(rf"(?:generative )?(?:AI|artificial intelligence)(?: (?:use|usage|tools?|assistance))?\W*$|(?=[^\n]{{0,80}}{_AI})(?=[^\n]{{0,80}}{_USE})", re.IGNORECASE)
+STUDY_PART = re.compile(r"(?:\d[\d.]*\s+)?(?:abstract|introduction|background|(?:materials? and |patients? and )?methods?|results?|"
+                        r"discussion|limitations?|conclusions?)\b", re.IGNORECASE)
+
+
+def ai_disclosure_blocks(text: str) -> list[tuple[str, str]]:
+    """Every paragraph that says the authors used an AI tool to prepare the paper, with the paragraph after it,
+    which often carries "the authors take full responsibility".
+
+    A model that the study tests or runs its data through is a study component. TRIPOD-LLM and MI-CLEAR-LLM ask for
+    its version, access route and dates in the Methods, and the reporting checklists cover it; "we used GPT-4o to
+    screen the abstracts" is not a writing disclosure with parts missing.
+    """
+    out: list[tuple[str, str]] = []
+    trail: list[tuple[int, str]] = []  # the headings a paragraph stands under
+    section: list[tuple[int, str]] | None = None  # the AI section that the last block came from
+    study = ""                         # what the abstract, Methods and Results say
+    parts = [p.strip() for p in re.split(r"\n\s*\n|(?m:^(#{1,6}[ \t].*)$)", text) if p and p.strip()]
+    n_headings = sum(p.startswith("#") for p in parts)
+    for i, para in enumerate(parts):
+        heading = re.match(r"(#{1,6})\s+\**\s*(.*)", para)
+        if heading:
+            if i == 0 and n_headings > 1:
+                continue  # the title: "Use of Large Language Models in Radiology" labels no disclosure
+            trail = [h for h in trail if h[0] < len(heading.group(1))] + [(len(heading.group(1)), heading.group(2))]
             continue
-        # The tool and its use belong in one sentence. "We used axial images. [...] Large language
-        # models could help." is a paper about AI, not a disclosure.
-        if AI_WRITING_USE.search(para) or any(
-                AI_TRIGGER.search(s) and AI_AUTHORIAL_USE.search(s) for s in re.split(r"(?<=[.!?])(?<!i\.e\.)(?<!e\.g\.)(?<!Inc\.)\s+(?=[A-Z])", para)):
-            return para.strip()
-    return None
+        titles = [t for _, t in trail]
+        in_study = any(STUDY_PART.match(t) for t in titles)
+        about_ai = not in_study and any(AI_LABEL.match(t) for t in titles + re.findall(r"^\**([^*\n]{3,80})\*\*", para))
+        if any(re.match(r"(?:\d[\d.]*\s+)?(?:abstract|.{0,14}methods?|results?)\b", t, re.I) for t in titles):
+            study += "\n" + para
+        if about_ai and out and section == trail:  # "**Tool:** ...", "**Version:** ...", each a paragraph of one statement
+            out[-1] = (out[-1][0] + "\n" + para, "")
+            continue
+        if any(re.match(r"(?:references|bibliography)\b", t, re.I) for t in titles) or not (
+                AI_TRIGGER.search(para) or TOOL_NAME.search(para)):
+            continue
+        used = AI_TOOL_USED.search(para)
+        tool = used and TOOL_NAME.search(used.group(0))
+        own_part = any(re.search(r"\b(?:methods?|results?|abstract)\b", t, re.I) for t in titles)
+        # A use with another purpose counts outside the study's own part, unless the study itself runs that tool.
+        other_use = used and not (re.search(re.escape(tool.group(0)), study, re.I) if tool else AI_TRIGGER.search(study)) \
+            and not own_part
+        writing_use = AI_WRITING_USE.search(para) and (
+            not in_study or THIS_PAPER.search(para)
+            or (not own_part and re.search(r"\b(?:we|the authors?)\b[^.\n]{0,20}\b(?:used|employed|utili[sz]ed)\b", para, re.I)))
+        if about_ai or writing_use or other_use:
+            after = parts[i + 1] if i + 1 < len(parts) and not parts[i + 1].startswith("#") else ""
+            out.append((para, after))
+            section = list(trail) if any(AI_LABEL.match(t) for t in titles) else None
+    return out
+
+
+def ai_missing(block: str, after: str, date_required: bool) -> list[str]:
+    """What journals ask of a writing disclosure and this one lacks. ICMJE and most journals ask for the tool and how
+    it was used, many for its version, and JAMA Network also for the dates. None asks how the tool was reached."""
+    about = " ".join(s for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])", block) if AI_TRIGGER.search(s) or TOOL_NAME.search(s) or re.search(r"\b(?:tools?|models?|access\w*|dates?)\b", s, re.I))
+    if not AI_TRIGGER.search(block) and not TOOL_NAME.search(NO_VERSION.sub("", block)):
+        return []  # a grammar or translation service, not called AI
+    service = NO_VERSION.search(block) and not TOOL_NAME.search(NO_VERSION.sub("", block))
+    checks = [("tool name", TOOL_NAME.search(block)), ("version", service or TOKEN_VERSION.search(block) or any(DECIMAL_AFTER.match(block, t.end()) for t in TOOL_NAME.finditer(block))),
+              ("date", TOKEN_DATE.search(about) or not date_required),
+              ("responsible party", TOKEN_RESPONSIBLE.search(block) or TAKES_RESPONSIBILITY.search(after))]
+    return [name for name, present in checks if not present]
+
+
+_ANY_AI = r"(?:\bAI\b|artificial intelligence|language models?|\bLLMs?\b|ChatGPT)"
+_USED = r"(?:used|employed|utili[sz]ed|involved)"
+NO_AI_USED = re.compile(rf"\b(?:no|neither) [^.\n]{{0,30}}?{_ANY_AI}(?:[^.\n]|\.(?=\w)|e\.g\.){{0,80}}?\b(?:was|were|has been|have been) {_USED}|"
+                        rf"\bwithout\b[^.\n]{{0,40}}{_ANY_AI}|\bno use of [^.\n]{{0,20}}{_ANY_AI}|"
+                        rf"{_ANY_AI}[^.\n]{{0,40}}\b(?:was|were|has|have) not (?:been )?{_USED}|"
+                        rf"\b(?:did not|didn't|have not|has not|had not) (?:use|employ|utili[sz]e)d?\b[^.\n]{{0,40}}{_ANY_AI}", re.I)
+EXCEPTION = re.compile(r"\b(?:but|except|other than|apart from|besides|however)\b", re.I)
+
+
+def without_denials(block: str) -> str:
+    """The disclosure without its sentences that deny a use: "No AI was used for images" leaves the use beside it."""
+    sentences = re.split(r"(?<![eg]\.[eg])(?<=[.!?])\s+(?=[A-Z])", block)
+    # "ChatGPT was used for editing, and no AI tools were used for images": each half says its own.
+    halves = []
+    for s in sentences:
+        parts = re.split(r"[,;]?\s+(?:and|but|while|whereas)\s+", s)
+        both = len(parts) > 1 and all(re.search(_ANY_AI, p, re.I) or TOOL_NAME.search(p) for p in parts)
+        halves += parts if both else [s]
+    return " ".join(s for s in halves if not NO_AI_USED.search(s) or EXCEPTION.search(s))
+
+
+def writing_gaps(blocks: list[tuple[str, str]], date_required: bool) -> list[str]:
+    """What the disclosures lack. One paragraph may only mention what another states in full about the same tool."""
+    owing = [(rest, after) for b, after in blocks
+             if AI_TRIGGER.search(rest := without_denials(b)) or TOOL_NAME.search(rest)]
+    by_tool: dict[str, list[list[str]]] = {}
+    for b, after in owing:
+        gaps = ai_missing(b, after, date_required)
+        for tool in {re.sub(r"[\W\d]+", "", t.group(0)).lower() for t in TOOL_NAME.finditer(b)} or {""}:
+            by_tool.setdefault(tool, []).append(gaps)
+    if len(by_tool) > 1:
+        by_tool.pop("", None)
+    return max((min(g, key=len) for g in by_tool.values()), key=len, default=[])
 
 
 def check(text: str, policy: dict, ai_study: bool, require: set[str], strict: bool) -> dict:
     findings: list[dict] = []
 
-    # --- AI disclosure (only when the manuscript actually used/mentioned an AI tool) ---
-    blk = ai_disclosure_block(text)
-    if blk is not None:
-        tokens = {
-            "version": bool(TOKEN_VERSION.search(blk)),
-            "access channel": bool(TOKEN_CHANNEL.search(blk)),
-            "date": bool(TOKEN_DATE.search(blk)),
-            "responsible party": bool(TOKEN_RESPONSIBLE.search(blk)),
-        }
-        missing = [k for k, v in tokens.items() if not v]
+    # --- AI disclosure (only when the authors say that they used an AI tool to prepare the paper) ---
+    blocks = ai_disclosure_blocks(text)
+    if blocks:
+        missing = writing_gaps(blocks, policy.get("ai_date_required", False))
         if missing:
             findings.append({"rule": "ai_disclosure_tokens", "severity": "hard",
-                             "detail": f"AI disclosure missing required token(s): {', '.join(missing)}"})
-        if PLACEHOLDER.search(blk):
+                             "detail": f"AI disclosure does not state: {', '.join(missing)}"})
+        if any(PLACEHOLDER.search(b) for b, _ in blocks):
             findings.append({"rule": "ai_disclosure_placeholder", "severity": "hard",
                              "detail": "AI disclosure contains an unresolved placeholder ([version]/[date]/TODO/...)"})
     elif "ai_disclosure" in require:
@@ -255,7 +337,7 @@ def check(text: str, policy: dict, ai_study: bool, require: set[str], strict: bo
         verdict = "BLOCKER" if strict else "ADVISORY"
     else:
         verdict = "CLEAN"
-    return {"verdict": verdict, "ai_disclosure_found": blk is not None, "findings": findings}
+    return {"verdict": verdict, "ai_disclosure_found": bool(blocks), "findings": findings}
 
 
 def main() -> int:

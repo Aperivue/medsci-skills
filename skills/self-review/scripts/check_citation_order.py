@@ -40,6 +40,8 @@ Verdicts:
   REFERENCE_ORDER (Major) in-text reference numbers are cited out of order (e.g. [12]
                           before [5]) — the Vancouver list is mis-numbered. Ranges are
                           expanded first, so a re-citation inside "[4–11]" is not a fault.
+                          References first cited in a table, its note, a caption or a box are
+                          left out: their place in the file does not show their order.
   REFERENCE_GAP (Minor)   cited reference numbers are not contiguous from 1 (a number
                           never cited) — a missing or mis-numbered citation. Report-only.
   REFERENCE_COUNT_MISMATCH  the highest cited reference overruns the reference-list length
@@ -152,6 +154,26 @@ INTERVAL_WORD_RE = re.compile(r"\b(?:IQR|interquartile|median|range|quartiles?|C
 SINGLE_RANGE_RE = re.compile(r"\s*(\d+)\s*[–—-]\s*(\d+)\s*")
 
 
+# "mean [SD] age, 39 [11] years": the label in square brackets says what the brackets after a number hold.
+BRACKET_LEGEND_RE = re.compile(r"\[\s*(?:SDs?|SEs?|SEM|IQRs?|range|min(?:imum)?\s*[-\u2013,]\s*max(?:imum)?|(?:95\s*%\s*)?CIs?|%|n)\s*\]", re.I)
+# No reference list reaches this number: "[24-1950]" is a range and "[1995-2002]" the years of a scanner.
+REF_NUMBER_MAX = 999
+
+
+def _is_not_reference(text: str, m: "re.Match") -> bool:
+    """Square brackets that hold a value: "[0, 1]", "[1995-2002]", "39 [11] years", "by [47-48] people" in a quotation."""
+    numbers = [int(n) for n in re.findall(r"\d+", m.group(1))]
+    if 0 in numbers or (max(numbers) > REF_NUMBER_MAX and (len(numbers) > 1 or 1900 <= numbers[0] < 2100)):
+        return True
+    if re.match(r"\s*=\s*[-\u2212]?\d", text[m.end():]):
+        return True  # degrees of freedom: "QE[127] = 151.48"
+    before = text[text.rfind("\n", 0, m.start()) + 1:m.start()]
+    if before.rfind("\u201c") > before.rfind("\u201d") and re.match(r"\s+\w", text[m.end():]) and "\u201d" in text[m.end():].split("\n", 1)[0]:
+        return True  # inside a quotation: a prompt or a questionnaire item, not this paper's citation
+    sentence = re.split(r"(?<=[.!?])\s+(?=[A-Z])", before)[-1]
+    return bool(re.search(r"(?<![\w-])(?!(?:19|20)\d\d\s)\d+(?:\.\d+)?\s+$", sentence) and BRACKET_LEGEND_RE.search(sentence))
+
+
 def _is_interval(text: str, m: "re.Match") -> bool:
     ends = SINGLE_RANGE_RE.fullmatch(m.group(1))
     if not ends:
@@ -169,6 +191,47 @@ def _is_interval(text: str, m: "re.Match") -> bool:
 
 # "**Fig. 3.** Survival": a caption set between the paragraphs, not a citation.
 FIG_CAPTION_RE = re.compile(r"\s{0,3}[*_]*Figs?\.?\s*S?\d+[a-z]?(?:\s*[.:|]|\s*[*_]{1,2}(?:\s|$)|\s+(?-i:[A-Z]))", re.I)
+
+# A note under a table: "aExpert review", "*P < .05", "Abbreviations: ...", "Data are mean (SD)", "RCT, randomized ...; ...".
+TABLE_NOTE_RE = re.compile(
+    r"\s*(?:<sup>|[*_]{0,2}(?:Abbreviations?\b|(?:Notes?|Source)\s*[*_]{0,2}[.:])|\*(?=[^\W_])(?![^*\n]*\*)|[\u2020\u2021\u00a7\u00b6^]|[a-h](?:[A-Z]|\s[A-Z])|"
+    r"(?:Values?|Data)\s+(?:are|represent|in\s+(?:parentheses|brackets))\s+(?:the\s+)?(?:n\b|no\.|numbers?|counts?|means?|medians?|percent\w*|(?:presented|given|shown|expressed|reported)\s+as\s+(?:the\s+)?(?:n\b|no\.|numbers?|counts?|means?|medians?|percent\w*))|"
+    r"Plus-minus\b|[A-Z][\w-]*[A-Z][\w-]*\s?(?:[,:]\s[^;\[\n]{3,80};|=\s[^;,\[\n]{3,60}[,;]))")
+BOX_CAPTION_RE = re.compile(r"\s*[*_]*Box\s+\d+\b[^\n]*[*_]{2}\s*$", re.I)
+# "**Table 1** summarizes the earlier trials [7]" is text; "**Table 1** Baseline data" is a caption.
+CAPTION_RE = re.compile(r"\s{0,3}[*_]*(?:Fig(?:ure)?s?|Tables?)\.?\s*S?\d+[a-z]?(?:\s*[.:|]|\s*[*_]{1,2}(?:\s*$|\s+(?-i:(?![a-z])))|\s+(?-i:[A-Z][a-z]))", re.I)
+
+
+def _float_spans(text: str) -> list[tuple[int, int]]:
+    """Where tables with their notes, figure captions and boxes stand. Journals number the references that only a
+    float cites where the float is mentioned, or after those of the text, so their place in the file shows no order."""
+    spans, pos = [], 0
+    after_table = in_caption = False
+    box = 0  # paragraphs of a box still to come: its first, and the list items after it
+    blank = True
+    for line in text.splitlines(keepends=True):
+        stripped = line.strip()
+        if not stripped:
+            in_caption, blank = False, True
+            pos += len(line)
+            continue
+        if stripped.startswith("#"):
+            box = 0
+        elif BOX_CAPTION_RE.match(line):
+            box = 2
+        elif box and blank:
+            box = 1 if box == 2 or re.match(r"(?:[-*\u2022]|\d+[.)])\s", stripped) else 0
+        in_caption = in_caption or (blank and bool(CAPTION_RE.match(line)))
+        row = stripped.startswith("|")
+        note = after_table and bool(TABLE_NOTE_RE.match(line))
+        if row or note or box or in_caption:
+            spans.append((pos, pos + len(line)))
+        if in_caption and re.search(r"\w{3,}\W*[*_]{2}$", stripped):
+            in_caption = False  # "**Figure 1. Flow.**" ends there; the line after it is text
+        after_table, blank = row or note, False
+        pos += len(line)
+    return spans
+
 
 # "supplementary table 5", "Supplementary Table 5": the supplement's own series, like "Table S5".
 SUPP_BEFORE_RE = re.compile(r"\b(?:supplement(?:ary|al)(?:[ \t]+(?:material|appendix|data|file|information)s?)?|suppl\.?|online|(?:data[ \t]+)?supplement|appendix)[ \t]+$|"
@@ -345,22 +408,23 @@ def _reference_series(body: str, full_text: str) -> list[dict]:
     Ranges are expanded first, so a number inside "[4–11]" is never a false gap; citeproc
     "[@key]" manuscripts match nothing here and stay silent."""
     first: dict[int, int] = {}  # reference number -> earliest position
-    in_table: set[int] = set()  # first cited in a table row: numbered where the table is mentioned
+    in_float: set[int] = set()  # first cited in a table, a caption or a box
+    floats = _float_spans(body)
     for m in REF_CITE_RE.finditer(body):
-        if _is_interval(body, m):
+        if _is_interval(body, m) or _is_not_reference(body, m):
             continue
-        in_row = body[body.rfind("\n", 0, m.start()) + 1:].lstrip().startswith("|")
+        in_row = any(a <= m.start() < b for a, b in floats)
         for _supp, num, off in _expand_numlist(m.group(1)):
             pos = m.start() + off
             if num not in first or pos < first[num]:
                 first[num] = pos
-                (in_table.add if in_row else in_table.discard)(num)
+                (in_float.add if in_row else in_float.discard)(num)
     if len(first) < REF_MIN_DISTINCT:
         return []  # too little signal to distinguish citations from stray brackets
     seq = [n for n, _ in sorted(first.items(), key=lambda kv: (kv[1], kv[0]))]
     pretty = ", ".join(str(n) for n in seq)
     claims: list[dict] = []
-    ordered = [n for n in seq if n not in in_table]
+    ordered = [n for n in seq if n not in in_float]
     if ordered != sorted(ordered):
         inv = next((ordered[i] for i in range(1, len(ordered)) if ordered[i] < ordered[i - 1]), ordered[-1])
         claims.append({
