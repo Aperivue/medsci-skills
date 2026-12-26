@@ -394,20 +394,18 @@ _COMPLETE_OTHER_RE = re.compile(r"\s+(?:(?!(?:with|for|in|after|before|who|from)
 _COMPLETE_UNIT_RE = re.compile(r"\s+(?:(?!(?:with|for|in|after|before|who|from)\b)[a-z][\w-]*\s+)?(?:eyes?|lesions?|nodules?|images?|scans?|samples?|specimens?|visits?|knees?|hips?|breasts?|tumou?rs?|procedures?)\b", re.I)
 _COMPLETE_WORDS_RE = re.compile(r"\band\s+(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty(?:-\w+)?)\s+"
                                 rf"(?:(?:{_PEOPLE}|others?|more)\s+)?(?:for|due|because|with|without|who|had|were|was|withdrew|declined|refused|died)\b", re.I)
-# "leaving 320 patients in arm A and 280 in arm B": a count in the same sentence, joined to the final one by "and" or a
-# comma, that says which part of the remainder it is. "leaving 980 patients, and 20 died" says what happened to them.
-_SPLIT_JOIN_RE = re.compile(rf"(?:,|\band|\bversus|\bvs\.?|\bplus)\s+(?:(?:the|a|an|another|other|remaining|further)\s+){{0,2}}$", re.I)
-_SPLIT_SAYS_RE = re.compile(rf"\s*(?:(?:(?!deaths?|died|events?|dropouts?|withdraw\w*|complications?|recurrences?|had\b|were\b|was\b)[A-Za-z][\w-]*\s+){{0,3}}?"
-                            rf"(?:in|with|without|for|as|from|who|whose|assigned|allocated|receiving|treated)\b"
-                            rf"|(?:(?!deaths?|died|events?|dropouts?|withdraw\w*|complications?|recurrences?)[A-Za-z][\w-]*\s+){{0,2}}?"
-                            rf"(?:{_PEOPLE}|{_OTHER_UNITS}|controls?|cases?)\s*(?:[,.;)]|$))", re.I)
-# In a later sentence the count must belong to a named part: "The second group comprised 300 patients."
-_PART_WORD = (r"(?:arm|group|cohort|subset|subgroup|half|set|sample|dataset|population|controls|cases)s?")
-_PART_BEFORE_RE = re.compile(rf"\b{_PART_WORD}\b[^.;\d]{{0,40}}$|\b(?:the\s+)?(?:other|remaining|rest)\s+(?:\w+\s+){{0,2}}?$", re.I)
-_PART_AFTER_RE = re.compile(rf"\s*(?:[A-Za-z][\w-]*\s+){{0,3}}?(?:in|to|into|formed|comprised|constituted|served\s+as|as)\s+(?:the\s+|an?\s+)?(?:[\w-]+\s+){{0,3}}?{_PART_WORD}\b", re.I)
+# "leaving 320 women and 280 men": a second count in the same sentence is the other part of the remainder, unless its
+# wording makes it a subset ("of whom 20", "with 20") or an event ("and 20 died").
+_SUBSET_BEFORE_RE = re.compile(r"\b(?:of\s+(?:whom|which|these|them)|with|including|among\s+(?:whom|which|these|them)|after|during|had|has|have)\s*,?\s+(?:(?:only|about|another|a\s+total\s+of)\s+)?$", re.I)
+# In a later sentence the count must belong to a named part or to "the other" people: "The second group comprised 300 patients."
+_PART_WORD = r"(?:arm|group|cohort|subset|subgroup|half|set|sample|dataset|population|controls|cases)s?"
+_PART_BEFORE_RE = re.compile(rf"\b{_PART_WORD}\b[^.;\d]{{0,40}}$|\b(?:other|remaining|rest|further|another|additional)\s+(?:\w+\s+){{0,2}}?$"
+                             r"|\b(?:given|administered|offered)\s+to\s+$", re.I)
+_PART_AFTER_RE = re.compile(rf"\s*(?:[A-Za-z][\w-]*\s+){{0,3}}?(?:(?:in|to|into|formed|comprised|constituted|served\s+as|as)\s+(?:the\s+|an?\s+)?(?:[\w-]+\s+){{0,3}}?{_PART_WORD}\b"
+                            r"|(?:were|was)\s+(?:\w+ly\s+)?(?:treated|assigned|allocated|randomi[sz]ed)\b|received\b)", re.I)
 # "20 deaths in the control group": a count of events, whichever part it names.
 _EVENT_RE = re.compile(r"(?:\s*(?:(?!in|with|for|from|who)[A-Za-z][\w-]*\s+){0,4}?(?:deaths?|died|events?|recurrences?|relapsed?|complications?|dropouts?|withdr[ae]w\w*|"
-                       r"lost|strokes?|infarctions?|experienced|developed|underwent|discontinued|dropped)\b)", re.I)
+                       r"lost|strokes?|infarctions?|experienced|developed|readmitted|discontinued|dropped)\b(?!-|\s+(?:patients|participants|survivors)\b))", re.I)
 # "In the external dataset, 450 patients comprised the final cohort": the final count of other people than the start's.
 _DATA = r"(?:data\s?(?:set|base)s?|cohorts?|registr(?:y|ies)|hospitals?|cent(?:er|re)s?|institutions?|sites?|populations?|samples?|sets?|groups?|arms?)"
 _OTHER_DATA_RE = re.compile(rf"\b(?:external(?:ly)?|independent|separate|second|third|another|other|replication|validation)\s+"
@@ -483,8 +481,7 @@ def _remainder_is_split(after: str, expected: int, final: int) -> bool:
             return True
         if value != expected - final or value <= 0 or _EVENT_RE.match(rest):
             continue
-        same_sentence = not re.search(r"\.\s", text[:m.start()])
-        if same_sentence and _SPLIT_JOIN_RE.search(before) and _SPLIT_SAYS_RE.match(rest + " "):
+        if not re.search(r"\.\s", text[:m.start()]) and not _SUBSET_BEFORE_RE.search(before):
             return True
         if _PART_BEFORE_RE.search(before) or _PART_AFTER_RE.match(rest):
             return True
@@ -497,7 +494,8 @@ def _other_dataset(story: str, last: str, final: str, after: str) -> bool:
     A dataset that `story` names is the start's own. In "treated at another hospital, leaving 850" it is a reason, so
     between the two counts a dataset is read only where a sentence opens with it."""
     known = re.sub(r"\s+", " ", story).lower()
-    named = [m.group(1) for m in _IN_DATA_RE.finditer(last) if not _SAME_DATA_RE.search(m.group(1))]
+    known_kinds = {m.group(0).split()[0].lower() for m in _OTHER_DATA_RE.finditer(story)}  # "second hospital", then "second cohort"
+    named = [m.group(1) for m in _IN_DATA_RE.finditer(last) if re.search(r"[A-Z]", m.group(1)) and not _SAME_DATA_RE.search(m.group(1))]
     opens = re.compile(rf"\s*(?:(?:in|at|from|for|the|an?|our|final)\s+){{0,3}}?(?={_OTHER_DATA_RE.pattern})", re.I)
     for sentence in re.split(r"(?<=\.)\s", last)[1:]:
         if opens.match(sentence):
@@ -505,6 +503,7 @@ def _other_dataset(story: str, last: str, final: str, after: str) -> bool:
     named += [m.group(0) for m in _OTHER_DATA_RE.finditer(final)]
     source = re.match(rf"\s*(?:(?:{_PEOPLE}|{_OTHER_UNITS})\s+)?(?=(?:in|from|of|at|for)\s)(?:[\w-]+\s+){{1,3}}?(?={_OTHER_DATA_RE.pattern})", after, re.I)
     named += [_OTHER_DATA_RE.search(after, source.end()).group(0)] if source else []
+    named = [x for x in named if x.split()[0].lower() not in known_kinds]
     return any(re.sub(r"\s+", " ", x).lower() not in known for x in named)
 
 

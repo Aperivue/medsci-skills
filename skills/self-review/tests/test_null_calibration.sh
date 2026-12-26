@@ -79,6 +79,8 @@ baseline_case "an exposure measured 'at baseline'" 1 "Aspirin was not associated
 baseline_case "silent: groups alike" 0 "Baseline characteristics did not differ between groups."
 baseline_case "silent: no significant difference in baseline age" 0 "There was no significant difference in baseline age."
 baseline_case "silent: groups alike at baseline" 0 "There was no evidence of a difference between groups at baseline."
+baseline_case "silent: group assignment" 0 "Baseline characteristics were not associated with group assignment."
+baseline_case "silent: 'for the two groups'" 0 "Baseline characteristics did not differ for the two groups."
 
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"
