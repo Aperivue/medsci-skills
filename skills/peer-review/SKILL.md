@@ -140,7 +140,7 @@ is skipped where it is not installed.
    - Reproducibility (preprocessing, hyperparameters, segmentation; for a reader-dependent measurement that carries a result, check number of readers, blinding, the reading criteria (the ROI definition where one is used) and, where the conclusion depends on reproducibility across readers, agreement: ask for agreement data the authors have or the limitation the matching probe requires, which also sets severity: D14, O4, O9, MD8)
    - Protocol heterogeneity; for imaging, acquisition parameters *missing* from the Methods, supplement and tables (vendor, field strength, kernel, slice thickness) and, where the data allow, whether the result varies with them (`references/arithmetic_and_completeness.md` §2)
    - Intended use clarity
-   - Overclaiming relative to evidence level
+   - Overclaiming relative to evidence level; also a well-supported main result stated too weakly to be understood (minor)
    - Reference-integrity spot-check (load-bearing citations only): for the citations used *as evidence
      that the method/premise works* — typically the Introduction "prior work shows X" and the Discussion
      "consistent with (refs)" sentences — verify that each cited paper actually supports the claim, and

@@ -1,7 +1,8 @@
 # Results structure — systematic review / meta-analysis (PRISMA 2020)
 
 A structure model for the Results of a systematic review with quantitative synthesis. It
-follows its Methods PRISMA sibling in Methods order. Each heading is a paragraph; each bullet
+follows its Methods PRISMA sibling in its elements
+(for order, see `section_guides/argument.md` section 3). Each heading is a paragraph; each bullet
 is *what it must establish*. Fill the `[brackets]`; do not copy this text. Report findings
 only — no interpretation.
 

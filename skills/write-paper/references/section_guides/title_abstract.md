@@ -138,7 +138,7 @@ target — do not pad toward the cap. Do not state a word count or limit inside 
 #### Conclusion
 
 - **This is where to invest the most effort** — reviewers and readers read this first
-- 1-2 sentences only: state the core finding and its clinical implication
+- 1-2 sentences only: the claim sentence (`argument.md`), then its clinical implication if the study supports one
 - Do not include limitations or "further studies are needed" (add only if reviewer requests)
 - Must be a directly citable statement
 - Must say the same thing as the conclusion at the end of the Discussion, in the same terms (reusing the sentence is the simplest way); a reader of only one of the two should take away the same claim
@@ -146,7 +146,7 @@ target — do not pad toward the cap. Do not state a word count or limit inside 
 ### Abstract Self-Check
 
 - [ ] All numbers match main text and tables?
-- [ ] Conclusion does not overclaim beyond the evidence?
+- [ ] Conclusion is neither stronger nor weaker than the evidence?
 - [ ] Within word limit?
 - [ ] Format matches journal requirements exactly?
 

@@ -1,7 +1,8 @@
 # Results structure — diagnostic-accuracy study (STARD)
 
 A structure model for the Results of an index-test-vs-reference-standard accuracy study. It
-follows its Methods STARD sibling in Methods order. Each heading is a paragraph;
+follows its Methods STARD sibling in its elements
+(for order, see `section_guides/argument.md` section 3). Each heading is a paragraph;
 each bullet is *what it must establish*. Fill the `[brackets]`; do not copy this text. Report
 findings only — no interpretation (that is the Discussion).
 
