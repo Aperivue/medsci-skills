@@ -5,7 +5,7 @@
 - **Publisher:** Elsevier
 - **ISSN:** 1361-8415 / 1361-8423
 - **Homepage:** https://www.sciencedirect.com/journal/medical-image-analysis
-- **Author guidelines:** https://www.elsevier.com/journals/medical-image-analysis/1361-8415/guide-for-authors
+- **Author guidelines:** https://www.sciencedirect.com/journal/medical-image-analysis/publish/guide-for-authors
 
 ## Scope
 Medical Image Analysis publishes original research on computational methods for medical image analysis, including segmentation, registration, detection, classification, and reconstruction. The journal bridges computer science and medical imaging, emphasizing novel algorithms validated on medical image data across all modalities (CT, MRI, X-ray, pathology, microscopy, ultrasound).

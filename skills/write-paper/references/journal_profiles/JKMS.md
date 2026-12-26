@@ -110,9 +110,10 @@ Additional title-page-level requirements: Author affiliations with full postal a
 |---|---|---|
 | Title page | `Style Guide for JKMS Title` template (.docx) | Title, short title, authors with ORCID, affiliations, corresponding author, funding |
 | Main body | `Style Guide for JKMS Text` template (.docx) | IMRAD layout |
-| Cover letter | `Style Guide for JKMS cover letter` template (.docx) | Addressed to EIC; scientific value, COI, ethics, duplicate-submission, authorship declarations |
+| Cover letter | `Style Guide for JKMS cover letter` template (.docx) | Addressed to EIC; scientific value, COI, ethics, duplicate-submission, authorship declarations, AI use |
 | Tables | Separate file | Not embedded in body |
 | Figures | Separate upload | PPT or PDF only |
+| Graphical abstract | None | Required for original, review and special articles, case reports and brief communications |
 | ICMJE Disclosure Form | Per author (ICMJE standard 13-item) | All authors complete and sign |
 | CRediT contributor role taxonomy | Required | Standardized author role declarations |
 | Data sharing statement | Required (post-July 2018) | ICMJE-compliant |

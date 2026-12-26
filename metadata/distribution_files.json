@@ -1598,8 +1598,8 @@
     },
     {
       "path": "skills/find-journal/references/journal_profiles/JKMS.md",
-      "size": 2840,
-      "sha256": "e653f59c222ce3fb03073ca929ce5d3334d9ea49713de24b220ad745c02bbfa4"
+      "size": 2974,
+      "sha256": "75132b2da08f8f60b2eaf6d32fb1c6c8e22cde2d4b90fb4b46475eff93a0553d"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/JMIR.md",
@@ -1728,8 +1728,8 @@
     },
     {
       "path": "skills/find-journal/references/journal_profiles/Medical_Image_Analysis.md",
-      "size": 2130,
-      "sha256": "6d167fd3377f0511e9a35da6b3017b184bd14a77a2e674e7809a484f4d84a8fe"
+      "size": 2132,
+      "sha256": "734a2422716f6b3088eb8084c417d46deeffec7b7de85378c4ec88e49487cca8"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/NEJM.md",
@@ -7388,8 +7388,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/European_Radiology.md",
-      "size": 7542,
-      "sha256": "417a6964eb56b878069e63979017c050ef725ba80f7322665d8044823fb82a45"
+      "size": 7563,
+      "sha256": "26bec39136e9d3223a7997abf0c5ad8d552cc4a906d02ff6b5ebe68b5536da8d"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Hepatology_Communications.md",
@@ -7463,8 +7463,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JKMS.md",
-      "size": 12289,
-      "sha256": "91dafa9d5500c7c14d090c8c6e095071e8900f565410495a12ce9488dae464e4"
+      "size": 12419,
+      "sha256": "f74bc0f8cab9f17b07b0363014d8d95732cbb33dcfd5d0e0a71b640fa6aa5383"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JMIR.md",

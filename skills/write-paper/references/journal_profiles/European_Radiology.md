@@ -53,10 +53,12 @@ Key Points
 Question  Size-based criteria cannot reliably separate malignant from benign indeterminate
           thyroid nodules, so many patients undergo biopsies that turn out benign.
 Findings  A CT radiomics model reached an AUC of 0.87 in the external test set, compared with
-          0.62 for size-based criteria (p < 0.001; set the p in italics).
+          0.62 for size-based criteria (p < 0.001).
 Clinical relevance statement  Adding the radiomics model to size criteria identifies benign
           indeterminate thyroid nodules on routine CT and reduces referrals for biopsy.
 ```
+
+Set the *p* in italics in the manuscript.
 
 ---
 
