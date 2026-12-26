@@ -108,6 +108,41 @@ CASE_COUNT_FN = '''def assert_case_count(n_predicted, n_test):
         raise SystemExit("ERROR: predicted %d of %d test cases; expected n_predicted == n_test > 0 "
                          "(an empty or mis-pointed test split exits 0 otherwise)" % (n_predicted, n_test))'''
 
+# Shared test-set log, interpolated into every evaluate.py via __TEST_LOG_FN__. It only records: it
+# never stops a run and never judges one. It cannot see a test split opened by any other means.
+TEST_LOG_FN = '''def log_test_use(checkpoint, n_rows, log="test_set_log.csv"):
+    """Append one line each time this script opens the test split, also when the run fails later.
+    n_rows counts manifest rows, not patients. A record, not a check: it never stops the run, and
+    it cannot see the test split being read by a notebook or another script."""
+    def digest(path):
+        try:
+            h = hashlib.sha256()
+            with open(path, "rb") as f:
+                for block in iter(lambda: f.read(1 << 20), b""):
+                    h.update(block)
+            return h.hexdigest()[:16]
+        except OSError:
+            return "unreadable"
+    row = [datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), checkpoint,
+           digest(checkpoint), digest("splits/split_assignment.csv"), n_rows]
+    try:
+        with open(log, "a+", newline="", encoding="utf-8", errors="replace") as f:
+            f.seek(0)
+            old = f.read()
+            if old and not old.endswith("\\n"):
+                f.write("\\n")   # a line added by hand may lack its line end
+            w = csv.writer(f)
+            if not old:
+                w.writerow(["utc_time", "checkpoint", "checkpoint_sha256_16", "split_sha256_16", "n_test_rows"])
+            w.writerow(row)
+        message = "test split opened; recorded in " + log
+    except (OSError, ValueError) as e:
+        message = "WARNING: this use of the test split was not recorded in %s: %s" % (log, e)
+    try:
+        print(message)
+    except (OSError, ValueError):
+        pass'''
+
 # --------------------------------------------------------------------------- #
 # Per-task templates. Placeholders are __TOKENS__ replaced by render().         #
 # --------------------------------------------------------------------------- #
@@ -862,6 +897,8 @@ channel with the patient ID: Dice = 2 * overlap / (pred + ref), CI by resampling
 (/model-assessment + /analyze-stats). HD95/NSD need the masks and the voxel spacing: save the
 masks here if you report them."""
 import csv
+import datetime
+import hashlib
 import torch
 from torch.utils.data import DataLoader
 from dataset import ID_COL, ScaffoldDataset
@@ -874,13 +911,20 @@ MANIFEST = "__MANIFEST_NAME__"
 __CASE_COUNT_FN__
 
 
+CHECKPOINT = "best.pt"   # the file loaded below and named in the test-set log
+
+
+__TEST_LOG_FN__
+
+
 def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     test_ds = ScaffoldDataset(MANIFEST, REPO_ROOT, split="test")
     test_loader = DataLoader(test_ds, batch_size=1, shuffle=False)
     model = build_model().to(device)
-    model.load_state_dict(torch.load("best.pt", map_location=device)["model"])
+    model.load_state_dict(torch.load(CHECKPOINT, map_location=device)["model"])
     model.eval()
+    log_test_use(CHECKPOINT, len(test_ds))
     rows = []
     with torch.no_grad():
         for i, (x, y) in enumerate(test_loader):
@@ -910,6 +954,8 @@ Inference under model.eval() + torch.no_grad(); writes per-case scores with the 
 and patient ID, so CIs can resample patients. Compute AUROC + AUPRC with CIs downstream via
 /model-assessment + /analyze-stats."""
 import csv
+import datetime
+import hashlib
 import torch
 from torch.utils.data import DataLoader
 from dataset import ID_COL, ScaffoldDataset
@@ -922,13 +968,20 @@ MANIFEST = "__MANIFEST_NAME__"
 __CASE_COUNT_FN__
 
 
+CHECKPOINT = "best.pt"   # the file loaded below and named in the test-set log
+
+
+__TEST_LOG_FN__
+
+
 def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     test_ds = ScaffoldDataset(MANIFEST, REPO_ROOT, split="test")
     test_loader = DataLoader(test_ds, batch_size=1, shuffle=False)
     model = build_model().to(device)
-    model.load_state_dict(torch.load("best.pt", map_location=device)["model"])
+    model.load_state_dict(torch.load(CHECKPOINT, map_location=device)["model"])
     model.eval()
+    log_test_use(CHECKPOINT, len(test_ds))
     rows = []
     with torch.no_grad():
         for i, (x, y) in enumerate(test_loader):
@@ -950,6 +1003,9 @@ Inference under model.eval() + torch.no_grad(); writes the predicted and referen
 boxes with the patient ID, so CIs can resample patients. Compute FROC/mAP with a stated IoU criterion
 downstream via /model-assessment + /analyze-stats. No score threshold is applied, since one would
 cut off the high-sensitivity end of the curve; the MAX_BOXES highest-scoring boxes per image are kept."""
+import csv
+import datetime
+import hashlib
 import json
 import torch
 from torch.utils.data import DataLoader
@@ -964,6 +1020,12 @@ MAX_BOXES = 300   # per image
 __CASE_COUNT_FN__
 
 
+CHECKPOINT = "best.pt"   # the file loaded below and named in the test-set log
+
+
+__TEST_LOG_FN__
+
+
 def _collate(batch):
     return tuple(zip(*batch))
 
@@ -973,8 +1035,9 @@ def main():
     test_ds = ScaffoldDataset(MANIFEST, REPO_ROOT, split="test")
     test_loader = DataLoader(test_ds, batch_size=1, shuffle=False, collate_fn=_collate)
     model = build_model().to(device)
-    model.load_state_dict(torch.load("best.pt", map_location=device)["model"])
+    model.load_state_dict(torch.load(CHECKPOINT, map_location=device)["model"])
     model.eval()
+    log_test_use(CHECKPOINT, len(test_ds))
     model.roi_heads.score_thresh = 0.0
     model.roi_heads.detections_per_img = MAX_BOXES
     out = []
@@ -995,6 +1058,9 @@ if __name__ == "__main__":
 SYN_EVAL = r'''"""Held-out evaluation (synthesis; generated by model-scaffold).
 Inference under generator.eval() + torch.no_grad(); writes synthesized images. Compute
 SSIM/PSNR + a downstream-task metric via /model-assessment."""
+import csv
+import datetime
+import hashlib
 import torch
 from torch.utils.data import DataLoader
 from dataset import ScaffoldDataset
@@ -1007,13 +1073,20 @@ MANIFEST = "__MANIFEST_NAME__"
 __CASE_COUNT_FN__
 
 
+CHECKPOINT = "best.pt"   # the file loaded below and named in the test-set log
+
+
+__TEST_LOG_FN__
+
+
 def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     test_ds = ScaffoldDataset(MANIFEST, REPO_ROOT, split="test")
     test_loader = DataLoader(test_ds, batch_size=1, shuffle=False)
     gen = build_model().to(device)
-    gen.load_state_dict(torch.load("best.pt", map_location=device)["gen"])
+    gen.load_state_dict(torch.load(CHECKPOINT, map_location=device)["gen"])
     gen.eval()
+    log_test_use(CHECKPOINT, len(test_ds))
     n_predicted = 0
     with torch.no_grad():
         for i, (src, tgt) in enumerate(test_loader):
@@ -1030,6 +1103,9 @@ if __name__ == "__main__":
 SSL_EVAL = r'''"""Feature extraction (self-supervised; generated by model-scaffold).
 Inference under model.eval() + torch.no_grad(); writes encoder embeddings for a
 downstream linear-probe / fine-tune evaluation."""
+import csv
+import datetime
+import hashlib
 import torch
 from torch.utils.data import DataLoader
 from dataset import ScaffoldDataset
@@ -1042,6 +1118,12 @@ MANIFEST = "__MANIFEST_NAME__"
 __CASE_COUNT_FN__
 
 
+CHECKPOINT = "encoder.pt"   # the file loaded below and named in the test-set log
+
+
+__TEST_LOG_FN__
+
+
 def _identity(x):
     return x
 
@@ -1051,8 +1133,9 @@ def main():
     test_ds = ScaffoldDataset(MANIFEST, REPO_ROOT, split="test", augment=_identity)
     test_loader = DataLoader(test_ds, batch_size=1, shuffle=False)
     model = build_model().to(device)
-    model.load_state_dict(torch.load("encoder.pt", map_location=device)["model"])
+    model.load_state_dict(torch.load(CHECKPOINT, map_location=device)["model"])
     model.eval()
+    log_test_use(CHECKPOINT, len(test_ds))
     feats = []
     with torch.no_grad():
         for v1, _ in test_loader:
@@ -1283,6 +1366,8 @@ and patient ID, so CIs can resample patients. Compute AUROC + AUPRC (+ sensitivi
 deployment prevalence) with CIs downstream via
 /model-assessment + /analyze-stats."""
 import csv
+import datetime
+import hashlib
 import torch
 from torch.utils.data import DataLoader
 from dataset import ID_COL, ScaffoldDataset
@@ -1295,14 +1380,21 @@ MANIFEST = "__MANIFEST_NAME__"
 __CASE_COUNT_FN__
 
 
+CHECKPOINT = "best.pt"   # the file loaded below and named in the test-set log
+
+
+__TEST_LOG_FN__
+
+
 def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     test_ds = ScaffoldDataset(MANIFEST, REPO_ROOT, split="test")
     test_loader = DataLoader(test_ds, batch_size=1, shuffle=False)
     model = build_model(pretrained=True, load_weights=False).to(device)   # same architecture as train.py;
     # the weights come from the fine-tuned checkpoint
-    model.load_state_dict(torch.load("best.pt", map_location=device)["model"])
+    model.load_state_dict(torch.load(CHECKPOINT, map_location=device)["model"])
     model.eval()
+    log_test_use(CHECKPOINT, len(test_ds))
     rows = []
     with torch.no_grad():
         for i, (x, y) in enumerate(test_loader):
@@ -1377,6 +1469,12 @@ Generated by `model-scaffold` (task: __TASK__, arch: __ARCH__) with reproducibil
 - **Model**: `model.py` (`__ARCH__`). Swap in MONAI / nnU-Net / timm / torchvision for production.
 - **Environment** (fill in): python + pip freeze, CUDA / driver, GPU, git commit.
 - **Data**: plug your reader into `dataset.py`.__IMAGING_QC_LINE__
+- **Test-set log**: each run of `evaluate.py` that reaches the test split adds a line to `test_set_log.csv` (time,
+  checkpoint and split hashes, number of manifest rows, which is not the number of patients). A line marks a run
+  that started, so a run that failed later has one too. It only records. Several lines can be legitimate, such as
+  five seeds of one fixed recipe; what matters is whether a test result led to a change in the model, the
+  threshold or the plan. It cannot see the test split being opened by a notebook or another script, so note
+  those uses by hand. Keep the file with the project.
 
 ## How to reproduce
 `pip install -r requirements.txt` -> implement `dataset.py` I/O -> `python train.py` ->
@@ -1392,6 +1490,9 @@ frozen and seed-locked (seed __SPLIT_SEED__), so no patient contributed images t
 partition. All random number generators (Python, NumPy, PyTorch, CUDA) were seeded and cuDNN
 was set deterministic. Held-out performance is reported as
 [VERIFY: task-correct metrics with patient-level bootstrap 95% CIs on the test split (/model-assessment); seed spread as mean +/- SD over >= 5 seeds].
+[VERIFY: how many times the test split was evaluated (test_set_log.csv, leaving out runs that
+failed before giving a result, plus any use outside evaluate.py), and whether
+anything was changed after a test result was seen].
 """
 
 # Emitted only for --task finetune: the pretrained-weight provenance record. A fine-tune
@@ -1955,6 +2056,7 @@ def main() -> int:
         "__ID_COL__": id_col, "__VAL_FRAC__": val_frac, "__TEST_FRAC__": test_frac,
         "__SPLIT_SEED__": split_seed, "__SPLIT_SOURCE__": split_source,
         "__MANIFEST_NAME__": man.name, "__SEED_FN__": SEED_FN, "__CASE_COUNT_FN__": CASE_COUNT_FN,
+        "__TEST_LOG_FN__": TEST_LOG_FN,
         "__PRETRAINED_SOURCE__": args.from_pretrained, "__PRETRAINED_BLOCK__": pretrained_block,
         "__IMAGING_QC_BLOCK__": qc_block, "__IMAGING_QC_LINE__": qc_line,
     }

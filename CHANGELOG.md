@@ -10,9 +10,10 @@
 | `render_core_figures.py`, calibration | Always redraw, after checking which intercept your input holds |
 | `repeated_measures.py`, `method = "lmm"` | Re-run if there were three or more visits, or if any outcome was missing |
 | `agreement_analysis.py`, weighted kappa | Re-run if a category of the scale was never used |
-| `diagnostic_accuracy.py` | Re-run if the reference standard is not coded 0/1, or an AUC was exactly 0 or 1. With several rows per patient, also re-run if a sensitivity or specificity was exactly 0 or 1 |
+| `agreement_analysis.py`, kappa or ICC | Re-run if agreement was perfect; the interval of 1.000-1.000 was wrong |
+| `diagnostic_accuracy.py` | Re-run if the reference standard is not coded 0/1, `POSITIVE_LABEL` was not 1, a prediction was missing, or an AUC was exactly 0 or 1. With `CLUSTER_COL` set, always redraw the ROC figure, and re-run if a sensitivity or specificity was exactly 0 or 1 |
 | `dta_meta_analysis.R` | Always re-run |
-| `survey_weighted_analysis.py` | Re-run if a sampling unit (PSU) had no complete case |
+| `survey_weighted_analysis.py` | Re-run if a sampling unit (PSU) had no complete case, overall or within a subgroup you analysed |
 | A `/model-scaffold` repository | Regenerate it, or copy the changes over |
 
 ### Added
@@ -35,6 +36,10 @@
 - **`/make-figures` has a nomogram guide** (PR #716, by an outside contributor). It lists what each axis must show, what a
   logistic, Cox or competing-risks model must publish so that readers can calculate the same risk, and which
   calibration to report beside it. It is guidance; no script draws the nomogram.
+- **`/model-scaffold` keeps a record of when the test set was used.** Each run of the generated `evaluate.py` that
+  reaches the test split, also one that fails later, adds a line to `test_set_log.csv` with the time, checkpoint and
+  split hashes, and number of manifest rows. The Methods stub asks how many times it was used. It only records: it does not block a run, and it cannot
+  see the test set being opened by a notebook or another script. Repositories generated earlier do not have it.
 - **First measurement of all 93 detectors on controlled test cases** (`evaluation/runs/2026-12-25_arm-a/`).
   In two of the six families every result name appeared in the detector-related CI tests; the other four
   lack one, one, two and three names. This is triggering coverage, not accuracy. Six of the seven now
@@ -173,7 +178,7 @@
   `survey_weighted_analysis.py` was offered but ignored, and the script stopped with "Singular matrix". It
   now fits a weighted linear model, equal to R `svyglm`, and writes the matching R code. An outcome that is
   not 0/1 stops with the reason, and an exposure coded 1/2 or with more than two levels no longer crashes
-  Table 1. Earlier wOR results change only if a PSU has no complete case: the design df now leaves it out,
+  Table 1. Earlier wOR results change only if a PSU has no complete case, overall or within a subgroup: the design df now leaves it out,
   as R does.
 - **Pooled sensitivity and specificity come from the exact binomial model.** `dta_meta_analysis.R` used it
   only when a study had a zero cell. It now reports it for every meta-analysis, takes the likelihood ratios
@@ -268,9 +273,11 @@
   example linear kappa was 0.724 instead of 0.684. List the scale in the new `ORDINAL_LEVELS`; without
   it, every whole number between the lowest and highest rating counts. Text scales now need it.
 - **`/analyze-stats` applies `POSITIVE_LABEL`. Re-run `diagnostic_accuracy.py` if your reference standard
-  is not coded 0/1.** The setting was ignored: with 1/2 coding and no score column the script reported a
-  sensitivity of 100% whatever the predictions were, if they used the 1/2 coding too. Missing predictions or reference results now stop with
-  an explanation.
+  is not coded 0/1, if you set `POSITIVE_LABEL` to anything but 1, or if a prediction was missing.** The setting was
+  ignored: with 0 as the disease code, sensitivity and specificity were swapped, and so were PPV and NPV; with 1/2 coding and no score column the script reported a
+  sensitivity of 100% whatever the predictions were, if they used the 1/2 coding too. A missing prediction was left out of sensitivity and
+  specificity but counted as wrong in the accuracy. Missing predictions or reference results now stop with an
+  explanation.
 - **`/analyze-stats` diagnostic and agreement templates no longer print an interval of 1.000-1.000.** An AUC of exactly 1 (or 0)
   now gets Newcombe's interval, for example 0.816-1.000 with 10 positive and 12 negative cases.
   With several rows per patient, a value that no resample changes, such as a sensitivity of 100%, gets an interval

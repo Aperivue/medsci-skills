@@ -19,8 +19,10 @@ Fill the `[brackets]`; do not copy this text. Report findings only — no interp
 
 ## Primary outcome
 - The pre-specified **primary** outcome by arm: the **effect estimate with its 95% CI** and the
-  absolute numbers per arm (events/N or mean±SD), on the **ITT** population — not just a p-value.
-- For non-inferiority: the CI relative to the **pre-stated margin** (the conclusion follows from
+  absolute numbers per arm (events/N or mean±SD), on the **ITT** population in a superiority trial — not just
+  a p-value.
+- For non-inferiority or equivalence: the CI relative to the **pre-stated margin**, for the ITT (full
+  analysis) set and the per-protocol set with equal prominence (the conclusion follows from
   where the CI sits, not from a significance test).
 
 ## Secondary outcomes and harms
@@ -30,8 +32,7 @@ Fill the `[brackets]`; do not copy this text. Report findings only — no interp
 
 ## Subgroups and sensitivity
 - Pre-specified subgroup analyses with the **interaction test**, framed as exploratory; the
-  per-protocol analysis beside ITT (concordance is reassuring; divergence is discussed, not hidden).
-  In a non-inferiority or equivalence trial, report both sets with equal prominence.
+  per-protocol analysis beside ITT in a superiority trial (concordance is reassuring; divergence is discussed, not hidden).
 
 ## Common omission
 - **Baseline p-values** (should not appear), and, in a superiority trial, the **primary reported off the
