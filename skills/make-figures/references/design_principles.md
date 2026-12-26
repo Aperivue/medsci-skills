@@ -40,6 +40,19 @@ Pin that sentence as a comment at the top of the generation script. Every
 panel, color, annotation, and label exists to support that message; anything
 that does not should be removed or moved to supplementary material.
 
+**Show the line the reader decides by.** If the message depends on a threshold,
+draw it and label it on the figure: the non-inferiority margin beside the null
+line (both limits for equivalence), the minimal important difference, a target sensitivity, the threshold
+range on a decision curve. A reader should see whether the interval clears the
+line without going back to the Methods.
+
+- Draw only a line that was set before the results or comes from a cited source,
+  and name the source in the legend. Never add a line chosen because the result
+  clears it.
+- Keep the null line as well, and give the two different line styles.
+- Mark which side favours which option, or which side meets the target.
+- No agreed threshold means no line. Say so in the text instead of inventing one.
+
 ### 2. Consider time and interaction (audience-aware)
 
 Different reading contexts allow different amounts of inspection time:

@@ -19,7 +19,8 @@ must show* and the errors to avoid; not an image to copy. Pairs with `analyze-st
 - **Heterogeneity line**: report **I², τ² (or τ), and Cochran's Q with its p** beneath the
   diamond — τ² is the actual between-study variance and must not be left implicit.
 - **Reference line** at the null (OR/RR/HR = 1, or 0 for mean differences); a log scale for
-  ratio measures so CIs are symmetric.
+  ratio measures so CIs are symmetric. For non-inferiority or equivalence, also draw the pre-specified margin (both
+  limits for equivalence) in a different line style and label it.
 - **Axis**: framed to include all CIs without wasted whitespace; label the effect measure and
   which direction favours which arm. Confirm in the render that every CI and any prediction
   interval is visible, and mark a cut interval with its value. The null value and favours
