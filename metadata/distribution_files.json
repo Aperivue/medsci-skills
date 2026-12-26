@@ -223,8 +223,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/diagnostic_accuracy.md",
-      "size": 10884,
-      "sha256": "ef48a20c35bf7dce4912c5704b39276c39d07bf8036234604ad72197484dbe7c"
+      "size": 14980,
+      "sha256": "81d7f4acd0f9e27bd89cd331c002ce41d1b89966b14b970a6dd24b88f126684d"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/health_economic_evaluation.md",
@@ -1183,8 +1183,8 @@
     },
     {
       "path": "skills/design-study/SKILL.md",
-      "size": 19252,
-      "sha256": "ff69d8077e03ea6de1c2ff8e3bd2c4c8cc0cb2c37e9625f8001e2caba9e51bcc"
+      "size": 19487,
+      "sha256": "62f1c1b10eed21f950d7f072fbac220614f5c58e13e04b59b58fc382a146ddc3"
     },
     {
       "path": "skills/design-study/references/combine_models_ablation_design.md",
@@ -3418,8 +3418,8 @@
     },
     {
       "path": "skills/model-assessment/SKILL.md",
-      "size": 18619,
-      "sha256": "0b97e285e3a1e4e38c149da8ed44b081099ee08e600244e3d04c19d0e1962481"
+      "size": 18827,
+      "sha256": "409c063d3092cd6249bc5b7800567da5d34db35005ce07593570a9e754ffed7a"
     },
     {
       "path": "skills/model-assessment/references/explainability_guide.md",
@@ -3448,8 +3448,8 @@
     },
     {
       "path": "skills/model-assessment/references/validation_design.md",
-      "size": 16557,
-      "sha256": "5bb328753414a4eb78abddf89158621bec582c756b7419ebcb7bc6bd4e58e397"
+      "size": 22257,
+      "sha256": "70cd687e7f4ae306c0979d7fef5ff72e55ab8676f117a4efc4a8a78fe7fa4687"
     },
     {
       "path": "skills/model-assessment/scripts/check_explainability_report.py",
@@ -7233,8 +7233,8 @@
     },
     {
       "path": "skills/write-paper/references/exemplar_methods/ai_validation_tripod_claim.md",
-      "size": 2540,
-      "sha256": "98d8a587b6b9e72f2f88d1f50bb92e9854937a015902cf0bc5dafc0371410fdd"
+      "size": 2658,
+      "sha256": "bb2f7e3dee7c70c5d72079b4f41f36a17cdff1ec260543d42cc7f7d5bcf8c9ff"
     },
     {
       "path": "skills/write-paper/references/exemplar_methods/diagnostic_accuracy_stard.md",
@@ -7263,8 +7263,8 @@
     },
     {
       "path": "skills/write-paper/references/exemplar_results/ai_validation_tripod_claim.md",
-      "size": 3053,
-      "sha256": "4eb6871ad37645a041bc3afbf3e98ebe3799fb2798f873d436896d4ba1dd5cc6"
+      "size": 3269,
+      "sha256": "30fffe7d6bc433158d02ffc8ec3a63ca27182a6363ad94e0cc52fd534fb0e228"
     },
     {
       "path": "skills/write-paper/references/exemplar_results/diagnostic_accuracy_stard.md",
@@ -7633,8 +7633,8 @@
     },
     {
       "path": "skills/write-paper/references/paper_types/ai_validation.md",
-      "size": 14624,
-      "sha256": "d0bb2888f25c14a6caad90e5e3c90f72527fb13bd42b06a12caa8ba2e96779c5"
+      "size": 16680,
+      "sha256": "f94bd8d5f900fcca25fccefdd03244145e079daa915424b3e3f7ca0b657b90fc"
     },
     {
       "path": "skills/write-paper/references/paper_types/animal_study.md",

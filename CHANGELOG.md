@@ -43,6 +43,12 @@
 - **`/analyze-stats` plans from the question, not from the data table.** A new guide, `analysis_plan.md`, writes the
   target number and the size that would change the decision first, chooses the simplest method that estimates it, gives
   each sensitivity analysis one named doubt, and records whether the plan was made before the results were seen.
+- **External validation of an AI model now covers the threshold, not only the AUC.** `/model-assessment`,
+  `/design-study`, `/analyze-stats` and `/write-paper` ask for the result at the unchanged development threshold at each
+  site first, treat a locally set threshold as a second result from separate cases, and keep cases with no AI output in
+  the count. `/analyze-stats` has code for the per-site table and for predictive values at another prevalence, and no
+  longer calls sensitivity and specificity prevalence-invariant. The `/write-paper` AI template drops the
+  Hosmer-Lemeshow test and asks for a multi-reader analysis when readers are compared.
 - **`/make-figures` draws the line the reader decides by**, such as a non-inferiority margin or a target sensitivity,
   only when it was set in advance or has a cited source.
 - **`/self-review`, `/peer-review` and `/humanize` treat a claim weaker than its evidence as a problem too.**

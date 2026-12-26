@@ -28,10 +28,12 @@ Fill the `[brackets]`; do not copy this text. Report findings only — no interp
   not two standalone estimates.
 
 ## Calibration and operating point
-- **Calibration** (slope/intercept or a calibration plot; Brier/Hosmer–Lemeshow) on the test
+- **Calibration** (slope/intercept or a calibration plot; Brier score) on the test
   set — discrimination alone is insufficient when a probability drives a decision.
 - The decision threshold used for any sensitivity/specificity, and that it was fixed on the
-  development/training data, not the test set.
+  development/training data, not the test set. At external sites, the result at that unchanged
+  threshold comes first, per site; a locally set threshold is a second, labelled result.
+- The number of cases with **no usable model output**, per set, and how they were counted.
 
 ## Clinical utility (when a use claim is made)
 - Decision-curve / net-benefit across plausible thresholds, or a reader study reporting the

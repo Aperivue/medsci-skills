@@ -97,7 +97,10 @@ Follow the target journal's format. Include:
 - Training / validation / test split ratios and method.
 - **Critical**: confirm patient-level splitting (not image or exam level).
 - Temporal split preferred over random split (state which was used).
-- If external test set: describe source and independence.
+- If external test set: describe source and independence, and how it differs from the development data (population,
+  prevalence, scanners, protocols, software versions).
+- How cases were sampled in each test set: consecutive, random, or enriched / case-control. An enriched set does not
+  give the PPV, NPV or flag rate of the clinic.
 
 #### Dataset Characteristics
 - Total cases, positive/negative distribution.
@@ -152,7 +155,15 @@ Follow the target journal's format. Include:
 ### 4.6 Statistical Analysis
 - **Primary metric**: AUC, sensitivity, specificity, accuracy, F1 -- state which and why.
 - **Confidence intervals**: 95% CIs for all primary metrics (bootstrap or exact binomial).
-- **Comparison tests**: DeLong test for AUC comparison, McNemar for sensitivity/specificity.
+- **Operating threshold**: its value, the rule that chose it, and the data it was chosen on. Say whether it was applied
+  unchanged at every external site. A locally set threshold is a separate analysis: name the cases that set it, and
+  confirm that none of them is in the evaluation set.
+- **Cases with no AI output**: how they were counted, decided before the results were seen.
+- **Comparison tests**: two models on the same cases, paired DeLong for AUC and McNemar for sensitivity/specificity.
+  Several readers, with and without AI: a multi-reader multi-case analysis that accounts for readers and cases
+  (`/analyze-stats` `mrmc_analysis.R`), not DeLong or McNemar on pooled reads. Standalone AI against the average reader
+  is a different analysis, which that script does not cover (`RJafroc` `StSignificanceTestingCadVsRad`; see
+  `/analyze-stats` `reader_study.md`). Report the difference with its 95% CI.
 - **Adaptation ablation**: when claiming benefit from fine-tuning, LoRA, prompt design, or a wrapper,
   pre-specify the paired comparison against the same-backbone zero-shot/few-shot baseline and report the
   uncertainty for the delta, not only the adapted model's standalone performance.
@@ -186,12 +197,19 @@ Follow the target journal's format. Include:
 - Table 2: Primary performance metrics with 95% CIs.
 - ROC curve (Figure 2) with AUC and CI.
 - At the chosen operating point: sensitivity, specificity, PPV, NPV.
-- How the operating point was selected (Youden, clinical threshold, fixed sensitivity).
+- How the operating point was selected (Youden, clinical threshold, fixed sensitivity), and on which data.
+
+**External sites (if applicable):** one row per site, before any pooled row, with cases, positives, cases with no AI output,
+threshold, sensitivity, specificity, flag rate and AUC, each estimate with its 95% CI. Give the result at the
+unchanged development threshold first and any locally set threshold second, labelled as such. If the threshold did not
+transfer, say so here and in the Abstract; a stable AUC does not cancel it.
 
 ### 5.3 Reader Comparison (if applicable)
 - Table 3: Reader performance vs AI performance.
-- Statistical comparison (DeLong, McNemar).
-- AI-assisted vs unassisted reader performance.
+- Difference with its 95% CI and per-reader results. Keep standalone AI versus readers apart from readers with versus
+  without AI: they are different comparisons with different analyses (Methods 4.6).
+- AI-assisted vs unassisted reader performance, also split by whether the AI was right or wrong in that case, so that harm
+  from following a wrong output is visible.
 - Reading time comparison if measured.
 
 ### 5.4 Subgroup Analysis
@@ -206,8 +224,8 @@ Follow the target journal's format. Include:
 
 ### 5.6 Calibration (for prediction models)
 - Calibration plot (Figure).
-- Brier score, calibration slope, intercept.
-- Hosmer-Lemeshow or similar test.
+- Calibration-in-the-large, calibration slope, Brier score. Not a Hosmer-Lemeshow P value
+  (`/analyze-stats` `calibration.md`).
 
 ---
 
@@ -274,11 +292,13 @@ For each: (a) what it is, (b) what it does to the result (direction of bias when
 2. **Image-level splitting**: Splitting by image rather than by patient allows the same patient in train and test.
 3. **Missing CIs**: Reporting AUC = 0.95 without confidence interval is incomplete.
 4. **No calibration**: AUC measures discrimination only; calibration is essential for prediction models.
-5. **Overclaiming**: "Our model outperformed radiologists" when CIs overlap or test set is small.
+5. **Overclaiming**: "Our model outperformed radiologists" without a comparison on the same cases whose 95% CI for the
+   difference excludes zero. Whether two separate CIs overlap does not settle it.
 6. **Missing error analysis**: Knowing where the model fails is as important as overall metrics.
 7. **Vague prompts**: For LLM studies, not providing the exact prompts used.
 8. **No intended use**: Not specifying where in the clinical workflow the model would be deployed.
-9. **Cherry-picked operating point**: Choosing the threshold that looks best on the test set.
+9. **Cherry-picked operating point**: Choosing the threshold that looks best on the test set, or resetting it at an external
+   site and reporting only the reset result.
 10. **Ignoring prevalence**: Reporting PPV/NPV without discussing the study prevalence vs real-world prevalence.
 11. **Input-text contamination**: clinical history, indication, impression, or referral text contains the target diagnosis or label.
 12. **Missing same-backbone baseline**: fine-tuning or prompt-engineering benefit is claimed without a zero-shot/few-shot comparator on the same task.

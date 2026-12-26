@@ -22,7 +22,8 @@ is *what it must establish*. Fill the `[brackets]`; do not copy this text.
 
 ## Model development
 - Architecture, key hyperparameters, training procedure, and how the operating threshold was
-  chosen (and on which split).
+  chosen (and on which split), and that it was applied unchanged to external sites; if a site
+  threshold was also set, which separate cases set it.
 - Whether training was from scratch or fine-tuned; for an adaptation claim, a same-backbone
   zero-shot/few-shot baseline.
 - Reproducibility: hardware/software/versions, random-seed handling, code/model availability.
