@@ -24,7 +24,7 @@ lines, and the References section, then counting `\b[\w'-]+\b`
 - presentation.pptx does not exist → row removed.
 
 ## Demo 3 — NHANES Obesity
-- Adjusted **OR 3.03 (95% CI 2.29–4.02)** — `analysis/tables/regression_or.csv` ("Obesity (BMI>=30 vs <30)", estimate 3.0316, ci 2.287–4.019). (was: 4.50, 3.23–6.27)
+- Adjusted **OR 3.03 (95% CI 2.16–4.26)** — `analysis/tables/regression_or.csv` ("Obesity (BMI>=30 vs <30)", estimate 3.0316, ci 2.158–4.259). (was: 4.50, 3.23–6.27)
 - STROBE compliance **83.3% (25/30 applicable)** — `qc/reporting_checklist.md` L12. (was: 81.8% 18/22)
 - Self-review **ACCEPT-WITH-NOTES after 1 fix iteration; 0 genuine majors remaining** — `qc/self_review.md` FINAL section ("Verdict: ACCEPT-WITH-NOTES", "Genuine content issues: 0 remaining"). (was: 85/100 PASS, 2 iter, initial 75, 4 major/5 minor)
 - Analytic **N = 5,010** — `manuscript/manuscript.md` Results ("final analytic sample comprised 5,010 adults"). (was: 4,866)

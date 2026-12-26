@@ -16,43 +16,43 @@
       }
     },
     "analysis/tables/key_scalars.csv": {
-      "sha256": "710642f713099791fe0adf10582d969c7bd71d48243b7a386863ecdb701ba76b",
-      "bytes": 657,
+      "sha256": "8e0a4c8487d028244a98a0810f1ded27f69be9ada6c457f1f0b3bd2cf2af5be2",
+      "bytes": 661,
       "tabular": {
         "n_rows": 19,
         "n_cols": 2,
         "column_hashes": {
           "metric": "a6218dd496e58e2e4f8e4537e94def54018c0e73cc68a53fb8cada56fdb2f260",
-          "value": "bb0f209033f29fb58f837cc209db598fbf751ab116f5f713ee0b75259c261218"
+          "value": "81e35be288182f7a6eff9453b2f845481d6cf56d48b1eb6b219f649e15ca29ac"
         }
       }
     },
     "analysis/tables/regression_or.csv": {
-      "sha256": "109eb0db34dacdfc955475eb649d08b8087979d2915ccc1c6eaeb9319708fa37",
-      "bytes": 933,
+      "sha256": "3d64fd741bf13b2ef8b50032cc7069753762013bded012dd32a337dc5e22738d",
+      "bytes": 934,
       "tabular": {
         "n_rows": 9,
         "n_cols": 5,
         "column_hashes": {
           "term": "d586eab0f3744198a8a6374df624cb683adfb9a1032d7e30ce3995bed539267f",
           "estimate": "dec2ef9d5504ab60192b4d7ec3086bd6e5ced4fc217da69194715a5d311f7ddb",
-          "ci_lower": "750938e780a2d05e928fe59d6d0bf55262b80655af5e7d6544536a8a1db9e657",
-          "ci_upper": "4ed38d7670c768ad57aa64e2d862d35594b60c2d94726cd180425aef0d8fa5f0",
+          "ci_lower": "c63e41675d20c78ce4cab0055f3ac525baf1a803c226df2372acec24e6e7fbe2",
+          "ci_upper": "2a13ef0d64e8c580e59a3a3de1d4dd2fe5b52f5668043e95b1fdd1e0fa52a84f",
           "p": "bb6b49e499f329fe773e033f8660db591315af1353204b66f3891912569086ce"
         }
       }
     },
     "analysis/tables/regression_or_hba1c_sensitivity.csv": {
-      "sha256": "b46ef1868b6393889beb0a13cef15ac2781e6d0488517fb8b50eaf1abdb75c36",
-      "bytes": 930,
+      "sha256": "43caaa1380ca67696dbae51cd5257404bf39b0d4277aaf2bb9eeb0c833d77d90",
+      "bytes": 934,
       "tabular": {
         "n_rows": 9,
         "n_cols": 5,
         "column_hashes": {
           "term": "d586eab0f3744198a8a6374df624cb683adfb9a1032d7e30ce3995bed539267f",
           "estimate": "044b8c0d86cfc8fc52909afad1faace12e59252f81f4c596a91d76b96641c1bc",
-          "ci_lower": "24ac33aa584f37998f51234285a16aafaec00c8a1e97602dbc476f4509a18013",
-          "ci_upper": "af1ae308752ecbf897a258881ea45408f7d94634cf56ec664b39c0d9c7043f19",
+          "ci_lower": "79ebfbeb74cbb4d3ffaa4f11d0ec0db296f818d560ca549534b445305f6d832a",
+          "ci_upper": "9f76ac2a509ae7a0e7bc071aa164d0b61487b7caa576fbf07be75b193f0ba6da",
           "p": "56139ce6e1e49fba4778db9a850a79404defeefee98839e7753499200126a2fb"
         }
       }

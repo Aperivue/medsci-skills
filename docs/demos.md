@@ -84,7 +84,7 @@ data(dat.bcg)  # 13 RCTs, 357,347 participants (Colditz et al. 1994)
 
 | Output | Description |
 |--------|-------------|
-| [Manuscript](../demo/03_nhanes_obesity/manuscript/manuscript.md) | Adjusted OR = 3.03 (95% CI: 2.29–4.02), ~1,850 words |
+| [Manuscript](../demo/03_nhanes_obesity/manuscript/manuscript.md) | Adjusted OR = 3.03 (95% CI: 2.16–4.26), ~1,850 words |
 | [Title Page](../demo/03_nhanes_obesity/manuscript/title_page.md) | STROBE title page with key points |
 | [DOCX](../demo/03_nhanes_obesity/manuscript/manuscript_final.docx) | Submission-ready Word document |
 | [OR Forest Plot](../demo/03_nhanes_obesity/analysis/figures/forest_or.png) | Adjusted odds ratios for 7 variables |

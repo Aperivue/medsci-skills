@@ -7,7 +7,7 @@ Summary; no band on Cover or Disclosure).
 
 ![The slides](contact_sheet.png)
 
-The image is a PowerPoint render of the built deck.
+The image is a LibreOffice render of the built deck.
 
 `build_deck.py` starts the deck with `new_deck.make_deck(palette="stone", band=True)` and fills it by
 layout name and placeholder idx: `put_rich` for the spans in the two accent colours, `fit_picture` for the

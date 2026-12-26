@@ -59,11 +59,16 @@ des <- svydesign(
 )
 cat("\nSurvey design declared (id=SDMVPSU, strata=SDMVSTRA, weights=WTMEC2YR, nest=TRUE)\n")
 
+# Intervals use t quantiles, not 1.96: one cycle has few degrees of freedom. Prevalences
+# use the design df (#PSU - #strata); regression terms use the model's residual df, the
+# same df as the p values in summary(svyglm), so an interval and its p value always agree.
+deg <- degf(des)
+
 # --- 2. Weighted prevalences --------------------------------------------
 prev_dm   <- svymean(~I(diabetes == 1), des, na.rm = TRUE)
-ci_dm     <- confint(prev_dm)
+ci_dm     <- confint(prev_dm, df = deg)
 prev_ob   <- svymean(~I(obesity == 1), des, na.rm = TRUE)
-ci_ob     <- confint(prev_ob)
+ci_ob     <- confint(prev_ob, df = deg)
 
 # Row indices: svymean on logical returns FALSE/TRUE rows; we want TRUE
 get_true <- function(m, ci) {
@@ -108,11 +113,12 @@ print(summary(m_primary))
 
 # Extract OR table for all terms
 sm <- summary(m_primary)$coefficients
+ci <- confint(m_primary, ddf = m_primary$df.residual)
 or_tab <- data.frame(
   term      = rownames(sm),
   estimate  = exp(sm[, "Estimate"]),
-  ci_lower  = exp(sm[, "Estimate"] - 1.96 * sm[, "Std. Error"]),
-  ci_upper  = exp(sm[, "Estimate"] + 1.96 * sm[, "Std. Error"]),
+  ci_lower  = exp(ci[, 1]),
+  ci_upper  = exp(ci[, 2]),
   p         = sm[, "Pr(>|t|)"],
   row.names = NULL
 )
@@ -140,11 +146,10 @@ cat(sprintf("\n>>> PRIMARY RESULT: adjusted OR obesity->diabetes = %.2f (95%% CI
             ifelse(ob_row$p < 0.001, "<0.001", formatC(ob_row$p, digits = 3, format = "f"))))
 
 # --- 5. Design summary numbers for manuscript ---------------------------
-deg <- degf(des)
 n_psu    <- length(unique(df$SDMVPSU))
 n_strata <- length(unique(df$SDMVSTRA))
-cat(sprintf("\nDesign df = %d; strata = %d; PSU-per-stratum design\n",
-            deg, n_strata))
+cat(sprintf("\nDesign df = %d; model residual df = %d; strata = %d; PSU-per-stratum design\n",
+            deg, m_primary$df.residual, n_strata))
 
 # --- 6. HbA1c sensitivity model (lab-confirmed diabetes) ----------------
 # Restrict design to those with an HbA1c value (subset preserves design)
@@ -157,11 +162,12 @@ m_sens <- svyglm(
   family = quasibinomial()
 )
 sm2 <- summary(m_sens)$coefficients
+ci2 <- confint(m_sens, ddf = m_sens$df.residual)
 sens_tab <- data.frame(
   term     = rownames(sm2),
   estimate = exp(sm2[, "Estimate"]),
-  ci_lower = exp(sm2[, "Estimate"] - 1.96 * sm2[, "Std. Error"]),
-  ci_upper = exp(sm2[, "Estimate"] + 1.96 * sm2[, "Std. Error"]),
+  ci_lower = exp(ci2[, 1]),
+  ci_upper = exp(ci2[, 2]),
   p        = sm2[, "Pr(>|t|)"],
   row.names = NULL
 )
@@ -176,7 +182,7 @@ cat(sprintf(">>> SENSITIVITY (HbA1c>=6.5): aOR obesity = %.2f (95%% CI %.2f-%.2f
 
 # Weighted HbA1c-based diabetes prevalence
 prev_hba1c <- svymean(~dm_hba1c, des_hba1c, na.rm = TRUE)
-ci_hba1c   <- confint(prev_hba1c)
+ci_hba1c   <- confint(prev_hba1c, df = degf(des_hba1c))
 cat(sprintf("Weighted HbA1c>=6.5 prevalence: %.1f%% (95%% CI %.1f-%.1f)\n",
             100*coef(prev_hba1c)[1], 100*ci_hba1c[1,1], 100*ci_hba1c[1,2]))
 

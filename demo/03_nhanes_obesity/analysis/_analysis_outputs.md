@@ -23,12 +23,12 @@ Data source: CDC NHANES 2017-2018 public XPT files (clean-room; no fabricated va
 - `tables/exclusion_cascade.csv` -- STROBE flow counts
 
 ## Key results (traced to key_scalars.csv)
-- Weighted diabetes prevalence (self-report): 11.7% (95% CI 10.6-12.8)
-- Weighted obesity prevalence (BMI>=30): 42.3% (95% CI 38.9-45.7)
-- PRIMARY adjusted OR obesity->diabetes: 3.03 (95% CI 2.29-4.02), p < 0.001
+- Weighted diabetes prevalence (self-report): 11.7% (95% CI 10.5-12.9)
+- Weighted obesity prevalence (BMI>=30): 42.3% (95% CI 38.6-46.0)
+- PRIMARY adjusted OR obesity->diabetes: 3.03 (95% CI 2.16-4.26), p < 0.001
   (model: diabetes ~ obesity + age + sex + race)
-- Sensitivity (HbA1c>=6.5, n=4779): aOR 2.95 (95% CI 2.18-3.98), p < 0.001
-- Weighted HbA1c>=6.5 prevalence: 9.8% (95% CI 8.8-10.8)
+- Sensitivity (HbA1c>=6.5, n=4779): aOR 2.95 (95% CI 2.05-4.23), p < 0.001
+- Weighted HbA1c>=6.5 prevalence: 9.8% (95% CI 8.7-10.9)
 
 ## Scripts
 - `00_prepare_data.py` -- read XPT, merge on SEQN, exclusion cascade, write data/nhanes_analytic.csv

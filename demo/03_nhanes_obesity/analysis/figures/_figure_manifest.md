@@ -13,7 +13,7 @@ Source: analysis/tables/*.csv (no fabricated values)
 ## Figure 2 — Forest plot of adjusted odds ratios
 - `forest_or.pdf` (vector) / `forest_or.png` (300 DPI)
 - Built with `02_make_forest.py`, reading `analysis/tables/regression_or.csv`
-- Primary term highlighted: Obesity (BMI>=30) aOR 3.03 (95% CI 2.29-4.02), p<0.001
+- Primary term highlighted: Obesity (BMI>=30) aOR 3.03 (95% CI 2.16-4.26), p<0.001
 - Reference: log-scale OR axis, null at 1.0; covariates age, sex, race shown
 
 ## Captions (draft)
