@@ -46,7 +46,7 @@ Example phrasing:
 Example phrasing:
 > "Several studies have investigated [topic]. [Author] et al. reported [finding]
 > in a [study type] of [N] patients (DOI: [verified DOI]). However, [limitation
-> of prior work]. To date, no study has [specific gap]."
+> of prior work]. We found no study of [specific gap], searching [databases] to [date]."
 
 **Paragraph 3 -- Rationale and hypothesis (100-150 words)**
 - State why this study is needed

@@ -115,7 +115,7 @@ below); N1–N11 are defined in `${CLAUDE_SKILL_DIR}/references/dialogue_nodes.m
 
 | Scenario | Skill chain | Nodes |
 |----------|-------------|-------|
-| **New project, no prior work** | `intake-project` -> `search-lit` (Build on Prior Work: key studies, what is open, follow-up question; the user chooses) -> `design-study` -> `manage-project init` | N1, N2 (if user wants manuscript output), N3 |
+| **New project, no prior work** | `intake-project` -> `search-lit` (Build on Prior Work: the user chooses the question; if the question is already fixed, a background search and Crowding Check) -> `design-study` -> `manage-project init` | N1, N2 (if user wants manuscript output), N3 |
 | **Data ready, need a paper** | `manage-project init` -> `analyze-stats` -> `make-figures` -> `write-paper` | N6 (PHI gate), N3, N4 (journal timing), N2 |
 | **Draft exists, prepare for submission** | `self-review` -> `check-reporting` -> `verify-refs` -> `humanize` -> `academic-aio` (opt-in `--aio`) -> `manage-refs` (DOCX build + xref QC `--strict`) -> `manage-project checklist` | N4 (if not yet locked), N8 (only if self-review returns fatal) |
 | **Submission rendering & cascade reformat** | `manage-refs` (Workflow A pandoc citeproc, or B Zotero CWYW) -> `manage-refs scripts/check_xref.py --strict` -> `verify-refs` -> `sync-submission build` | N10 (Workflow A vs B selection — see manage-refs SKILL.md decision tree) |

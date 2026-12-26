@@ -1338,8 +1338,8 @@
     },
     {
       "path": "skills/find-cohort-gap/SKILL.md",
-      "size": 13235,
-      "sha256": "92c3fe846d3971ce74be7d14f4f85da99622fa38a955f92df23bbaf87bff186b"
+      "size": 13364,
+      "sha256": "0859cbf9da8dbb31c58935a568b1f949bb0fbacda3cbd3fe6405b9ea6e429827"
     },
     {
       "path": "skills/find-cohort-gap/references/cohort_profile_template.md",
@@ -3938,8 +3938,8 @@
     },
     {
       "path": "skills/orchestrate/SKILL.md",
-      "size": 36303,
-      "sha256": "1f2bb9448b76fd054c51983a62583238b80d0e12c99b06a3c941f5fcf6fefb8a"
+      "size": 36343,
+      "sha256": "cb0bb38426580f2c30845b4ee6d972b3a247da59760ab1c8fd4141c604d15db6"
     },
     {
       "path": "skills/orchestrate/references/data_flow_contract.md",
@@ -5318,8 +5318,8 @@
     },
     {
       "path": "skills/search-lit/references/prior_work_to_question.md",
-      "size": 8666,
-      "sha256": "e63c7bb34dac2d5f95ef0b375ccbc8c89f019cffffdbfa3a21b1784aade4d0e4"
+      "size": 8848,
+      "sha256": "4cc9ecadfa0b095815eb9ccf470ec6522523c8293fa9298bad87e5184b178580"
     },
     {
       "path": "skills/search-lit/references/pubmed_eutils.sh",
@@ -7763,8 +7763,8 @@
     },
     {
       "path": "skills/write-protocol/SKILL.md",
-      "size": 6376,
-      "sha256": "46bd1e3a5913b38b42abba269d8d98df270150dbfe12b2dded6e31b6fbdef235"
+      "size": 6457,
+      "sha256": "b7207486322860364f67ba723bd4f88dedffcd46b557531d952d034b910e58c3"
     },
     {
       "path": "skills/write-protocol/references/ethics_checklist.md",
@@ -7773,8 +7773,8 @@
     },
     {
       "path": "skills/write-protocol/references/protocol_template.md",
-      "size": 10411,
-      "sha256": "d32b2dfa011805e84c892f014e773c3324f7bda8ce6cc97e0b3d10f5481bbdb2"
+      "size": 10443,
+      "sha256": "70aa480233e0af7277d9a3fa5befabb9ce926c672db555e0e924fbb5bab4df24"
     },
     {
       "path": "skills/write-protocol/skill.yml",

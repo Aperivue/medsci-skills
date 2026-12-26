@@ -127,6 +127,10 @@ Chosen question: [one sentence] (chosen by the user / by default, not by the use
 [one or two lines]
 ## Who uses the answer
 [decision; what changes if yes; what changes if no]
+## Size of result that would change the decision
+[value and its source, or "none stated"]
+## Already answered or under way
+[papers; registries searched, with date, or "not checked"]
 ## Questions considered and not chosen
 [one line each, with the reason]
 ```

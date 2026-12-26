@@ -246,5 +246,6 @@ give the target journal with its rationale (PI alignment, scope match, gap fit).
 as markdown files: `{output_dir}/gap_proposal_{rank}_{short_topic}.md`
 
 **Downstream:** for the topic the user picks, first run the "already answered or under way" and size-of-result checks in
-section 3 of the guide below. Then fill the brief template in section 4 of
+section 3 of the guide below. If it is already answered, or these data cannot show a result of that size, return to the
+ranking and let the user choose again. Then fill the brief template in section 4 of
 `${CLAUDE_SKILL_DIR}/../search-lit/references/prior_work_to_question.md`, save it as `references/prior_work_brief.md`; it feeds `/design-study` → `/write-paper`.

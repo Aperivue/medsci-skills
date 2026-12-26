@@ -46,7 +46,8 @@ Use prior skill outputs directly when they exist; when they do not, ask the user
 
 Full paragraphs, no bullet points, flowing from clinical context (disease burden, current
 practice) through the knowledge gap and rationale (what this study adds) to the research question
-or hypothesis. Call `/search-lit` if key references are not provided. Cite a reference only with a
+or hypothesis. If `references/prior_work_brief.md` exists, take the
+gap and its limits from it. Call `/search-lit` if key references are not provided. Cite a reference only with a
 `/search-lit`-confirmed DOI or PMID; otherwise mark it `[UNVERIFIED - NEEDS MANUAL CHECK]`.
 
 #### Section 2: Study Design and Eligibility Criteria (300-500 words)
