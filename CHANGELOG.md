@@ -52,6 +52,18 @@
 
 ### Fixed
 
+- **Four `/self-review` alerts that were never judged right on 80 published papers are corrected.**
+  - An uncited routine method (DeLong, bootstrap, multiple imputation, Benjamini-Hochberg, propensity
+    score and similar) is now Minor. Models and equations whose source the reader needs (Fine-Gray,
+    competing risk, White-Royston, E-value, CKD-EPI) stay Major. `/write-paper` stops only for Major.
+  - A low reference count is Minor, with a request to confirm the article type, when `--article-type`
+    was not given and the text is as short as a research letter. `research_letter` is now accepted.
+  - `PROMISED_ABSENT` recognises more wordings ("the estimate remained similar after removing 3
+    outliers"). It is Minor for multiple imputation, sensitivity, subgroup and interaction analyses,
+    which Results often reports under another name, and stays Major for the others.
+  - `CROSS_SECTIONAL_PROGNOSTIC` no longer takes the design from a reference title, another study, a
+    review's included studies or the type of an intraclass correlation. It reads the conclusion section
+    rather than the whole Discussion.
 - **`check_table_percentages` no longer guesses a denominator from a column that does not add up.** The
   sum of a column's counts is used only when it explains at least half of the cells, or a section's sum
   when it explains all of its rows but one. An "N at risk" row is read as the denominator of the rows

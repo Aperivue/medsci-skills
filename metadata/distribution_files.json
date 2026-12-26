@@ -5433,8 +5433,8 @@
     },
     {
       "path": "skills/self-review/SKILL.md",
-      "size": 51126,
-      "sha256": "2322e52c3d6bba27927ab29a160a3a487d15574283b80f04d18418b1ad868626"
+      "size": 51149,
+      "sha256": "c271c8a8b16dce317003cfd211f86996d160e26547a9558a6af68d5a5cee3fb7"
     },
     {
       "path": "skills/self-review/references/domain-probes/ai_overclaiming.md",
@@ -5628,8 +5628,8 @@
     },
     {
       "path": "skills/self-review/references/phases/phase2_5c_reference_scans.md",
-      "size": 7921,
-      "sha256": "7869d74a1aa53d4170793052c6567cb9bea7c6389f69329d81f0e7a08a4458e6"
+      "size": 8313,
+      "sha256": "e20e017cb09b25d44c02da4ed6dbcfe6bc43f11e3413b9cd558bb8bfbe1483a6"
     },
     {
       "path": "skills/self-review/references/phases/phase2_5d_xref_qc.md",
@@ -5638,8 +5638,8 @@
     },
     {
       "path": "skills/self-review/references/phases/phase2_5f_claim_artifact.md",
-      "size": 12466,
-      "sha256": "1d6a008cccd655263b00177c97e866c43f5fe3f9605106a61ce2a716d469d95b"
+      "size": 12755,
+      "sha256": "2aab61c5562642d6c87daefe832dcc7652cdd3dbea12886e7a5b065d499db5fd"
     },
     {
       "path": "skills/self-review/references/phases/phase2_6_panel.md",
@@ -5728,8 +5728,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_artifact_coverage.py",
-      "size": 19195,
-      "sha256": "799b430fddd52d420cc78126b53d302007bc3390a6e4b39f8e517f9ce822ef56"
+      "size": 22647,
+      "sha256": "c9c2c8ad58e881a8424f3b4f8ade91a55a230cd392aaa4b360d1f93dc4118783"
     },
     {
       "path": "skills/self-review/scripts/check_baseline_drift.py",
@@ -6213,8 +6213,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_reference_adequacy.py",
-      "size": 17766,
-      "sha256": "777e762e533d5fd219e0bad634fd18392a2b4a274e734723d7df050a0dd6d155"
+      "size": 20203,
+      "sha256": "60bbd0c9ab5966891ff8be47a4a9e96f2c0d4e93da384b81deb0d8f033a7c1fe"
     },
     {
       "path": "skills/self-review/scripts/check_reported_p_from_counts.py",
@@ -6323,8 +6323,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_scope_coherence.py",
-      "size": 25646,
-      "sha256": "66ead1be235e60b6d398710a70d8c8ccc7920a3bf40a1c4ee046478d4f7f04c2"
+      "size": 32633,
+      "sha256": "2d305d017919cc28899b5b4400984bad54250a4bfe6688e7fd3aa904ee545b73"
     },
     {
       "path": "skills/self-review/scripts/check_supplement_hygiene.py",
@@ -7163,8 +7163,8 @@
     },
     {
       "path": "skills/write-paper/SKILL.md",
-      "size": 37702,
-      "sha256": "96d83be72b214da5bdcf7a2ecb6945bba782ac602b3a21f3ae917e50d1de50c0"
+      "size": 37698,
+      "sha256": "569ce94b9b2121cee08fa1c5d289e5f279ac0efcd9488bd5e7483b2e38a1535b"
     },
     {
       "path": "skills/write-paper/references/exemplar_abstract.md",
@@ -7678,13 +7678,13 @@
     },
     {
       "path": "skills/write-paper/references/phase7_integrity_audits.md",
-      "size": 12447,
-      "sha256": "2aa01836365eab4ddc46f83a9b64f86982ac405f001e197f0b15641eca335ab1"
+      "size": 12582,
+      "sha256": "02c30c6a40c3cd391d9fc0beee15e2739685f1f7bab1b4f1f3a995fdff236c0d"
     },
     {
       "path": "skills/write-paper/references/phase7_polish_detail.md",
-      "size": 21083,
-      "sha256": "97e5090a0fd26071dc6adae7e106ff8d7cdd53f24ca5e0ac55b39ac32ed8aff1"
+      "size": 21087,
+      "sha256": "8d258e04f162ac80e00804f8d6fdda6f5a2f5441151125ff09351ce0f939d0b2"
     },
     {
       "path": "skills/write-paper/references/phase8_cover_letter.md",
