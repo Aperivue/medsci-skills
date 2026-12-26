@@ -83,8 +83,14 @@ ck "  ...and never stops at the first child element" no \
 ck "plain bibtex title is unchanged" yes "$(has "$TMP/plain.bib" 'title     = {Plain title without markup.},')"
 ck "plain efetch abstract is unchanged" yes "$(has "$TMP/plain.md" '**Abstract**: Plain abstract.')"
 
+# 7-9. verified_by names only the source this script read. It never contacts CrossRef, so a record
+# that carries a DOI (markup.xml) must not be stamped as checked there.
+ck "a record with a DOI keeps the DOI" yes "$(has "$TMP/markup.bib" 'doi       = {10.0/synthetic.markup},')"
+ck "  ...and is stamped pubmed only" yes "$(has "$TMP/markup.bib" 'verified_by = {pubmed},')"
+ck "a record without a DOI is stamped pubmed" yes "$(has "$TMP/plain.bib" 'verified_by = {pubmed},')"
+
 if [ "$fail" -eq 0 ]; then
-  echo "PASS: parse_pubmed.py keeps titles and abstracts whole through inline markup."
+  echo "PASS: parse_pubmed.py keeps titles and abstracts whole and names only PubMed as the source."
 else
   echo "FAIL: $fail check(s) failed." >&2
   exit 1

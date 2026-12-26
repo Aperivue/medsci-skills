@@ -218,7 +218,10 @@ Generate an entry for every reference, verified or not, with an explicit `verifi
 | `manual` | User explicitly added it despite the lookup failure; still unverified |
 
 `verified_by` lists the confirming sources (`pubmed`, `crossref`, `semantic_scholar`, or a
-combination); `verified_on` is the ISO date of the most recent successful verification. No
+combination); `verified_on` is the ISO date of the most recent successful verification.
+`parse_pubmed.py bibtex` writes `{pubmed}` even when the record has a DOI, because it does not
+contact CrossRef. Change an entry to `{pubmed+crossref}` only after CrossRef returned its DOI with a
+matching title (Verification step 3); when CrossRef was skipped or failed, leave `{pubmed}`. No
 downstream script reads these fields — `/verify-refs` re-checks every entry — so they record trust
 rather than grant it.
 

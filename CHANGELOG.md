@@ -74,6 +74,14 @@
 
 ### Fixed
 
+- **`/search-lit` citation searching finds references and citing papers again.** Semantic Scholar
+  rejected the author field the script asked for, so every live backward and forward search failed; the
+  script reported the failure and never counted it as zero. Without an API key the service still limits
+  requests at busy times, which is reported as `FAILED` and needs a re-run.
+- **`/search-lit` no longer marks a reference as checked in CrossRef before the check.** BibTeX made from
+  a PubMed record said `verified_by = {pubmed+crossref}` whenever the record had a DOI. It now says
+  `{pubmed}`, and `+crossref` is added only after CrossRef returned that DOI with a matching title. Entries
+  made by earlier versions may carry the old mark without a CrossRef check; `/verify-refs` checks them again.
 - **Six journal profiles match the journals' current instructions** (issue #813, reported by Zaious of
   [Journal Atlas](https://github.com/Zaious/journal-atlas)). JASN: 4,500 or 3,500 words including Methods,
   a 300-word abstract, 6 figures and 6 tables, and Key Points instead of a Significance Statement. J Korean
