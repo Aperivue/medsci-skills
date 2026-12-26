@@ -165,6 +165,10 @@ also uninstalls its plugins), add it again with the new tag, and reinstall the p
 `gh skill`, classroom, or manual paths is invoked bare (`/analyze-stats`). Both run the same skill —
 press `/` and use Tab completion rather than typing the long form.
 
+**Installed both ways?** Each skill then shows twice, once bare and once under its plugin, and an update to
+one copy does not reach the other. Plugins enabled in your claude.ai account can also appear in Claude Code
+beside a local install. Keep one: disable the plugins from `/plugin` or in claude.ai, or remove the local copies.
+
 ## GitHub CLI (`gh skill`)
 
 MedSci Skills follows the [Agent Skills standard](https://agentskills.io), so

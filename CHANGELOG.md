@@ -204,6 +204,7 @@ numbers or misplaced figure elements in the situations below. Each line is expla
   studies, with intervals that miss the true value too often. **Re-run earlier DTA meta-analyses**: the
   summary CSV now has a `Model` column. When a cell is zero in every study there is no finite
   estimate, and the script says so instead of presenting one. The unused `subgroup_col` setting is removed.
+  The R code in the `/meta-analysis` guides changed in the same way.
 - `/analyze-stats` guides: KNHANES has a separate weight (`wt_tot`) in published analyses that link
   nutrition with other variables, and the guide now sends you to the KDCA user guide for the weight to use; KCHS is a two-stage design; I²_GX measures
   dilution bias in MR-Egger, not heterogeneity (also corrected in the peer-review and
