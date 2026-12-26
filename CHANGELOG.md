@@ -26,6 +26,11 @@
 
 ### Changed
 
+- **`/write-paper` and `/write-protocol` statistical templates no longer contradict `/analyze-stats`.** They described a Shapiro-Wilk
+  gate, covariate selection by univariable P value and a general "appropriate caution" sentence, all of which the
+  analysis and argument guides advise against. Reader studies now get a multi-reader multi-case template instead of DeLong
+  and McNemar. The analysis plan guide says how to record a reanalysis of published data and what role a second
+  measure has. Found by running the new steps on a public reader study.
 - **`/write-paper` starts from one claim sentence and carries it through the paper.** It asks for the
   population, comparison, primary result and boundary at the start, takes them from the pre-specified primary
   analysis, and checks that the Abstract conclusion, the first Discussion paragraph and the final conclusion make

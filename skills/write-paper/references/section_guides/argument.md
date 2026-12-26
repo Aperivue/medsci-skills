@@ -31,7 +31,9 @@ Synthetic example:
   Status line, ask the user. If there is no protocol, registration or such a plan, ask the user which question the study was set up
   to answer and use the analysis that answers it. Never call that analysis pre-specified, in the claim or in the
   Methods, and say in the paper what is true: "no analysis plan was recorded", "the plan was made after the results
-  were known", or "we could not document that the plan was fixed before the results". In autonomous mode, take the question the user gave
+  were known", "the source results were already public when this reanalysis was planned, and we {had / had not}
+  read them" (if they had been read, say also that the plan was made after the results were known), or "we could not
+  document that the plan was fixed before the results". In autonomous mode, take the question the user gave
   as input and log the choice as unverified.
 - Before the results exist, write it with the answer blank: "For the same number of follow-up CT
   examinations, the model identified [n] vs [n] of [N] cancers." Do not fill in the hoped-for direction.

@@ -22,7 +22,11 @@ project's `ANALYSIS_PLAN.md` or `references/prior_work_brief.md` if there is one
 | **What happens to deviations** | Deaths, crossover, missing or unreadable tests: how do they count? | Unreadable scans count as not selected, so their cancers count as missed |
 
 A measure must not reward the worse option. "Cancers per 100 examinations" alone favours a tool that picks a few obvious
-cases and misses the rest: fix one side (same number of examinations, same sensitivity) or report both.
+cases and misses the rest: fix one side (same number of examinations, same sensitivity) or report both. When both are
+reported, say what the second one is: a **companion**, always given with its interval beside the primary but with no claim
+of its own, or a **co-primary** (section 2). A companion still limits the primary claim: if its interval includes a loss
+that could matter, the claim sentence says so. A claim that one option is better overall needs co-primaries that must both
+succeed, or one side fixed.
 
 Then write one sentence: "The primary analysis estimates [measure] of [outcome] at [time], comparing [A] with [B] in
 [population]."
@@ -48,7 +52,7 @@ reason.
 | Reason that justifies complexity | Usual step up |
 |---|---|
 | Several observations per patient (lesions, visits), many patients | Mixed model, GEE, or cluster-robust intervals |
-| Readers who all read the same cases | Multi-reader multi-case analysis, with reader and case variance (`diagnostic_accuracy.md`) |
+| Readers who all read the same cases | Multi-reader multi-case analysis, with reader and case variance (`diagnostic_accuracy.md`). A model that clusters on the patient alone, GEE included, leaves out the variation between readers |
 | Fewer than about 30-40 clusters (`repeated_measures.md`), as with most multi-site studies | GEE and robust intervals are too narrow: small-sample correction, site as a fixed term, or a biostatistician |
 | Confounding in an observational comparison | Adjustment or weighting from a stated set of confounders |
 | Censoring, or a competing event | Survival methods; cumulative incidence |
@@ -118,12 +122,17 @@ Shown beside it: [plain summary]
 Doubts and their analyses: 1. ... 2. ...
 Doubts no analysis can answer: ...
 Subgroups: [reason, expected direction] or none
-Status: pre-specified in [document, date] / decided now, before results / decided after results were seen / timing unknown
+Status: pre-specified in [document, date] / decided now, before results / decided after results were seen / timing unknown / reanalysis of published data (say what had been read)
 Looked at before the plan was fixed: [for example the separation check, and any choice it changed] or nothing
 ```
 
 - The Status line is a fact, not a formality. Ask the user which one is true, and never write `pre-specified` without a
   dated document.
+- **Reanalysis of data whose results are already published.** The person planning may know the answer. Ask what has been
+  read, and write it in the Status line: "decided before this analysis was run; the source results were public, and [the
+  Methods only / the Abstract or Results too] had been read". The abstract counts, because it holds the main result. Say in the paper that the source results were public, and call the plan
+  pre-specified only if a dated document fixed it before anyone planning had read them. If they had been read, treat the
+  plan like `decided after results were seen`.
 - `Timing unknown` is treated like `decided after results were seen`.
 - After results have been seen, a change of primary analysis is reported with the original beside it. If `/write-paper`
   is next, its `section_guides/argument.md` section 5 says where.

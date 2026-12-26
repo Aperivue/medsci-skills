@@ -153,15 +153,15 @@ For diagnostic accuracy studies:
 **Descriptive statistics (40-60 words)**
 
 > "Continuous variables will be reported as mean (standard deviation) or median
-> (interquartile range) depending on normality assessed by the Shapiro-Wilk test.
+> (interquartile range) depending on the shape of the distribution (histogram, Q-Q plot, skewness).
 > Categorical variables will be reported as frequency (percentage)."
 
 **Primary analysis (80-120 words)**
 
 > "The primary outcome [outcome name] will be compared between [groups] using
-> [specific test]. [State assumptions and how violations will be handled -- e.g.,
-> if the normality assumption is violated, the Wilcoxon rank-sum test will be
-> used as an alternative.] Results will be reported as [effect measure] with 95%
+> [specific test]. [Name one test now -- e.g., the Welch t test, which does
+> not assume equal variances, or a rank test if marked skew is expected -- and do
+> not leave the choice to a preliminary normality test.] Results will be reported as [effect measure] with 95%
 > confidence intervals."
 
 For diagnostic accuracy:
@@ -180,15 +180,17 @@ For diagnostic accuracy:
 
 > "Pre-specified subgroup analyses will be conducted by [variables -- e.g., age
 > group, sex, disease severity]. Interaction terms will be tested in regression
-> models to assess effect modification. Subgroup results will be interpreted with
-> caution given the reduced statistical power."
+> models to assess effect modification. Every
+> subgroup examined will be reported with its confidence interval and the
+> interaction test."
 
 **Missing data (40-60 words)**
 
-> "The extent and pattern of missing data will be assessed. If missing data
-> exceed [X]%, [multiple imputation / inverse probability weighting] will be
-> applied. A complete-case sensitivity analysis will be conducted to assess the
-> robustness of results."
+> "Missing values will be counted for each variable. Data are assumed to be missing
+> [mechanism, and why it is plausible here]; under this assumption the primary
+> analysis will use [complete cases / multiple imputation with the outcome in the
+> imputation model / a likelihood-based mixed model]. A sensitivity analysis will
+> assess [the departure from this assumption that would matter most]."
 
 **Software and significance level (20-30 words)**
 
