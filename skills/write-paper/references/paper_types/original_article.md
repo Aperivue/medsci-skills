@@ -36,7 +36,7 @@ Four sections matching the journal's required headings (common variants shown):
 ### Conclusion
 - One to two sentences. Restate the main finding and its implication.
 - Do NOT end with "further studies are needed."
-- Be specific: "In patients with suspected pulmonary embolism, the model identified more emboli than the initial report (96 vs 88 of 100; difference, 8 percentage points; 95% CI, 2 to 14)."
+- Be specific: "In patients with suspected pulmonary embolism, the model identified more emboli than the initial report at the same specificity (96 vs 88 of 100; difference, 8 percentage points; 95% CI, 2 to 14)."
 
 ---
 
@@ -132,7 +132,7 @@ Four sections matching the journal's required headings (common variants shown):
 - Report exact p-values; use "P < .001" only when truly below 0.001.
 - Order by the research question, with outcomes in the same order as in Methods (`section_guides/results.md`).
 - NO comparisons with prior literature (save for Discussion).
-- NO causal language ("caused," "led to," "due to") — use "was associated with."
+- NO causal language ("caused," "led to," "due to") — use "was associated with." A randomised comparison may say "reduced" or "increased."
 - NO evaluative adjectives without numbers ("high," "notable," "remarkable").
 - NO hedge words implying interpretation ("suggests," "implies," "indicates importance").
 - Banned openers: "Interestingly," "Notably," "Remarkably," "Surprisingly," "As expected."

@@ -358,7 +358,7 @@ AI stacks multiple hedging words, making claims weaker than the evidence support
 
 **Calibration guide for radiology manuscripts:**
 Set the strength from the design, the estimate and its confidence interval, not from the P value. The CI does not cover bias, so a serious design flaw still needs its caveat.
-- Measured directly, and the CI settles the question: State it plainly in the past tense. "Sensitivity was higher with AI assistance (difference, 6 points; 95% CI, 3 to 9)."
+- Measured directly, and the CI settles the question (every value in it gives the same answer, judged against the margin or minimal important difference where one exists): State it plainly in the past tense. "Sensitivity was higher with AI assistance (difference, 6 points; 95% CI, 3 to 9)."
 - The CI still admits a different answer: Give the estimate and what remains open. "The difference was 2 points (95% CI, -1 to 5), and the 95% CI cannot exclude a loss of up to 1 point."
 - Association whose CI excludes no association, from a design that does not support a causal reading: "was associated with", with no further hedge. If the CI includes no association, use the rule above.
 - Not tested, such as a mechanism: Single hedge. "This may reflect better detection of small lesions."

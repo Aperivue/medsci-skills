@@ -59,13 +59,17 @@ caveat that an earlier one requires.
 |---|---|
 | Something not measured: patient outcome, adoption, cost, another setting | Do not claim it. Say once that it was not measured, where it limits use of the result |
 | An explanation or mechanism the study did not test | One hedge, marked as explanation: "This may reflect..." |
-| An exploratory or post hoc finding | Label it once ("In an exploratory analysis, ...") and give the estimate with its CI |
+| An exploratory or post hoc finding | Label it once ("In an exploratory analysis, ...") and give the estimate with its CI, then continue down the table for the verb |
 | A result whose CI still admits a different answer, associations included | Give the estimate and say what remains open: "The difference was 1.2 points (95% CI, -0.8 to 3.2); the 95% CI cannot exclude a loss of up to 0.8 points." |
 | An association whose CI excludes no association, from a design that does not support a causal reading | "was associated with". That verb is already the limit; do not add "may" to it |
 | A result measured directly, whose CI settles the question asked | Plain past tense, no modal verb: "The model identified more cancers." |
 
 - **A plain statement still names what was measured.** "The model identified more cancers in this test set"
   is plain. "The model improves cancer care" is a different claim that needs different evidence.
+- **When the CI settles the question.** Every value in it must give the same answer, judged against the
+  pre-specified margin or the minimal important difference where one exists. Excluding zero settles only the
+  direction: a difference of 1 point (95% CI, 0.1 to 2) with an important difference of 5 is a small effect, and the
+  sentence should say so.
 - **Bias is not in the CI.** A narrow interval from a design with a serious uncorrected bias does not settle
   the question. Say what the bias could do to the estimate.
 - **In a systematic review, the certainty of the evidence sets the wording as well as the CI**: keep "probably" or
@@ -125,9 +129,18 @@ whether the change was made before the results were known. If that timing is unk
 supply it. List pre-specified outcomes that are not reported here. One plain sentence for each is usually
 enough for a minor change.
 
-A changed primary outcome or primary analysis needs more: report the planned and the revised result side by side,
-build the claim sentence on the planned one, and disclose the change in the Abstract and the Limitations. Step 7.3b
-stops the paper otherwise. If the planned analysis could not be run, say so in the claim's own paragraph. Do not defend the change at length and do not leave it for a reviewer to discover.
+A changed primary outcome or primary analysis needs more, and the timing decides what:
+
+- **Changed by a dated amendment before the results were known**: the amended primary is the primary, and the claim
+  sentence uses it. State the change, its date and its reason.
+- **Changed after the results were known, or timing not shown**: report the planned and the revised result with
+  equal prominence, disclose the change in the Abstract and the Limitations, and do not let the claim sentence rest
+  on the revised result alone. If the planned analysis could not be run, say so there.
+
+Step 7.3b can stop the paper even when the change is disclosed honestly. The user then confirms the change against
+the registration or protocol; do not reword the disclosure to get past it.
+
+Do not defend a change at length, and do not leave it for a reviewer to discover.
 
 ---
 

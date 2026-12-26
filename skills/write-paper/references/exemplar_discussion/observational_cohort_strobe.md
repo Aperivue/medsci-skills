@@ -44,7 +44,8 @@ tables/figures**.
   concern.
 
 ## Conclusion
-- Matched to the evidence — "associated with", "may identify higher-risk individuals", never a
+- State the association with its estimate — "was associated with" — then what it supports or leaves open. Risk
+  identification only if discrimination or risk by group was reported. Never a
   care directive (defer/withhold/initiate) or a prognostic/surveillance claim a cross-sectional
   or single-visit design cannot license.
 

@@ -137,12 +137,12 @@ Write Methods first — it is the most objective section and anchors the rest of
 Write Results aligned to the approved tables and figures. **Results = "What did we find?"
 — nothing more.** Every sentence must be a factual statement backed by a number.
 
-**Before writing:** Load `${CLAUDE_SKILL_DIR}/references/section_guides/results.md` and `${CLAUDE_SKILL_DIR}/references/section_guides/argument.md` (order, flowchart, missing data, the anti-interpretation self-check) and skim the matching study type in `${CLAUDE_SKILL_DIR}/references/exemplar_results/` (the same five types, each in its Methods sibling's order).
+**Before writing:** Load `${CLAUDE_SKILL_DIR}/references/section_guides/results.md` and `${CLAUDE_SKILL_DIR}/references/section_guides/argument.md` (order, flowchart, missing data, the anti-interpretation self-check) and skim the matching study type in `${CLAUDE_SKILL_DIR}/references/exemplar_results/` (the same five types, each covering the elements of its Methods sibling).
 
 **Rules:**
 - Order: study population (enrollment, exclusions, demographics → Table 1); primary endpoint results (one paragraph per primary outcome); secondary endpoints; subgroup / sensitivity analyses. `argument.md` covers what may come before the primary result, what goes to the supplement, and how to report a change from the plan.
 - Once the primary result is final, fill in the claim sentence with what was found, whichever way it went.
-- Apply the results.md self-check to every sentence: no "why", no prior literature, no causal language ("caused," "led to," "due to" — use "was associated with"), no interpretive hedges ("suggests," "implies," "consistent with," "as expected"), no evaluative adjective without its number.
+- Apply the results.md self-check to every sentence: no "why", no prior literature, no causal language ("caused," "led to," "due to" — use "was associated with"; a randomised comparison may say "reduced" or "increased"), no interpretive hedges ("suggests," "implies," "consistent with," "as expected"), no evaluative adjective without its number.
 - **Incremental value must be earned, not asserted.** If the paper claims the model/marker adds value *beyond* / *on top of* an existing tool (a clinical score, a routine test, a baseline model), Results must report the nested-model comparison — a baseline model from the in-routine-use predictors versus the augmented model — with an incremental metric: ΔC-index / ΔAUC (paired CI, e.g. DeLong), NRI, IDI, or decision-curve net benefit. A standalone discrimination number does not support a "beyond X" claim. If the design did not include the baseline comparator (see `/design-study` Phase 3), soften the claim to standalone performance rather than implying added value.
 
 **Process:** critic-fixer loop. **Gate:** Present final Results to user. Confirm before proceeding to Discussion.

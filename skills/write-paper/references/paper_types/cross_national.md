@@ -243,7 +243,8 @@ For multiple primary outcomes: apply Bonferroni correction (p < 0.05/K).
 ## Discussion (4-5 paragraphs, ~800-1200 words)
 
 ### Paragraph 1: Summary of Key Findings
-- Highlight cross-national consistency or divergence.
+- Open with the claim sentence (`section_guides/argument.md`), including the primary estimate and CI in each country.
+- Then say where the countries agree or differ.
 - State whether findings were replicated across countries.
 
 ### Paragraphs 2-3: Comparison with Prior Literature
@@ -252,7 +253,7 @@ For multiple primary outcomes: apply Bonferroni correction (p < 0.05/K).
 
 ### Paragraph 4: Clinical and Policy Implications
 - Policy relevance across different healthcare systems.
-- Public health recommendations.
+- Public health implications, only where the design and result support them.
 
 ### Paragraph 5: Limitations
 

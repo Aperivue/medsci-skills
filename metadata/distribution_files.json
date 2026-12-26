@@ -2003,8 +2003,8 @@
     },
     {
       "path": "skills/humanize/references/ai_patterns.md",
-      "size": 43090,
-      "sha256": "8d75b35b1148279d117cfe78fcfdbc547685b78defbe8390fb3d968dcf89089d"
+      "size": 43208,
+      "sha256": "2daa36ae3cb1598bd9326f291913d67629665e95afa7fca9cb02ebd30c5b9a7e"
     },
     {
       "path": "skills/humanize/scripts/check_rewrite_fidelity.py",
@@ -3983,8 +3983,8 @@
     },
     {
       "path": "skills/peer-review/references/domain-probes/ai_overclaiming.md",
-      "size": 20673,
-      "sha256": "d9dde6691e00c4896e156c0f5900ddeaa2e18f1bf124675f612c55bfa5cde7b8"
+      "size": 20759,
+      "sha256": "77967b45fa760a7c34a7df4df9f9dbe67bd934f13b4bde35b3ba45759b64b65a"
     },
     {
       "path": "skills/peer-review/references/domain-probes/case_report.md",
@@ -5438,8 +5438,8 @@
     },
     {
       "path": "skills/self-review/references/domain-probes/ai_overclaiming.md",
-      "size": 20673,
-      "sha256": "d9dde6691e00c4896e156c0f5900ddeaa2e18f1bf124675f612c55bfa5cde7b8"
+      "size": 20759,
+      "sha256": "77967b45fa760a7c34a7df4df9f9dbe67bd934f13b4bde35b3ba45759b64b65a"
     },
     {
       "path": "skills/self-review/references/domain-probes/case_report.md",
@@ -5648,8 +5648,8 @@
     },
     {
       "path": "skills/self-review/references/phases/phase2_systematic_check.md",
-      "size": 28238,
-      "sha256": "f383f6178263370d5d715fd7cafa6b8f4a8a1908ba0d604d36360397c38f2b31"
+      "size": 28325,
+      "sha256": "69a23a2bea29a4131eb9658ad938dee91c95832e56056a5759e43e08db9b1e58"
     },
     {
       "path": "skills/self-review/references/phases/phase3c_json_output.md",
@@ -7163,8 +7163,8 @@
     },
     {
       "path": "skills/write-paper/SKILL.md",
-      "size": 39437,
-      "sha256": "1326c8fbf7a0a05a00c8ac83d575c2bc2496a0499a956c255ad2942b9cb6d0ac"
+      "size": 39509,
+      "sha256": "86b47b964cd8bb9693648cba9788050533230eead053227495295b1ae345a3b9"
     },
     {
       "path": "skills/write-paper/references/exemplar_abstract.md",
@@ -7193,8 +7193,8 @@
     },
     {
       "path": "skills/write-paper/references/exemplar_discussion/diagnostic_accuracy_stard.md",
-      "size": 2500,
-      "sha256": "7d49d926eb9aa78c42ce0e6579ca299f528dec77dafc17ed9451ada0c2340b3c"
+      "size": 2550,
+      "sha256": "4cfee2cfd083f68e324d92106719a6b66b816b42873f0d0cf66aa03694e51f52"
     },
     {
       "path": "skills/write-paper/references/exemplar_discussion/meta_analysis_prisma.md",
@@ -7203,8 +7203,8 @@
     },
     {
       "path": "skills/write-paper/references/exemplar_discussion/observational_cohort_strobe.md",
-      "size": 3652,
-      "sha256": "21ec3cbfcb626cc00f09e66aa27d8f2f835a202ed083bcebcba57b787ddff866"
+      "size": 3749,
+      "sha256": "9f8f4086ba45537e208337ea22663c70b9bfbe1945940e7d4d4a082d7c229d66"
     },
     {
       "path": "skills/write-paper/references/exemplar_discussion/rct_consort.md",
@@ -7248,8 +7248,8 @@
     },
     {
       "path": "skills/write-paper/references/exemplar_results/README.md",
-      "size": 2991,
-      "sha256": "002ee9268f22915978d1414cf5a13a61f792a96b80490483db9ab18b9d43fed3"
+      "size": 3056,
+      "sha256": "6556fca2f43d01d8dfad639db34c6dd15ce3c6540fddf036d348de7056c584b5"
     },
     {
       "path": "skills/write-paper/references/exemplar_results/ai_validation_tripod_claim.md",
@@ -7643,8 +7643,8 @@
     },
     {
       "path": "skills/write-paper/references/paper_types/cross_national.md",
-      "size": 17270,
-      "sha256": "91bca8d26da29adf3fe300ee4d1b13d401dd589ef4e4b82097298640011c8724"
+      "size": 17426,
+      "sha256": "73cb2fc0fd09cdda1cc5685e15b72b873c95ef83742024cf868f6fbd72342387"
     },
     {
       "path": "skills/write-paper/references/paper_types/letter.md",
@@ -7663,8 +7663,8 @@
     },
     {
       "path": "skills/write-paper/references/paper_types/original_article.md",
-      "size": 10002,
-      "sha256": "8b33d6169a137cac5cb104c451f08bc06a8b9f281d334cdc97130d50cb436ca4"
+      "size": 10084,
+      "sha256": "5b12ce51dab2af4a751d68e9cf29e4f253a8e83649398f74d29ee2cce80fd77c"
     },
     {
       "path": "skills/write-paper/references/paper_types/technical_note.md",
@@ -7693,8 +7693,8 @@
     },
     {
       "path": "skills/write-paper/references/section_guides/argument.md",
-      "size": 10405,
-      "sha256": "17dddc2a337cd8645943c63e5b95d2b795b37c21f4a203b09ed4e06aee3beeea"
+      "size": 11241,
+      "sha256": "ebb1d7d16537f2b4a4fcaa5675add146a9a7b1c7d23511723f280f00187b72ec"
     },
     {
       "path": "skills/write-paper/references/section_guides/discussion.md",
