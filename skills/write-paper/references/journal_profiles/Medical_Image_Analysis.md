@@ -16,10 +16,10 @@
 
 | Type | Body Word Limit | Abstract | References | Figures |
 |------|----------------|----------|------------|---------|
-| Original Article | No strict limit (typically 8000-12000) | 200 words | No strict limit | No strict limit |
-| Short Communication | 4000 words | 150 words | 30 | 6 |
-| Review Article | No strict limit | 200 words | No strict limit | No strict limit |
-| Position Paper | No strict limit | 200 words | No strict limit | No strict limit |
+| Original Article | No strict limit (typically 8000-12000) | 250 words | No strict limit | No strict limit |
+| Short Communication | 4000 words | 250 words | 30 | 6 |
+| Review Article | No strict limit | 250 words | No strict limit | No strict limit |
+| Position Paper | No strict limit | 250 words | No strict limit | No strict limit |
 
 **Note**: MedIA is methods-focused with no strict word or figure limits for full articles. Papers are typically longer than clinical journals (8000-12000 words common). Quality and completeness are prioritized over brevity.
 
@@ -27,7 +27,7 @@
 
 ## Abstract Requirements
 
-**Unstructured abstract, 200 words maximum:**
+**Unstructured abstract, 250 words maximum:**
 
 A single paragraph covering:
 - Problem and clinical motivation (1-2 sentences)
@@ -56,6 +56,14 @@ A single paragraph covering:
 5. **Results** — tables and figures with quantitative comparisons
 6. **Discussion** — clinical relevance, limitations, failure cases
 7. **Conclusion**
+
+---
+
+## Required Submission Files
+
+- **Statement of Significance** — copy every question from the Guide for Authors into one Word or PDF file and answer each one. A missing, incomplete or irrelevant statement means desk rejection with no opportunity to resubmit.
+- **Highlights** — separate editable file, 3–5 bullet points, at most 85 characters each including spaces.
+- **Graphical abstract** — separate file.
 
 ---
 
@@ -97,14 +105,15 @@ MedIA follows technical computing conventions rather than clinical statistical s
 
 ## Common Rejection Reasons
 
-1. **Insufficient technical novelty** — MedIA expects novel methodology; applying existing methods to new datasets without methodological contribution is insufficient
-2. **No comparison with state-of-the-art** — must compare against recent competitive methods on same datasets
-3. **Missing ablation study** — each proposed component must be justified experimentally
-4. **Single dataset evaluation** — multi-dataset evaluation strongly preferred for generalizability claims
-5. **No failure case analysis** — reviewers expect honest discussion of when the method fails
-6. **Poor reproducibility** — missing implementation details, no code availability
-7. **Weak clinical motivation** — pure technical novelty without medical relevance may be redirected to computer vision venues
-8. **Unfair comparisons** — different training data, augmentation, or post-processing between proposed and baseline methods
+1. **Statement of Significance missing or incomplete** — desk rejection, and the paper cannot be resubmitted
+2. **Insufficient technical novelty** — MedIA expects novel methodology; applying existing methods to new datasets without methodological contribution is insufficient
+3. **No comparison with state-of-the-art** — must compare against recent competitive methods on same datasets
+4. **Missing ablation study** — each proposed component must be justified experimentally
+5. **Single dataset evaluation** — multi-dataset evaluation strongly preferred for generalizability claims
+6. **No failure case analysis** — reviewers expect honest discussion of when the method fails
+7. **Poor reproducibility** — missing implementation details, no code availability
+8. **Weak clinical motivation** — pure technical novelty without medical relevance may be redirected to computer vision venues
+9. **Unfair comparisons** — different training data, augmentation, or post-processing between proposed and baseline methods
 
 ---
 
@@ -120,7 +129,7 @@ Should emphasize:
 
 ## Author Guidelines URL
 
-https://www.elsevier.com/journals/medical-image-analysis/1361-8415/guide-for-authors
+https://www.sciencedirect.com/journal/medical-image-analysis/publish/guide-for-authors
 
 ---
 
@@ -145,3 +154,8 @@ Not appropriate for: clinical validation studies without methodological contribu
 | Length | 8000-12000 words | 10-12 pages (IEEE 2-col) | 8-10 pages |
 | Emphasis | Method depth + ablation | Broader scope, shorter papers | Novelty + preliminary results |
 | Impact factor | ~10.9 | ~10.6 | N/A (proceedings) |
+
+## Verification
+- **Source:** https://www.sciencedirect.com/journal/medical-image-analysis/publish/guide-for-authors
+- **Date:** 2026-12-26
+- **Note:** checked on this page: the Statement of Significance, abstract limit, highlights and graphical abstract. Other lines were not re-checked.

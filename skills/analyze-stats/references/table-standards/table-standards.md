@@ -39,7 +39,7 @@
 | Radiology / JAMA / AJR / Rad:AI | Uppercase italic *P* | No | *P* = .03, *P* < .001 |
 | NEJM | Uppercase *P* | No | *P* = .04, *P* < .001 |
 | Lancet | Lowercase p | Yes | p = 0.03, p < 0.0001 |
-| European Radiology | Lowercase p (Springer) | Varies | p = 0.03 |
+| European Radiology | Lowercase italic *p* | Yes | *p* = 0.21, *p* < 0.001 |
 
 ### P Value Decimal Places
 

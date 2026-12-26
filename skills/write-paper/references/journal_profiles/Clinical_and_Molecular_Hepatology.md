@@ -17,7 +17,7 @@
 
 | Type | Body Word Limit | Abstract | References | Figures/Tables |
 |------|----------------|----------|------------|----------------|
-| Original Article | 6,000 (incl. abstract, refs, tables, figure legends) | 250 words structured | 50 | 8 (max 6 panels per figure) |
+| Original Article | 6,000 (excl. abstract, references, tables, figure legends) | 250 words structured | 50 | 8 (max 8 panels per figure) |
 | Review Article | 5,000 | [TODO: verify] | [TODO: verify] | 8 |
 | Editorial | 1,500 | — | 20 | 1 |
 | Letter to the Editor | 800 | None | 15 | 1 (max 6 authors) |
@@ -81,7 +81,7 @@ Default — until verified: report exact p-values to 2–3 significant figures; 
 
 ## Figures
 
-- **Maximum**: 8 figures/tables combined; max 6 panels per figure
+- **Maximum**: 8 figures/tables combined; max 8 panels per figure
 - **Resolution**: ≥300 dpi
 - **Format**: JPG or TIFF
 - **Color**: permitted (authors charged for color figures)
@@ -146,3 +146,8 @@ Submission portal: https://mc04.manuscriptcentral.com/cmh
 | Emphasis | Korean/Asian epidemiology, KASL guideline alignment, 2023 SLD nomenclature | Mechanistic + guideline-defining trials; desk reject aggressive | Mechanistic + AASLD guidance; competitive | Clinical utility, observational + translational |
 | OA model | Full OA | Hybrid | Hybrid | Hybrid |
 | Graphical abstract | Mandatory (original articles) | Mandatory | Mandatory | Optional |
+
+## Verification
+- **Source:** https://www.e-cmh.org/authors/authors.php
+- **Date:** 2026-12-26
+- **Note:** checked on this page: the original article word limit and what it excludes, and the figure, table and panel limits. Other lines were not re-checked.
