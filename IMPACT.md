@@ -21,20 +21,20 @@ How the numbers are captured:
 
 ## Snapshot
 
-*As of 2026-12-15 (repo created 2026-04-06), with the first snapshot for comparison:*
+*As of 2026-12-26, the day v6.9.0 was released (repo created 2026-04-06), with the first snapshot for comparison:*
 
-| Signal | 2026-06-06 | 2026-12-15 | Source |
+| Signal | 2026-06-06 | 2026-12-26 | Source |
 |---|---:|---:|---|
-| GitHub stars | 134 | 427 | repo API |
-| GitHub forks | 36 | 92 | repo API |
-| Release asset downloads (cumulative) | 220 | 1,271 | releases API |
-| Repo views (14-day window) | 1,636 (560 unique) | 2,096 (974 unique) | traffic API |
-| Repo clones (14-day window) | 8,566 (791 unique) | 10,556 (1,862 unique) | traffic API |
+| GitHub stars | 134 | 446 | repo API |
+| GitHub forks | 36 | 94 | repo API |
+| Release asset downloads (cumulative) | 220 | 1,335 | releases API |
+| Repo views (14-day window) | 1,636 (560 unique) | 3,108 (1,173 unique) | traffic API |
+| Repo clones (14-day window) | 8,566 (791 unique) | 10,821 (2,162 unique) | traffic API |
 | Recorded independent papers citing the [methods preprint](https://arxiv.org/abs/2606.09500) | not recorded | 3 (all arXiv preprints) | [`docs/citations.md`](docs/citations.md) |
 | Zenodo archive | | DOI [10.5281/zenodo.20155321](https://doi.org/10.5281/zenodo.20155321) | Zenodo |
 
-The December traffic window is 2026-11-30 to 2026-12-13. The three citing papers discuss
-the preprint's design; none of them reports using the toolkit.
+The December traffic window is 2026-12-11 to 2026-12-24, before the release. The three
+citing papers discuss the preprint's design; none of them reports using the toolkit.
 
 Trend over time lives in [`traffic_log.csv`](https://github.com/Aperivue/medsci-skills/blob/metrics/traffic_log.csv); a
 star-history chart is available at
@@ -92,7 +92,7 @@ improve.
 
 ## Downstream use
 
-- **Forks**: 92 as of 2026-12-15. A fork may be reuse, adaptation or only a bookmark, so it is not
+- **Forks**: 94 as of 2026-12-26. A fork may be reuse, adaptation or only a bookmark, so it is not
   counted as confirmed use.
 - **Named adopters**: collected via the
   ["Used in research" issue template](https://github.com/Aperivue/medsci-skills/issues/new?template=used-in-research.yml)
