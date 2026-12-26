@@ -78,4 +78,31 @@ else
   echo "FAIL: a failed live fetch was read as 0 records (main returned $((rc-10)))" >&2; cat "$ERR" >&2; fail=1
 fi
 
+# The references and citations endpoints answer HTTP 400 to a nested author field
+# (`authors.name`), so every live backward and forward search failed. The fixtures never build a
+# URL, so check the requested fields here.
+set +e
+python3 - "$HERE/.." >"$ERR" 2>&1 <<'PY'
+import sys
+import urllib.parse
+sys.path.insert(0, sys.argv[1])
+import snowball
+urls = []
+def capture(url):
+    urls.append(url)
+    return {"data": []}
+snowball._http_get_json = capture
+snowball.main(["--seed", "10.1000/xyz", "--direction", "all", "--stdout"])
+fields = [urllib.parse.parse_qs(urllib.parse.urlsplit(u).query)["fields"][0].split(",") for u in urls]
+print(urls)
+sys.exit(0 if len(urls) == 3 and all("authors" in f and "authors.name" not in f for f in fields) else 1)
+PY
+rc=$?
+set -e
+if [ "$rc" -eq 0 ]; then
+  echo "PASS: every live request asks for authors in the form the endpoints accept."
+else
+  echo "FAIL: a live request asks for an author field the endpoints reject" >&2; cat "$ERR" >&2; fail=1
+fi
+
 [ "$fail" -eq 0 ] || exit 1

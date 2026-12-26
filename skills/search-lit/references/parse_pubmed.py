@@ -327,8 +327,10 @@ def generate_bibtex(data: str) -> None:
         # originate from PubMed efetch XML, so a non-empty PMID is proof of
         # API provenance (verified=true). Missing PMID → verified=false and
         # downstream tooling (/verify-refs) will flag for manual check.
+        # Name PubMed only: this script never contacts CrossRef, and a DOI in the PubMed record
+        # is not evidence that CrossRef was queried. The caller adds "+crossref" after a real check.
         verified = bool(pmid)
-        verified_by = "pubmed+crossref" if (pmid and doi) else ("pubmed" if pmid else "")
+        verified_by = "pubmed" if pmid else ""
         print(f"  verified  = {{{'true' if verified else 'false'}}},")
         if verified_by:
             print(f"  verified_by = {{{verified_by}}},")

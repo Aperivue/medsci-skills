@@ -3,7 +3,7 @@
 ## Identity
 - **Abbreviation:** Diabetes Metab J
 - **Publisher:** Korean Diabetes Association (KDA)
-- **ISSN:** [TODO: verify at e-dmj.org]
+- **ISSN:** 2233-6079 / 2233-6087
 - **Homepage:** https://e-dmj.org
 - **Author guidelines:** https://e-dmj.org/authors/authors.php
 
@@ -34,3 +34,4 @@ Diabetes & Metabolism Journal is the KDA flagship English-language journal, bimo
 ## Verification
 - **Source:** https://e-dmj.org/authors/authors.php
 - **Date:** 2026-05-21
+- **Update 2026-12-26:** ISSN from https://e-dmj.org/about/about.php. Other lines were not re-checked.
