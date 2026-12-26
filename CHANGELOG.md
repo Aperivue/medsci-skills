@@ -40,6 +40,11 @@
 - **`/design-study` asks who needs the answer, and strengthens the design before narrowing the claim** while the
   design can still change. `/find-cohort-gap` ranks finalists by what the answer changes and by feasibility before
   the pattern score, which no longer predicts a journal tier.
+- **`/analyze-stats` plans from the question, not from the data table.** A new guide, `analysis_plan.md`, writes the
+  target number and the size that would change the decision first, chooses the simplest method that estimates it, gives
+  each sensitivity analysis one named doubt, and records whether the plan was made before the results were seen.
+- **`/make-figures` draws the line the reader decides by**, such as a non-inferiority margin or a target sensitivity,
+  only when it was set in advance or has a cited source.
 - **`/self-review`, `/peer-review` and `/humanize` treat a claim weaker than its evidence as a problem too.**
   An overclaim is now corrected by naming what was measured, not by adding "may potentially". `/humanize`
   no longer sets wording strength from the P value.

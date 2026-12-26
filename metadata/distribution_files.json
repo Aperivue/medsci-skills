@@ -198,13 +198,18 @@
     },
     {
       "path": "skills/analyze-stats/SKILL.md",
-      "size": 30575,
-      "sha256": "266e5aed3d4d7ec5b618bbd4e1c779d584a95049dbb4b96866d4ba3365202c2f"
+      "size": 31569,
+      "sha256": "c80dddef881485a4d21df491c022f4ebd0273ab1f2d979043cc285f5f0cc35af"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/agreement_reliability.md",
       "size": 9505,
       "sha256": "ad41b9d32e1f229aca74bc3605aa5e82885d4dc24b8df2e0cbe684db0219e1f4"
+    },
+    {
+      "path": "skills/analyze-stats/references/analysis_guides/analysis_plan.md",
+      "size": 9272,
+      "sha256": "c71e08017045397a12899747b0d251532ab2837a658375f6a7a6210d8fdc929e"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/burden_decomposition_forecasting.md",
@@ -508,8 +513,8 @@
     },
     {
       "path": "skills/analyze-stats/skill.yml",
-      "size": 1798,
-      "sha256": "eb88eddff554dcfd5ee3ba59a82f523c128b02bbc38affaf149c673b51fbc582"
+      "size": 1861,
+      "sha256": "6bfc21bf4299b821c67fc2f14fa64f86181e01a7d108501b81f4371329e0bdb3"
     },
     {
       "path": "skills/architecture-zoo/SKILL.md",
@@ -2238,8 +2243,8 @@
     },
     {
       "path": "skills/make-figures/references/critic_rubrics/data_plot.md",
-      "size": 7728,
-      "sha256": "21334143086b59449fa1ffa3ad8f2ad3a7acd9f2948f236332352f8fe6077ae3"
+      "size": 7982,
+      "sha256": "21704ec364f7d9663ef0047cc9c00da23e7936f722b1fe8d1e18e477c2f57bf9"
     },
     {
       "path": "skills/make-figures/references/critic_rubrics/flow_diagram.md",
@@ -2248,8 +2253,8 @@
     },
     {
       "path": "skills/make-figures/references/design_principles.md",
-      "size": 8469,
-      "sha256": "814c170741eb0b32ba612b65c10ba7697f52950ff4626cd0dc2cf3bd1ffe21cb"
+      "size": 9253,
+      "sha256": "f6b15755fdbc7a15bb4046951a1fa66e5f9907bdcba3cb323dd1cc51bacaf9b5"
     },
     {
       "path": "skills/make-figures/references/exemplar_diagrams/README.md",
@@ -2468,8 +2473,8 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/forest_plot.md",
-      "size": 3873,
-      "sha256": "eb9ef288b5b5cebe19fde46e60b2aa3db7b9d65d59805be07da2879e5d57c4dc"
+      "size": 4016,
+      "sha256": "b53e0e3bb9a07b08cc8e33e89674b99ae57185d1c959d7deab55b9a7b786e4f0"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/funnel_plot.md",
@@ -7168,8 +7173,8 @@
     },
     {
       "path": "skills/write-paper/SKILL.md",
-      "size": 39974,
-      "sha256": "425b07a70514a010a3fc4b197a06cd3025e5f5612ee770963f44b47b00a1951b"
+      "size": 40016,
+      "sha256": "763cd9d8ac606cf51872b4799c79a71f9c575617325b7294d7bfdde07375d197"
     },
     {
       "path": "skills/write-paper/references/exemplar_abstract.md",
@@ -7698,8 +7703,8 @@
     },
     {
       "path": "skills/write-paper/references/section_guides/argument.md",
-      "size": 11293,
-      "sha256": "c63e85f0eee042f9d31f05dd9007cc1f0694a087ed54d5d2480ab82c626f505e"
+      "size": 11618,
+      "sha256": "40397c65bdd33828d834db5ade96e465de3d6a6b4c07e32ef97682f48b2486c4"
     },
     {
       "path": "skills/write-paper/references/section_guides/discussion.md",
