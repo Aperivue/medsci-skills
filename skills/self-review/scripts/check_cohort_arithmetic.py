@@ -493,7 +493,8 @@ def _other_dataset(story: str, last: str, final: str, after: str) -> bool:
     from there to the wording of the final count, `final` is that wording and `after` the rest of its sentence.
     A dataset that `story` names is the start's own. In "treated at another hospital, leaving 850" it is a reason, so
     between the two counts a dataset is read only where a sentence opens with it."""
-    known = re.sub(r"\s+", " ", story).lower()
+    plain = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+    known = plain(story)
     known_kinds = {m.group(0).split()[0].lower() for m in _OTHER_DATA_RE.finditer(story)}  # "second hospital", then "second cohort"
     named = [m.group(1) for m in _IN_DATA_RE.finditer(last) if re.search(r"[A-Z]", m.group(1)) and not _SAME_DATA_RE.search(m.group(1))]
     opens = re.compile(rf"\s*(?:(?:in|at|from|for|the|an?|our|final)\s+){{0,3}}?(?={_OTHER_DATA_RE.pattern})", re.I)
@@ -504,7 +505,9 @@ def _other_dataset(story: str, last: str, final: str, after: str) -> bool:
     source = re.match(rf"\s*(?:(?:{_PEOPLE}|{_OTHER_UNITS})\s+)?(?=(?:in|from|of|at|for)\s)(?:[\w-]+\s+){{1,3}}?(?={_OTHER_DATA_RE.pattern})", after, re.I)
     named += [_OTHER_DATA_RE.search(after, source.end()).group(0)] if source else []
     named = [x for x in named if x.split()[0].lower() not in known_kinds]
-    return any(re.sub(r"\s+", " ", x).lower() not in known for x in named)
+    # "MIMIC-IV", then "the MIMIC-IV database": the name decides, not the noun after it.
+    names = [[w for w in x.split() if re.search(r"[A-Z]", w) and not re.fullmatch(_DATA, w, re.I)] or [x] for x in named]
+    return any(plain(w) not in known for words in names for w in words)
 
 
 def _place(text: str, at: int) -> int:
@@ -597,7 +600,7 @@ def _read_flow(flat: str, raw: str, sm: re.Match, head: re.Match, fm: re.Match):
     if _LIST_CONSENT_RE.search(flat[fm.end(fg):sentence_end]):
         return None
     first = items[order[0]][1]
-    if _other_dataset(flat[max(flat.rfind(". ", 0, lo), 0):first], flat[first:max(fm.start(), first)], flat[fm.start():hi], flat[fm.end(fg):sentence_end]):
+    if _other_dataset(raw[max(flat.rfind(". ", 0, lo), 0):first], flat[first:max(fm.start(), first)], flat[fm.start():hi], flat[fm.end(fg):sentence_end]):
         return None
     if (re.search(r"\binclud(?:ed|ing)\s", flat[fm.start():fm.start(fg)], re.I)
             and _LIST_SUBSET_RE.match(flat[fm.end(fg):sentence_end])):

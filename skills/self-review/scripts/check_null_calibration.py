@@ -135,7 +135,9 @@ _IN_OUTCOME = (r"(?:to|for|in)\s+(?:(?!baseline\b)[\w-]+\s+){0,3}?"
 COMPARES_GROUPS = re.compile(
     rf"(?:(?:showed|found)\s+)?no\s+(?:evidence\s+(?:of|for|that)\s+)?(?:(?!association|effect|relationship)[\w-]+\s+){{0,3}}?"
     rf"(?:differ(?:ences?|ed)?|imbalances?)\b(?!\s+{_IN_OUTCOME})"
-    r"|(?:(?:was|were)\s+)?not\s+(?:significantly\s+)?associated\s+with\s+(?:the\s+)?(?:(?:group|treatment|study|arm)\s+)?(?:assignment|allocation|randomi[sz]ation)\b"
+    r"|(?:(?:was|were)\s+not|not|(?:(?:showed|found|had)\s+)?no|did\s+not\s+(?:predict|affect))\s+(?:evidence\s+of\s+(?:an?\s+)?)?(?:(?!and\b|but\b)[\w-]+\s+){0,3}?"
+    r"(?:(?:associat|relat|correlat)\w+\s+(?:with|to)\s+)?(?:the\s+)?(?:(?:group|treatment|study|arm|trial|intervention)\s+)?"
+    r"(?:assignment|allocation|randomi[sz]ation|(?:treatment|study|intervention|trial)\s+(?:groups?|arms?)|group\s+membership)\b"
     rf"|did\s+not\s+differ\b(?!\s+{_IN_OUTCOME})|(?:was|were)\s+(?:statistically\s+)?equivalent\b", re.IGNORECASE)
 # "no evidence of disease" is an outcome; "no evidence of publication bias" and a rejected null hypothesis are no null result.
 NOT_A_NULL = re.compile(r"\s*(?:(?:residual|active|recurrent|persistent|progressive|distant)\s+(?:\w+\s+)?|\w*metasta\w+|disease|recurrence|progression|publication\s+bias|"

@@ -367,6 +367,9 @@ flow_case "silent: split, 320 patients treated surgically. Another 280 were trea
 flow_case "a subset is no split" 1 "Of 1,200 patients, 200 were excluded for age, leaving 980 patients, of whom 20 had diabetes."
 flow_case "the retrospective cohort is the study's own" 1 "Of 1,000 patients, 200 were excluded for missing data. In the retrospective cohort, 700 patients were included in the final analysis."
 flow_case "the second hospital, then the second cohort" 1 "Of 1,000 patients in the second hospital, 200 were excluded for missing data. In the second cohort, 700 patients were included in the final analysis."
+flow_case "a database named without its noun first" 1 "Of 1,000 patients in MIMIC-IV, 200 were excluded for missing data. In the MIMIC-IV database, 700 patients comprised the final cohort."
+flow_case "a database named in a bracket first" 1 "Of 1,000 patients in a public database (MIMIC-IV), 200 were excluded for missing data. In the MIMIC IV cohort, 700 patients comprised the final cohort."
+flow_case "silent: from one named database to another" 0 "Of 1,000 patients in MIMIC-IV, 200 were excluded for missing data. In the eICU database, 450 patients comprised the final cohort."
 
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"
