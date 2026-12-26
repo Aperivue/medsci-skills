@@ -1,5 +1,5 @@
 {
-  "_comment": "PUBLIC author-guideline facts expressed as booleans — NOT verbatim journal text. data_required: a Data Availability statement is expected; code_required_if_ai: a Code Availability statement is expected for AI/ML studies; repository_required: data/code sharing should point to a repository rather than only 'available on reasonable request'. These are conventions; verify current instructions-to-authors at the journal site before relying on a value.",
+  "_comment": "PUBLIC author-guideline facts expressed as booleans — NOT verbatim journal text. data_required: a Data Availability statement is expected; code_required_if_ai: a Code Availability statement is expected for AI/ML studies; repository_required: data/code sharing should point to a repository rather than only 'available on reasonable request'. ai_date_required: the AI-use disclosure must give the date(s) of use; the jama row serves every JAMA Network title without a row of its own. These are conventions; verify current instructions-to-authors at the journal site before relying on a value.",
   "schema_version": 1,
   "default": {
     "data_required": true,
@@ -12,6 +12,9 @@
     "ryai": {"data_required": true, "code_required_if_ai": true, "repository_required": true},
     "npj-digital-medicine": {"data_required": true, "code_required_if_ai": true, "repository_required": false},
     "nature-medicine": {"data_required": true, "code_required_if_ai": true, "repository_required": true},
-    "lancet-digital-health": {"data_required": true, "code_required_if_ai": true, "repository_required": false}
+    "lancet-digital-health": {"data_required": true, "code_required_if_ai": true, "repository_required": false},
+    "jama": {"data_required": true, "code_required_if_ai": true, "repository_required": false, "ai_date_required": true},
+    "jama-network-open": {"data_required": true, "code_required_if_ai": true, "repository_required": false, "ai_date_required": true},
+    "clinical-and-molecular-hepatology": {"data_required": true, "code_required_if_ai": true, "repository_required": false, "ai_date_required": true}
   }
 }

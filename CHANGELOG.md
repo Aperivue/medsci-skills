@@ -1,5 +1,26 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- **The five alert types most often wrong in the December 2026 measurement read the manuscript more closely.**
+  - `/self-review` null results (`CONFIRM_NULL_NO_MDE`): reads the findings of a structured abstract, which it
+    used to skip. A confidence interval in the claim's own sentence, or in the next one that gives the
+    estimate, now answers it, and so does a statement of imprecision beside it. In the Discussion only a
+    sentence that concludes from the null ("our results suggest", "in conclusion") counts, not a result
+    restated there. A precision statement elsewhere in the same section no longer covers a bare claim.
+  - `/self-review` reference order (`REFERENCE_ORDER`): bracketed values such as `39 [11]`, `[0, 1]`,
+    `[1995-2002]` and `QE[127] = 151.5` are not citations, and references first cited in a table, its note, a
+    caption or a box are left out of the order check.
+  - `/sync-submission` contributions (`CREDIT_AUTHOR_UNLISTED`, `CREDIT_INITIALS_UNRESOLVED`): matches initials to
+    authors by syllable (`M.H.W.` for Minghao Wang), with particles, with a middle name left out, and by
+    distinguishing letters (`A.Be.` beside `A.B.`). "All authors interpreted the results" credits everyone;
+    "all authors approved the manuscript" does not. Consortium members in brackets are not authors.
+  - `/sync-submission` AI disclosure (`ai_disclosure_tokens`): reads help with writing the paper, not a model that
+    is part of the study. It asks for the tool, its version and who used or checked it, and for dates only where
+    the journal's row in `journal_availability_policy.json` says so. It no longer asks for the access channel.
+
 ## [6.9.0] - 2026-12-26
 
 **Some earlier results need to be run or drawn again.** Several analysis and figure scripts gave wrong

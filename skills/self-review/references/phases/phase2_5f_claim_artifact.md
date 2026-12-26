@@ -144,7 +144,8 @@ analysis completeness, and imputation-input integrity are separate subchecks (ru
    sensitivity-spec labels such as `S1–S6` untouched) or by rephrasing away the early
    citation. `CITATION_GAP` (Minor) — cited numbers not contiguous from 1 (a possible
    missing/mis-numbered float). `REFERENCE_ORDER` (Major) — in-text reference numbers cited
-   out of order (e.g. `[12]` before `[5]`); the Vancouver list is mis-numbered. `REFERENCE_GAP`
+   out of order (e.g. `[12]` before `[5]`); the Vancouver list is mis-numbered. References first
+   cited in a table, its note, a caption or a box are left out of the order check. `REFERENCE_GAP`
    (Minor) — a reference number never cited. `REFERENCE_COUNT_MISMATCH` — the highest cited
    `[N]` overruns the reference-list length (dangling, **Major**) or the list has trailing
    entries never cited (**Minor**).
@@ -166,10 +167,13 @@ analysis completeness, and imputation-input integrity are separate subchecks (ru
      --manuscript manuscript.md --out qc/null_calibration.json --strict
    ```
 
-   `CONFIRM_NULL_NO_MDE` (Major) fires when a negative/equivalence claim in the Title/
-   Abstract/Conclusion has no such token anywhere in those regions — a non-significant
-   result is not evidence of no effect without one. (A single MDE/power/equivalence/CI-
-   compatibility sentence suppresses it.) Pair with the interaction-scale checks (`O14`)
+   `CONFIRM_NULL_NO_MDE` (Major) fires when a negative/equivalence claim in the Title, the
+   Abstract's findings or the Conclusion, or a Discussion sentence that concludes from it ("our
+   results suggest", "in conclusion"; not a result merely restated there), has neither a confidence interval in its own sentence (or
+   in the next one, when that gives the estimate) nor such a statement
+   beside it — a non-significant result is not evidence of no effect without one. Each place is
+   judged on its own: an interval in the Results does not cover a bare claim in the Conclusion.
+   Pair with the interaction-scale checks (`O14`)
    when the null is a synergy/interaction claim.
 
 10. **Confidence-weighted / rating → AUC monotonicity.** For an observer or reader study

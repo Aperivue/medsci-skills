@@ -30,7 +30,7 @@ Scan for and remove AI writing patterns (see AI Pattern Avoidance below). Edit `
 | Pattern 19–21 body rewrite | `/humanize` (§, self-reference, AI Disclosure boilerplate) |
 
 **AI-disclosure meta-applicability (manuscript-style-classical §15):** if the manuscript
-contains an AI/LLM-use disclosure, that paragraph must itself satisfy the reporting items the
+critiques AI reporting and itself contains an AI/LLM-use disclosure, that paragraph must itself satisfy the reporting items the
 manuscript critiques (FLAIR F1.6, TRIPOD-LLM, MI-CLEAR-LLM all require the tool **version**, the
 **access channel**, the **date range**, and the **responsible party**). Enforce all four tokens
 and zero unresolved placeholders:

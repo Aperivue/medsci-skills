@@ -11,19 +11,17 @@ equivalence reported, is a Major a prose pass misses but a panel/co-reviewer
 catches.
 
 Verdict:
-  CONFIRM_NULL_NO_MDE (Major)  a negative/equivalence claim sits in the Title /
-                               Abstract / Conclusion with no minimum-detectable-
-                               effect, power, equivalence-margin/TOST, or CI-
-                               compatibility token anywhere in those regions.
+  CONFIRM_NULL_NO_MDE (Major)  a negative/equivalence claim sits in the Title, the findings
+                               of the Abstract or the Conclusion, or a Discussion sentence
+                               concludes from it ("our results suggest"), with no confidence
+                               interval in its own sentence (or in the next one, when that
+                               gives the estimate) and no minimum-detectable-effect,
+                               power, equivalence-margin/TOST or CI-compatibility statement
+                               in it or the sentences beside it.
 
-Conservative by construction: it fires only when a headline negative claim is
-present AND no precision token is CO-LOCATED with that claim (a MDE / power /
-equivalence / CI-compatibility statement within the claim's own sentence
-neighbourhood suppresses it). The check is per-claim-SITE, not per-region: a
-power-aware caveat next to the Abstract-Results null does NOT license a bare
-"equivalence within +/-0.10" in the Conclusions. Each unqualified claim site is
-flagged on its own; a caveat in one region no longer masks an uncaveated
-equivalence claim in another.
+The check is per claim SITE, not per region: a power-aware caveat next to the Abstract-Results
+null does NOT license a bare "equivalence within +/-0.10" in the Conclusions. A null of a cited
+study, a result restated in the Discussion ("we found no difference in weight"), and "whether X is not associated" are not headline claims.
 
 Exit codes: 0 clean (or report-only), 1 with --strict when any Major exists, 2 usage.
 Stdlib-only (json / re / argparse / pathlib).
@@ -47,6 +45,8 @@ NEGATIVE_CLAIM = re.compile(
     r"\bno\s+(?:significant\s+)?(?:synerg|associat|interaction|difference|effect|relationship|correlation|impact)"
     r"|\bnot\s+(?:significantly\s+)?associat(?:ed)?"
     r"|\b(?:was|were|is|are)\s+not\s+associated"
+    # "was associated with neuroma but not with hallux valgus"
+    r"|(?<=\bbut\s)not\s+with\b"
     r"|\bshowed\s+no\b|\bfound\s+no\b|\bdid\s+not\s+(?:differ|increase|decrease|affect|predict|improve)"
     r"|\bno\s+evidence\s+(?:of|for|that)\b"
     r"|\bhad\s+no\s+(?:significant\s+)?(?:effect|association|impact)"
@@ -65,70 +65,196 @@ PRECISION_TOKEN = re.compile(
     r"|non[-\s]?inferiority\s+margin|smallest\s+effect\s+size\s+of\s+interest|\bSESOI\b"
     r"|(?:confidence\s+interval|CI)\s+(?:excludes?|is\s+compatible|includes?\s+values|rules?\s+out|cannot\s+exclude)"
     r"|compatible\s+with\s+(?:effects?|a\s+(?:clinically\s+)?(?:meaningful|modest|important))"
-    r"|cannot\s+(?:exclude|rule\s+out)\s+a\b|may\s+be\s+underpowered|was\s+underpowered"
+    r"|cannot\s+(?:exclude|rule\s+out)\s+a\b|(?<!\bnot\s)\bunder-?powered"
+    r"|\bnot\s+(?:\w+ly\s+)?powered\b|adequately\s+powered\s+(?:\w+\s+){0,2}(?:is|are)\s+(?:needed|required|warranted)"
+    r"|(?:cannot|could\s+not)\s+be\s+(?:excluded|ruled\s+out)|preclude[sd]?\s+(?:\w+\s+){0,2}conclusions?"
+    r"|\bimprecis(?:e|ion)\b(?!\s+(?:\w+\s+){0,3}(?:measure|exposure))|limit(?:s|ed|ing)?\s+(?:the\s+)?(?:statistical\s+)?(?:precision|power)\b(?!\s+of\s+(?!(?:our|the|these|this)\b))|\binconclusive\b"
     r"|wide\s+confidence\s+interval|interval\s+(?:does\s+not\s+exclude|spans)|equivalence\s+was\s+(?:not\s+)?established",
     re.IGNORECASE)
 
-REGION_HEADINGS = re.compile(
-    r"^#{1,4}\s*\*{0,2}(?:ABSTRACT|Abstract|CONCLUSIONS?|Conclusions?|DISCUSSION|Discussion|"
-    r"Interpretation|Clinical Implications?|Summary)\*{0,2}\s*$",
-    re.IGNORECASE | re.MULTILINE)
+# "Residual confounding cannot be excluded" is a caveat about bias, not about precision.
+NOT_PRECISION = re.compile(r"\b(?:confounding|bias|causa\w+|misclassification)\b[^.;]{0,40}(?:cannot|could\s+not)\s+be\s+(?:excluded|ruled\s+out)", re.IGNORECASE)
+
+# An interquartile range ("4 days [3-6]") is not one.
+# "OR 1.02 (95% CI, 0.95 to 1.10)" or "HR 0.98 [0.87-1.10]": the interval printed in the claim's own sentence.
+PRINTED_INTERVAL = re.compile(
+    r"\b(?:CI|CrI|UI|confidence\s+intervals?|credible\s+intervals?)\b[^.;]{0,20}?\s*[-\u2212\u2013]?\d|"
+    r"(?:\b(?:a?(?:HR|OR|RR)|IRR|S?MD|WMD|RD|ratio|beta)\b|(?<!\bno\s)\bdifference\b)[^;()\[\]]{0,30}?\d[^\[\]();,.]{0,12}[\[(]\s*[-\u2212]?\d+(?:\.\d+)?\s*(?:[-\u2013,]|to)\s*[-\u2212]?\d+(?:\.\d+)?\s*[\])]", re.IGNORECASE)
+# "There was no difference in death. The hazard ratio was 0.98 (95% CI, 0.87-1.10)."
+ESTIMATE_FOLLOWS = re.compile(r"\s*The\s+(?:[\w-]+\s+){0,3}(?:ratio|difference|HR|OR|RR|SMD|MD)\b", re.IGNORECASE)
+
+HEADING = re.compile(r"^(#{1,6})[*\s]*(?:\d+(?:\.\d+)*\.?\s+)?(\S[^\n]*)$", re.MULTILINE)
+ABSTRACT = re.compile(r"(?:structured\s+)?abstract\b", re.IGNORECASE)
+CONCLUSION = re.compile(r"(?:conclusions?|interpretation|clinical\s+implications?|summary\s*$)", re.IGNORECASE)
+DISCUSSION = re.compile(r"discussion\b", re.IGNORECASE)
+# The parts of an abstract that state no finding. "Methods and Results" states some.
+NOT_A_FINDING = (r"(?!(?:[\w ]+\s+)?methods?\s+(?:and|&)\s+(?:results|findings))(?:background|introduction|context|importance|objectives?|aims?|purpose|questions?|rationale|"
+                 r"(?:materials?\s+and\s+|patients?\s+and\s+)?methods?|design|settings?|participants?|interventions?|exposures?|"
+                 r"main\s+outcomes?|data\s+(?:sources?|extraction)|study\s+(?:selection|design)|trial\s+registration)\b")
+NO_FINDING_HEADING = re.compile(NOT_A_FINDING, re.IGNORECASE)
+# "Background: ... Results: ...", "Objective To test ... Results The ...", each on its own line or all in one paragraph.
+# "Background parenchymal enhancement was not ..." is a sentence.
+LABEL_END = r"(?:[\w ,&]{0,40}(?:\*\*\s*:?|:)|\s+[-\u2013\u2014]\s|\.?\s+(?-i:(?![B-Z]\s|A\s(?!total|random))[A-Z]))"
+PART_LABEL = re.compile(
+    r"(?:^|(?<=[.!?]\s)|(?<=[.!?]\*\*\s)|(?<=\n))\s*(?=(?:\*\*\s*)?(?:" + NOT_A_FINDING + r"|(?:methods?\s+(?:and|&)\s+|(?:measurements\s+and\s+|methodology/)?(?:main|key|principal|primary)\s+)?"
+    r"(?:results|findings)\b|"
+    r"conclusions?\b|interpretation\b)" + LABEL_END + ")", re.IGNORECASE)
+NO_FINDING_LABEL = re.compile(r"\s*(?:\*\*\s*)?" + NOT_A_FINDING + LABEL_END, re.IGNORECASE)
+LONE_LABEL = re.compile(r"\s*(?:\*\*([^*\n]{3,60})\*\*\s*:?|((?-i:[A-Z][A-Z &]{4,40})))\s*")
+INLINE_CONCLUSION = re.compile(r"\s*\*{0,2}(?:Conclusions?|Interpretation)\*{0,2}\s*[:.]", re.IGNORECASE)
+
+# A sentence ends at "." and, in most journals, at the citation after it: "effect.[12] We".
+SENTENCE_END = re.compile(r"(?<!\bvs)(?<!\bal)(?<!\bi\.e)(?<!\be\.g)[.!?]\*{0,2}(?:\[[\d\s,;\u2013-]+\])?\s+(?=[\"\u201c(*]*[A-Z])")
+
+# A Discussion restates many results whose intervals stand in the Results ("we found no difference in weight") and
+# compares them with the literature. Only a sentence that concludes from the null is a headline claim there:
+# "Our results suggest that the null association exists", "In conclusion, ...", "The main finding was ...".
+OWN_FINDING = re.compile(
+    r"^\W*(?:thus|therefore|hence|overall|accordingly)\b|\bbased\s+on\s+(?:our|these)\b|\bin\s+(?:conclusion|summary)\b|\bwe\s+(?:\w+ly\s+)?conclude[sd]?\b|\bthis\s+(?:indicates|suggests|shows|means|implies)\b|"
+    r"\bto\s+conclude\b|\btaken\s+together\b|"
+    r"\b(?:main|principal|key|primary|major)\s+findings?\b|"
+    r"\b(?:this|these|our|the\s+(?:present|current))\s+(?:[\w-]+\s+){0,3}?(?:study|trial|analys[ei]s|meta-analys[ei]s|review|findings?|results?|data)(?:\s+|,[^,.;]{3,60},\s+)"
+    r"(?:ha(?:s|ve|d)\s+)?(?:\w+ly\s+|also\s+)?(?:found|finds?|show(?:s|ed|n)?|conclude[sd]?|suggest(?:s|ed)?|demonstrate[sd]?|indicate[sd]?|reveal(?:s|ed)?|"
+    r"confirm(?:s|ed)?|support(?:s|ed)?|provide[sd]?)\b", re.IGNORECASE)
+OPENING_FINDING = re.compile(r"In\s+(?:this|our|the\s+present)\s+(?:[\w-]+\s+){0,5}?(?:study|trial|analysis|meta-analysis|review|cohort)\b")
+# "Our findings support those of an earlier trial, which found no difference": the null is the other study's.
+OTHER_STUDY = re.compile(
+    r"\b(?:et\s+al|those\s+of|(?<!compared\swith\s)(?<!compared\sto\s)(?<!unlike\s)(?<!contrary\sto\s)(?:previous|prior|earlier|other|another|large|recent|the\s+[A-Z][\w-]+)\s+(?:[\w-]+\s+){0,2}"
+    r"(?:trials?|stud(?:y|ies)|reports?|work|analys[ei]s|reviews?|cohorts?))\b(?![^.]*\bwe\s+(?:\w+ly\s+)?(?:found|observed|show\w*|saw)?\s*$)", re.IGNORECASE)
+# "no difference in baseline age", "baseline characteristics did not differ", "did not differ at baseline" describe the groups.
+BASELINE_SUBJECT = re.compile(r"\W*(?:the\s+)?baseline\s", re.IGNORECASE)
+BASELINE = re.compile(r"s?\s*(?:in|for)\s+(?:the\s+|any\s+)?baseline\b|[^.;,]{0,40}\bat\s+baseline\b", re.IGNORECASE)
+# "no evidence of disease" is an outcome; "no evidence of publication bias" and a rejected null hypothesis are no null result.
+NOT_A_NULL = re.compile(r"\s*(?:(?:residual|active|recurrent|persistent|progressive|distant)\s+(?:\w+\s+)?|\w*metasta\w+|disease|recurrence|progression|publication\s+bias|"
+                        r"small[- ]study|(?:\w+\s+)?heterogeneity|inconsistency)\b|\s*(?:\w+\s+){0,3}(?:rejected|tested)\b", re.IGNORECASE)
+# "whether X is not associated", "would have had no effect", "should not be interpreted as evidence that".
+NOT_ASSERTED = re.compile(
+    r"(?<!regardless\sof\s)(?<!irrespective\sof\s)\bwhether\b[^,;]*$|\bwould\s+(?:have\s+)?$|\b(?:should|must|can|could|does|do)\s*not\s+(?:be\s+)?"
+    r"(?:interpret\w*|taken|read|regarded|mean|imply|prove|establish)\b[^;]*$", re.IGNORECASE)
 
 
-def headline_region(text: str) -> str:
-    """Title (first heading / first non-empty line) + Abstract + Conclusion/
-    Discussion regions + any inline 'Conclusion:' clause. Fallback: whole text."""
-    spans: list[str] = []
-    # title = first markdown heading, else first non-empty line
-    mt = re.search(r"^#{1,6}\s+(.+)$", text, re.MULTILINE)
-    if mt:
-        spans.append(mt.group(1))
+def _has_own_interval(sentence: str, start: int, end: int) -> bool:
+    """An interval after the claim, or before it in the same clause: in "associated with neuroma (95% CI, 0.6 to 0.8)
+    but not with hallux valgus" the interval is the other result's."""
+    if ESTIMATE_FOLLOWS.match(sentence) and PRINTED_INTERVAL.search(sentence[:start]):
+        return True  # "The hazard ratio was 0.98 (95% CI, 0.87-1.10) and aspirin was not associated with stroke."
+    clause = re.split(r"[;,)\]]\s*(?:but|whereas|while|although|and)\b|;", sentence[:start] + "\0")[-1]
+    if re.match(r"\s*(?:but|whereas|while|although)\b", clause) or sentence[:start].rstrip().endswith(("but", "with")):
+        clause = ""
+    # "Although it did not improve survival, it reduced pain (...)": the other half carries the interval.
+    turn = r"\b(?:but|whereas|while(?!\s+(?:in|on|at)\b)|although|however)\b|,\s+and\b(?!\s+the\s+(?:difference|ratio|hazard|odds|risk))"
+    if re.match(r"\W*(?:although|though|while|whereas)\b", sentence, re.IGNORECASE):
+        turn += r"|,\s+(?=[a-z])"
+    after = re.split(turn, sentence[end:])[0]
+    return bool(PRINTED_INTERVAL.search(after) or PRINTED_INTERVAL.search(clause))
+
+
+def _sentences(paragraph: str) -> list[str]:
+    out, start = [], 0
+    for m in SENTENCE_END.finditer(paragraph):
+        out.append(paragraph[start:m.end()].strip())
+        start = m.end()
+    return [s for s in out + [paragraph[start:].strip()] if s]
+
+
+def headline_paragraphs(text: str) -> list[tuple[str, str]]:
+    """(place, paragraph) for the title, the findings of the abstract, the conclusions and the Discussion.
+    A text with none of these is read whole."""
+    heads = list(HEADING.finditer(text))
+    if heads:
+        out = [("title", heads[0].group(2).rstrip("*: "))]
     else:
-        for line in text.splitlines():
-            if line.strip():
-                spans.append(line.strip())
-                break
-    all_headings = [m.start() for m in re.finditer(r"^#{1,4}\s", text, re.MULTILINE)]
-    for m in REGION_HEADINGS.finditer(text):
-        s = m.end()
-        nxt = next((h for h in all_headings if h > s), len(text))
-        spans.append(text[s:nxt])
-    for m in re.finditer(r"(?:^|\n)\s*\*{0,2}(?:Conclusions?|Interpretation)\*{0,2}\s*[:.]\s*(.+?)(?:\n\n|$)",
-                         text, re.IGNORECASE | re.DOTALL):
-        spans.append(m.group(1))
-    if not spans:
-        spans.append(text)
-    return "\n".join(spans)
+        out = [("title", next((x.strip() for x in text.splitlines() if x.strip()), ""))]
+    place, depth, found = None, 0, False
+    for i, h in enumerate(heads):
+        level, name = len(h.group(1)), h.group(2).rstrip("*: \t")
+        if place is None or level <= depth:
+            depth = level
+            place = ("abstract" if ABSTRACT.match(name) else "conclusion" if CONCLUSION.match(name)
+                     else "discussion" if DISCUSSION.match(name) else None)
+            here = place
+        elif place == "abstract":
+            here = None if NO_FINDING_HEADING.match(name) else "abstract"
+        else:
+            here = "conclusion" if CONCLUSION.match(name) else place
+        body = text[h.end():heads[i + 1].start() if i + 1 < len(heads) else len(text)]
+        found = found or here is not None
+        paragraphs = [p for p in re.split(r"\n\s*\n", body) if p.strip()]
+        if here == "abstract":
+            paragraphs = [part for p in paragraphs for part in ([p] if LONE_LABEL.fullmatch(p) else PART_LABEL.split(p)) if part.strip()]
+        label: str | None = ""  # a bold line of its own ("**Results**") names the paragraphs after it
+        for para in paragraphs:
+            alone = LONE_LABEL.fullmatch(para)
+            if alone:
+                label = ("conclusion" if CONCLUSION.match((alone.group(1) or alone.group(2))) else
+                         None if place == "abstract" and NO_FINDING_HEADING.match((alone.group(1) or alone.group(2))) else "")
+            elif label != "" and here:
+                if label:
+                    out.append((label, para))
+            elif INLINE_CONCLUSION.match(para):
+                out.append(("conclusion", para))
+            elif here and not para.lstrip().startswith("|") and not (here == "abstract" and NO_FINDING_LABEL.match(para)):
+                out.append((here, para))
+    if not found and len(out) == 1:
+        out += [("text", p) for p in re.split(r"\n\s*\n", text)]
+    return [(where, re.sub(r"\s+", " ", p).strip()) for where, p in out if p.strip()]
 
 
-# Neighbourhood (chars each side of a claim) searched for a co-located precision
-# statement. Wide enough to cover the same sentence / adjacent clause, narrow
-# enough that a caveat in a different paragraph/region does not mask this claim.
-_COLOCATE_WINDOW = 160
+PLACE_NAME = {"title": "Title", "abstract": "Abstract", "conclusion": "Conclusion",
+              "discussion": "Discussion, as a conclusion of this study", "text": "text"}
 
 
 def check(text: str) -> list[dict]:
-    region = headline_region(text)
+    text = re.sub(r"(?<=\d)\u00b7(?=\d)", ".", text)  # the Lancet's decimal point
     claims: list[dict] = []
     seen: set[str] = set()
-    for nm in NEGATIVE_CLAIM.finditer(region):
-        window = region[max(0, nm.start() - _COLOCATE_WINDOW):nm.end() + _COLOCATE_WINDOW]
-        if PRECISION_TOKEN.search(window):
-            continue  # a precision statement is co-located with THIS claim site
-        key = re.sub(r"\s+", " ", nm.group(0).strip().lower())
-        if key in seen:
-            continue
-        seen.add(key)
-        claims.append({
-            "verdict": "CONFIRM_NULL_NO_MDE",
-            "severity": "Major",
-            "detail": (f"a headline negative/equivalence claim ('{nm.group(0).strip()}') in the "
-                       f"Title/Abstract/Conclusion has no co-located minimum-detectable-"
-                       f"effect, power, equivalence-margin/TOST, or CI-compatibility statement; a "
-                       f"non-significant result is not evidence of no effect without one "
-                       f"(a caveat elsewhere in the manuscript does not cover this claim site)"),
-            "where": region[max(0, nm.start() - 40):nm.end() + 60].replace("\n", " ").strip()[:160],
-        })
+    places = headline_paragraphs(text)
+    concluded = any(place == "conclusion" for place, _ in places)
+    opening = next((para for place, para in places if place == "discussion"), None)
+    for place, para in places:
+        sentences = _sentences(para)
+        for i, sentence in enumerate(sentences):
+            for nm in NEGATIVE_CLAIM.finditer(sentence):
+                before = sentence[:nm.start()]
+                # "We examined whether X helps and found no association": the finding starts after "and".
+                asserted = "" if re.search(r"\b(?:and|but)\s+(?:we\s+|there\s+(?:was|were)\s+|it\s+)?$", before[-40:]) else before[-400:]
+                if (NOT_ASSERTED.search(asserted) or BASELINE.match(sentence, nm.end()) or BASELINE_SUBJECT.match(before)
+                        or (re.match(r"no\s+evidence|null", nm.group(0), re.IGNORECASE) and NOT_A_NULL.match(sentence, nm.end()))):
+                    continue
+                if place == "discussion":
+                    own = list(OWN_FINDING.finditer(before + nm.group(0)))
+                    # "Our results show a benefit, although two trials found no difference": the subject is the other trials.
+                    cited = own and own[-1].end() <= len(before) and re.search(r"\b(?:trials?|stud(?:y|ies)|reviews?|cohorts?)\s*$", before)
+                    # Without a Conclusion, "In this trial, aspirin did not improve survival" opening the Discussion is the headline.
+                    if not concluded and para is opening and i == 0 and OPENING_FINDING.match(sentence):
+                        own = own or [OPENING_FINDING.match(sentence)]
+                    if not own or cited or OTHER_STUDY.search(before, own[-1].end()):
+                        continue
+                # A precision statement counts in the claim's own sentence and the ones beside it,
+                # not in another section; a printed interval counts in the claim's own sentence, or in the
+                # next one when that gives the estimate ("The hazard ratio was ...").
+                beside = " ".join(sentences[max(0, i - 1):i + 2])
+                estimate = sentences[i + 1] if i + 1 < len(sentences) and ESTIMATE_FOLLOWS.match(sentences[i + 1]) else ""
+                about = re.search(r"\bfor\s+(?:the\s+)?(\w+)", estimate)
+                if about and about.group(1).lower() not in sentence.lower():
+                    estimate = ""  # "no effect on stroke. The odds ratio for bleeding was ...": another outcome
+                if (PRECISION_TOKEN.search(NOT_PRECISION.sub("", beside)) or PRINTED_INTERVAL.search(estimate)
+                        or _has_own_interval(sentence, nm.start(), nm.end())):
+                    continue
+                key = re.sub(r"\s+", " ", nm.group(0).strip().lower())
+                if key in seen:
+                    continue
+                seen.add(key)
+                claims.append({
+                    "verdict": "CONFIRM_NULL_NO_MDE",
+                    "severity": "Major",
+                    "detail": (f"a headline negative/equivalence claim ('{nm.group(0).strip()}') in the "
+                               f"{PLACE_NAME[place]} has no confidence interval in its sentence and no minimum-detectable-"
+                               f"effect, power, equivalence-margin/TOST, or CI-compatibility statement beside it; a "
+                               f"non-significant result is not evidence of no effect without one "
+                               f"(a caveat elsewhere in the manuscript does not cover this claim site)"),
+                    "where": sentence[max(0, nm.start() - 60):nm.end() + 100].strip()[:160],
+                })
     return claims
 
 

@@ -227,8 +227,8 @@ For an MA / systematic review, or when a senior co-author review is expected, al
 seven-check list in `references/section_guides/step7_1_classical_qc.md`. Pattern 19–21 body
 rewrites (§, self-reference, AI-disclosure boilerplate) go to `/humanize`.
 
-> **HALT — AI-disclosure meta-applicability.** An AI/LLM-use disclosure must itself satisfy the
-> items the manuscript critiques (FLAIR F1.6, TRIPOD-LLM, MI-CLEAR-LLM): **version**, **access
+> **HALT — AI-disclosure meta-applicability.** In a manuscript that critiques AI reporting, its own
+> AI/LLM-use disclosure must satisfy the items it critiques (FLAIR F1.6, TRIPOD-LLM, MI-CLEAR-LLM): **version**, **access
 > channel**, **date range**, **responsible party**, zero `[version]`/`TODO` placeholders. A paper
 > cannot fail a framework item it critiques. (Classical target: title page, not the body.)
 
