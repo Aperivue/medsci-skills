@@ -27,9 +27,10 @@ Synthetic example:
 
 - Take it from the research question and the **pre-specified primary analysis**, never from the largest
   or most favourable number.
-- If there is no protocol, registration or dated analysis plan, ask the user which question the study was set up
+- A plan counts only if it was fixed before the results: read its Status line, not the date on the file. If there is no
+  protocol, registration or such a plan, ask the user which question the study was set up
   to answer and use the analysis that answers it. Never call that analysis pre-specified, in the claim or in the
-  Methods, and say in the paper that no plan was recorded. In autonomous mode, take the question the user gave
+  Methods, and say in the paper that no plan was fixed before the results. In autonomous mode, take the question the user gave
   as input and log the choice as unverified.
 - Before the results exist, write it with the answer blank: "For the same number of follow-up CT
   examinations, the model identified [n] vs [n] of [N] cancers." Do not fill in the hoped-for direction.
