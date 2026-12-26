@@ -20,6 +20,21 @@
   - `/sync-submission` AI disclosure (`ai_disclosure_tokens`): reads help with writing the paper, not a model that
     is part of the study. It asks for the tool, its version and who used or checked it, and for dates only where
     the journal's row in `journal_availability_policy.json` says so. It no longer asks for the access channel.
+- **`/self-review` participant counts (`CASCADE_SUM`) read an exclusion list with one verb.** "Of 9,254
+  participants, 3,685 were excluded for age, 394 for a missing BMI, and 165 for ..." is now added up; before,
+  only the count beside "excluded" was read, so a flow off by 27 passed. The check works within one paragraph
+  and stays silent when a count is unexplained, reasons overlap, or the final number counts something else. It
+  no longer pairs a first "screened" with a first "included" from different parts of the paper. A list whose
+  counts stand only in brackets is still not read, so silence does not prove that a flow adds up.
+
+### Fixed
+
+- **The NHANES demo reported confidence intervals that were too narrow.** Its script built them with 1.96, while
+  the p values used the t distribution with the model's 7 residual degrees of freedom, so female sex had
+  0.47-0.92 beside p = 0.046. The p values were right. Odds-ratio intervals now use the same distribution
+  (obesity 3.03, 2.16-4.26, was 2.29-4.02; female 0.66, 0.44-0.99) and prevalence intervals use the 15 design
+  degrees of freedom. Estimates and conclusions did not change. The `/analyze-stats` guide and template already
+  did this correctly.
 
 ## [6.9.0] - 2026-12-26
 

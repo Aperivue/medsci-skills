@@ -15,12 +15,12 @@ race/ethnicity. A glycohemoglobin-based outcome (HbA1c of 6.5% or higher) was us
 sensitivity analysis.
 
 **Results:** Of 9,254 NHANES 2017-2018 participants, 5,010 met eligibility criteria. The
-weighted prevalence of diabetes was 11.7% (95% confidence interval [CI], 10.6-12.8) and of
-obesity 42.3% (95% CI, 38.9-45.7). The weighted prevalence of diabetes was 7.6% among
+weighted prevalence of diabetes was 11.7% (95% confidence interval [CI], 10.5-12.9) and of
+obesity 42.3% (95% CI, 38.6-46.0). The weighted prevalence of diabetes was 7.6% among
 non-obese adults and 17.3% among adults with obesity. In the survey-weighted model, obesity
-was associated with diabetes (aOR 3.03; 95% CI, 2.29-4.02; p < 0.001) after adjustment for
+was associated with diabetes (aOR 3.03; 95% CI, 2.16-4.26; p < 0.001) after adjustment for
 age, sex, and race/ethnicity. The HbA1c-based sensitivity analysis was concordant (aOR 2.95;
-95% CI, 2.18-3.98).
+95% CI, 2.05-4.23).
 
 **Conclusion:** In this nationally representative cross-sectional sample, obesity was
 strongly associated with diabetes after demographic adjustment. Because exposure and outcome
@@ -92,11 +92,14 @@ was estimated by Taylor-series linearization, yielding 15 design degrees of free
 single two-year cycle, which was used as supplied without multi-cycle re-weighting.
 
 Weighted prevalences of obesity and diabetes were estimated with 95% confidence intervals
-(CIs). A weighted Table 1 described participant characteristics by diabetes status. A
-survey-weighted logistic regression model estimated the adjusted odds ratio (aOR) for obesity
-with respect to diabetes, adjusting for age, sex, and race/ethnicity. The sensitivity
-analysis repeated the model with the HbA1c-based outcome among participants with an available
-HbA1c value. A two-sided p value below 0.05 was considered statistically significant.
+(CIs) from the t distribution with the 15 design degrees of freedom. A weighted Table 1
+described participant characteristics by diabetes status. A survey-weighted logistic
+regression model estimated the adjusted odds ratio (aOR) for obesity with respect to
+diabetes, adjusting for age, sex, and race/ethnicity. Regression CIs and p values both used
+the t distribution with the 7 residual degrees of freedom of the model (15 design degrees of
+freedom minus 8 estimated slopes). The sensitivity analysis repeated the model with the
+HbA1c-based outcome among participants with an available HbA1c value. A two-sided p value
+below 0.05 was considered statistically significant.
 Analyses were performed in R using the survey package.
 
 The authors used a large language model (Claude Opus 4.8, Anthropic, accessed via the
@@ -116,8 +119,8 @@ counts and 2,920 as non-obese (Figure 1).
 
 ### Weighted prevalence
 
-The weighted prevalence of diabetes was 11.7% (95% CI, 10.6-12.8), and the weighted
-prevalence of obesity was 42.3% (95% CI, 38.9-45.7). Adults with diabetes were older than
+The weighted prevalence of diabetes was 11.7% (95% CI, 10.5-12.9), and the weighted
+prevalence of obesity was 42.3% (95% CI, 38.6-46.0). Adults with diabetes were older than
 adults without diabetes (weighted mean age 61.6 versus 46.2 years) and had a higher mean BMI
 (33.3 versus 29.3 kg/m^2) (Table 1). The weighted prevalence of diabetes was 7.6% among
 non-obese adults and 17.3% among adults with obesity.
@@ -125,19 +128,19 @@ non-obese adults and 17.3% among adults with obesity.
 ### Association between obesity and diabetes
 
 In the survey-weighted logistic regression model, obesity was associated with self-reported
-diabetes (aOR 3.03; 95% CI, 2.29-4.02; p < 0.001) after adjustment for age, sex, and
+diabetes (aOR 3.03; 95% CI, 2.16-4.26; p < 0.001) after adjustment for age, sex, and
 race/ethnicity (Table 2, Figure 2). Older age was also associated with diabetes (aOR 1.07 per
 year; 95% CI, 1.06-1.08; p < 0.001), and female sex was associated with lower odds (aOR 0.66;
-95% CI, 0.47-0.92; p = 0.046). Relative to non-Hispanic White adults, higher odds were
-observed for non-Hispanic Asian (aOR 2.39; 95% CI, 1.53-3.75), other/multiracial (aOR 1.95;
-95% CI, 1.37-2.77), and Mexican American (aOR 1.68; 95% CI, 1.17-2.41) adults.
+95% CI, 0.44-0.99; p = 0.046). Relative to non-Hispanic White adults, higher odds were
+observed for non-Hispanic Asian (aOR 2.39; 95% CI, 1.39-4.12), other/multiracial (aOR 1.95;
+95% CI, 1.28-2.98), and Mexican American (aOR 1.68; 95% CI, 1.08-2.60) adults.
 
 ### Sensitivity analysis
 
 Among the 4,779 participants with an available HbA1c measurement, the weighted prevalence of
-an HbA1c of 6.5% or higher was 9.8% (95% CI, 8.8-10.8). Using this laboratory-based outcome,
+an HbA1c of 6.5% or higher was 9.8% (95% CI, 8.7-10.9). Using this laboratory-based outcome,
 the adjusted association with obesity was concordant with the primary analysis (aOR 2.95; 95%
-CI, 2.18-3.98).
+CI, 2.05-4.23).
 
 ## **DISCUSSION**
 

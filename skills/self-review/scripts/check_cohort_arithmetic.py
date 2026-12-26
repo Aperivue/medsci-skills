@@ -16,6 +16,9 @@ section echoes the same wrong number:
                        == final analytic N; and a complete-case statement must
                        balance: total - missing == complete. A footnote that says
                        3,667 where 4,252 - 583 = 3,669 is this finding.
+                       A list with one verb is read too ("3,685 were excluded for age,
+                       394 for a missing BMI, and 165 for ..."), within one paragraph
+                       and only when every count in it is accounted for.
   3. PARTITION_OVERLAP an ordinal tier/stratum partition that is presented as
                        mutually exclusive must satisfy sum(stratum N) == unique
                        total and sum(stratum events) == total events. A tier split
@@ -302,27 +305,224 @@ COMPLETE_CASE_RE = re.compile(
     r"([0-9][0-9,]{2,})\b",
     re.I | re.S)
 
-START_RE = re.compile(
-    r"\b([0-9][0-9,]{2,})\b\s*(?:participants?|subjects?|patients?|individuals?|records?)?\s*"
-    r"(?:were\s+)?(?:initially\s+)?(?:screened|assessed|identified|enrolled|eligible|"
-    r"recruited|included for screening)", re.I)
-EXCLUDED_RE = re.compile(
-    r"(?:excluded|removed)\D{0,20}?([0-9][0-9,]{1,})\b"
-    r"|\b([0-9][0-9,]{1,})\s*(?:were\s+)?(?:excluded|removed)", re.I)
-FINAL_RE = re.compile(
-    r"\b(?:final|analytic|included|remaining)\D{0,30}?([0-9][0-9,]{2,})\b"
-    r"|\b([0-9][0-9,]{2,})\b\D{0,20}(?:were included|comprised the (?:final|analytic)|"
-    r"in the (?:final|analytic))", re.I)
+# An exclusion flow within one paragraph, also as a list with one verb: "Of 9,254 participants, 3,685 were
+# excluded for age, 394 for a missing BMI, and 165 for ...; the final sample comprised 5,010." An equation
+# is built only when EVERY whole number between the start and the final count is accounted for: one
+# unexplained number, a number in words, an overlap of reasons or a change of unit, and the flow is left
+# alone. An earlier version paired the first "screened" with the first "included" of the whole document and
+# summed whatever stood beside "excluded" in between; on 481 open-access papers fetched from PubMed Central
+# (2026-12-26, development use, not the held-out set) all four alerts of that pairing were wrong.
+_N = r"(\d{1,3}(?:,\d{3})+|\d+)(?![\d,]*\d|\.\d|\s*%|[-\u2010-\u2015/]\d)"
+_PEOPLE = r"(?:participants?|patients?|subjects?|individuals?|persons?|people|adults?|children|women|men|respondents?)"
+_OTHER_UNITS = (r"(?:eyes?|lesions?|nodules?|images?|scans?|exam(?:ination)?s?|samples?|specimens?|records?|reports?|"
+                r"visits?|admissions?|hospitali[sz]ations?|episodes?|events?|cases?|EEGs?|ECGs?|CTs?|MRIs?|studies|"
+                r"articles?|citations?|knees?|hips?|breasts?|births?|pregnancies|deliveries|tumou?rs?|procedures?|encounters?)")
+_UNIT_RE = re.compile(rf"\b(?:({_PEOPLE})|({_OTHER_UNITS}))\b", re.I)
+_LIST_START_RE = re.compile(
+    rf"\b(?:of|among|from)\s+(?:the\s+|an?\s+|all\s+|these\s+)?(?:(?:initial|total|remaining)\s+(?:of\s+)?)?{_N}(?=\s+[^.;]*?"
+    rf"\b(?:{_PEOPLE}|{_OTHER_UNITS})\b)"
+    rf"|(?<![\w.,]){_N}\s+(?:[A-Za-z][\w-]*\s+){{0,4}}?(?:{_PEOPLE}|{_OTHER_UNITS})\s+(?:[A-Za-z][\w-]*\s+){{0,6}}?"
+    rf"(?:were|was)\s+(?:initially\s+|consecutively\s+|retrospectively\s+)?"
+    rf"(?:screened|assessed|identified|enrolled|eligible|recruited|reviewed|included)\b"
+    rf"|\bwe\s+(?:\w+ly\s+)?(?:screened|identified|enrolled|recruited|reviewed)\s+(?:a\s+total\s+of\s+)?{_N}"
+    rf"(?=\s+(?:[A-Za-z][\w-]*\s+){{0,4}}?(?:{_PEOPLE}|{_OTHER_UNITS})\b)", re.I)
+_REASON = (r"(?:for|because|due\s+to|owing\s+to|as|since|with|without|who|whose|that|had|did|lacking|missing|having|"
+           r"declined|refused|withdrew|lost|aged|younger|older|under|not)\b")
+_LIST_HEAD_RE = re.compile(
+    rf"{_N}\s+(?:(?:[A-Za-z][\w-]*\s+){{0,3}})?(?:(?:were|was)\s+)?(?:\w+ly\s+|first\s+|then\s+|also\s+)?(?:excluded|removed)\b"
+    rf"|{_N}\s+(?:[A-Za-z][\w-]*\s+){{0,3}}?(?:did\s+not|had|could\s+not|lacked)\s[^.;:,\d]{{1,80}}?\band\s+(?:were|was)\s+(?:excluded|removed)\b"
+    rf"|\b(?:excluded|excluding|removed|removing|exclusion\s+of|removal\s+of)\s+{_N}(?=\s+[A-Za-z])", re.I)
+_LIST_ITEM_RE = re.compile(
+    rf"(?:[,;]\s*(?:and\s+)?|\band\s+)(?:(?:then|finally|an?|another|further|additional|the\s+other)\s+){{0,3}}{_N}\s+"
+    rf"(?:(?:more|other|others|further|additional)\s+)?(?:(?:{_PEOPLE}|{_OTHER_UNITS})\s+)?"
+    rf"(?:(?:were|was)\s+(?:\w+\s+)?(?:excluded|removed)\s+)?{_REASON}", re.I)
+_FILL = (r"(?:(?:us|with|an?|the|of|by|total|final|full|overall|only|just|analy(?:tic|tical|sis|ses)|study|sample|cohort|population|"
+         r"dataset|set|size|number|remaining|eligible|therefore|then|thus|finally|comprised|comprising|included|including|"
+         r"consisted|consisting|was|were|is|contained|totall?ed)\s+)")
+_KEPT = r"(?:were|was)\s+(?:finally\s+|ultimately\s+)?(?:included|retained|analy[sz]ed)\b"
+_LIST_FINAL_RE = re.compile(
+    rf"\b(?:leaving|yielding|resulting\s+in|resulted\s+in)\s+{_FILL}{{0,7}}?{_N}"
+    rf"|\bfinal\s+(?:(?!\d|exclu|remov)[\w-]+\s+){{0,3}}?(?:sample|cohort|population|dataset|set|analysis)\s+{_FILL}{{0,5}}?{_N}"
+    rf"|\bremaining\s+{_N}"
+    rf"|\b(?:finally|ultimately|overall|thus|therefore|in\s+total),?\s+{_N}\s+(?:(?!\d|exclu|remov)[\w-]+\s+){{1,6}}?{_KEPT}"
+    rf"|{_N}\s+(?:(?!\d|exclu|remov|(?:with|in|who|from|of|for|without)\b)[\w-]+\s+){{0,2}}?(?:{_PEOPLE}|{_OTHER_UNITS})\s+{_KEPT}", re.I)
+# What may follow the final count: nothing, a clause about the whole sample, or up to two adjectives and the
+# start's own unit. An unknown noun ("12 hospitals", "820 pairs") means the number counts something else.
+_LIST_TAIL_RE = re.compile(rf"\s*(?:$|[,.;:)]|(?:for|in|as|to|with|at|who|whose|were|was|remained|remaining\b(?!\s+\w+s\b))\b"
+                           rf"|(?:(?!match|pair)[A-Za-z][\w-]*\s+){{0,2}}?({_PEOPLE}|{_OTHER_UNITS})\b)", re.I)
+_SEXED_RE = re.compile(r"(?:men|women|children)$", re.I)
+_LIST_STOP_RE = re.compile(
+    rf"\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty)"
+    rf"(?:-\w+)?\s+(?:(?:[A-Za-z][\w-]*\s+){{0,2}}?(?:{_PEOPLE}|{_OTHER_UNITS})|other|others|more|further|additional|were|was|"
+    rf"withdrew|declined|refused|died|due|{_REASON})\b"
+    r"|\b(?:respectively|overlap\w*|more\s+than\s+one|multiple|several|some|mutually|"
+    r"(?:of|among)\s+(?:whom|which|these|those|them)|match(?:ed|ing)|random\w*|sampled|added|adding|re-?included|propensity|per|each)\b", re.I)
+# "100 for scans and 20 for both": the groups overlap. "both A and B" is no overlap.
+_LIST_OVERLAP_RE = re.compile(r"\bboth\b(?!\s[^,.;()]*\band\b)|\boverlap\w*|\bmore\s+than\s+one\b|\bmutually\s+exclusive\b"
+                              r"|\b(?:several|multiple|two\s+or\s+more)\s+(?:exclusion\s+)?(?:criteri|reason)", re.I)
+# The count of one arm or one data split is not what remains of the start.
+_LIST_PART_RE = re.compile(r"\b(?:training|validation|derivation|development|test(?:ing)?|discovery|intervention|control|"
+                           r"treatment|placebo|comparison|exposed|unexposed)\s+(?:cohort|set|group|arm|sample|dataset|population)s?\b", re.I)
+_LIST_ITEM_UNIT_RE = re.compile(rf"\s+(?:(?!{_REASON}|were\b|was\b)[A-Za-z][\w-]*\s+){{0,2}}?(?:({_PEOPLE})|({_OTHER_UNITS}))\b", re.I)
+_LIST_REACH = 3000  # characters; a flow longer than this is not one statement
+_LIST_MAX_NUMBERS = 200  # a paragraph with more numbers is pasted data, not a sentence
+# "163 251 patients": several journals group thousands with a space.
+_SPACED_THOUSANDS_RE = re.compile(r"(?<![\d.,])(?<!\d\s)\d{1,3}(?:[ \u00a0\u2009\u202f]\d{3})+(?![\d,]|\.\d|\s\d)")
+# Numbers that count nobody: a bound, an age, a dose or a duration, a year, a citation.
+_NOT_A_COUNT_RE = re.compile(
+    r"(?:[<>=\u2264\u2265\u00b1~]|\b(?:than|least|most|aged?|under|over|below|above|score|grade|stage|type|phase|version|day|week|month|table|figure|fig\.))\s*\d[\d,.]*"
+    r"|\d[\d,.]*(?:\s*(?:-|\u2013|to|or|and)\s*\d[\d,.]*)?[\s-]*(?:%|years?|yrs?|y\b|months?|weeks?|days?|hours?|h\b|min(?:utes?)?\b|seconds?|mm|cm|kg|mg|ml|g\b|points?)"
+    r"|\d+\.\d+|\[[^\]]*\]|(?<![\d,])(?:19|20)\d\d\s*(?:-|\u2013|to|and|through)\s*(?:19|20)?\d\d(?!\d|,\d)"
+    r"|\b(?:in|since|before|after|between|until|by|from|January|February|March|April|May|June|July|August|September|October|November|December)\s+(?:19|20)\d\d(?!\d|,\d)"
+    r"|\b[A-Za-z]+-?\d+\w*", re.I)
+
+
+def _unit(text: str):
+    """'people', another counted thing in the singular, or None when no counted noun is named."""
+    m = _UNIT_RE.search(text)
+    if not m:
+        return None
+    return "people" if m.group(1) else m.group(2).lower().rstrip("s")
+
+
+def _first(m: re.Match):
+    return next((int(g.replace(",", "")), i + 1) for i, g in enumerate(m.groups()) if g)
+
+
+def _list_cascades(text: str) -> list[dict]:
+    """Every exclusion flow of one paragraph that can be read completely, balanced or not."""
+    out = []
+    for para in re.split(r"\n[ \t]*\n", text):
+        if para.lstrip().startswith("|") or "exclu" not in para.lower() and "remov" not in para.lower():
+            continue
+        if len(re.findall(r"\d+", para)) > _LIST_MAX_NUMBERS:
+            continue
+        flat = re.sub(r"\s+", " ", _SPACED_THOUSANDS_RE.sub(lambda m: re.sub(r"\s", ",", m.group(0)), para))
+        # Brackets, years, ages and doses are blanked at equal length, so positions stay valid. _read_flow
+        # looks at the brackets again and leaves a flow alone when one of them carries a step of its own.
+        raw = flat
+        for _ in range(2):
+            flat = re.sub(r"\([^()]*\)", lambda m: " " * len(m.group(0)), flat)
+        flat = _NOT_A_COUNT_RE.sub(lambda m: re.sub(r"\d", "_", m.group(0)), flat)
+        done = 0
+        for head in _LIST_HEAD_RE.finditer(flat):
+            if head.start() < done:
+                continue
+            starts = list(_LIST_START_RE.finditer(flat, max(done, head.start() - _LIST_REACH), head.start()))
+            fm = _LIST_FINAL_RE.search(flat, head.end(), head.end() + _LIST_REACH)
+            if not starts or not fm:
+                continue
+            c = _read_flow(flat, raw, starts[-1], head, fm)
+            if c:
+                c["where"] = raw[starts[-1].start():fm.end()][:160]
+                out.append(c)
+                done = head.end()
+    return out
+
+
+def _states(text: str, *values: int) -> bool:
+    text = _NOT_A_COUNT_RE.sub(" ", text)
+    found = {int(x.replace(",", "")) for x in re.findall(r"(?<![\d,.])\d[\d,]*\d|(?<![\d,.])\d", text)}
+    return any(v > 0 and v in found for v in values)
+
+
+def _read_flow(flat: str, raw: str, sm: re.Match, head: re.Match, fm: re.Match):
+    start, sg = _first(sm)
+    final, fg = _first(fm)
+    lo, hi = sm.end(sg), fm.start(fg)
+    if _LIST_HEAD_RE.match(flat, sm.start(sg)):
+        return None  # "a total of 554 patients were excluded" is a step, not a start
+    # The final count stands in the last exclusion's own sentence or in one of the next two.
+    items = {}
+    for m in _LIST_HEAD_RE.finditer(flat, head.start(), hi):
+        v, g = _first(m)
+        items[m.start(g)] = (v, m.end(g), True)
+    for m in _LIST_ITEM_RE.finditer(flat, head.end(), hi):
+        v, g = _first(m)
+        items.setdefault(m.start(g), (v, m.end(g), False))
+    order = sorted(items)
+    values = [items[k][0] for k in order]
+    if len(re.findall(r"[.;]\s", flat[items[order[-1]][1]:hi])) > 2:
+        return None
+    region = re.sub(r"\b(?:of|among)\s+(?:whom|which|these|those|them),?\s+(?=\d)", " ", flat[lo:hi], flags=re.I)
+    end = re.search(r"[.;]\s|$", flat[fm.end(fg):])
+    sentence_end = fm.end(fg) + end.start()
+    if (_LIST_STOP_RE.search(region) or _LIST_OVERLAP_RE.search(raw[lo:sentence_end + 250])
+            or _LIST_PART_RE.search(flat[hi - 40:sentence_end])):
+        return None
+    # "patients with prior surgery (n = 300)": a count that stands only in a bracket is a step of its own.
+    # Brackets are harmless when they repeat a count or break the count before them down.
+    marks = [lo] + order + [hi]
+    for value, a, b in zip([start] + values, marks, marks[1:]):
+        inner = [int(x.replace(",", "")) for g in re.findall(r"\((?!\d\))([^()]*)\)", raw[a:b])
+                 for x in re.findall(r"(?<![\d,._])\d[\d,]*\d|(?<![\d,._])\d", _NOT_A_COUNT_RE.sub("", re.sub(r"\bn\s*=\s*", "", g)))]
+        if inner and sum(inner) != value and any(x != value for x in inner):
+            return None
+    # Any other whole number must be the running balance ("..., leaving 5,569 adults; of these, 394 ...").
+    for m in re.finditer(r"(?<![\d,])\d[\d,]*\d|\d", flat[lo:hi]):
+        at = lo + m.start()
+        so_far = sum(v for k, v in zip(order, values) if k < at)
+        if at not in items and (not so_far or int(m.group(0).replace(",", "")) != start - so_far):
+            return None
+        if at not in items and at > order[-1]:
+            return None  # the balance after the last exclusion is stated; what follows is another step
+    # "200 were excluded: 120 for ... and 80 for ..." breaks the first count down. A count followed by a
+    # list is one group among the others only if it has a reason of its own.
+    for a, b in zip(order, order[1:]):
+        own = flat[items[a][1]:b]
+        if not items[b][2] and (re.search(r":|\bincluding\b", own, re.I) or not re.search(rf"\b{_REASON}", own, re.I)):
+            return None
+    if len(values) > 2 and sum(values[1:]) == values[0]:
+        return None
+    tail = _LIST_TAIL_RE.match(flat[fm.end(fg):sentence_end])
+    if not tail:
+        return None
+    unit, first_noun = _unit(flat[lo:head.end()]), _UNIT_RE.search(flat[lo:head.end()])
+    if tail.group(1) and (_unit(tail.group(1)) != unit or (_SEXED_RE.match(tail.group(1)) and first_noun
+                                                           and first_noun.group(0).lower() != tail.group(1).lower())):
+        return None
+    expected = start - sum(values)
+    for k in order:
+        m = _LIST_ITEM_UNIT_RE.match(flat, items[k][1])
+        if m and _unit(m.group(0)) != unit:
+            return None
+    if expected <= 0 or final >= start:
+        return None
+    if final != expected:
+        # "300 were excluded because ..., 200 for age and 90 for stroke": the later counts can be parts of the first.
+        if len(values) > 1 and start - values[0] == final and sum(values[1:]) < values[0]:
+            return None
+        # The remainder may itself be split ("300 in arm A and 280 in arm B"), and exclusions may belong to
+        # parallel analyses, each in a sentence of its own and taken from the start: then some of them alone give
+        # the final count. Within one sentence that is the error itself, a group left out of the subtraction.
+        if _states(raw[fm.end(fg):fm.end(fg) + _LIST_REACH], expected, expected - final):
+            return None
+        sums = {0}
+        for v in values[:12]:
+            sums |= {x + v for x in sums}
+        if start - final in sums and re.search(r"[.;]\s", flat[order[0]:order[-1]]):
+            return None
+    return {"start": start, "excluded": values, "final": final, "expected": expected}
 
 
 def check_cascade_text(text: str) -> list[dict]:
     claims = []
+    flows = _list_cascades(text)
+    read = {(c["start"], c["final"]) for c in flows}
     # (a) complete-case: total - missing == complete
-    for m in COMPLETE_CASE_RE.finditer(text):
+    paras = [p for p in re.split(r"\n[ \t]*\n", text) if not p.lstrip().startswith("|")]
+    for para, m in ((p, m) for p in paras for m in COMPLETE_CASE_RE.finditer(p)):
         total, missing, complete = (_num(m.group(1)), _num(m.group(2)), _num(m.group(3)))
-        if None in (total, missing, complete):
+        if None in (total, missing, complete) or (total, complete) in read:
             continue
+        if missing >= total:
+            continue  # three numbers of different things: nobody can miss more than the total
+        between = para[m.end(1):m.start(2)] + para[m.end(2):m.start(3)]
+        if re.search(r"\d", _NOT_A_COUNT_RE.sub("", re.sub(r"\([^()]*\)", "", between))):
+            continue  # another count stands in between, so the three need not form one equation
         if abs((total - missing) - complete) >= 1:  # off by >= 1 (not rounding)
+            if _states(para[m.end(3):], int(total - missing), int(total - missing - complete)):
+                continue  # the remainder is split: "leaving 450 with diabetes and 450 without"
             claims.append({
                 "verdict": "CASCADE_SUM",
                 "severity": "Major",
@@ -330,28 +530,17 @@ def check_cascade_text(text: str) -> list[dict]:
                            f"{int(total - missing):,}, but text states {int(complete):,}"),
                 "where": m.group(0).strip()[:160],
             })
-    # (b) exclusion cascade: start - sum(excluded) == final (within a flow window)
-    sm = START_RE.search(text)
-    fm = FINAL_RE.search(text)
-    if sm and fm and fm.start() > sm.start():
-        window = text[sm.start():fm.end()]
-        start = _num(sm.group(1))
-        final = next((_num(g) for g in fm.groups() if g), None)
-        excluded = []
-        for em in EXCLUDED_RE.finditer(window):
-            v = next((g for g in em.groups() if g), None)
-            if v:
-                excluded.append(int(v.replace(",", "")))
-        if start is not None and final is not None and excluded:
-            if abs((start - sum(excluded)) - final) >= 1:
-                claims.append({
-                    "verdict": "CASCADE_SUM",
-                    "severity": "Major",
-                    "detail": (f"exclusion cascade: {int(start):,} - "
-                               f"({' + '.join(f'{e:,}' for e in excluded)}) = "
-                               f"{int(start - sum(excluded)):,}, but final stated {int(final):,}"),
-                    "where": "study-population flow",
-                })
+    # (b) exclusion flow: start - sum(excluded) == final
+    for c in flows:
+        if c["expected"] != c["final"]:
+            claims.append({
+                "verdict": "CASCADE_SUM",
+                "severity": "Major",
+                "detail": (f"exclusion cascade: {c['start']:,} - "
+                           f"({' + '.join(f'{e:,}' for e in c['excluded'])}) = "
+                           f"{c['expected']:,}, but final stated {c['final']:,}"),
+                "where": c["where"],
+            })
     return claims
 
 

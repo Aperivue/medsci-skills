@@ -231,5 +231,56 @@ rm -f "$OUT"
 python3 "$SCRIPT" --manuscript "$CLEAN" --data "$Z0CSV" --out "$OUT" --strict --quiet >/dev/null 2>&1
 check "silent on a CSV rate of <0.1 with 0 events" test "$?" -eq 0
 
+# (14) An exclusion flow told as a list with one verb. A manuscript with one count changed by 27 passed
+#      this gate, because only a count standing beside "excluded" was read. Each defect below has its
+#      balanced twin; the silent cases are wordings of published papers with invented numbers.
+flow_case() {  # flow_case LABEL EXPECTED_EXIT TEXT [DETAIL]
+  printf '# Results\n\n%b\n' "$3" > "$ZMD"
+  rm -f "$OUT"
+  python3 "$SCRIPT" --manuscript "$ZMD" --out "$OUT" --strict --quiet >/dev/null 2>&1
+  check "$1" test "$?" -eq "$2"
+  if [[ -n "${4:-}" ]]; then check "  detail: $4" grep -qF -- "$4" "$OUT"; fi
+}
+LIST="394 for a missing measured BMI, and 165 for a borderline, refused, or unknown diabetes status; no eligible\nparticipant had a non-positive weight. The final analytic sample comprised 5,010 adults, of whom 2,090 (41.7%) were obese."
+flow_case "list flow off by 27 fires" 1 "Of 9,254 NHANES 2017-2018 participants, 3,658 were excluded for being younger than 20 years,\n$LIST" "9,254 - (3,658 + 394 + 165) = 5,037, but final stated 5,010"
+flow_case "the balanced list flow is silent" 0 "Of 9,254 NHANES 2017-2018 participants, 3,685 were excluded for being younger than 20 years,\n$LIST"
+flow_case "a complete-case reading does not fire on a balanced list" 0 "Of 1,000 patients, 100 were excluded for age and 50 for missing data, leaving 850 for analysis."
+flow_case "a verb per group, thousands grouped by a space" 1 "Among 26 785 patients who consented, 8761 (32.7%) were excluded because no weight was recorded. An additional 71 patients were excluded because of implausible values. The final sample included 17 935 patients." "= 17,953, but final stated 17,935"
+flow_case "the running balance is not an unexplained number" 1 "Of 900 patients screened, 100 were excluded for age, and of the remaining 800 patients, 50 were excluded for missing scans, leaving 740." "800 - (50) = 750, but final stated 740"
+flow_case "active voice" 1 "A total of 500 patients were identified. After excluding 40 patients with prior surgery and 25 patients without follow-up, the final cohort comprised 453 patients." "500 - (40 + 25) = 435, but final stated 453"
+flow_case "silent: the first count is broken down" 0 "Of 800 patients, 200 were excluded: 120 for age and 80 for missing scans, leaving 600."
+flow_case "silent: a bracket breaks the count down" 0 "Of 800 patients, 200 were excluded because of age (n = 120) or missing scans (n = 80). The remaining 600 patients were analysed."
+flow_case "silent: overlapping reasons" 0 "Of 800 patients, 120 were excluded for age and 100 for missing scans, with some meeting both criteria, leaving 600."
+flow_case "silent: a number in words" 0 "Of 800 patients, 120 were excluded for age, 70 for missing scans, and ten patients for withdrawal, leaving 600."
+flow_case "silent: an unexplained count" 0 "Of 800 patients, 120 were excluded for age and 70 for missing scans; 10 could not be reached, leaving 600."
+flow_case "silent: the unit changes" 0 "Of 800 patients, 120 were excluded for age and 70 for missing scans, leaving 1220 lesions."
+flow_case "silent: fewer lesions than patients" 0 "Of 800 patients, 120 were excluded for age and 70 for missing scans, leaving 400 lesions."
+flow_case "silent: the remainder is split" 0 "Of 800 patients, 120 were excluded for age and 80 for missing scans, leaving 320 patients in arm A and 280 in arm B."
+flow_case "silent: parallel analyses from one start" 0 "A total of 399 patients were identified. The survival cohort was formed after excluding 15 patients with missing follow-up. The imaging cohort was created by excluding 9 patients with missing scans, resulting in 390 patients."
+flow_case "silent: the next stage of a review" 0 "A total of 553 records were retrieved, of which 160 duplicates were removed. Screening of titles resulted in the exclusion of 370."
+flow_case "silent: a start and a final from different parts of the text" 0 "In total, 465 patients were screened and 89 were excluded.\n\n## Substudy\n\nThe final sample included 100 patients."
+flow_case "silent: three counts of different things" 0 "After removal of 1291 duplicates, 1266 records underwent screening, of which 906 were excluded. Full texts were sought for 360 reports; 5 were not retrieved, and the remaining 355 were read."
+flow_case "silent: a step whose count stands only in a bracket" 0 "A total of 1,200 patients were identified. We excluded patients with prior surgery (n = 300) and removed 100 patients with missing data. The final cohort comprised 800 patients."
+flow_case "silent: 'and 20 for both'" 0 "Of 1,200 patients, 300 were excluded for age, 100 for missing data, and 20 for both, leaving 820."
+flow_case "silent: the overlap stands in a bracket" 0 "Of 1,200 participants, 300 were excluded for missing BMI and 100 for missing HbA1c (20 missing both), leaving 820."
+flow_case "silent: only the derivation part is given first" 0 "Of 1,200 patients, 300 were excluded for age and 100 for stroke, leaving 500 patients in the derivation cohort. The validation cohort comprised 300 patients."
+flow_case "silent: each arm in its own sentence" 0 "Of 1,200 patients, 300 were excluded for age. In the first group, 450 patients were analyzed; in the second group, 450 patients were analyzed."
+flow_case "silent: a later subset is no final count" 0 "Of 1,200 patients, 300 were excluded for age. Follow-up was incomplete in a subset. 640 patients with complete follow-up were analyzed."
+flow_case "silent: the complete-case reading of a split remainder" 0 "Of 1,200 patients, 300 were excluded for age, leaving 450 with diabetes and 450 without diabetes."
+flow_case "silent: eyes excluded from patients" 0 "Among 1,200 patients, 100 eyes were excluded for poor quality, leaving 1,150 patients."
+flow_case "a group left out of the subtraction fires" 1 "Of 1,200 patients screened, 100 were excluded for age and 300 for stroke, leaving 1,100." "= 800, but final stated 1,100"
+flow_case "a count repeated in its own bracket still reads" 1 "Of 1,200 patients, 300 (25%) were excluded for age (n = 300) and 100 for stroke, leaving 810." "= 800, but final stated 810"
+flow_case "'did not meet criteria and were excluded'" 1 "Of 1,200 patients screened, 300 did not meet the criteria and were excluded; 810 patients were included." "= 900, but final stated 810"
+flow_case "silent: later counts can be parts of the first" 0 "Among 1,200 patients, 300 patients were excluded because they did not meet the criteria, 200 because of age, leaving 900."
+flow_case "silent: the final number counts men" 0 "Of 500 patients, 40 were excluded for age and 25 for stroke. The final cohort included 300 men (69%)."
+flow_case "silent: the final number counts deaths" 0 "Of 1,200 patients, 300 were excluded for age and 100 for stroke. The final cohort experienced 120 deaths."
+flow_case "silent: the final number counts hospitals" 0 "Of 1,200 patients, 300 were excluded for age and 100 for stroke, leaving data from 12 hospitals."
+flow_case "silent: the final number counts variables" 0 "Of 1,200 patients, 300 were excluded for age. The final analysis included 12 variables."
+flow_case "silent: infants from births" 0 "Of 12,000 births, 1,500 were excluded for prematurity and 500 for anomalies, leaving 9,800 infants."
+flow_case "silent: matched pairs" 0 "Of 1,200 patients, 300 were excluded for age and 100 for stroke, leaving 640 matched patients."
+flow_case "silent: overlap stated in the next sentence" 0 "Of 1,200 participants, 300 were excluded for diabetes and 100 for missing data, leaving 850. Exclusion criteria were not mutually exclusive."
+flow_case "a year with a comma does not silence the check" 1 "Among 1,200 patients who underwent CT between January 2015 and December 2019, 300 were excluded for age and 100 for stroke, leaving 820 patients." "= 800, but final stated 820"
+flow_case "'we screened' starts a flow" 1 "We screened 1,200 patients; 300 were excluded for age and 100 for stroke. The final cohort comprised 820 patients." "= 800, but final stated 820"
+
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"

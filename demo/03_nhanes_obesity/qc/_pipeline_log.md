@@ -14,9 +14,9 @@ Environment: R 4.5.3 (survey 4.x + tableone, both pre-installed; NOT 4.8.0 as pr
 ## Step 1 — /analyze-stats (survey-weighted)
 - 01_survey_analysis.R: svydesign(id=SDMVPSU, strata=SDMVSTRA, weights=WTMEC2YR, nest=TRUE); design df=15.
 - Outputs: tables/table1.csv, regression_or.csv, regression_or_hba1c_sensitivity.csv, key_scalars.csv, exclusion_cascade.csv; analysis/_analysis_outputs.md.
-- Weighted diabetes prev 11.7% (10.6-12.8); obesity 42.3% (38.9-45.7).
-- PRIMARY aOR obesity->diabetes = 3.03 (95% CI 2.29-4.02), p<0.001 (adj age, sex, race).
-- Sensitivity (HbA1c>=6.5, n=4779): aOR 2.95 (2.18-3.98).
+- Weighted diabetes prev 11.7% (10.5-12.9); obesity 42.3% (38.6-46.0).
+- PRIMARY aOR obesity->diabetes = 3.03 (95% CI 2.16-4.26), p<0.001 (adj age, sex, race).
+- Sensitivity (HbA1c>=6.5, n=4779): aOR 2.95 (2.05-4.23).
 - Generated-code gate (check_generated_code.py --strict): 00_prepare_data.py PASS (0 findings); 01_survey_analysis.R PASS (0 findings).
 
 ## Step 2 — /make-figures (observational/STROBE)
@@ -61,3 +61,11 @@ Environment: R 4.5.3 (survey 4.x + tableone, both pre-installed; NOT 4.8.0 as pr
 
 ## Environment note
 - Prompt specified R 4.8.0; actual usable R was 4.5.3 with survey + tableone pre-installed (fully functional). No substantive impact.
+
+## Correction, 2026-12-26
+- Confidence intervals were built with 1.96, while the regression p values came from svyglm's t distribution
+  with 7 residual df, so an interval and its p value could disagree (female: 0.47-0.92 beside p = 0.046).
+  `01_survey_analysis.R` now takes every interval from the t distribution: model residual df (7) for odds
+  ratios, design df (15) for prevalences. Estimates and p values did not change; the intervals above did.
+- Rebuilt: tables, forest plot, manuscript (.md, .docx), slides, manifest. table1.csv has no intervals and
+  was not rerun. Rerun used R 4.3.3, survey 4.2.1; it reproduced the earlier tables before the change.

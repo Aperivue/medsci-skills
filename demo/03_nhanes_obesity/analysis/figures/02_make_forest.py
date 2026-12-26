@@ -68,6 +68,7 @@ ax.axvline(1.0, color="#999999", ls="--", lw=1.0, zorder=1)
 ax.set_xscale("log")
 ax.set_xticks([0.5, 1, 2, 3, 4])
 ax.get_xaxis().set_major_formatter(plt.matplotlib.ticker.ScalarFormatter())
+ax.get_xaxis().set_minor_formatter(plt.matplotlib.ticker.NullFormatter())
 ax.set_xlabel("Adjusted odds ratio (95% CI), log scale")
 ax.set_yticks(y)
 ax.set_yticklabels(labels)
@@ -76,8 +77,8 @@ ax.set_ylim(-0.7, n - 0.3)
 # Annotate OR (CI) and p on the right
 xmax = ax.get_xlim()[1]
 for yi, e, l, h, p in zip(y, est, lo, hi, pv):
-    ptxt = "<0.001" if p < 0.001 else f"{p:.3f}"
-    ax.text(xmax * 1.05, yi, f"{e:.2f} ({l:.2f}-{h:.2f}), p={ptxt}",
+    ptxt = "p<0.001" if p < 0.001 else f"p={p:.3f}"
+    ax.text(xmax * 1.05, yi, f"{e:.2f} ({l:.2f}-{h:.2f}), {ptxt}",
             va="center", ha="left", fontsize=8)
 
 ax.set_title("Adjusted associations with self-reported diabetes\n"
