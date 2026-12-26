@@ -53,8 +53,7 @@
   `/design-study`, `/analyze-stats` and `/write-paper` ask for the result at the unchanged development threshold at each
   site first, treat a locally set threshold as a second result from separate cases, and keep cases with no AI output in
   the count. `/analyze-stats` has code for the per-site table and for predictive values at another prevalence, and no
-  longer calls sensitivity and specificity prevalence-invariant. The `/write-paper` AI template drops the
-  Hosmer-Lemeshow test and asks for a multi-reader analysis when readers are compared.
+  longer calls sensitivity and specificity prevalence-invariant.
 - **`/make-figures` draws the line the reader decides by**, such as a non-inferiority margin or a target sensitivity,
   only when it was set in advance or has a cited source.
 - **`/self-review`, `/peer-review` and `/humanize` treat a claim weaker than its evidence as a problem too.**
