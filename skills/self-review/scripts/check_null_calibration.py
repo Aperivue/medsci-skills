@@ -82,6 +82,10 @@ PRINTED_INTERVAL = re.compile(
     r"(?:\b(?:a?(?:HR|OR|RR)|IRR|S?MD|WMD|RD|ratio|beta)\b|(?<!\bno\s)\bdifference\b)[^;()\[\]]{0,30}?\d[^\[\]();,.]{0,12}[\[(]\s*[-\u2212]?\d+(?:\.\d+)?\s*(?:[-\u2013,]|to)\s*[-\u2212]?\d+(?:\.\d+)?\s*[\])]", re.IGNORECASE)
 # "There was no difference in death. The hazard ratio was 0.98 (95% CI, 0.87-1.10)."
 ESTIMATE_FOLLOWS = re.compile(r"\s*The\s+(?:[\w-]+\s+){0,3}(?:ratio|difference|HR|OR|RR|SMD|MD)\b", re.IGNORECASE)
+# "HR was 0.98 (95% CI, 0.87-1.10)." Nothing else may stand in it: "HR of bleeding was ..." is another outcome.
+BARE_ESTIMATE_FOLLOWS = re.compile(
+    r"\s*(?:(?:adjusted|unadjusted|pooled|hazard|odds|risk|rate|mean)\s+){0,2}(?:ratio|difference|a?HR|a?OR|a?RR|IRR|SMD|MD)\s*(?:was|is|=|:|,)?\s*"
+    r"[-\u2212]?\d[\d.]*%?\s*[(\[][^()\[\]]*[)\]](?:[,;]?\s*P\s*[=<>][^A-Za-z]*)?[.*]*\s*$", re.IGNORECASE)
 
 HEADING = re.compile(r"^(#{1,6})[*\s]*(?:\d+(?:\.\d+)*\.?\s+)?(\S[^\n]*)$", re.MULTILINE)
 ABSTRACT = re.compile(r"(?:structured\s+)?abstract\b", re.IGNORECASE)
@@ -234,7 +238,8 @@ def check(text: str) -> list[dict]:
                 # not in another section; a printed interval counts in the claim's own sentence, or in the
                 # next one when that gives the estimate ("The hazard ratio was ...").
                 beside = " ".join(sentences[max(0, i - 1):i + 2])
-                estimate = sentences[i + 1] if i + 1 < len(sentences) and ESTIMATE_FOLLOWS.match(sentences[i + 1]) else ""
+                estimate = sentences[i + 1] if i + 1 < len(sentences) and (
+                    ESTIMATE_FOLLOWS.match(sentences[i + 1]) or BARE_ESTIMATE_FOLLOWS.match(sentences[i + 1])) else ""
                 about = re.search(r"\bfor\s+(?:the\s+)?(\w+)", estimate)
                 if about and about.group(1).lower() not in sentence.lower():
                     estimate = ""  # "no effect on stroke. The odds ratio for bleeding was ...": another outcome
