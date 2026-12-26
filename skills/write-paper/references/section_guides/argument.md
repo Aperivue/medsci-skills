@@ -72,8 +72,8 @@ caveat that an earlier one requires.
   sentence should say so.
 - **Bias is not in the CI.** A narrow interval from a design with a serious uncorrected bias does not settle
   the question. Say what the bias could do to the estimate.
-- **In a systematic review, the certainty of the evidence sets the wording as well as the CI**: keep "probably" or
-  "may" for moderate or low certainty.
+- **In a systematic review, the certainty of the evidence sets the wording as well as the CI**: "probably" for
+  moderate certainty, "may" for low, and for very low say that the evidence is very uncertain.
 - **A decision sentence is a claim too.** Say what the result means for the decision only as far as the result
   settles it. An inconclusive primary result does not tell clinicians what to do or stop doing: say what it leaves
   open. Do not advise an action the study did not test, such as monitoring or a change of practice.
