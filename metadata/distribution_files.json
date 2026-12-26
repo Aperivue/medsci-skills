@@ -7173,8 +7173,8 @@
     },
     {
       "path": "skills/write-paper/SKILL.md",
-      "size": 39974,
-      "sha256": "425b07a70514a010a3fc4b197a06cd3025e5f5612ee770963f44b47b00a1951b"
+      "size": 40016,
+      "sha256": "763cd9d8ac606cf51872b4799c79a71f9c575617325b7294d7bfdde07375d197"
     },
     {
       "path": "skills/write-paper/references/exemplar_abstract.md",
@@ -7703,8 +7703,8 @@
     },
     {
       "path": "skills/write-paper/references/section_guides/argument.md",
-      "size": 11406,
-      "sha256": "35139877155435c882120637565d4406842eec2031832bc4ec5846d6cfab3388"
+      "size": 11618,
+      "sha256": "40397c65bdd33828d834db5ade96e465de3d6a6b4c07e32ef97682f48b2486c4"
     },
     {
       "path": "skills/write-paper/references/section_guides/discussion.md",

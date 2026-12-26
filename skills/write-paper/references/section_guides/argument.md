@@ -27,10 +27,11 @@ Synthetic example:
 
 - Take it from the research question and the **pre-specified primary analysis**, never from the largest
   or most favourable number.
-- A plan counts only if it was fixed before the results: read its Status line, not the date on the file. If there is no
-  protocol, registration or such a plan, ask the user which question the study was set up
+- A plan counts only if it was fixed before the results: read its Status line, not the date on the file. If it has no
+  Status line, ask the user. If there is no protocol, registration or such a plan, ask the user which question the study was set up
   to answer and use the analysis that answers it. Never call that analysis pre-specified, in the claim or in the
-  Methods, and say in the paper that no plan was fixed before the results. In autonomous mode, take the question the user gave
+  Methods, and say in the paper what is true: "no analysis plan was recorded", "the plan was made after the results
+  were known", or "we could not document that the plan was fixed before the results". In autonomous mode, take the question the user gave
   as input and log the choice as unverified.
 - Before the results exist, write it with the answer blank: "For the same number of follow-up CT
   examinations, the model identified [n] vs [n] of [N] cancers." Do not fill in the hoped-for direction.
@@ -161,8 +162,8 @@ Discussion its implication. Use them directly where the journal prints such a pa
 
 ## Self-check
 
-- [ ] The claim sentence contains the result of the primary analysis, and calls it pre-specified only if a dated
-      plan shows that.
+- [ ] The claim sentence contains the result of the primary analysis, and calls it pre-specified only if a
+      protocol, registration or plan fixed before the results shows that.
 - [ ] Abstract conclusion, first Discussion paragraph and final conclusion agree in population, comparison,
       direction and strength.
 - [ ] No sentence is stronger than its evidence.
