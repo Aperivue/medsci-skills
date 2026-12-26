@@ -178,15 +178,23 @@ AFFILIATION_RE = re.compile(r"\b(?:Department|Division|Univers\w+|Hospital|Insti
                             r"Clinic|Republic|Address|Correspond\w*|Medicine|Radiology)\b", re.I)
 
 
+def without_markup(block: str) -> str:
+    """The byline without what stands beside a name: links, "$^{1}$", "<sup>1</sup>", "^a,b^", "[1,2]" and "M.D."."""
+    # "[Jane Doe](https://orcid.org/...)" keeps the name; "[ORCID](https://...)" and an image say nothing.
+    block = re.sub(r"!?\[([^\]\n]*)\]\([^)\n]*\)", lambda m: m.group(1) if LOOKS_LIKE_NAME_RE.match(m.group(1)) else " ", block)
+    block = re.sub(r"<(su[pb])>.*?</\1>|<[^>\n]*>|\$[^$\n]{1,20}\$|\\textsuperscript\{[^}\n]*\}|\^[^^\n]{1,12}\^|"
+                   r"\[[\d\s,^*†‡§¶a-z-]{1,12}\]", " ", block)
+    block = re.sub(r"^\W*Authors?\s*:", " ", block, flags=re.M)
+    return re.sub(r"\b(?:M\.\s?D|Ph\.\s?D|M\.\s?Sc?|M\.\s?P\.\s?H|D\.\s?O|R\.\s?N)\.(?=\W*(?:[,;]|\band\b|$|M\.|Ph\.))|[*_`^~†‡§¶\d]", " ",
+                  block, flags=re.M)
+
+
 def author_names(md: str) -> list[str]:
     """The authors, from the first line with two capitalised names, or from a list with one name a line.
     Affiliations below them ("Republic of Korea") are not names."""
-    # A byline wrapped after a comma is one line; "[1,2]", "^1^", "<sup>1</sup>" and "M.D." are not part of a name.
-    block = re.sub(r"(?:(?<=[,;&])|(?<=\band))[ \t]*\n(?=[ \t]*\S)", " ", byline_block(md))
-    lines = [[n.strip() for n in re.split(
-        r"[,;]|\band\b|&",
-        re.sub(r"<(su[pb])>.*?</\1>|<[^>\n]*>|\[[\d\s,^*†‡§¶a-z-]{1,12}\]|^\W*Authors?\s*:|\b(?:M\.\s?D|Ph\.\s?D|M\.\s?Sc?|M\.\s?P\.\s?H|D\.\s?O|R\.\s?N)\.(?=\W*(?:[,;]|\band\b|$|M\.|Ph\.))|"
-               r"[*_`^~†‡§¶\d]", " ", x))] for x in block.splitlines()]
+    # A byline wrapped after a comma is one line.
+    block = re.sub(r"(?:(?<=[,;&])|(?<=\band))[ \t]*\n(?=[ \t]*\S)", " ", without_markup(byline_block(md)))
+    lines = [[n.strip() for n in re.split(r"[,;|\u00b7\u2022]|\band\b|&", x)] for x in block.splitlines()]
     # "Paul Rossi on behalf of the ABC Study Group" is Paul Rossi; "A Randomized, Double-Blind Trial" is a subtitle.
     lines = [[re.sub(r"^[-•.)\s]+|\s+(?:on behalf of|for the)\b.*", "", n) for n in x] for x in lines]
     lines = [[n for n in x if not re.search(r"\b(?:Trial|Randomi[sz]ed|Blind|Review|Analysis|Cohort)\b", n)] for x in lines]

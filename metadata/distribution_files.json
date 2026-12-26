@@ -6123,8 +6123,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_null_calibration.py",
-      "size": 19314,
-      "sha256": "8dd395b0e2c469eeb3d1ddd151e2c9895e33da326157e3ceb8f700552a453b97"
+      "size": 20358,
+      "sha256": "6195e414c11134c91e831b0ddbda11f41cfa2801ee0714494b2a2104a834b9f4"
     },
     {
       "path": "skills/self-review/scripts/check_paired_difference_estimator.py",
@@ -6868,8 +6868,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_credit_integrity.py",
-      "size": 32065,
-      "sha256": "3cd7aed5287d418a54ece06e456b1df20ff31d4d2adefa25a38d66de4734936d"
+      "size": 32602,
+      "sha256": "598787c820abfc8c2a660c21b22b992780c4524342fe6a84a63d3316b32e096c"
     },
     {
       "path": "skills/sync-submission/scripts/check_cross_artifact_stale.py",
@@ -6878,8 +6878,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_disclosure_availability.py",
-      "size": 23432,
-      "sha256": "2110173d69c3007fa246a065b71b1f4b90aa270a2803ebc8d8fe09c060fa7aa4"
+      "size": 23839,
+      "sha256": "0391e9686d7093968b39673622dabfe2972dc452efc2a6a8e6d9c24f90f73660"
     },
     {
       "path": "skills/sync-submission/scripts/check_marked_manuscript.py",

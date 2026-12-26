@@ -94,9 +94,10 @@ NOT_A_FINDING = (r"(?!(?:[\w ]+\s+)?methods?\s+(?:and|&)\s+(?:results|findings))
 NO_FINDING_HEADING = re.compile(NOT_A_FINDING, re.IGNORECASE)
 # "Background: ... Results: ...", "Objective To test ... Results The ...", each on its own line or all in one paragraph.
 # "Background parenchymal enhancement was not ..." is a sentence.
-LABEL_END = r"(?:[\w ,&]{0,40}(?:\*\*\s*:?|:)|\s+[-\u2013\u2014]\s|\.?\s+(?-i:[A-Z]))"
+LABEL_END = r"(?:[\w ,&]{0,40}(?:\*\*\s*:?|:)|\s+[-\u2013\u2014]\s|\.?\s+(?-i:(?![B-Z]\s|A\s(?!total|random))[A-Z]))"
 PART_LABEL = re.compile(
-    r"(?:^|(?<=[.!?]\s)|(?<=[.!?]\*\*\s)|(?<=\n))\s*(?=(?:\*\*\s*)?(?:" + NOT_A_FINDING + r"|(?:methods?\s+(?:and|&)\s+)?(?:results|findings)\b|"
+    r"(?:^|(?<=[.!?]\s)|(?<=[.!?]\*\*\s)|(?<=\n))\s*(?=(?:\*\*\s*)?(?:" + NOT_A_FINDING + r"|(?:methods?\s+(?:and|&)\s+|(?:measurements\s+and\s+|methodology/)?(?:main|key|principal|primary)\s+)?"
+    r"(?:results|findings)\b|"
     r"conclusions?\b|interpretation\b)" + LABEL_END + ")", re.IGNORECASE)
 NO_FINDING_LABEL = re.compile(r"\s*(?:\*\*\s*)?" + NOT_A_FINDING + LABEL_END, re.IGNORECASE)
 LONE_LABEL = re.compile(r"\s*(?:\*\*([^*\n]{3,60})\*\*\s*:?|((?-i:[A-Z][A-Z &]{4,40})))\s*")
@@ -109,18 +110,20 @@ SENTENCE_END = re.compile(r"(?<!\bvs)(?<!\bal)(?<!\bi\.e)(?<!\be\.g)[.!?]\*{0,2}
 # compares them with the literature. Only a sentence that concludes from the null is a headline claim there:
 # "Our results suggest that the null association exists", "In conclusion, ...", "The main finding was ...".
 OWN_FINDING = re.compile(
-    r"\bin\s+(?:conclusion|summary)\b|\bwe\s+(?:\w+ly\s+)?conclude[sd]?\b|\bthis\s+(?:indicates|suggests|shows|means|implies)\b|"
+    r"^\W*(?:thus|therefore|hence|overall|accordingly)\b|\bbased\s+on\s+(?:our|these)\b|\bin\s+(?:conclusion|summary)\b|\bwe\s+(?:\w+ly\s+)?conclude[sd]?\b|\bthis\s+(?:indicates|suggests|shows|means|implies)\b|"
     r"\bto\s+conclude\b|\btaken\s+together\b|"
     r"\b(?:main|principal|key|primary|major)\s+findings?\b|"
     r"\b(?:this|these|our|the\s+(?:present|current))\s+(?:[\w-]+\s+){0,3}?(?:study|trial|analys[ei]s|meta-analys[ei]s|review|findings?|results?|data)(?:\s+|,[^,.;]{3,60},\s+)"
     r"(?:ha(?:s|ve|d)\s+)?(?:\w+ly\s+|also\s+)?(?:found|finds?|show(?:s|ed|n)?|conclude[sd]?|suggest(?:s|ed)?|demonstrate[sd]?|indicate[sd]?|reveal(?:s|ed)?|"
     r"confirm(?:s|ed)?|support(?:s|ed)?|provide[sd]?)\b", re.IGNORECASE)
+OPENING_FINDING = re.compile(r"In\s+(?:this|our|the\s+present)\s+(?:[\w-]+\s+){0,5}?(?:study|trial|analysis|meta-analysis|review|cohort)\b")
 # "Our findings support those of an earlier trial, which found no difference": the null is the other study's.
 OTHER_STUDY = re.compile(
-    r"\b(?:et\s+al|those\s+of|(?<!compared\swith\s)(?<!compared\sto\s)(?<!unlike\s)(?:previous|prior|earlier|other|another|large|recent|the\s+[A-Z][\w-]+)\s+(?:[\w-]+\s+){0,2}"
+    r"\b(?:et\s+al|those\s+of|(?<!compared\swith\s)(?<!compared\sto\s)(?<!unlike\s)(?<!contrary\sto\s)(?:previous|prior|earlier|other|another|large|recent|the\s+[A-Z][\w-]+)\s+(?:[\w-]+\s+){0,2}"
     r"(?:trials?|stud(?:y|ies)|reports?|work|analys[ei]s|reviews?|cohorts?))\b(?![^.]*\bwe\s+(?:\w+ly\s+)?(?:found|observed|show\w*|saw)?\s*$)", re.IGNORECASE)
-# "no difference in baseline age" describes the groups.
-BASELINE = re.compile(r"s?\s*(?:in|for)\s+(?:the\s+|any\s+)?baseline\b", re.IGNORECASE)
+# "no difference in baseline age", "baseline characteristics did not differ", "did not differ at baseline" describe the groups.
+BASELINE_SUBJECT = re.compile(r"\W*(?:the\s+)?baseline\s", re.IGNORECASE)
+BASELINE = re.compile(r"s?\s*(?:in|for)\s+(?:the\s+|any\s+)?baseline\b|[^.;,]{0,40}\bat\s+baseline\b", re.IGNORECASE)
 # "no evidence of disease" is an outcome; "no evidence of publication bias" and a rejected null hypothesis are no null result.
 NOT_A_NULL = re.compile(r"\s*(?:(?:residual|active|recurrent|persistent|progressive|distant)\s+(?:\w+\s+)?|\w*metasta\w+|disease|recurrence|progression|publication\s+bias|"
                         r"small[- ]study|(?:\w+\s+)?heterogeneity|inconsistency)\b|\s*(?:\w+\s+){0,3}(?:rejected|tested)\b", re.IGNORECASE)
@@ -205,20 +208,26 @@ def check(text: str) -> list[dict]:
     text = re.sub(r"(?<=\d)\u00b7(?=\d)", ".", text)  # the Lancet's decimal point
     claims: list[dict] = []
     seen: set[str] = set()
-    for place, para in headline_paragraphs(text):
+    places = headline_paragraphs(text)
+    concluded = any(place == "conclusion" for place, _ in places)
+    opening = next((para for place, para in places if place == "discussion"), None)
+    for place, para in places:
         sentences = _sentences(para)
         for i, sentence in enumerate(sentences):
             for nm in NEGATIVE_CLAIM.finditer(sentence):
                 before = sentence[:nm.start()]
                 # "We examined whether X helps and found no association": the finding starts after "and".
                 asserted = "" if re.search(r"\b(?:and|but)\s+(?:we\s+|there\s+(?:was|were)\s+|it\s+)?$", before[-40:]) else before[-400:]
-                if (NOT_ASSERTED.search(asserted) or BASELINE.match(sentence, nm.end())
+                if (NOT_ASSERTED.search(asserted) or BASELINE.match(sentence, nm.end()) or BASELINE_SUBJECT.match(before)
                         or (re.match(r"no\s+evidence|null", nm.group(0), re.IGNORECASE) and NOT_A_NULL.match(sentence, nm.end()))):
                     continue
                 if place == "discussion":
                     own = list(OWN_FINDING.finditer(before + nm.group(0)))
                     # "Our results show a benefit, although two trials found no difference": the subject is the other trials.
                     cited = own and own[-1].end() <= len(before) and re.search(r"\b(?:trials?|stud(?:y|ies)|reviews?|cohorts?)\s*$", before)
+                    # Without a Conclusion, "In this trial, aspirin did not improve survival" opening the Discussion is the headline.
+                    if not concluded and para is opening and i == 0 and OPENING_FINDING.match(sentence):
+                        own = own or [OPENING_FINDING.match(sentence)]
                     if not own or cited or OTHER_STUDY.search(before, own[-1].end()):
                         continue
                 # A precision statement counts in the claim's own sentence and the ones beside it,

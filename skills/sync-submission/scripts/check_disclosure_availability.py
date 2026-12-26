@@ -82,7 +82,8 @@ AI_WRITING_USE = re.compile(
     r"\b(?:helped|assisted) (?:us|the authors) (?:to )?(?:write|draft|edit|polish|refine|translate|proofread)|"
     r"(?:during|in) (?:the )?preparation of (?:this|the) (?:manuscript|work)|no (?:generative )?ai (?:tools? )?(?:was|were) used", re.IGNORECASE)
 # In the Methods or the Discussion, "used GPT-4o to draft impressions" is what a study did. Help with this paper names it.
-THIS_PAPER = re.compile(r"\b(?:the|this|our)\s+(?:[\w-]+\s+){0,4}?(?:manuscript|paper|article|text)\b|\b(?:language|copy)[- ]?editing\b|\bproofreading\b|\bpreparation\s+of\s+this\s+work\b", re.IGNORECASE)
+THIS_PAPER = re.compile(r"\b(?:the|this|our)\s+(?:[\w-]+\s+){0,4}?(?:manuscript|paper|article|text)\b|\b(?:language|copy)[- ]?editing\b|\bproofreading\b|\bwriting\s+assistance\b|"
+                        r"\bfor\s+(?:grammar|spelling)\b[^.\n]{0,20}\bcheck\w*|\bfor\s+(?:writing|drafting)(?:\s+and\s+editing)?\s*(?=[.,;]|$)|\bpreparation\s+of\s+this\s+work\b", re.IGNORECASE)
 # The paragraph after the disclosure answers for it only when it says who checked the text or takes responsibility.
 TAKES_RESPONSIBILITY = re.compile(r"\b(?:we|authors?)\b[^.\n]{0,120}\b(?:responsib|accountab|review|check|edit|verif|approv)", re.IGNORECASE)
 PLACEHOLDER = re.compile(r"\[(?:version|date|tool|name|model|n)\]|\bTODO\b|XXXX|\bTBD\b", re.IGNORECASE)
@@ -226,6 +227,8 @@ def ai_disclosure_blocks(text: str) -> list[tuple[str, str]]:
             and not own_part
         writing_use = AI_WRITING_USE.search(para) and (
             not in_study or THIS_PAPER.search(para)
+            # "### Use of generative AI" in the Methods, over a paragraph on language or readability
+            or (any(AI_LABEL.match(t) for t in titles) and re.search(r"\b(?:language|grammar|spelling|writing|english)\b", para, re.I))
             or (not own_part and re.search(r"\b(?:we|the authors?)\b[^.\n]{0,20}\b(?:used|employed|utili[sz]ed)\b", para, re.I)))
         if about_ai or writing_use or other_use:
             after = parts[i + 1] if i + 1 < len(parts) and not parts[i + 1].startswith("#") else ""
