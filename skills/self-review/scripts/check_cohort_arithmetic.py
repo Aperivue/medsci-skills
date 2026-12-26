@@ -407,7 +407,7 @@ _PART_AFTER_RE = re.compile(rf"\s*(?:[A-Za-z][\w-]*\s+){{0,3}}?(?:(?:in|to|into|
 # "leaving 320 women. There were 280 men.": the next sentence may give the other part in any wording, unless it counts
 # events ("The number of deaths was 20"), a feature of some patients ("20 patients had diabetes") or no patients at all.
 _EVENT_BEFORE_RE = re.compile(r"\b(?:deaths?|died|events?|recurrences?|relapses?|complications?|dropouts?|withdrawals?|lost|loss(?:es)?|readmissions?)\b", re.I)
-_NO_PART_RE = re.compile(rf"\s+(?:[A-Za-z][\w-]*\s+){{0,2}}?(?:had|have|has|hospitals?|cent(?:er|re)s?|sites?|countries|readers?|radiologists?|variables?|features?|"
+_NO_PART_RE = re.compile(rf"\s+(?:(?!who\b|with\b|in\b)[A-Za-z][\w-]*\s+){{0,2}}?(?:had|have|has|hospitals?|cent(?:er|re)s?|sites?|countries|readers?|radiologists?|variables?|features?|"
                          r"who\s+(?:died|relapsed|withdrew|developed|experienced|were\s+lost)|predictors?|covariates?|bootstrap|iterations?|folds?)\b(?!\s+(?:formed|surgery))", re.I)
 # "20 deaths in the control group": a count of events, whichever part it names.
 _EVENT_RE = re.compile(r"(?:\s*(?:(?!in|with|for|from|who)[A-Za-z][\w-]*\s+){0,4}?(?:deaths?|died|events?|recurrences?|relapsed?|complications?|dropouts?|withdr[ae]w\w*|"

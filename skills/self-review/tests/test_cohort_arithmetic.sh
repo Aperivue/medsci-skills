@@ -390,6 +390,7 @@ flow_case "Images were read by 20 radiologists" 1 "Of 1,200 patients, 200 were e
 flow_case "the dataset is named in the sentence before" 1 "The study used the MIMIC-IV database. Of 1,000 patients, 200 were excluded for missing data. In the MIMIC-IV database, 700 patients comprised the final cohort."
 flow_case "silent: the sentence before names two datasets" 0 "The study used the MIMIC-IV and eICU databases. Of 1,000 patients, 200 were excluded for missing data. In the eICU database, 450 patients comprised the final cohort."
 flow_case "silent: the sentence before names an external dataset too" 0 "We used our registry and an external dataset. Of 1,000 patients, 200 were excluded for missing data. In the external dataset, 450 patients comprised the final cohort."
+flow_case "silent: split, 280 men who had complete data" 0 "Of 1,000 patients, 400 were excluded for missing data, leaving 320 women. There were 280 men who had complete data."
 
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"

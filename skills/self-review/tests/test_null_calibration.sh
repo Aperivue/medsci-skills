@@ -85,6 +85,8 @@ baseline_case "silent: 'no association with treatment allocation'" 0 "Baseline c
 baseline_case "silent: 'no significant association with treatment group'" 0 "Baseline characteristics had no significant association with treatment group."
 baseline_case "  a result worded as no association" 1 "Baseline aspirin use showed no association with mortality."
 baseline_case "  a treatment response is a result" 1 "Baseline lactate showed no association with treatment response."
+baseline_case "silent: predicted mortality at baseline" 0 "Baseline risk scores showed no difference in predicted mortality between groups."
+baseline_case "silent: a mortality risk score at baseline" 0 "Baseline characteristics showed no difference in mortality risk score."
 
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"

@@ -130,8 +130,8 @@ BASELINE_SUBJECT = re.compile(r"\W*(?:the\s+)?baseline\s", re.IGNORECASE)
 BASELINE = re.compile(r"s?\s*(?:in|for)\s+(?:the\s+|any\s+)?baseline\b|[^.;,]{0,40}\bat\s+baseline\b", re.IGNORECASE)
 # Both describe the groups only when they compare them. "Baseline aspirin use was not associated with mortality" and
 # "baseline aspirin use made no difference to mortality" are results.
-_IN_OUTCOME = (r"(?:to|for|in)\s+(?:(?!baseline\b)[\w-]+\s+){0,3}?"
-               r"(?:mortality|deaths?|survival|outcomes?|prognosis|recurrence|relapse|progression|incidence)\b")
+_IN_OUTCOME = (r"(?:to|for|in)\s+(?:(?!(?:baseline|predicted|expected|estimated)\b)[\w-]+\s+){0,3}?"
+               r"(?:mortality|deaths?|survival|outcomes?|prognosis|recurrence|relapse|progression|incidence)\b(?!\s+(?:risk\s+)?(?:scores?|predictions?))")
 COMPARES_GROUPS = re.compile(
     rf"(?:(?:showed|found)\s+)?no\s+(?:evidence\s+(?:of|for|that)\s+)?(?:(?!association|effect|relationship)[\w-]+\s+){{0,3}}?"
     rf"(?:differ(?:ences?|ed)?|imbalances?)\b(?!\s+{_IN_OUTCOME})"
