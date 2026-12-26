@@ -154,8 +154,8 @@ target — do not pad toward the cap. Do not state a word count or limit inside 
 
 ## Visual Abstract
 
-Many journals now require or encourage visual abstracts. European Radiology mandates them for
-all Original Articles from first revision (Jan 2025). Submitting one voluntarily signals effort.
+Many journals now require or encourage visual abstracts. European Radiology mandates them
+at the revision stage for Original Articles, Reviews, Technical Developments and Guidelines. Submitting one voluntarily signals effort.
 
 **Generation workflow:**
 1. Check the target journal profile for visual abstract requirements and template availability.

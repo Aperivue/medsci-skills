@@ -17,16 +17,18 @@ Body Text excludes title, abstract, keywords, references, tables, and figure leg
 
 | Type | Body | Abstract | Figures/Tables | References | Notes |
 |------|------|----------|----------------|------------|-------|
-| Original Article | ≤3000 words | ≤300 words (structured) | ≤7 | unspecified | Structured Introduction / Materials and Methods / Results / Discussion |
+| Original Article | ≤3000 words | ≤300 words (structured) | ≤7 figures | unspecified | Structured Introduction / Materials and Methods / Results / Discussion |
 | Brief Research Report | ≤2000 words | ≤300 words (structured) | ≤4 | unspecified | Short paper reporting evaluation of unique techniques, procedures, or small case series; formal statistical analysis may not be needed |
-| Review | ≤5000 words | ≤200 words (unstructured) | ≤10 | unspecified | Narrative comprehensive review; generally invited |
-| Pictorial Essay | ≤2000 words | ≤200 words (unstructured) | ≤20 | unspecified | More illustrative than narrative |
+| Review | ≤5000 words | ≤200 words (unstructured) | ≤10 figures | unspecified | Narrative comprehensive review; generally invited |
+| Pictorial Essay | ≤2000 words | ≤200 words (unstructured) | ≤20 figures | unspecified | More illustrative than narrative |
 | Focus | ≤2000 words | ≤200 words (unstructured) | ≤4 | unspecified | Shorter timely review/discussion; generally invited |
 | Recommendation and Guideline | unspecified | ≤200 words (unstructured) | unspecified | unspecified | Authoritative recommendations; must be supported by published studies or expert panels |
 | Editorial | ≤1000 words | No abstract | ≤2 | ≤20 | Generally invited |
 | Uncover This Tech Term | ≤1000 words | No abstract | ≤2 | ≤20 | Title format: "Uncover This Tech Term: xxx" |
 | Emerging Rad Dx | ≤1000 words | No abstract | ≤2 | ≤20 | Explains novel or emerging diseases/conditions |
 | Letter to the Editor | ≤800 words | No abstract | ≤2 | ≤10 | Unstructured without section headings |
+
+**What the limit counts:** for Original Article, Review and Pictorial Essay the instructions limit figures only. For the other types with a number, it covers figures and/or tables together ([instructions](https://www.kjronline.org/index.php?body=Instruction), checked 2026-12-26).
 
 **Figure counting rule (PDF p.3 footnote):** A figure may contain multiple parts; **Fig. 1A-C and Fig. 2A-D are counted as two figures, not seven.** Use figure parts or composite figures appropriately to avoid an excessive number of figures.
 

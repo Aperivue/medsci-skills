@@ -28,17 +28,17 @@ diagnostic radiology, interventional radiology, CT, MRI, ultrasound, radiomics, 
 - **Field:** Radiology (general)
 
 ## Special Notes
-European Radiology is the official journal of the European Society of Radiology (ESR) and one of the highest-impact general radiology journals. Requires 3 Key Points: Question (20–25 words), Findings (20–25 words), and a Clinical Relevance Statement (maximum 40 words). Accepts British or American spelling, used consistently. Strongly prefers multi-center studies with N >= 200 for original articles. AI policy: follows ICMJE — disclose AI use in Methods. **Graphical abstract mandatory** from first revision for all Original Articles (Jan 2025). Official template: EURA-GA-Jan2025.pptx.
+European Radiology is the official journal of the European Society of Radiology (ESR) and one of the highest-impact general radiology journals. Requires 3 Key Points: Question (20–25 words), Findings (20–25 words), and a Clinical Relevance Statement (maximum 40 words). Accepts British or American spelling, used consistently. Strongly prefers multi-center studies with N >= 200 for original articles. AI policy: follows ICMJE — disclose AI use in Methods. **Graphical abstract mandatory** at the revision stage for Original Articles, Reviews, Technical Developments and Guidelines. Official template: [EURA-GA.pptx](https://journals.myesr.org/eur-radiol/wp-content/uploads/sites/2/2026/03/EURA-GA.pptx).
 
 ## Acceptance Signals
 - **Selectivity band:** highly-selective
-- **Desk-reject triggers:** small single-center series; case reports unless highly unusual; studies whose only novelty is a larger sample of an already-validated technique
+- **Desk-reject triggers:** small single-center series; case reports (not an accepted article type); studies whose only novelty is a larger sample of an already-validated technique
 - **Design expectations:** multi-center (international) cohorts; original articles generally expected at N ≥ 200
 - **Study-type tolerance:** favors multi-center clinical and AI/radiomics validation; deprioritizes small single-center work
-- **Review process:** 3 Key Points; graphical abstract mandatory from first revision; ICMJE AI disclosure
+- **Review process:** 3 Key Points; graphical abstract mandatory at the revision stage; ICMJE AI disclosure
 - **Cascade / transfer:** Springer Nature Transfer Desk; tier-down to a specialty or society radiology journal
 
 ## Verification
-- **Source:** https://journals.myesr.org/eur-radiol/for-authors/mandatory-files/
+- **Source:** https://journals.myesr.org/eur-radiol/for-authors/mandatory-files/, https://journals.myesr.org/eur-radiol/for-authors/article-types/ and https://journals.myesr.org/eur-radiol/for-authors/optional-files/
 - **Date:** 2026-12-26
-- **Note:** checked on this page: spelling. Other lines were not re-checked.
+- **Note:** checked on these pages: spelling, the graphical abstract and the list of article types. Other lines were not re-checked.

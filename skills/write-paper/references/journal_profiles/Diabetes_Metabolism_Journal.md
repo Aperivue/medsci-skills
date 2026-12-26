@@ -5,12 +5,12 @@
 - **Publisher:** Korean Diabetes Association (KDA) — official publication
 - **Frequency:** Bimonthly — published on the first day of January, March, May, July, September, and November
 - **Impact Factor:** [TODO: verify at e-dmj.org — recent JCR year]
-- **ISSN:** [TODO: verify at e-dmj.org — print / online]
+- **ISSN:** 2233-6079 (print) / 2233-6087 (online)
 - **Scope:** Diabetes, metabolic disorders, endocrinology — clinical and basic-science research. Particularly receptive to Korean and East Asian population studies on diabetes epidemiology, prevention, treatment, and complications.
 - **Open Access:** Yes — full open access under Creative Commons Attribution Non-Commercial License (CC BY-NC); content freely available online
-- **APC (Article Processing Charge):** [TODO: verify at e-dmj.org]
+- **APC (Article Processing Charge):** USD 1,000 for original articles, uninvited reviews and brief reports; USD 3,000 for industry-sponsored articles. Invited reviews, editorials and letters to the editor are exempt
 - **Language:** English only
-- **Acceptance rate:** [TODO: verify at e-dmj.org — not stated on author instructions page]
+- **Acceptance rate:** approximately 15% of 469 submissions in 2023 (journal editorial, PMC10850269)
 
 ---
 
@@ -133,7 +133,7 @@ https://e-dmj.org/authors/authors.php
 
 ## Submission Portal
 
-[TODO: verify at e-dmj.org — typical Korean society journals use Synapse/eM submission system]
+https://www.editorialmanager.com/dmj/ (Editorial Manager)
 
 ---
 
@@ -161,6 +161,7 @@ DMJ is well-suited for:
 ## Verification
 - **Source:** https://e-dmj.org/authors/authors.php
 - **Date:** 2026-05-21
+- **Update 2026-12-26:** ISSN from https://e-dmj.org/about/about.php, APC from https://e-dmj.org/authors/article_processing_charge.php, acceptance rate from https://europepmc.org/article/PMC/PMC10850269, and submission portal from the source above. Other lines were not re-checked.
 
 - **AI-use disclosure placement**: Title page
   <!-- machine-read by /self-review check_classical_style.py --profile; source: the profile's own rejection note: "must be declared on title page including tool/version/manufacturer/role" -->
