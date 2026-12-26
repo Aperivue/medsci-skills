@@ -100,8 +100,8 @@ Should include:
 ## AI Writing Disclosure Policy
 
 - **Requirement level:** Required
-- **Permitted scope:** Language editing only — AI tools cannot write scientific content or interpret data, and cannot be listed as authors.
-- **Disclosure location:** Methods and/or Acknowledgments (must specify the tool name, version, and exact purpose).
+- **Permitted scope:** Creating content and assisting with writing or editing are allowed when reported; authors take responsibility for the content. AI tools cannot be listed as authors.
+- **Disclosure location:** Acknowledgments, or Methods when AI is part of the formal research design or methods. Describe the content created or edited and give the tool's name, version and extension numbers, and manufacturer. The submission form also asks about AI use.
 - **AI-generated images:** Discouraged unless part of the formal research design or methods, and not permitted without a clear description of the content created and the name, version and manufacturer of the tool.
 - **Policy URL:** https://www.asn-online.org/g/blast/files/ASN%20Journal%20Portfolio%20Artificial%20Intelligence%20Policies.pdf
 
@@ -127,4 +127,4 @@ JASN is the flagship journal of the ASN and is best suited for landmark clinical
 ## Verification
 - **Source:** https://journals.lww.com/asnjournals/pages/information-for-authors and https://journals.lww.com/asnjournals/pages/article-processing-charges
 - **Date:** 2026-12-26
-- **Note:** checked on these pages: word, abstract, reference and display-item limits, Key Points, figure formats, color and page charges, Visual Abstract, and the AI-image rule. "Significance Statement" does not appear on the instructions page (whole page searched). This replaces a 2026-07-14 check that recorded different limits. The journal's separate AI policy document was not opened, so the other lines of the AI section were not re-checked.
+- **Note:** checked on these pages: word, abstract, reference and display-item limits, Key Points, figure formats, color and page charges, Visual Abstract, and the AI-image rule. "Significance Statement" does not appear on the instructions page (whole page searched). This replaces a 2026-07-14 check that recorded different limits. The AI section was checked against the ASN Journal Portfolio AI policy linked there.

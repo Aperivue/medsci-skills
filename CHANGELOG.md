@@ -89,6 +89,10 @@
   either spelling, an Introduction, and its P value format. Clinical and Molecular Hepatology: what the
   6,000 words exclude, and 8 panels per figure. Medical Image Analysis: the required Statement of
   Significance and a 250-word abstract. Artificial Intelligence in Medicine: the APC.
+- **Eleven more points in four of those profiles are corrected** (issue #813, Zaious). J Korean Med Sci:
+  units, guideline, opinion and editorial limits, review time. JASN: AI may be used beyond language editing
+  when it is reported. European Radiology: which article types need a graphical abstract, and its current
+  template. Artificial Intelligence in Medicine: publication frequency.
 - **`/self-review` no longer tells J Korean Med Sci authors to remove an AI-use disclosure from the
   manuscript.** The journal asks for it in both the cover letter and the submitted work.
 - **Four `/self-review` alerts that were never judged right on 80 published papers are corrected.**
