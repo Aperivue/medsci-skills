@@ -25,7 +25,8 @@
   only the count beside "excluded" was read, so a flow off by 27 passed. The check works within one paragraph
   and stays silent when a count is unexplained, reasons overlap, or the final number counts something else. It
   no longer pairs a first "screened" with a first "included" from different parts of the paper. A list whose
-  counts stand only in brackets is still not read, so silence does not prove that a flow adds up.
+  counts stand only in brackets, or a flow told over several paragraphs or bullets, is not read, so silence does
+  not prove that a flow adds up.
 
 ### Fixed
 

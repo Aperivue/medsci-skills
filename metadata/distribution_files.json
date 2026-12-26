@@ -5823,8 +5823,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_cohort_arithmetic.py",
-      "size": 57847,
-      "sha256": "ac7d0cc72cec8cd73300e07dd3639dbc48dcbe006e7b9eb2bd36c41f7a304816"
+      "size": 62110,
+      "sha256": "86b919eeed72a7b2c0c987de965725af1991a4a3830b145d6eb6759265046229"
     },
     {
       "path": "skills/self-review/scripts/check_confounding_completeness.py",
