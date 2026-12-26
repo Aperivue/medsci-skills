@@ -7,6 +7,7 @@ when_to_use:
   - User asks to find papers, related work, citations, or background literature on a topic
   - Generating a verified candidate citation pool (PubMed / Semantic Scholar / bioRxiv / medRxiv)
   - Pre-/lit-sync candidate sourcing (search-lit produces candidates → /lit-sync syncs to Zotero + refs.bib)
+  - Going from a set topic to key prior studies and a follow-up question, before any analysis
   - Building a BibTeX library for a topic without yet committing to inclusion
 when_NOT_to_use:
   - Verifying citations already in a manuscript (use /verify-refs)
@@ -17,6 +18,7 @@ inputs:
 outputs:
   - references/library.bib  # search-result candidate pool; NOT the manuscript SSOT bib
   - references/search_results.tsv
+  - references/prior_work_brief.md  # Mode: Build on Prior Work
 deterministic_scripts:
   - scripts/check_doi_record_match.py  # screening-row DOI provenance; challenge card in scripts/check_doi_record_match_challenge/
   - references/pubmed_eutils.sh
@@ -28,6 +30,7 @@ downstream_consumers:
   - verify-refs
   - lit-sync  # confirmed candidates flow through Zotero, then lit-sync refreshes manuscript/_src/refs.bib
   - write-paper
+  - design-study  # reads references/prior_work_brief.md
 ssot_boundary:
   - manuscript/_src/refs.bib is OWNED by /lit-sync (Better BibTeX auto-export). search-lit MUST NOT write to that path.
 forbidden_actions:

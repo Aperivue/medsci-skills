@@ -2,13 +2,13 @@
 
 # search-lit
 
-> Use when finding papers or building a reference list. Searches PubMed, Semantic Scholar and bioRxiv/medRxiv, includes only references verified through an API, and generates BibTeX. Auditing an existing reference list is /verify-refs.
+> Use when finding papers or building a reference list. Searches PubMed, Semantic Scholar and bioRxiv/medRxiv, includes only references verified through an API, generates BibTeX, and turns key prior studies into a follow-up question. Auditing an existing reference list is /verify-refs.
 
 **Invoke:** `/search-lit`
 
 ## When to use
 
-`search-lit` activates on requests such as: literature search, find papers, citation, references, bibliography, PubMed search, related work.
+`search-lit` activates on requests such as: prior work, follow-up study, research question from literature, 선행 연구, 후속 연구, literature search, find papers, citation, references, bibliography, PubMed search, related work.
 
 ## Quality Card
 
@@ -41,6 +41,7 @@
 
 - `embase_browser.md`
 - `parse_pubmed.py`
+- `prior_work_to_question.md`
 - `pubmed_eutils.sh`
 - `snowball.py`
 - `snowball_challenge/` (9 files)

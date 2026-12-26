@@ -62,7 +62,20 @@ Cite a reference only with a `/search-lit`-confirmed DOI or PMID; mark any other
 Extract from the protocol, draft, slides, tables, or notes: clinical problem, intended use case,
 population, inputs, outputs, outcome definition, and timing of variable availability.
 
-**Gate:** Present the reconstructed study summary (question, analysis unit, intended use) to the
+If `references/prior_work_brief.md` exists, start from its chosen question. Then answer four questions in one line each:
+
+1. **Who decides what** with the answer?
+2. **What is done now** instead? That is the first comparator to consider.
+3. **Is the answer useful either way**, positive or negative?
+4. **Can these data and this design answer it**, and does the design remove the reason earlier studies left it open?
+
+If the first or third has no answer, raise it before the validity review: a sound design does not rescue a question
+nobody needs answered. If the topic is set but the question is not, and no results have been seen, route to
+`/search-lit` (Mode: Build on Prior Work). If results exist, keep the original question and say plainly what is missing.
+Before results are seen, if the review changes the population, comparator or outcome, propose the matching edit to the
+brief; afterwards leave its question unchanged and propose a dated note marked `post hoc`.
+
+**Gate:** Present the reconstructed study summary (question, answers to the four questions, analysis unit, intended use) to the
 user and confirm it before proceeding — a wrong reconstruction misdirects the entire validity review.
 
 ### Phase 2: Check structural validity
@@ -257,15 +270,25 @@ zero-cell handling unspecified.
 
 ## Minimal-Fix Principle
 
-Recommend the smallest feasible repair first: clarify the claim, narrow the target population, add a
-limitation statement, add a clinically relevant baseline, re-run one key sensitivity analysis, or
-redefine the endpoint more explicitly. Escalate to redesign only when the central claim is not
-defensible otherwise.
+What counts as the smallest repair depends on what can still change.
+
+- **Before data collection**, strengthen the design first: a comparator that matches the decision, a
+  representative sample, an outcome that matters to the decision, enough events, an external test set. Narrow the
+  claim only when the stronger design is not feasible, and say what it would have taken.
+- **Data in hand, results not seen**: the comparator, eligibility, endpoint and analysis can still change; the sample
+  cannot. Fix them now, in a dated plan. If a protocol, registration or ethics approval exists, amend it and
+  record that results were unseen. If the data cannot answer the question, change the question before the
+  analysis, not after it.
+- **After results are seen**, recommend the smallest feasible repair first: add a clinically relevant baseline,
+  re-run one key sensitivity analysis, describe the endpoint more explicitly without changing it,
+  clarify the claim, narrow the target population, or add a limitation statement. Escalate to redesign only when the
+  central claim is not defensible otherwise.
 
 ---
 
 ## Handoff Rules
 
+- route to `/search-lit` (Mode: Build on Prior Work) when the question itself is missing or has no user, before any results are seen
 - route to `analyze-stats` when the design is basically sound but analysis details need refinement
 - route to `check-reporting` after the design is locked
 - route to `self-review` when the user wants a pre-submission quality check on their own manuscript

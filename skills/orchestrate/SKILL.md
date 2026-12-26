@@ -17,7 +17,7 @@ yourself — invoke the skill that owns it.
 
 | Skill | Domain | When to Route |
 |-------|--------|---------------|
-| **search-lit** | Literature | Find papers, verify citations, build reference lists, check if a topic has been studied |
+| **search-lit** | Literature | Find papers, verify citations, build reference lists, check if a topic has been studied, turn key prior studies into a follow-up question |
 | **design-study** | Methodology | Review study design, identify leakage/bias, pick reporting guideline, validate analysis plan |
 | **intake-project** | Project setup | New or messy project folder, "what is this project?", classify and scaffold |
 | **manage-project** | Project mgmt | Scaffold directories, track progress, generate checklists and timelines |
@@ -115,7 +115,7 @@ below); N1–N11 are defined in `${CLAUDE_SKILL_DIR}/references/dialogue_nodes.m
 
 | Scenario | Skill chain | Nodes |
 |----------|-------------|-------|
-| **New project, no prior work** | `intake-project` -> `search-lit` -> `design-study` -> `manage-project init` | N1, N2 (if user wants manuscript output), N3 |
+| **New project, no prior work** | `intake-project` -> `search-lit` (Build on Prior Work: key studies, what is open, follow-up question; the user chooses) -> `design-study` -> `manage-project init` | N1, N2 (if user wants manuscript output), N3 |
 | **Data ready, need a paper** | `manage-project init` -> `analyze-stats` -> `make-figures` -> `write-paper` | N6 (PHI gate), N3, N4 (journal timing), N2 |
 | **Draft exists, prepare for submission** | `self-review` -> `check-reporting` -> `verify-refs` -> `humanize` -> `academic-aio` (opt-in `--aio`) -> `manage-refs` (DOCX build + xref QC `--strict`) -> `manage-project checklist` | N4 (if not yet locked), N8 (only if self-review returns fatal) |
 | **Submission rendering & cascade reformat** | `manage-refs` (Workflow A pandoc citeproc, or B Zotero CWYW) -> `manage-refs scripts/check_xref.py --strict` -> `verify-refs` -> `sync-submission build` | N10 (Workflow A vs B selection — see manage-refs SKILL.md decision tree) |
@@ -128,8 +128,8 @@ below); N1–N11 are defined in `${CLAUDE_SKILL_DIR}/references/dialogue_nodes.m
 | **Meta-analysis from scratch** | `meta-analysis` (handles its own pipeline: protocol, then a stop until the registration is submitted or the user records a choice to proceed without it, then the search via `search-lit` and full texts via `fulltext-retrieval`; do not run either before it, since `search-lit` selects papers and extracts results) | N2 (MA type), N5 (synthesis scope) |
 | **Grant writing** | `search-lit` -> `grant-builder` | N2 (option 5) |
 | **Conference presentation** | `present-paper` (handles its own pipeline internally) | N1 |
-| **New study, need IRB protocol** | `search-lit` -> `design-study` -> `calc-sample-size` -> `define-variables` -> `write-protocol` | N3, N2 (option 4 — protocol) |
-| **Observational cohort study (retro/screening/registry)** | `intake-project` -> `design-study` -> `search-lit` -> `define-variables` -> `write-protocol` -> `analyze-stats` -> `write-paper` | N1, N2, N3 |
+| **New study, need IRB protocol** | `search-lit` (Build on Prior Work; if the question is already fixed, a background search and Crowding Check) -> `design-study` -> `calc-sample-size` -> `define-variables` -> `write-protocol` | N3, N2 (option 4 — protocol) |
+| **Observational cohort study (retro/screening/registry)** | `intake-project` -> `search-lit` (Build on Prior Work; if the question is already fixed, a background search and Crowding Check) -> `design-study` -> `define-variables` -> `write-protocol` -> `analyze-stats` -> `write-paper` | N1, N2, N3 |
 | **Data with PHI, need full pipeline** | `deidentify` -> `clean-data` -> `analyze-stats` -> `make-figures` -> `write-paper` | N6 (mandatory), N3, N4 |
 | **Data ready, need cleaning first** | `clean-data` -> `analyze-stats` -> `make-figures` -> `write-paper` | N6, N3, N4 |
 | **Full submission chain** | `write-paper` -> `self-review` -> `check-reporting` -> `find-journal` -> `write-paper` (Phase 8+ cover letter) -> `manage-project checklist` | N4, N8 (if recovery triggered), N9 (on re-entry) |

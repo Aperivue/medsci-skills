@@ -3,7 +3,8 @@
 ## Overview
 
 Score each pattern 0 (absent) or 1 (present). Total: 0-6 points.
-Interpretation: 5-6 = top-tier, 3-4 = specialty journal, 1-2 = restructure or kill.
+Interpretation: 5-6 = clear advantage of this cohort, 3-4 = some, 0-2 = little. The score does not measure how much the
+answer matters and does not predict the journal; rank by the "So What" test first.
 
 ---
 
@@ -101,7 +102,7 @@ study has expert oversight. Editors recognize this. The PI's name also guides ta
 journal selection (e.g., hepatology society president -> J Hepatol).
 
 **When no PI is specified:** Remove this pattern from scoring. Interpret:
-4-5/5 = top-tier, 2-3/5 = specialty, 0-1/5 = restructure.
+4-5/5 = clear advantage, 2-3/5 = some, 0-1/5 = little.
 
 ---
 

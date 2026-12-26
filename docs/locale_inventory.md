@@ -89,6 +89,7 @@ Buckets:
 | `skills/polish-language/SKILL.md` | D | Korean only in `triggers:`. |
 | `skills/peer-review/SKILL.md` | D | Korean only in `triggers:`. |
 | `skills/replicate-study/SKILL.md` | D | Korean only in `triggers:`. |
+| `skills/search-lit/SKILL.md` | D | Korean only in `triggers:` (`선행 연구`, `후속 연구`). |
 | `skills/setup-medsci/SKILL.md` | D | Korean only in `triggers:`. |
 
 ---
