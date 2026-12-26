@@ -114,6 +114,8 @@ fine-tuning repo (`--task finetune`), fill `PRETRAINED.md` and set the freeze sc
 learning rates (see `${CLAUDE_SKILL_DIR}/references/finetuning_guide.md`, which also covers MedSAM/SAM
 adaptation and train-only diffusion augmentation). Run `python train.py` (best model selected on the
 **val** split), then `python evaluate.py` (predictions on the **test** split, touched once).
+Each run that reaches the test split, also one that fails later, adds a line to `test_set_log.csv` (time, checkpoint
+and split hashes, manifest rows). It only records: it blocks nothing, judges nothing, and cannot see the split being opened outside `evaluate.py`.
 
 ### Phase 5 — Validate, evaluate, publish
 Hand off to `/model-assessment` (validation-tier + comparator + metric-selection audit; Dice +
