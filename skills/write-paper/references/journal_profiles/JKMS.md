@@ -23,7 +23,9 @@
 | Brief Communication | 1500 words | 150 words (unstructured) | ≤3 | Reduced |
 | Case Report | 1500 words | 150 words (unstructured) | ≤4 | Reduced |
 | Case Conference (CME) | 2500 words | n/a | ≤6 | Standard |
-| Guideline / Editorial / Opinion | 600–1500 words | variable | n/a | n/a |
+| Guideline | No limit | 300 words (unstructured) | No limit | n/a |
+| Opinion | 1500 words | None | ≤2 | n/a |
+| Editorial | 600 words | None | 1 | n/a |
 | Correspondence | 600 words | None | 1 | Limited |
 
 ---
@@ -98,7 +100,7 @@ Additional title-page-level requirements: Author affiliations with full postal a
 
 - **Font:** Times New Roman 11 pt, double-spaced
 - **References:** Vancouver style; EndNote style file (`jkms.ens`) provided in author-guideline package
-- **Units:** SI units throughout
+- **Units:** Conventional units for laboratory values, with SI conversion factors in parentheses at first mention only; metric units for length, area, mass and volume
 - **Abbreviations:** Define at first use; minimize use of abbreviations
 - **Tables/Figures:** Reference as "Table 1", "Figure 1" (Title Case + space)
 
@@ -127,7 +129,7 @@ Additional title-page-level requirements: Author affiliations with full postal a
 3. **Insufficient ethics documentation** — IRB number, Helsinki declaration, and (where applicable) trial registration are all required at submission.
 4. **Reference format non-compliance** — Vancouver style with EndNote `jkms.ens` is expected; hand-typed or inconsistent reference lists trigger pre-review return.
 5. **Missing Data Availability Statement** — mandatory for submissions after July 2018; reviewers and editors check this.
-6. **AI use undisclosed** — generative-AI assistance must be declared in both the cover letter and the manuscript; failure to disclose triggers ethics review.
+6. **AI use undisclosed** — generative-AI assistance must be declared in both the cover letter and the manuscript; submissions that do not adequately disclose it are rejected from review or retracted.
 
 ---
 
@@ -140,7 +142,7 @@ JKMS is well-suited for:
 - Cross-disciplinary work spanning multiple medical specialties
 - Studies with rigorous methodology and clear clinical implications that fit within a 3,000-word format
 
-**Typical timeline:** Initial review ~8 weeks; revision deadline 2 months; acceptance to online publication 4–6 weeks.
+**Typical timeline:** Peer review usually 4–8 weeks; revision deadline 2 months; acceptance to online publication 4–6 weeks.
 
 **Cascade considerations:** Cascade rejection policy not explicitly documented; suitable as a primary submission target or as a fallback after rejection from higher-impact generalist journals.
 
@@ -157,7 +159,7 @@ JKMS is well-suited for:
 
 ## Author Guidelines URL
 
-https://jkms.org (Author Information section); detailed PDF: JKMS-Information-202602.pdf (distributed with submission package)
+https://jkms.org/index.php?main=instruction; PDF: https://jkms.org/src/JKMS-Information-202609.pdf (27th revision, 8 September 2026)
 
 ---
 
@@ -207,4 +209,4 @@ End-to-end submission mechanics — use as the JKMS submission checklist.
 ## Verification
 - **Source:** https://jkms.org/index.php?main=instruction and https://jkms.org/index.php?main=charges
 - **Date:** 2026-12-26
-- **Note:** checked on these pages: charges, keyword count, figure formats, which article types need a graphical abstract, and where AI use is disclosed. Other lines were not re-checked.
+- **Note:** checked on these pages: charges, keyword count, figure formats, which article types need a graphical abstract, where AI use is disclosed and what happens when it is not, limits for guidelines, opinions and editorials, units, review time and the PDF address. Other lines were not re-checked.
