@@ -208,8 +208,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/analysis_plan.md",
-      "size": 9272,
-      "sha256": "c71e08017045397a12899747b0d251532ab2837a658375f6a7a6210d8fdc929e"
+      "size": 10521,
+      "sha256": "dcb43d31b200b3e1fbfbec2e587147d71fd25782c1c3db96cf703fd65c012e22"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/burden_decomposition_forecasting.md",
@@ -7638,8 +7638,8 @@
     },
     {
       "path": "skills/write-paper/references/paper_types/ai_validation.md",
-      "size": 14624,
-      "sha256": "d0bb2888f25c14a6caad90e5e3c90f72527fb13bd42b06a12caa8ba2e96779c5"
+      "size": 15452,
+      "sha256": "46c270184623537c7bc9738008eacc0ea44b44dcbb244105d9ce21d286706cbe"
     },
     {
       "path": "skills/write-paper/references/paper_types/animal_study.md",
@@ -7708,8 +7708,8 @@
     },
     {
       "path": "skills/write-paper/references/section_guides/argument.md",
-      "size": 11618,
-      "sha256": "40397c65bdd33828d834db5ade96e465de3d6a6b4c07e32ef97682f48b2486c4"
+      "size": 12132,
+      "sha256": "9dce1c7d5f7673aeb98338dd4ecfc3f9ca2b34e6add995df805705f6b7358383"
     },
     {
       "path": "skills/write-paper/references/section_guides/discussion.md",
@@ -7748,8 +7748,8 @@
     },
     {
       "path": "skills/write-paper/references/section_templates/methods_statistical.md",
-      "size": 11247,
-      "sha256": "94f897f9cb5fc20307801fd678ec2a773e25d3473d11b3b0b6005fc585a2f0e2"
+      "size": 12922,
+      "sha256": "9cdb8a8630a20b70a095f864d4de679677ef36a437773fa8af18ba29ee9c1c06"
     },
     {
       "path": "skills/write-paper/scripts/build_title_page_affiliations.py",
@@ -7783,8 +7783,8 @@
     },
     {
       "path": "skills/write-protocol/references/protocol_template.md",
-      "size": 10443,
-      "sha256": "70aa480233e0af7277d9a3fa5befabb9ce926c672db555e0e924fbb5bab4df24"
+      "size": 11127,
+      "sha256": "77225434378bcd4b144b91f6079ca38e60a019ef8cdcbc239e91586f45ab0771"
     },
     {
       "path": "skills/write-protocol/skill.yml",
