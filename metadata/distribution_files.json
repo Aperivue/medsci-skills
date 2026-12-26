@@ -6494,7 +6494,7 @@
     {
       "path": "skills/self-review/scripts/disclosure_placement_challenge/verify.sh",
       "size": 6688,
-      "sha256": "695dbebf3c71404b46e9d3eaa051abb4bd815a30b0888c11479ffcffae7bb7a8"
+      "sha256": "27033fd7aca8b6be0403f9b4807a84379831faf1ba3e6a9fe09968c0db24572e"
     },
     {
       "path": "skills/self-review/scripts/refinement_regression.py",
@@ -7463,8 +7463,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JKMS.md",
-      "size": 12261,
-      "sha256": "355d459a02ee71e9f8e601c5e08fd6a146c921b2ae575f7254a36686f419f07a"
+      "size": 12289,
+      "sha256": "91dafa9d5500c7c14d090c8c6e095071e8900f565410495a12ce9488dae464e4"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JMIR.md",

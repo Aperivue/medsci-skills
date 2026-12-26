@@ -200,8 +200,8 @@ End-to-end submission mechanics — use as the JKMS submission checklist.
 
 **DOI hyperlink pitfall:** surgical docx reference replacement leaves `<w:hyperlink>` DOIs that `p.runs` misses — strip them, verify via PDF proof (`submission-portal-verification.md` §1).
 
-- **AI-use disclosure placement**: Cover letter
-  <!-- machine-read by /self-review check_classical_style.py --profile; source: this profile's own "Generative AI assistance (writing aids, language editing) must be disclosed in the cover letter" -->
+- **AI-use disclosure placement**: Cover letter + submitted work (body)
+  <!-- machine-read by /self-review check_classical_style.py --profile; source: section XI of the journal's instructions, which asks authors to disclose in both the cover letter and the submitted work -->
 
 ## Verification
 - **Source:** https://jkms.org/index.php?main=instruction and https://jkms.org/index.php?main=charges

@@ -68,6 +68,8 @@
   either spelling, an Introduction, and its P value format. Clinical and Molecular Hepatology: what the
   6,000 words exclude, and 8 panels per figure. Medical Image Analysis: the required Statement of
   Significance and a 250-word abstract. Artificial Intelligence in Medicine: the APC.
+- **`/self-review` no longer tells J Korean Med Sci authors to remove an AI-use disclosure from the
+  manuscript.** The journal asks for it in both the cover letter and the submitted work.
 - **Four `/self-review` alerts that were never judged right on 80 published papers are corrected.**
   - An uncited routine method (DeLong, bootstrap, multiple imputation, Benjamini-Hochberg, propensity
     score and similar) is now Minor. Models and equations whose source the reader needs (Fine-Gray,
