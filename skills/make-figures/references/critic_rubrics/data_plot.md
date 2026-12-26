@@ -62,7 +62,8 @@ list to the user.
 ### Calibration plot
 - Ideal diagonal line (y=x) shown
 - Binned observed vs. predicted points
-- Hosmer-Lemeshow p-value or Brier score reported
+- Calibration slope and calibration-in-the-large reported, with the Brier score where available; not a
+  Hosmer-Lemeshow P value
 - Histogram of predicted probabilities overlaid or beside the plot
 
 ### Bland-Altman

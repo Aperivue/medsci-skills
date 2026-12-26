@@ -154,7 +154,7 @@ Follow the target journal's format. Include:
 
 ### 4.6 Statistical Analysis
 - **Primary metric**: AUC, sensitivity, specificity, accuracy, F1 -- state which and why.
-- **Confidence intervals**: 95% CIs for all primary metrics (bootstrap or exact binomial).
+- **Confidence intervals**: 95% CIs for all primary metrics (for example DeLong for the AUC, Wilson or exact binomial for proportions, or a bootstrap).
 - **Operating threshold**: its value, the rule that chose it, and the data it was chosen on. Say whether it was applied
   unchanged at every external site. A locally set threshold is a separate analysis: name the cases that set it, and
   confirm that none of them is in the evaluation set.

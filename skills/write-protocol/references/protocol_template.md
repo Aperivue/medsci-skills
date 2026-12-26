@@ -166,7 +166,7 @@ For diagnostic accuracy studies:
 
 For diagnostic accuracy:
 > "Sensitivity, specificity, positive predictive value, and negative predictive
-> value will be calculated with exact binomial 95% confidence intervals. The area
+> value will be calculated with [Wilson score / exact binomial] 95% confidence intervals. The area
 > under the receiver operating characteristic curve (AUC) will be estimated using
 > [DeLong/bootstrap] method."
 

@@ -50,7 +50,7 @@ design** for an interactive evaluation — the human-as-operator reader arm and 
   **PPV/NPV computed at the real base rate**, not on an artificially balanced set; fix the
   threshold on the training/tuning folds, never the test set.
 - **Calibration** (a discriminating model can still be miscalibrated): for a binary risk or
-  diagnostic output, **calibration-in-the-large** (intercept), the **calibration slope** and a
+  diagnostic output, **calibration-in-the-large** (the intercept with the slope fixed at 1), the **calibration slope** and a
   **flexible (loess) calibration curve**, plus the Brier score (Van Calster et al., *BMC Med*
   2019). Binned ECE mostly reflects where predictions cluster and hides overfitting: a simulated
   overconfident model at 3.9% prevalence (calibration slope 0.61) had an ECE of only about

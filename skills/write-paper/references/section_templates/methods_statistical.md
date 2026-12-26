@@ -36,12 +36,12 @@ Differences in {outcome} among {3+} groups were assessed using Welch analysis of
 ## 3. Diagnostic Accuracy
 
 ### Template
-Diagnostic performance of {model/reader/test} was evaluated by calculating sensitivity, specificity, positive predictive value (PPV), negative predictive value (NPV), and accuracy with exact binomial 95% confidence intervals (CIs). The area under the receiver operating characteristic curve (AUC) was calculated with 95% CIs using the DeLong method. The operating point was determined by {maximizing the Youden index in the tuning data / using a pre-specified sensitivity threshold of X% / clinical consensus}. AUC values were compared between {model A} and {model B} using the DeLong test for correlated ROC curves.
+Diagnostic performance of {model/reader/test} was evaluated by calculating sensitivity, specificity, positive predictive value (PPV), negative predictive value (NPV), and accuracy with {Wilson score / exact binomial} 95% confidence intervals (CIs). The area under the receiver operating characteristic curve (AUC) was calculated with 95% CIs using the DeLong method. The operating point was determined by {maximizing the Youden index in the tuning data / using a pre-specified sensitivity threshold of X% / clinical consensus}. AUC values were compared between {model A} and {model B} using the DeLong test for correlated ROC curves.
 
 A cutoff chosen on the same cases that are used to report accuracy makes the accuracy optimistic. If that was done, say so.
 
 ### Sensitivity/Specificity at Fixed Threshold
-At the pre-specified operating point of {threshold}, sensitivity and specificity were calculated with 95% CIs using the exact binomial method.
+At the pre-specified operating point of {threshold}, sensitivity and specificity were calculated with 95% CIs using the {Wilson score / exact binomial} method.
 
 ### Multi-Reader Multi-Case (reader study)
 In a fully crossed design, {N} readers read all {M} cases in both conditions; the unit of analysis was the {patient}. Reader-averaged {AUC / sensitivity / specificity} was compared between {condition A} and {condition B} using the Obuchowski-Rockette method with readers and cases as random effects, Hillis degrees of freedom, and jackknife covariances. Results are reported for each reader and for the reader average, with 95% CIs.

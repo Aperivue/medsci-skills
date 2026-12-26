@@ -31,9 +31,10 @@ Fill the `[brackets]`; do not copy this text. Report findings only — no interp
 ## Subgroups and sensitivity
 - Pre-specified subgroup analyses with the **interaction test**, framed as exploratory; the
   per-protocol analysis beside ITT (concordance is reassuring; divergence is discussed, not hidden).
+  In a non-inferiority or equivalence trial, report both sets with equal prominence.
 
 ## Common omission
-- **Baseline p-values** (should not appear), and the **primary reported off the per-protocol set**
-  rather than ITT, or without its absolute per-arm numbers — the Results elements RCT drafts most
+- **Baseline p-values** (should not appear), and, in a superiority trial, the **primary reported off the
+  per-protocol set** rather than ITT, or without its absolute per-arm numbers — the Results elements RCT drafts most
   often get wrong. Cross-reference `section_guides/results.md`, the
   `peer-review/references/domain-probes/rct_trial.md` probes, and the CONSORT flow requirement.

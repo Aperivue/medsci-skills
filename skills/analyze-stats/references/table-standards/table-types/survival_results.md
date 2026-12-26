@@ -34,8 +34,8 @@ Schoenfeld residuals (global P = [.xx]). C-index [0.xx].
   **effect measure = HR** (Cox), and match the design.
 - **Median survival** with 95% CI where estimable; report **"not reached"** when the event rate
   stays below 50% — never substitute the maximum observed follow-up or leave a blank.
-- **Univariable AND multivariable** (or justify omission); state the variable-selection rule
-  and any forced confounders in a footnote.
+- **Univariable AND multivariable** (or justify omission); state in a footnote how the
+  covariates were chosen, which should not be by univariable P value (`analysis_guides/regression.md`).
 - **Proportional-hazards assumption**: report that Schoenfeld residuals were checked. If
   **violated**, do not present a single time-averaged HR — report a piecewise/time-stratified
   HR or an **RMST difference at a fixed horizon**, and say so.

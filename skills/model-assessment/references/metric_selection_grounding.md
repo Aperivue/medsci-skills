@@ -81,7 +81,7 @@ is `scripts/check_metric_reporting.py`.
 - A model can **discriminate well (high AUROC) and still be miscalibrated**; report calibration
   separately.
 - **Binary risk or diagnostic output** (the usual clinical case): **calibration-in-the-large**
-  (intercept), the **calibration slope**, and a **flexible (loess) calibration curve**, plus the
+  (the intercept with the slope fixed at 1), the **calibration slope**, and a **flexible (loess) calibration curve**, plus the
   **Brier** score (Van Calster et al., *BMC Med* 2019, calibration hierarchy). The slope is what
   exposes overfitting: predictions that are too extreme give a slope below 1.
 - **ECE** (Guo et al., *ICML* 2017) comes from multi-class top-label confidence. It is

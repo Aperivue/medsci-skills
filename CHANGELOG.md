@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+**Results to check after updating.** Each line is explained under Fixed.
+
+| If you used | What to do |
+|---|---|
+| `survival_analysis.py` | Redraw every Kaplan-Meier figure. Re-run the log-rank test if the group column has missing values, above all with three or more groups |
+| `render_core_figures.py`, calibration | Always redraw, after checking which intercept your input holds |
+| `repeated_measures.py`, `method = "lmm"` | Re-run if there were three or more visits, or if any outcome was missing |
+| `agreement_analysis.py`, weighted kappa | Re-run if a category of the scale was never used |
+| `diagnostic_accuracy.py` | Re-run if the reference standard is not coded 0/1, or an AUC was exactly 0 or 1. With several rows per patient, also re-run if a sensitivity or specificity was exactly 0 or 1 |
+| `dta_meta_analysis.R` | Always re-run |
+| `survey_weighted_analysis.py` | Re-run if a sampling unit (PSU) had no complete case |
+| A `/model-scaffold` repository | Regenerate it, or copy the changes over |
+
 ### Added
 
 - **`/analyze-stats` analyses multi-reader multi-case (MRMC) reader studies.** The new template
@@ -19,6 +32,9 @@
   of predicted risks.** Pass them as `flexible` and `predicted`. The `/analyze-stats` calibration guide
   now shows how to calculate the band. The legend moved below the plot, and the logistic fit is
   dash-dotted so that it differs from the flexible curve without colour.
+- **`/make-figures` has a nomogram guide** (PR #716, by an outside contributor). It lists what each axis must show, what a
+  logistic, Cox or competing-risks model must publish so that readers can calculate the same risk, and which
+  calibration to report beside it. It is guidance; no script draws the nomogram.
 - **First measurement of all 93 detectors on controlled test cases** (`evaluation/runs/2026-12-25_arm-a/`).
   In two of the six families every result name appeared in the detector-related CI tests; the other four
   lack one, one, two and three names. This is triggering coverage, not accuracy. Six of the seven now
@@ -85,6 +101,13 @@
 
 ### Fixed
 
+- **Older advice that contradicted the current guides is gone from templates and checklists.** The regression
+  table standard gave "P < .10 in univariable" as an example of choosing covariates and offered the
+  Hosmer-Lemeshow test; the Table 1 standard treated a Shapiro-Wilk rejection as equal to the skewness rule;
+  the `/make-figures` calibration checklist asked for a Hosmer-Lemeshow P value. The diagnostic and model
+  comparison tables now send claims about readers in general to the reader-study table, the randomised-trial
+  examples report both analysis sets for non-inferiority, the cross-national template no longer claims that no prior study exists, and
+  `/model-assessment` says which intercept calibration-in-the-large is.
 - **`/search-lit` citation searching finds references and citing papers again.** Semantic Scholar
   rejected the author field the script asked for, so every live backward and forward search failed; the
   script reported the failure and never counted it as zero. Without an API key the service still limits
@@ -104,6 +127,11 @@
   units, guideline, opinion and editorial limits, review time. JASN: AI may be used beyond language editing
   when it is reported. European Radiology: which article types need a graphical abstract, and its current
   template. Artificial Intelligence in Medicine: publication frequency.
+- **Six more journals have corrected profiles** (issue #813, contributed by Zaious in PR #819). Diabetes &
+  Metabolism Journal: ISSN, publication charge, acceptance rate and submission site, which were blank.
+  IEEE JBHI and Journal of Biomedical Informatics: article types. JMIR Medical Education: Viewpoint and
+  Students' Corner limits. KJR: which limits count figures only. JAMIA: who publishes a journal it is
+  compared with.
 - **`/self-review` no longer tells J Korean Med Sci authors to remove an AI-use disclosure from the
   manuscript.** The journal asks for it in both the cover letter and the submitted work.
 - **Four `/self-review` alerts that were never judged right on 80 published papers are corrected.**
