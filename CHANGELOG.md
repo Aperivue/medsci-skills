@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **Five wrong or missed alerts that came in with 6.9.1.**
+  - `/self-review` null results (`CONFIRM_NULL_NO_MDE`): "Baseline aspirin use was not associated with mortality" is
+    reported again. Only a comparison of the groups at baseline is left out.
+  - `/sync-submission` contributions (`CREDIT_INITIALS_UNRESOLVED`): `J.R.` and `J.R` are one form, so with Jane Roe
+    and John Roe in the byline they are reported as unresolved.
+  - `/self-review` participant counts (`CASCADE_SUM`): a later number that happens to equal the difference ("There were
+    20 deaths") no longer hides an error, nor does a correct list in another paragraph with the same two totals. The
+    final count of another dataset is no longer compared with the main exclusions.
+
 ## [6.9.1] - 2026-12-27
 
 **What you will notice**

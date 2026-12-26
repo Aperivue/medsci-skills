@@ -271,6 +271,13 @@ def token_parts(token: str) -> list[str]:
                                                  and out[i + 1][0] == p and len(out) > 2)]
 
 
+def same_form(token: str, authors: list[str]) -> str:
+    """The letters of the initials, without points and spaces. A hyphen counts only where it can tell the authors
+    apart: "J.-H.K." beside "J.H.K." for Ji-Hoon Kim and Jihoon Kim, not for Jane Roe and John Roe."""
+    hyphened = {bool(re.search(r"[-\u2010\u2011]", n)) for n in authors}
+    return ("-" if "-" in token and len(hyphened) == 2 else "") + ".".join(token_parts(token))
+
+
 def match_rank(token: str, forms: list[list[str]]) -> float:
     """How well initials fit one author: 0 not at all, 0.5 with the second family name left out ("A.G." for Ana Garcia
     Lopez), 1 with the names in family-first order or a middle name left out, 2 with every name in order."""
@@ -458,10 +465,14 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
             if len(who) > 1 and len(left) == 1:
                 owners[ini] = left
         # "A.B." and "A.Be." for Bergmann and Beyer: as many forms as authors, so each has one.
+        # "J.R." and "J.R" are one form printed twice, and say nothing about which of two authors is meant.
         for ini, who in list(owners.items()):
-            alike = [i for i, w in owners.items() if w == who]
+            alike: dict[str, list[str]] = {}
+            for i, w in owners.items():
+                if w == who:
+                    alike.setdefault(same_form(i, who), []).append(i)
             if len(who) > 1 and len(alike) == len(who):
-                owners.update({i: [n] for i, n in zip(alike, who)})
+                owners.update({i: [n] for group, n in zip(alike.values(), who) for i in group})
         listed = by_full | {n for who in owners.values() for n in who}
         # "JK: design" and "C.S., D.N., and JK edited": initials without points, standing in a list.
         for m in re.finditer(r"(?:^|(?<=[\s(,;:/]))([A-Z]{2,4})(?=\s*(?:[,;:)/.]|\band\b|&|$|\n))|"

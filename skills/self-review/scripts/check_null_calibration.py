@@ -128,6 +128,14 @@ OTHER_STUDY = re.compile(
 # "no difference in baseline age", "baseline characteristics did not differ", "did not differ at baseline" describe the groups.
 BASELINE_SUBJECT = re.compile(r"\W*(?:the\s+)?baseline\s", re.IGNORECASE)
 BASELINE = re.compile(r"s?\s*(?:in|for)\s+(?:the\s+|any\s+)?baseline\b|[^.;,]{0,40}\bat\s+baseline\b", re.IGNORECASE)
+# Both describe the groups only when they compare them. "Baseline aspirin use was not associated with mortality" and
+# "baseline aspirin use made no difference to mortality" are results.
+_IN_OUTCOME = (r"(?:(?:to|for)\b|in\s+(?:(?!baseline\b)[\w-]+\s+){0,3}?"
+               r"(?:mortality|deaths?|survival|outcomes?|prognosis|recurrence|relapse|progression|incidence|response)\b)")
+COMPARES_GROUPS = re.compile(
+    rf"(?:(?:showed|found)\s+)?no\s+(?:evidence\s+(?:of|for|that)\s+)?(?:(?!association|effect|relationship)[\w-]+\s+){{0,3}}?"
+    rf"(?:differ(?:ences?|ed)?|imbalances?)\b(?!\s+{_IN_OUTCOME})"
+    rf"|did\s+not\s+differ\b(?!\s+{_IN_OUTCOME})|(?:was|were)\s+(?:statistically\s+)?equivalent\b", re.IGNORECASE)
 # "no evidence of disease" is an outcome; "no evidence of publication bias" and a rejected null hypothesis are no null result.
 NOT_A_NULL = re.compile(r"\s*(?:(?:residual|active|recurrent|persistent|progressive|distant)\s+(?:\w+\s+)?|\w*metasta\w+|disease|recurrence|progression|publication\s+bias|"
                         r"small[- ]study|(?:\w+\s+)?heterogeneity|inconsistency)\b|\s*(?:\w+\s+){0,3}(?:rejected|tested)\b", re.IGNORECASE)
@@ -222,7 +230,8 @@ def check(text: str) -> list[dict]:
                 before = sentence[:nm.start()]
                 # "We examined whether X helps and found no association": the finding starts after "and".
                 asserted = "" if re.search(r"\b(?:and|but)\s+(?:we\s+|there\s+(?:was|were)\s+|it\s+)?$", before[-40:]) else before[-400:]
-                if (NOT_ASSERTED.search(asserted) or BASELINE.match(sentence, nm.end()) or BASELINE_SUBJECT.match(before)
+                about_groups = (BASELINE.match(sentence, nm.end()) or BASELINE_SUBJECT.match(before)) and COMPARES_GROUPS.match(sentence, nm.start())
+                if (NOT_ASSERTED.search(asserted) or about_groups
                         or (re.match(r"no\s+evidence|null", nm.group(0), re.IGNORECASE) and NOT_A_NULL.match(sentence, nm.end()))):
                     continue
                 if place == "discussion":

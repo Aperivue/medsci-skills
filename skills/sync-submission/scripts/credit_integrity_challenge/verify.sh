@@ -147,6 +147,24 @@ EOF
 OUT="$(python3 "$DET" --manuscript "$TMP/mdpi.md" 2>&1)"
 hasnt "MDPI's em-dash rendering is the official term" "$OUT" "CREDIT_TERM_INVALID"
 
+echo "== two spellings of the same initials do not tell two authors apart =="
+initials_case() {  # byline, contributions
+  printf '# T\n\n%s\n\n## Author Contributions\n\n%s\n' "$1" "$2" > "$TMP/initials.md"
+  OUT="$(python3 "$DET" --manuscript "$TMP/initials.md" 2>&1)"
+}
+initials_case "Jane Roe, John Roe" "J.R. designed the study. J.R wrote the draft."
+has   "J.R. and J.R for two authors"             "$OUT" "CREDIT_INITIALS_UNRESOLVED"
+initials_case "Jane Roe, John Roe" "J.R. designed the study. J. R. wrote the draft."
+has   "J.R. and J. R. for two authors"           "$OUT" "CREDIT_INITIALS_UNRESOLVED"
+initials_case "Jane Roe, John Roe" "Ja.R. designed the study. Jo.R. wrote the draft."
+hasnt "a letter more tells them apart"           "$OUT" "CREDIT_INITIALS_UNRESOLVED"
+initials_case "Anna Bergmann, Alan Beyer" "A.B. designed the study. A.Be. wrote the draft."
+hasnt "a letter more in one of the two forms"    "$OUT" "CREDIT_INITIALS_UNRESOLVED"
+initials_case "Ji-Hoon Kim, Jihoon Kim" "J.-H.K. designed the study. J.H.K. wrote the draft."
+hasnt "a hyphen that only one of them has"       "$OUT" "CREDIT_INITIALS_UNRESOLVED"
+initials_case "Jane Roe, Alan Doe" "J.R. designed the study. J.R and A.D. wrote the draft."
+hasnt "two spellings for one author"             "$OUT" "CREDIT_INITIALS_UNRESOLVED"
+
 echo "== the artifact names its own author =="
 python3 "$DET" --manuscript "$FIX/manuscript_bad.md" --out "$TMP/r.json" >/dev/null 2>&1
 has "qc JSON carries the detector key" "$(cat "$TMP/r.json")" '"detector": "check_credit_integrity"'
