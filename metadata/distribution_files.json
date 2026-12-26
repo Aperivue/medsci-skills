@@ -7633,8 +7633,8 @@
     },
     {
       "path": "skills/write-paper/references/paper_types/ai_validation.md",
-      "size": 15177,
-      "sha256": "92fc1d1d4b1a744f789cb0e4ae787a3a937e9758c87f4d6f30ff2f107363017d"
+      "size": 15290,
+      "sha256": "becf9ae2a6c65177663e381aef590c19433e3f3d2e8c34d47c96379be4a33b4d"
     },
     {
       "path": "skills/write-paper/references/paper_types/animal_study.md",
@@ -7743,8 +7743,8 @@
     },
     {
       "path": "skills/write-paper/references/section_templates/methods_statistical.md",
-      "size": 12498,
-      "sha256": "f7794c2fefa693930ab4a0f41567e0d38fbf9dd933e4f4b4a8395784cc935123"
+      "size": 12597,
+      "sha256": "8011e4ff7e7a3022714ea067691f069b9fb26e95a30713e9520dbb78382c1677"
     },
     {
       "path": "skills/write-paper/scripts/build_title_page_affiliations.py",
@@ -7778,8 +7778,8 @@
     },
     {
       "path": "skills/write-protocol/references/protocol_template.md",
-      "size": 10639,
-      "sha256": "c0c6420e2839970fde213b0bc93cbd72ebf61998a4e7f06cdf50ec95e8bf3693"
+      "size": 10896,
+      "sha256": "b20d083d8c6b511e0bcc8beb6feb29c171b3440a98c8a3a10bd19ea45fb0c717"
     },
     {
       "path": "skills/write-protocol/skill.yml",

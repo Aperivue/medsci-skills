@@ -186,11 +186,15 @@ For diagnostic accuracy:
 
 **Missing data (40-60 words)**
 
-> "Missing values will be counted for each variable. Data are assumed to be missing
-> [mechanism, and why it is plausible here]; under this assumption the primary
-> analysis will use [complete cases / multiple imputation with the outcome in the
+> "Missing values will be counted for each variable. Values are expected to be missing
+> in [which variables], and missingness [may / is not expected to] depend on the
+> outcome because [reason]. The primary analysis will therefore use [complete cases / multiple imputation with the outcome in the
 > imputation model / a likelihood-based mixed model]. A sensitivity analysis will
-> assess [the departure from this assumption that would matter most]."
+> assess [the departure from this assumption that would matter most]. [If imputation
+> is primary: complete-case results will also be reported.]"
+
+Choose the method from which variable is missing and whether that depends on the outcome
+(`/analyze-stats`, `missing_data.md`).
 
 **Software and significance level (20-30 words)**
 

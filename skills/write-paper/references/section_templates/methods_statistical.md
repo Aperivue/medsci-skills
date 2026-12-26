@@ -109,7 +109,7 @@ For exploratory analyses involving {N} comparisons, the Benjamini-Hochberg proce
 ### No Correction (with justification)
 No correction for multiple comparisons was applied to the {number} {subgroup / secondary} analyses. All are reported with 95% CIs that are not adjusted for multiplicity, and they are considered exploratory.
 
-Not for confirmatory claims from three or more tests: use a correction above.
+Not for confirmatory claims. If any one of two or more tests would support the claim, use Bonferroni or Holm above. If all must succeed, test each at the full alpha and say so.
 
 ---
 

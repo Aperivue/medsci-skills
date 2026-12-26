@@ -152,7 +152,8 @@ Follow the target journal's format. Include:
 ### 4.6 Statistical Analysis
 - **Primary metric**: AUC, sensitivity, specificity, accuracy, F1 -- state which and why.
 - **Confidence intervals**: 95% CIs for all primary metrics (bootstrap or exact binomial).
-- **Comparison tests**: for two models on the same cases, DeLong test for AUC and McNemar for sensitivity/specificity.
+- **Comparison tests**: for two models on the same cases, one case per patient, DeLong test for AUC and McNemar for
+  sensitivity/specificity; with several per patient, a patient-level cluster bootstrap or another clustered method.
   Readers with vs without AI, or modality A vs B, with a claim about readers in general: a multi-reader multi-case
   analysis with random readers and cases, for sensitivity and specificity as well as AUC. Standalone AI vs the average
   reader: a method for one AI against a sample of readers; do not copy the AI result to each reader. Both are in
