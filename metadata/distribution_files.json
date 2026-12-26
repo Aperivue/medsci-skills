@@ -1493,8 +1493,8 @@
     },
     {
       "path": "skills/find-journal/references/journal_profiles/Diabetes_Metabolism_Journal.md",
-      "size": 2575,
-      "sha256": "5af48f4e15e349c5759c4c61e10a6267692f19a5417bb9bd22eaa54319482ba0"
+      "size": 2672,
+      "sha256": "7fd6eec00ce8f94e18162712ebf054cf7575c166375016ae1c4c1a8d2d348f32"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/Diagnostic_and_Interventional_Radiology.md",
@@ -1533,8 +1533,8 @@
     },
     {
       "path": "skills/find-journal/references/journal_profiles/IEEE_JBHI.md",
-      "size": 1673,
-      "sha256": "dafa31afb697225e02d7d5cfa81cf9ad8e41ca82c519cdc7dbee85d03f6e9a54"
+      "size": 2033,
+      "sha256": "ce08c18bd479a3ed38cbd9545aba2386731ec052c4418cfdfa10c493962f1171"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/IEEE_TMI.md",
@@ -1623,8 +1623,8 @@
     },
     {
       "path": "skills/find-journal/references/journal_profiles/Journal_of_Biomedical_Informatics.md",
-      "size": 1759,
-      "sha256": "b0a2a7aa791e86b375ba19e63036106ab712cb14f4c9ca0398de75dc19e3f946"
+      "size": 2049,
+      "sha256": "794aa529bcd314ef341200bf69cb28e61a34d85d8fb21cc82a3402842d9904a8"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/Journal_of_Breast_Cancer.md",
@@ -7368,8 +7368,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Diabetes_Metabolism_Journal.md",
-      "size": 7217,
-      "sha256": "4daf7d32d76c1ccbfbb0ca34381d22aa32dca04c2d475755137818d8256de95f"
+      "size": 7609,
+      "sha256": "943422d2c5b747efbd398f0c5c21094e7f176bd5ffdab020b1ba388be2b2019c"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Diagnostic_and_Interventional_Radiology.md",
@@ -7453,8 +7453,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JAMIA.md",
-      "size": 11005,
-      "sha256": "8a7e81fa374e729fc767771b5fc336125e3f66259a646378178eed3bf7631739"
+      "size": 11023,
+      "sha256": "2ef2456073c9820c30de2a716d4784f4c9cabac615f2381c44f4e9797c3ca78d"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JASN.md",
@@ -7478,8 +7478,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JMIR_Medical_Education.md",
-      "size": 3559,
-      "sha256": "3fa333558080031b0f95159e6b17afce916753ce29e6c617f36753170cf2594f"
+      "size": 3953,
+      "sha256": "2691b50ac3086f7e08eeb37b76eca52d15b97142f4e4f501187755003d79db00"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JNIS.md",
@@ -7513,8 +7513,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/KJR.md",
-      "size": 13051,
-      "sha256": "13d697c98f566c008511afef9f23ab6c2d93f516c79e5e5327a44d3b9dccbe64"
+      "size": 13357,
+      "sha256": "f3d4f4b4b41afe6c22f2e799ab0c075083c82d9ca3b260e9d83250b8629a110d"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Kidney_International.md",

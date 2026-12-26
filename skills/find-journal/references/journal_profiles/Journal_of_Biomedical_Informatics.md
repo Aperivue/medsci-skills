@@ -15,10 +15,11 @@ biomedical informatics, clinical informatics, electronic health records, clinica
 
 ## Article Types Accepted
 - Original Research
-- Review Article
-- Methodological Review
-- Short Communication
+- Methodological Review (by invitation only)
+- Commentary (usually by invitation)
 - Special Communication
+- Letter to the Editor
+- Editorial (by invitation only)
 
 ## Classification
 - **Tier:** Q1
@@ -27,3 +28,8 @@ biomedical informatics, clinical informatics, electronic health records, clinica
 
 ## Special Notes
 JBI is distinguished from image-focused AI journals by its emphasis on structured clinical data (EHR, claims, lab results) rather than imaging data. It values methodological rigor and clinical applicability. Studies on large language models for clinical NLP, clinical prediction models, and health information exchange are well-suited. The journal requires clear description of data provenance and clinical context.
+
+## Verification
+- **Source:** https://shop.elsevier.com/journals/journal-of-biomedical-informatics/1532-0464
+- **Date:** 2026-12-26
+- **Note:** checked on this page: article types. Other lines were not re-checked.
