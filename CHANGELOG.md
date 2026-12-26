@@ -8,7 +8,7 @@
 |---|---|
 | `survival_analysis.py` | Redraw every Kaplan-Meier figure. Re-run the log-rank test if the group column has missing values, above all with three or more groups |
 | `render_core_figures.py`, calibration | Always redraw, after checking which intercept your input holds |
-| `repeated_measures.py`, `method = "lmm"` | Always re-run |
+| `repeated_measures.py`, `method = "lmm"` | Re-run, unless there were exactly two visits, no missing outcome and the default `random_effects` |
 | `agreement_analysis.py`, weighted kappa | Re-run if a category of the scale was never used |
 | `agreement_analysis.py`, kappa or ICC | Re-run if agreement was perfect; the interval of 1.000-1.000 was wrong |
 | `diagnostic_accuracy.py` | Re-run if the reference standard is not coded 0/1, `POSITIVE_LABEL` was not 1, a prediction was missing, or an AUC was exactly 0 or 1. With `CLUSTER_COL` set, always redraw the ROC figure, and re-run if a row had no patient ID or a sensitivity or specificity was exactly 0 or 1 |
@@ -258,12 +258,14 @@
   the legend. The AUC is now printed once, in the legend, together with any ΔAUC. No curve or value
   changed.
 - **`/analyze-stats` mixed models no longer assume that every patient changes at the same rate. Re-run
-  `repeated_measures.py` if you used `method = "lmm"`.** With three or more visits, the default had a
+  `repeated_measures.py` if you used `method = "lmm"`, unless you
+  had exactly two visits, no missing outcome and the default `random_effects`.** With three or more visits, the default had a
   random intercept only, which makes the CIs for time and time x group too narrow when patients
   change at different rates: in a simulation with no true difference, the time x group test was
   positive in 12-21% of studies, against 6-7% with a random slope.
   Standard errors now come from the fitted covariance, the method lme4 uses, because those of statsmodels can be
-  several times too large when a variance is close to zero, with two visits as well. The default is now a random intercept and slope. The
+  several times too large when a variance is close to zero; with two visits this mainly concerns
+  `random_effects = "intercept_slope"`. The default is now a random intercept and slope. The
   mixed model also stopped whenever an outcome was missing, yet the script reported that it was
   complete; it now uses every observed visit, prints how many rows were left out, and exits with an
   error if no model could be fitted. Repeated-measures ANOVA works with current versions of pingouin.

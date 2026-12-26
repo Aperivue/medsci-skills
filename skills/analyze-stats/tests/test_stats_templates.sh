@@ -322,8 +322,11 @@ for seed in range(10):
     r = np.random.RandomState(seed); b = r.normal(0, 0.45, 40)
     d = pd.DataFrame([dict(subject_id=i, group=i % 2, time=t, score=50 + b[i] + r.normal(0, 0.9))
                       for i in range(40) for t in range(2)])
-    ok += quiet(rm.run_lmm, d, "subject_id", "time", "score", "group", "intercept_slope", [])[1] is not None
-check(ok == 10, f"TB-4 repeated measures: two visits fit when one optimizer fails ({ok}/10)")
+    _, tab = quiet(rm.run_lmm, d, "subject_id", "time", "score", "group", "intercept_slope", [])
+    ok += tab is not None
+    if seed == 1:           # R: lmer(score ~ time * group + (1 | subject_id)) -> time:group SE 0.366535 [lme4 1.1.35.1]
+        same = tab is not None and close(tab["SE"].iloc[-1], 0.366535, 1e-3)
+check(ok == 10 and same, f"TB-4 repeated measures: two visits fit and equal lme4 when one optimizer fails ({ok}/10)")
 
 # --- AS-2: known-answer cases for the templates no test exercised before ---
 # Every reference value below was computed on 2026-10-04 with R 4.3.3 and the package
