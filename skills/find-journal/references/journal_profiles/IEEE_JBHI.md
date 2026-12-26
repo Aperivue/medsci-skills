@@ -5,7 +5,7 @@
 - **Publisher:** IEEE (Institute of Electrical and Electronics Engineers)
 - **ISSN:** 2168-2194 / 2168-2208
 - **Homepage:** https://www.embs.org/jbhi/
-- **Author guidelines:** https://www.embs.org/jbhi/author-information/
+- **Author guidelines:** https://www.embs.org/jbhi/prepare-and-submit-your-manuscript/
 
 ## Scope
 IEEE JBHI publishes research on information technology and its application to biomedical and health data. Coverage spans biomedical signal processing, wearable sensors, health monitoring, medical image analysis, bioinformatics, telemedicine, and AI-driven clinical decision support. The journal bridges electrical engineering, computer science, and health sciences.
@@ -15,9 +15,9 @@ biomedical signal processing, wearable sensors, health monitoring, ECG analysis,
 
 ## Article Types Accepted
 - Regular Paper
-- Short Paper
-- Survey Paper
-- Correspondence
+- Review Paper (proposal to the Editor-in-Chief first)
+- Special Issue Paper
+- Dataset Paper
 
 ## Classification
 - **Tier:** Q1
@@ -26,3 +26,8 @@ biomedical signal processing, wearable sensors, health monitoring, ECG analysis,
 
 ## Special Notes
 IEEE JBHI is one of the top IEEE journals for health-related AI and engineering research. It values technical depth in signal processing, systems engineering, and algorithm design alongside clinical relevance. The journal is strong in wearable/sensor-based health AI, federated learning for healthcare, and multimodal health data fusion. IEEE formatting and citation style required.
+
+## Verification
+- **Source:** https://www.embs.org/jbhi/prepare-and-submit-your-manuscript/
+- **Date:** 2026-12-26
+- **Note:** checked on this page: article types and the instructions address. The page states that Communications articles are no longer published. Other lines were not re-checked.

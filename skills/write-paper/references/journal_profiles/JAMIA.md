@@ -124,6 +124,6 @@ Submit here when the contribution is the informatics itself: a new method, a sys
 
 | Dimension | JAMIA | Journal of Biomedical Informatics | npj Digital Medicine |
 |-----------|-------|-----------------------------------|----------------------|
-| Society | American Medical Informatics Association (AMIA) | Elsevier (no society) | Nature Portfolio (Springer Nature) |
+| Society | American Medical Informatics Association (AMIA) | Published by Elsevier; endorsed by AMIA | Nature Portfolio (Springer Nature) |
 | Scope | Full spectrum of biomedical and health informatics: clinical care, clinical research, translational science, implementation, imaging, education, consumer health, public health, policy | Computational and informatics methods applied to biomedical data, with emphasis on structured clinical data (EHR, claims, lab results) rather than imaging | Digital health technologies and their clinical application, Nature-family format |
 | Distinguishing feature | AMIA's flagship; explicitly welcomes implementation, policy, and education pieces alongside methods and evaluations | Structured-data / EHR / clinical NLP emphasis; methodological rigor and clinical applicability | Continuous online publication, Nature-style Methods-after-Discussion order, mandatory Data and Code Availability statements |
