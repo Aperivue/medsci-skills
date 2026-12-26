@@ -1178,8 +1178,8 @@
     },
     {
       "path": "skills/design-study/SKILL.md",
-      "size": 17325,
-      "sha256": "3d76263ddf99e63e016ab0abbd71dc3a71f29fcbad0ff3ddfddd18182c3369b5"
+      "size": 19252,
+      "sha256": "ff69d8077e03ea6de1c2ff8e3bd2c4c8cc0cb2c37e9625f8001e2caba9e51bcc"
     },
     {
       "path": "skills/design-study/references/combine_models_ablation_design.md",
@@ -1263,8 +1263,8 @@
     },
     {
       "path": "skills/design-study/skill.yml",
-      "size": 1411,
-      "sha256": "3981d5da7734b90e6905ac329e996b145af82bd6a28ec2a8d42918e9ce077ee5"
+      "size": 1480,
+      "sha256": "088b8335dc909a1a46751b0e2ff5a0426cf9fe402a125484e19d1af7f7de9639"
     },
     {
       "path": "skills/explainability/SKILL.md",
@@ -1338,8 +1338,8 @@
     },
     {
       "path": "skills/find-cohort-gap/SKILL.md",
-      "size": 11793,
-      "sha256": "9d8fc26827ac134f7af68101c07eba6b2cfe1d86624e186dae9d455991769856"
+      "size": 13364,
+      "sha256": "0859cbf9da8dbb31c58935a568b1f949bb0fbacda3cbd3fe6405b9ea6e429827"
     },
     {
       "path": "skills/find-cohort-gap/references/cohort_profile_template.md",
@@ -1348,18 +1348,18 @@
     },
     {
       "path": "skills/find-cohort-gap/references/onepager_template.md",
-      "size": 2809,
-      "sha256": "c92fbf4674580f33064eaa1a21e76f96bba0396be677ee4cb6c67999b5254c38"
+      "size": 2968,
+      "sha256": "e117171865eb22336f5d3df29b10297c0f994992e0e590c0042a188c9b556ee9"
     },
     {
       "path": "skills/find-cohort-gap/references/pattern_scoring_rubric.md",
-      "size": 6603,
-      "sha256": "7f9194e71af7f4a78eafd67105d71d6aeaffa85c1282a4434e8b3e2ae4748de3"
+      "size": 6719,
+      "sha256": "6dd60aa535d4f7d2ad812597f2ee5a1d7f113c6c148b5f95debca650337745a7"
     },
     {
       "path": "skills/find-cohort-gap/references/saturation_query_templates.md",
-      "size": 4294,
-      "sha256": "46cc874b925e6087dcec4f9b3e75d3439c46fb82b6d73fb506d355972f029993"
+      "size": 4415,
+      "sha256": "179957c302d2e12835e5d46cdd074c9910de9fea94852647263a8901f5f06dc8"
     },
     {
       "path": "skills/find-cohort-gap/scripts/build_cohort_profile.py",
@@ -1368,8 +1368,8 @@
     },
     {
       "path": "skills/find-cohort-gap/skill.yml",
-      "size": 2147,
-      "sha256": "ba9d514645ce4f3036b8b8ccdfa09cc7fdc3fafea761685e61f427fed3fdfa5c"
+      "size": 2213,
+      "sha256": "b0a3f4f6148ac344777666329192da303440017735193cd94be0c3579c0c311b"
     },
     {
       "path": "skills/find-journal/POLICY.md",
@@ -3938,8 +3938,8 @@
     },
     {
       "path": "skills/orchestrate/SKILL.md",
-      "size": 35974,
-      "sha256": "e670dbac88a7d6bb8777817d1ce69c675ccec3bf23b470a1086da5bcb64feed6"
+      "size": 36343,
+      "sha256": "cb0bb38426580f2c30845b4ee6d972b3a247da59760ab1c8fd4141c604d15db6"
     },
     {
       "path": "skills/orchestrate/references/data_flow_contract.md",
@@ -5303,8 +5303,8 @@
     },
     {
       "path": "skills/search-lit/SKILL.md",
-      "size": 19438,
-      "sha256": "2b4b7d32a9b0d2b239a09cf6cdf3d9e6ccd06e0886f496fb828102c64a9452a0"
+      "size": 20578,
+      "sha256": "f2b86e6499378b8a0eef870613541633d3384bfe04069ef14fe3db75d496dc88"
     },
     {
       "path": "skills/search-lit/references/embase_browser.md",
@@ -5315,6 +5315,11 @@
       "path": "skills/search-lit/references/parse_pubmed.py",
       "size": 14111,
       "sha256": "10a122f9c07e4cc2ee1343767863d66b47b1d387d888a6649e1e8d851909f065"
+    },
+    {
+      "path": "skills/search-lit/references/prior_work_to_question.md",
+      "size": 8848,
+      "sha256": "4cc9ecadfa0b095815eb9ccf470ec6522523c8293fa9298bad87e5184b178580"
     },
     {
       "path": "skills/search-lit/references/pubmed_eutils.sh",
@@ -5428,8 +5433,8 @@
     },
     {
       "path": "skills/search-lit/skill.yml",
-      "size": 2909,
-      "sha256": "e2012645dc4296fdb1096f2e711969698e832051ab3ede8de8ce28d3a9735ea2"
+      "size": 3124,
+      "sha256": "6201fb026c522feaea9dc086d28424272d13001fedebbfe841a0d8b8380657dd"
     },
     {
       "path": "skills/self-review/SKILL.md",
@@ -7163,8 +7168,8 @@
     },
     {
       "path": "skills/write-paper/SKILL.md",
-      "size": 39585,
-      "sha256": "4648b33d0fd9e2e04ef153edadd5573afdd20d5391530feb3a594dc639c88438"
+      "size": 39974,
+      "sha256": "425b07a70514a010a3fc4b197a06cd3025e5f5612ee770963f44b47b00a1951b"
     },
     {
       "path": "skills/write-paper/references/exemplar_abstract.md",
@@ -7703,8 +7708,8 @@
     },
     {
       "path": "skills/write-paper/references/section_guides/introduction.md",
-      "size": 4084,
-      "sha256": "43a12cac323ce4068d5698f3ab7ef08d80b07f13e7aecffcab76d7c76a5f66c8"
+      "size": 4786,
+      "sha256": "d524804d937f70c0a56161789b948d9219efb0a983621bddb60b3c9c1b47be26"
     },
     {
       "path": "skills/write-paper/references/section_guides/methods.md",
@@ -7758,8 +7763,8 @@
     },
     {
       "path": "skills/write-protocol/SKILL.md",
-      "size": 6376,
-      "sha256": "46bd1e3a5913b38b42abba269d8d98df270150dbfe12b2dded6e31b6fbdef235"
+      "size": 6457,
+      "sha256": "b7207486322860364f67ba723bd4f88dedffcd46b557531d952d034b910e58c3"
     },
     {
       "path": "skills/write-protocol/references/ethics_checklist.md",
@@ -7768,8 +7773,8 @@
     },
     {
       "path": "skills/write-protocol/references/protocol_template.md",
-      "size": 10411,
-      "sha256": "d32b2dfa011805e84c892f014e773c3324f7bda8ce6cc97e0b3d10f5481bbdb2"
+      "size": 10443,
+      "sha256": "70aa480233e0af7277d9a3fa5befabb9ce926c672db555e0e924fbb5bab4df24"
     },
     {
       "path": "skills/write-protocol/skill.yml",

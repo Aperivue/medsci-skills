@@ -134,13 +134,19 @@ For each candidate:
 | 1-30 | 1+ | No | **Yellow** | Viable only with very specific angle (unique population, novel endpoint). |
 | >30 | Any | No | **Yellow** (borderline Red) | As above. |
 | Any | Any | Yes, outdated (>5 yr) or limited scope | **Yellow** | As above. |
-| Any | Any | Yes, recent | **Red** | Avoid unless doing NMA or using truly unique data. |
+| Any | Any | Yes, recent | **Red** | Not another study of the same kind. See below for what can still be worth doing. |
+
+The grade counts papers. It does not say whether the answer matters, and it is only as good as the query. A crowded
+field can still need a head-to-head comparison, an external validation of a score in use, a study that settles a
+conflict, or an evaluation of a changed guideline. An empty field may be empty because nobody needs the answer. After
+the user selects finalists, read the closest studies for each and record what they left open and why, following
+`${CLAUDE_SKILL_DIR}/../search-lit/references/prior_work_to_question.md` sections 1-2.
 
 ### "So What" Test
 
-For each candidate, articulate 2-3 potential clinical implications of the findings.
-If you cannot state why a clinician or policymaker would care about the result,
-the topic fails regardless of gap score.
+For each candidate, state who decides what with the answer, what changes if the result is positive, and what
+changes if it is negative or null. If nobody can be named, or only one direction would be worth reporting, the topic
+fails regardless of gap score.
 
 **Output:** Saturation table with grade, paper count, longitudinal gap status, and
 "So What" statement for each candidate.
@@ -170,11 +176,15 @@ reference `[UNVERIFIED - NEEDS MANUAL CHECK]`.
 
 | Total Score | Recommendation |
 |-------------|----------------|
-| 5-6 | Top-tier journal target (Lancet sub, JACC, J Hepatol level) |
-| 3-4 | Specialty journal target (solid publication) |
-| 0-2 | Restructure or kill — find a stronger angle before proceeding |
+| 5-6 | The cohort offers a clear advantage over earlier studies |
+| 3-4 | Some advantage; say which open point it addresses |
+| 0-2 | Little advantage from this cohort; keep only if the answer itself is needed |
 
-**Gate:** Present scoring results and comparison tables. User approves final ranking.
+The score measures what this cohort adds, not how important the question is, and it does not predict the journal. The final
+ranking, after Phase 5, goes by the "So What" answers and feasibility first, then by score. A topic with a high score and no user of the
+answer ranks below a lower score that settles an open decision.
+
+**Gate:** Present scoring results and comparison tables. User approves which finalists go on to the feasibility check.
 
 ## Phase 5: Feasibility Gate
 
@@ -213,7 +223,10 @@ For each scored finalist, verify practical feasibility.
 - **Conditional Go**: Minor issues solvable (e.g., missing data manageable with imputation).
 - **No-Go**: Fatal flaw (insufficient events, no valid endpoint, key variable unavailable).
 
-**Output:** Feasibility report for each finalist with Go/Conditional/No-Go status.
+**Output:** Feasibility report for each finalist with Go/Conditional/No-Go status, and the final ranking. No-Go topics are
+listed with the reason, not ranked.
+
+**Gate:** User approves the final ranking.
 
 ## Phase 6: Output — Ranked Proposals + One-Pagers
 
@@ -226,10 +239,13 @@ For each scored finalist, verify practical feasibility.
 | 2 | ... | Blue (0 papers) | 3/6 | Conditional | Radiology | 8 months |
 ```
 
-### One-Pager for Each Finalist
+### One-Pager for Each Ranked Finalist (Go or Conditional Go)
 
 Fill every section of the template at `${CLAUDE_SKILL_DIR}/references/onepager_template.md`;
 give the target journal with its rationale (PI alignment, scope match, gap fit). Save one-pagers
 as markdown files: `{output_dir}/gap_proposal_{rank}_{short_topic}.md`
 
-**Downstream:** output feeds into `/design-study` → `/write-paper`.
+**Downstream:** for the topic the user picks, first run the "already answered or under way" and size-of-result checks in
+section 3 of the guide below. If it is already answered, or these data cannot show a result of that size, return to the
+ranking and let the user choose again. Then fill the brief template in section 4 of
+`${CLAUDE_SKILL_DIR}/../search-lit/references/prior_work_to_question.md`, save it as `references/prior_work_brief.md`; it feeds `/design-study` → `/write-paper`.
