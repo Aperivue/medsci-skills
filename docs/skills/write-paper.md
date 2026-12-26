@@ -53,7 +53,7 @@
 - `phase7_integrity_audits.md`
 - `phase7_polish_detail.md`
 - `phase8_cover_letter.md`
-- `section_guides/` (7 files)
+- `section_guides/` (8 files)
 - `section_templates/` (1 file)
 
 **Scripts** (`skills/write-paper/scripts/`):

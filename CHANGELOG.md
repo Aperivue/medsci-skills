@@ -26,6 +26,15 @@
 
 ### Changed
 
+- **`/write-paper` starts from one claim sentence and carries it through the paper.** It asks for the
+  population, comparison, primary result and boundary at the start, takes them from the pre-specified primary
+  analysis, and checks that the Abstract conclusion, the first Discussion paragraph and the final conclusion make
+  the same claim at the same strength. A new guide, `section_guides/argument.md`, covers wording strength, the
+  order of Results, main text or supplement, changes from the plan, and what the study adds. Conflicting advice
+  on numbers in the first Discussion paragraph and on limitations was removed.
+- **`/self-review`, `/peer-review` and `/humanize` treat a claim weaker than its evidence as a problem too.**
+  An overclaim is now corrected by naming what was measured, not by adding "may potentially". `/humanize`
+  no longer sets wording strength from the P value.
 - **`/peer-review` and `/self-review` ask four more questions.** In a non-inferiority or equivalence trial
   they ask for the full-analysis-set and per-protocol results together, and no longer call a per-protocol
   primary analysis a major flaw by itself when both are reported. They separate a detection rate from

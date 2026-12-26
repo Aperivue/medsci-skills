@@ -51,7 +51,7 @@ Follow the target journal's format. Include:
 - **Purpose**: Clinical problem + study objective.
 - **Materials and Methods**: Dataset size and source, model type, reference standard, primary metric.
 - **Results**: Primary performance metric with 95% CI, key comparison result.
-- **Conclusion**: Clinical implication, not just "the model performed well."
+- **Conclusion**: The claim sentence, then the clinical implication the result supports, or what it leaves open. Not just "the model performed well."
 
 ---
 
@@ -217,8 +217,8 @@ Follow the target journal's format. Include:
 > interactive planning gate.
 
 ### Paragraph 1: Summary
-- Restate key findings without repeating exact numbers.
-- Frame in context of the study aim.
+- Open with the claim sentence (`section_guides/argument.md`), including the primary result and its number.
+- Leave the other numbers in Results.
 
 ### Paragraphs 2-3: Performance in Context (anchor paper driven)
 - Organize around anchor papers provided by the user.
@@ -245,10 +245,10 @@ Typical AI study limitations to address honestly:
 6. For LLMs: model version changes, non-reproducibility, API dependency.
 7. No prospective clinical validation.
 8. No assessment of clinical outcome impact.
-For each: (a) what it is, (b) how mitigated, (c) direction of residual bias.
+For each: (a) what it is, (b) what it does to the result (direction of bias when the data or design show it, or the use it rules out), (c) how it was addressed, only where something was actually done.
 
 ### Conclusion
-- One to two sentences: main finding and primary clinical implication.
+- One to two sentences: the claim sentence, then the implication the result supports, or what it leaves open.
 - Must be a citable statement — memorable and specific.
 
 ---

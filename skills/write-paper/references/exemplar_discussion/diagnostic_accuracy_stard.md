@@ -31,7 +31,8 @@ introduces **no new results** and cites **no tables/figures**.
   context (and, for an AI index test, the prospective evaluation still required).
 
 ## Conclusion
-- One paragraph matched to the evidence — "supports/triages", not "replaces [the comparator]"
+- State what the test showed, with the number, then the implication the result supports or what it leaves
+  open. Not "replaces [the comparator]"
   unless a non-inferiority comparison and prospective data support replacement.
 
 ## Common omission

@@ -36,7 +36,7 @@ Four sections matching the journal's required headings (common variants shown):
 ### Conclusion
 - One to two sentences. Restate the main finding and its implication.
 - Do NOT end with "further studies are needed."
-- Be specific: "This model achieved diagnostic accuracy comparable to fellowship-trained radiologists and may reduce interpretation time for emergency CT studies."
+- Be specific: "In patients with suspected pulmonary embolism, the model identified more emboli than the initial report at the same specificity (96 vs 88 of 100; difference, 8 percentage points; 95% CI, 2 to 14)."
 
 ---
 
@@ -130,9 +130,9 @@ Four sections matching the journal's required headings (common variants shown):
 - Every table and figure must be referenced in the text.
 - Numbers in text must match tables exactly.
 - Report exact p-values; use "P < .001" only when truly below 0.001.
-- Present data in the same order as Methods subsections.
+- Order by the research question, with outcomes in the same order as in Methods (`section_guides/results.md`).
 - NO comparisons with prior literature (save for Discussion).
-- NO causal language ("caused," "led to," "due to") — use "was associated with."
+- NO causal language ("caused," "led to," "due to") — use "was associated with." A randomised comparison may say "reduced" or "increased."
 - NO evaluative adjectives without numbers ("high," "notable," "remarkable").
 - NO hedge words implying interpretation ("suggests," "implies," "indicates importance").
 - Banned openers: "Interestingly," "Notably," "Remarkably," "Surprisingly," "As expected."
@@ -146,8 +146,8 @@ Four sections matching the journal's required headings (common variants shown):
 > planning gate. If not provided, identify anchor papers from the reference list.
 
 ### Paragraph 1: Summary of Key Findings
-- Restate the principal findings in the context of the study aim.
-- Do not repeat exact numbers from Results (paraphrase).
+- Open with the claim sentence (`section_guides/argument.md`), including the primary result and its number.
+- Leave the other numbers in Results.
 - One paragraph, 3-5 sentences.
 
 ### Paragraphs 2-3: Comparison with Prior Literature (anchor paper driven)
@@ -159,22 +159,23 @@ Four sections matching the journal's required headings (common variants shown):
 
 ### Paragraph 4: Clinical Implications
 - What does this mean for clinical practice, training, or future research?
-- Be specific: "{AI tool} could be integrated into {specific workflow} to {specific benefit}."
+- Be specific about the decision the result bears on, and stay within what was measured. If the result is
+  inconclusive, say what it leaves open.
 - Avoid vague statements about "future directions."
 
 ### Paragraph 5: Limitations
 - Ordered by severity (most impactful first).
 - Be specific and honest.
 - Do NOT start with "Our study has several limitations."
-- For each limitation: (a) what it is, (b) how it was mitigated, (c) direction of residual bias.
-- Template: "This study has limitations. First, the retrospective design at a single
-  institution limits generalizability; however, the multicenter external test set partially
-  addresses this, and any selection bias would likely inflate performance estimates."
+- For each limitation: (a) what it is, (b) what it does to the result (direction of bias when the data or design show it, or the use it rules out), (c) how it was addressed, only where something was actually done.
+- Example: "Radiologists did not see the model output, so the results show which patients the model
+  would select, not how radiologists would act on that selection. Patients without follow-up imaging were
+  excluded, which could change the sensitivity of either strategy in a direction we cannot determine."
 
 ### Conclusion (within Discussion, final paragraph or sentence)
 - One to two sentences restating the single most important finding.
 - Must be a citable statement — memorable and specific.
-- Template: "In summary, {main finding} in {context}, suggesting {implication}."
+- The claim sentence, then its implication if the result supports one, or what it leaves open.
 
 ---
 

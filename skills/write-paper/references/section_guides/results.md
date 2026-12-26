@@ -5,12 +5,12 @@ Loaded on-demand when drafting the Results section.
 
 ---
 
-## Core Principle: Mirror Symmetry with Methods
+## Core Principle: Answer the Question, in an Order Methods Prepared
 
-Results must follow the same order as Materials and Methods. Each M&M subsection
-should have a corresponding Results subsection. If Methods describes the population
-first, then the index test, then statistical analysis — Results presents population
-characteristics first, then index test findings, then statistical comparisons.
+Order Results by the research question: population, then the primary answer, then what explains or
+bounds it, then secondary findings (`argument.md`, section 3). Every result needs a method the reader has
+already met, so outcomes and analyses appear in Methods in the same order. The two sections need not match
+subsection for subsection: "Statistical analysis" has no Results section of its own.
 
 | M&M Order | Results Counterpart |
 |-----------|-------------------|
@@ -103,7 +103,7 @@ Before finalizing Results, verify these cross-references:
 
 Before finalizing Results:
 
-- [ ] Follows the same order as Methods?
+- [ ] Population first, then the primary answer (or what changed, where the reader needs it first), with outcomes in the same order as in Methods?
 - [ ] Flowchart present with internally consistent numbers?
 - [ ] Table 1 present with consistent decimal places?
 - [ ] All primary endpoints have 95% CI and exact p-values?

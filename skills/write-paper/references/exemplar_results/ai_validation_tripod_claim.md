@@ -1,7 +1,8 @@
 # Results structure — AI/ML model development + validation (TRIPOD+AI / CLAIM)
 
 A structure model for the Results of a clinical AI/ML model study. It follows its Methods
-AI-validation sibling in Methods order. Each heading is a paragraph; each bullet is *what it must establish*.
+AI-validation sibling in its elements
+(for order, see `section_guides/argument.md` section 3). Each heading is a paragraph; each bullet is *what it must establish*.
 Fill the `[brackets]`; do not copy this text. Report findings only — no interpretation.
 
 ## Cohort assembly and data partition (Figure 1)
