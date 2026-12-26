@@ -1,15 +1,27 @@
 # Changelog
 
-## [Unreleased]
+## [6.9.1] - 2026-12-27
+
+**What you will notice**
+
+- **Fewer wrong alerts** from the five manuscript checks that were most often wrong: null results, reference
+  order, author contributions (two alerts) and the AI-use disclosure.
+- **Participant counts are added up when several exclusions share one verb**, as most papers write them.
+- **The NHANES demo now shows the right confidence intervals.** If you quoted an interval from it, take the new
+  one. Your own analyses are not affected: the `/analyze-stats` template was already correct.
+
+Some checks also read places they used to skip, such as the findings of a structured abstract, so a manuscript
+that passed 6.9.0 may raise a new alert. Run `/self-review` and the `/sync-submission` checks again before you submit.
 
 ### Changed
 
 - **The five alert types most often wrong in the December 2026 measurement read the manuscript more closely.**
   - `/self-review` null results (`CONFIRM_NULL_NO_MDE`): reads the findings of a structured abstract, which it
     used to skip. A confidence interval in the claim's own sentence, or in the next one that gives the
-    estimate, now answers it, and so does a statement of imprecision beside it. In the Discussion only a
-    sentence that concludes from the null ("our results suggest", "in conclusion") counts, not a result
-    restated there. A precision statement elsewhere in the same section no longer covers a bare claim.
+    estimate, now answers it, and so does a statement of imprecision beside it. In the
+    Discussion only a sentence that concludes from the null ("our results suggest", "in conclusion") counts, not
+    a result restated there, so a paper without a Conclusion section is checked less than before. A precision
+    statement elsewhere in the same section no longer covers a bare claim.
   - `/self-review` reference order (`REFERENCE_ORDER`): bracketed values such as `39 [11]`, `[0, 1]`,
     `[1995-2002]` and `QE[127] = 151.5` are not citations, and references first cited in a table, its note, a
     caption or a box are left out of the order check.
@@ -23,10 +35,10 @@
 - **`/self-review` participant counts (`CASCADE_SUM`) read an exclusion list with one verb.** "Of 9,254
   participants, 3,685 were excluded for age, 394 for a missing BMI, and 165 for ..." is now added up; before,
   only the count beside "excluded" was read, so a flow off by 27 passed. The check works within one paragraph
-  and stays silent when a count is unexplained, reasons overlap, or the final number counts something else. It
-  no longer pairs a first "screened" with a first "included" from different parts of the paper. A list whose
-  counts stand only in brackets, or a flow told over several paragraphs or bullets, is not read, so silence does
-  not prove that a flow adds up.
+  and leaves a list alone when a count is unexplained, reasons overlap, or the final number counts something else
+  ("leaving 1,800 eyes", "640 matched patients"). It no longer pairs a first "screened" with a first "included"
+  from different parts of the paper. A list whose counts stand only in brackets, or a flow told over several
+  paragraphs or bullets, is not read, so silence does not prove that a flow adds up.
 
 ### Fixed
 
