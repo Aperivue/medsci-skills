@@ -165,4 +165,52 @@ for label, id_col in cases.items():
 print("  hostile values OK (quote, backslash, breakout header, manifest name, pretrained source)")
 PY
 
+# (8) TEST-SET LOG: every evaluate.py calls log_test_use once, after the checkpoint is loaded and before any
+#     test case is read. The function is stdlib, so it runs here without torch: one line per call, the
+#     checkpoint hash follows the file, and an unwritable log warns instead of stopping the run.
+python3 - "$WORK" <<'PY' || exit 1
+import ast, csv, os, sys, contextlib, io
+from pathlib import Path
+work = Path(sys.argv[1])
+for task in ("repo", "classification", "detection", "synthesis", "ssl", "finetune"):
+    tree = ast.parse((work / task / "evaluate.py").read_text(encoding="utf-8"))
+    fns = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+    body = fns["main"].body
+    where = lambda name: [i for i, s in enumerate(body) for n in ast.walk(s) if isinstance(n, ast.Call)
+                          and getattr(n.func, "id", getattr(n.func, "attr", "")) == name]
+    loop = [i for i, s in enumerate(body) if isinstance(s, ast.With)]
+    assert len(where("log_test_use")) == 1, f"FAIL: {task}: log_test_use is not called exactly once"
+    assert where("load_state_dict")[0] < where("log_test_use")[0] < loop[0], f"FAIL: {task}: log_test_use is misplaced"
+    for name in ("torch.load", "log_test_use"):
+        args = [ast.unparse(n.args[0]) for n in ast.walk(fns["main"]) if isinstance(n, ast.Call)
+                and ast.unparse(n.func) == name]
+        assert args == ["CHECKPOINT"], f"FAIL: {task}: {name} does not take the one CHECKPOINT constant: {args}"
+    # Run it with the script's own stdlib imports, so that a missing import fails here for every task.
+    own = [n for n in tree.body if isinstance(n, ast.Import)
+           and all(a.name in ("csv", "datetime", "hashlib") for a in n.names)]
+    ns = {}
+    exec(compile(ast.Module(own + [fns["log_test_use"]], []), "evaluate.py", "exec"), ns)
+    os.chdir(work / task)
+    with contextlib.redirect_stdout(io.StringIO()):
+        ns["log_test_use"]("absent.pt", 1)
+    assert "absent.pt,unreadable," in Path("test_set_log.csv").read_text(encoding="utf-8"), f"FAIL: {task}: no log line"
+    Path("test_set_log.csv").unlink()
+os.chdir(work / "repo")
+out = io.StringIO()
+with contextlib.redirect_stdout(out):
+    for content in (b"a", b"a", b"b"):
+        Path("best.pt").write_bytes(content)
+        ns["log_test_use"]("best.pt", 3)
+        with open("test_set_log.csv", "rb+") as f:   # as if a hand-edited file had lost its last line end
+            f.seek(-2, os.SEEK_END)
+            f.truncate()
+    ns["log_test_use"]("best.pt", 3, log="no_such_dir/log.csv")
+rows = list(csv.DictReader(open("test_set_log.csv", encoding="utf-8")))
+hashes = [r["checkpoint_sha256_16"] for r in rows]
+assert len(rows) == 3 and hashes[0] == hashes[1] != hashes[2], f"FAIL: test-set log rows: {rows}"
+assert all(r["n_test_rows"] == "3" and r["split_sha256_16"] != "unreadable" for r in rows), f"FAIL: {rows}"
+assert "WARNING" in out.getvalue(), "FAIL: an unwritable log gave no warning"
+print("  test-set log OK (6 tasks; one line per use; never stops the run)")
+PY
+
 echo "PASS: 6 tasks scaffold to a disjoint+seeded split (frozen) with hygiene-clean code; segmentation forward tier + fine-tuning provenance gate verified; user values stay inside their string literals."

@@ -19,6 +19,10 @@
   of predicted risks.** Pass them as `flexible` and `predicted`. The `/analyze-stats` calibration guide
   now shows how to calculate the band. The legend moved below the plot, and the logistic fit is
   dash-dotted so that it differs from the flexible curve without colour.
+- **`/model-scaffold` keeps a record of when the test set was used.** Each run of the generated `evaluate.py` that
+  reaches the test split, also one that fails later, adds a line to `test_set_log.csv` with the time, checkpoint and
+  split hashes, and number of manifest rows. The Methods stub asks how many times it was used. It only records: it does not block a run, and it cannot
+  see the test set being opened by a notebook or another script. Repositories generated earlier do not have it.
 - **First measurement of all 93 detectors on controlled test cases** (`evaluation/runs/2026-12-25_arm-a/`).
   In two of the six families every result name appeared in the detector-related CI tests; the other four
   lack one, one, two and three names. This is triggering coverage, not accuracy. Six of the seven now
