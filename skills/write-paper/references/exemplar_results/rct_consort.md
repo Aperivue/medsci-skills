@@ -9,7 +9,8 @@ Fill the `[brackets]`; do not copy this text. Report findings only — no interp
 - The CONSORT flow: assessed → randomized → allocated (received / did not receive) → followed up
   (lost, discontinued, with reasons) → analyzed, **per arm**, with counts.
 - The cascade reconciles (randomized = Σ analyzed + Σ excluded-with-reason); the number
-  **analyzed for the primary outcome** matches the ITT denominator. Numbers match the Abstract,
+  **analyzed for the primary outcome** matches the ITT denominator; a non-inferiority or equivalence trial
+  gives the number in each analysis set, per arm. Numbers match the Abstract,
   Methods, and Table 1.
 
 ## Recruitment and baseline (Table 1)
@@ -19,8 +20,10 @@ Fill the `[brackets]`; do not copy this text. Report findings only — no interp
 
 ## Primary outcome
 - The pre-specified **primary** outcome by arm: the **effect estimate with its 95% CI** and the
-  absolute numbers per arm (events/N or mean±SD), on the **ITT** population — not just a p-value.
-- For non-inferiority: the CI relative to the **pre-stated margin** (the conclusion follows from
+  absolute numbers per arm (events/N or mean±SD), on the **ITT** population in a superiority trial — not just
+  a p-value.
+- For non-inferiority or equivalence: the CI relative to the **pre-stated margin**, for the ITT (full
+  analysis) set and the per-protocol set with equal prominence (the conclusion follows from
   where the CI sits, not from a significance test).
 
 ## Secondary outcomes and harms
@@ -30,10 +33,10 @@ Fill the `[brackets]`; do not copy this text. Report findings only — no interp
 
 ## Subgroups and sensitivity
 - Pre-specified subgroup analyses with the **interaction test**, framed as exploratory; the
-  per-protocol analysis beside ITT (concordance is reassuring; divergence is discussed, not hidden).
+  per-protocol analysis beside ITT in a superiority trial (concordance is reassuring; divergence is discussed, not hidden).
 
 ## Common omission
-- **Baseline p-values** (should not appear), and the **primary reported off the per-protocol set**
-  rather than ITT, or without its absolute per-arm numbers — the Results elements RCT drafts most
+- **Baseline p-values** (should not appear), and, in a superiority trial, the **primary reported off the
+  per-protocol set** rather than ITT, or without its absolute per-arm numbers — the Results elements RCT drafts most
   often get wrong. Cross-reference `section_guides/results.md`, the
   `peer-review/references/domain-probes/rct_trial.md` probes, and the CONSORT flow requirement.

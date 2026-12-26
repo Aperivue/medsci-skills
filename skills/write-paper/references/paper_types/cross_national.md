@@ -66,7 +66,7 @@ Notes:
 - If relevant, cite Mendelian randomization evidence showing ancestral or population differences.
 
 ### Paragraph 3: Cross-National Gap and Study Aim
-- Template: "To our knowledge, no prior study has evaluated {association} within a cross-national comparative framework."
+- Template: "In a search of {databases} to {date}, we found no study that evaluated {association} within a cross-national comparative framework."
 - Template: "To address this gap, we analyzed nationally representative data from {Dataset A} and {Dataset B} collected between {years} to compare {outcome} in {Country A} and {Country B}."
 - Optional: justify the country pairing with cultural, genetic, or healthcare system differences.
 

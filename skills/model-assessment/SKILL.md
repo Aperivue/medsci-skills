@@ -132,7 +132,8 @@ cases: that is the uncertainty of the test-set estimate. Seed-to-seed SD across 
 different quantity (training-run variability, usually smaller) — report it separately, over ≥ 5
 runs, for a training-recipe or model-comparison claim, and never present it as the CI. A frozen
 vendor or open-weights model has no training runs to vary; its uncertainty is the test-set CI. Add
-**calibration** — for a binary risk or diagnostic output, calibration-in-the-large (intercept), the
+**calibration** — for a binary risk or diagnostic output, calibration-in-the-large (the
+intercept with the slope fixed at 1), the
 calibration slope and a flexible (loess) calibration curve, plus the Brier score; ECE only as a
 supplementary top-label summary for multi-class confidence, with its binning stated — and
 **subgroup** slices (the Model Card Factors). Emit `results.md` (metrics report) and a **per-case

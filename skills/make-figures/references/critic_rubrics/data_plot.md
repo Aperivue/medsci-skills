@@ -61,8 +61,9 @@ list to the user.
 
 ### Calibration plot
 - Ideal diagonal line (y=x) shown
-- Binned observed vs. predicted points
-- Hosmer-Lemeshow p-value or Brier score reported
+- Flexible (loess or spline) calibration curve with its 95% band; grouped observed vs. predicted points are optional
+- Calibration slope and calibration-in-the-large reported, with the Brier score where available; not a
+  Hosmer-Lemeshow P value
 - Histogram of predicted probabilities overlaid or beside the plot
 
 ### Bland-Altman

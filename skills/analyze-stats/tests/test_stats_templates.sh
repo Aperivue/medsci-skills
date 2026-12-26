@@ -52,7 +52,7 @@ present dca_plot.R 'net_intervention_avoided' "ST-20 dca: interventions avoided 
 
 echo "--- runtime (python) ---"
 SKIPPED=0
-PY_RUNTIME_CHECKS=37
+PY_RUNTIME_CHECKS=38
 if python3 -c "import numpy, pandas, scipy, sklearn, matplotlib, statsmodels" 2>/dev/null; then
   WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
   OUT="$(python3 - "$T" "$WORK" <<'PY' 2>&1
@@ -317,6 +317,16 @@ _, tab = quiet(rm.run_lmm, d, "subject_id", "time", "score", "group", "intercept
 # R: lmer(score ~ time * group + (time | subject_id)) -> SE 0.4937; MixedLM's Hessian gives 1.4-2.0
 check(close(tab["SE"].iloc[-1], 0.4937, 0.01), "TB-4 repeated measures: SE equals lme4 near a zero slope variance")
 check(max(off) < 0.01, "TB-4 repeated measures: visits in days give the same SE as visits in years")
+ok = 0                      # two visits: one optimizer stopping with "Singular matrix" must not end the run
+for seed in range(10):
+    r = np.random.RandomState(seed); b = r.normal(0, 0.45, 40)
+    d = pd.DataFrame([dict(subject_id=i, group=i % 2, time=t, score=50 + b[i] + r.normal(0, 0.9))
+                      for i in range(40) for t in range(2)])
+    _, tab = quiet(rm.run_lmm, d, "subject_id", "time", "score", "group", "intercept_slope", [])
+    ok += tab is not None
+    if seed == 1:           # R: lmer(score ~ time * group + (1 | subject_id)) -> time:group SE 0.366535 [lme4 1.1.35.1]
+        same = tab is not None and close(tab["SE"].iloc[-1], 0.366535, 1e-3)
+check(ok == 10 and same, f"TB-4 repeated measures: two visits fit and equal lme4 when one optimizer fails ({ok}/10)")
 
 # --- AS-2: known-answer cases for the templates no test exercised before ---
 # Every reference value below was computed on 2026-10-04 with R 4.3.3 and the package

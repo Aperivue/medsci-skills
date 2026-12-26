@@ -30,7 +30,9 @@ bootstrap). AUC comparison by DeLong test.
   threshold of 0.5"; "at the Youden threshold derived on the training set"). A Youden cut-off
   chosen on the reported data is exploratory and optimistic — say so
 - **Per-class results**: For multi-class, show per-class + macro/micro average
-- **Comparison P values**: DeLong test for AUC, McNemar for sensitivity/specificity
+- **Comparison P values**: for two models or tests on the same cases, one case per patient, DeLong test for
+  AUC and McNemar for sensitivity/specificity. A claim about readers in general needs a multi-reader
+  multi-case analysis instead (`reader_study.md`)
 - **Decimal places**: 2-3 for proportions (0.92), 2-3 for AUC (0.94)
 - **Reader studies**: Include per-reader AND pooled results
 

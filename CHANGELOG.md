@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+**Results to check after updating.** Each line is explained under Fixed.
+
+| If you used | What to do |
+|---|---|
+| `survival_analysis.py` | Redraw every Kaplan-Meier figure. Re-run the log-rank test if the group column has missing values, above all with three or more groups |
+| `render_core_figures.py`, calibration | Always redraw, after checking which intercept your input holds |
+| `repeated_measures.py`, `method = "lmm"` | Re-run, unless there were exactly two visits, no missing outcome and the default `random_effects` |
+| `agreement_analysis.py`, weighted kappa | Re-run if a category of the scale was never used |
+| `agreement_analysis.py`, kappa or ICC | Re-run if agreement was perfect; the interval of 1.000-1.000 was wrong |
+| `diagnostic_accuracy.py` | Re-run if the reference standard is not coded 0/1, `POSITIVE_LABEL` was not 1, a prediction was missing, or an AUC was exactly 0 or 1. With `CLUSTER_COL` set, always redraw the ROC figure, and re-run if a row had no patient ID or a sensitivity or specificity was exactly 0 or 1 |
+| `dta_meta_analysis.R`, or the DTA code in the `/meta-analysis` guides | Always re-run |
+| `survey_weighted_analysis.py` | Re-run if a sampling unit (PSU) had no complete case, overall or within a subgroup you analysed |
+| A `/model-scaffold` repository | Regenerate it, or copy the changes over |
+
 ### Added
 
 - **`/analyze-stats` analyses multi-reader multi-case (MRMC) reader studies.** The new template
@@ -19,6 +33,9 @@
   of predicted risks.** Pass them as `flexible` and `predicted`. The `/analyze-stats` calibration guide
   now shows how to calculate the band. The legend moved below the plot, and the logistic fit is
   dash-dotted so that it differs from the flexible curve without colour.
+- **`/make-figures` has a nomogram guide** (PR #716, by an outside contributor). It lists what each axis must show, what a
+  logistic, Cox or competing-risks model must publish so that readers can calculate the same risk, and which
+  calibration to report beside it. It is guidance; no script draws the nomogram.
 - **`/model-scaffold` keeps a record of when the test set was used.** Each run of the generated `evaluate.py` that
   reaches the test split, also one that fails later, adds a line to `test_set_log.csv` with the time, checkpoint and
   split hashes, and number of manifest rows. The Methods stub asks how many times it was used. It only records: it does not block a run, and it cannot
@@ -94,6 +111,13 @@
 
 ### Fixed
 
+- **Older advice that contradicted the current guides is gone from templates and checklists.** The regression
+  table standard gave "P < .10 in univariable" as an example of choosing covariates and offered the
+  Hosmer-Lemeshow test; the Table 1 standard treated a Shapiro-Wilk rejection as equal to the skewness rule;
+  the `/make-figures` calibration checklist asked for a Hosmer-Lemeshow P value. The diagnostic and model
+  comparison tables now send claims about readers in general to the reader-study table, the randomised-trial
+  examples report both analysis sets for non-inferiority, the cross-national template no longer claims that no prior study exists, and
+  `/model-assessment` says which intercept calibration-in-the-large is.
 - **`/search-lit` citation searching finds references and citing papers again.** Semantic Scholar
   rejected the author field the script asked for, so every live backward and forward search failed; the
   script reported the failure and never counted it as zero. Without an API key the service still limits
@@ -113,6 +137,11 @@
   units, guideline, opinion and editorial limits, review time. JASN: AI may be used beyond language editing
   when it is reported. European Radiology: which article types need a graphical abstract, and its current
   template. Artificial Intelligence in Medicine: publication frequency.
+- **Six more journals have corrected profiles** (issue #813, contributed by Zaious in PR #819). Diabetes &
+  Metabolism Journal: ISSN, publication charge, acceptance rate and submission site, which were blank.
+  IEEE JBHI and Journal of Biomedical Informatics: article types. JMIR Medical Education: Viewpoint and
+  Students' Corner limits. KJR: which limits count figures only. JAMIA: who publishes a journal it is
+  compared with.
 - **`/self-review` no longer tells J Korean Med Sci authors to remove an AI-use disclosure from the
   manuscript.** The journal asks for it in both the cover letter and the submitted work.
 - **Four `/self-review` alerts that were never judged right on 80 published papers are corrected.**
@@ -154,7 +183,7 @@
   `survey_weighted_analysis.py` was offered but ignored, and the script stopped with "Singular matrix". It
   now fits a weighted linear model, equal to R `svyglm`, and writes the matching R code. An outcome that is
   not 0/1 stops with the reason, and an exposure coded 1/2 or with more than two levels no longer crashes
-  Table 1. Earlier wOR results change only if a PSU has no complete case: the design df now leaves it out,
+  Table 1. Earlier wOR results change only if a PSU has no complete case, overall or within a subgroup: the design df now leaves it out,
   as R does.
 - **Pooled sensitivity and specificity come from the exact binomial model.** `dta_meta_analysis.R` used it
   only when a study had a zero cell. It now reports it for every meta-analysis, takes the likelihood ratios
@@ -234,12 +263,14 @@
   the legend. The AUC is now printed once, in the legend, together with any ΔAUC. No curve or value
   changed.
 - **`/analyze-stats` mixed models no longer assume that every patient changes at the same rate. Re-run
-  `repeated_measures.py` if you used `method = "lmm"` with three or more visits.** The default had a
+  `repeated_measures.py` if you used `method = "lmm"`, unless you
+  had exactly two visits, no missing outcome and the default `random_effects`.** With three or more visits, the default had a
   random intercept only, which makes the CIs for time and time x group too narrow when patients
   change at different rates: in a simulation with no true difference, the time x group test was
   positive in 12-21% of studies, against 6-7% with a random slope.
   Standard errors now come from the fitted covariance, the method lme4 uses, because those of statsmodels can be
-  several times too large when a variance is close to zero. The default is now a random intercept and slope. The
+  several times too large when a variance is close to zero; with two visits this mainly concerns
+  `random_effects = "intercept_slope"`. The default is now a random intercept and slope. The
   mixed model also stopped whenever an outcome was missing, yet the script reported that it was
   complete; it now uses every observed visit, prints how many rows were left out, and exits with an
   error if no model could be fitted. Repeated-measures ANOVA works with current versions of pingouin.
@@ -249,9 +280,11 @@
   example linear kappa was 0.724 instead of 0.684. List the scale in the new `ORDINAL_LEVELS`; without
   it, every whole number between the lowest and highest rating counts. Text scales now need it.
 - **`/analyze-stats` applies `POSITIVE_LABEL`. Re-run `diagnostic_accuracy.py` if your reference standard
-  is not coded 0/1.** The setting was ignored: with 1/2 coding and no score column the script reported a
-  sensitivity of 100% whatever the predictions were, if they used the 1/2 coding too. Missing predictions or reference results now stop with
-  an explanation.
+  is not coded 0/1, if you set `POSITIVE_LABEL` to anything but 1, or if a prediction was missing.** The setting was
+  ignored: with 0 as the disease code, sensitivity and specificity were swapped, and so were PPV and NPV; with 1/2 coding and no score column the script reported a
+  sensitivity of 100% whatever the predictions were, if they used the 1/2 coding too. A missing prediction was left out of sensitivity and
+  specificity but counted as wrong in the accuracy. Missing predictions, reference results or patient IDs now stop
+  with an explanation.
 - **`/analyze-stats` diagnostic and agreement templates no longer print an interval of 1.000-1.000.** An AUC of exactly 1 (or 0)
   now gets Newcombe's interval, for example 0.816-1.000 with 10 positive and 12 negative cases.
   With several rows per patient, a value that no resample changes, such as a sensitivity of 100%, gets an interval

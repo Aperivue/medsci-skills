@@ -66,7 +66,7 @@ long time after the 2025 versions had replaced them.
 
 ### Not bundled — download these yourself
 
-- **European Radiology graphical-abstract template** (`EURA-GA-Jan2025.pptx`):
+- **European Radiology graphical-abstract template** (`EURA-GA.pptx`):
   https://www.springer.com/journal/330 — the journal's own file, with no license permitting
   redistribution. `/make-figures` accepts it via `--template /absolute/path.pptx`.
 

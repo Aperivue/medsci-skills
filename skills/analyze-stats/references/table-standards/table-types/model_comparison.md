@@ -23,7 +23,9 @@ Wilson score interval (one row per patient).
 
 ## Rules
 - **Baseline/reference model**: Always include (first row, P = — or "Ref")
-- **Reader comparison**: Include human readers when available
+- **Reader comparison**: Include human readers when available. A DeLong P value against Reader A applies to
+  that reader only; a claim about readers in general needs a method that treats readers as random
+  (`reader_study.md`)
 - **Same test set**: All models evaluated on identical held-out data
 - **Threshold**: Specify how the threshold was chosen and on which data. A cut-off optimised on
   the evaluation data (e.g. Youden on the test set) makes Se/Sp optimistic — about 0.12 in

@@ -25,8 +25,10 @@ OR = odds ratio, CI = confidence interval, BMI = body mass index.
 - **Clinically meaningful units**: "per 10 years" not "per 1 year" for continuous
 - **Effect measure**: Match study design — OR (logistic), HR (Cox), RR (log-binomial), β (linear)
 - **Always show both univariable AND multivariable** (or justify omission)
-- **Model fit statistics**: AIC, C-statistic, or Hosmer-Lemeshow in footnote or separate row
-- **Variable selection method**: State in footnote (e.g., "Variables with P < .10 in univariable entered multivariable")
+- **Model fit statistics**: C-statistic, or AIC, in footnote or separate row; for a prediction model add the
+  calibration slope and intercept (`analysis_guides/calibration.md`), not a Hosmer-Lemeshow P value
+- **How covariates were chosen**: State in footnote (e.g., "Covariates were prespecified from clinical knowledge
+  and prior studies"). Do not choose them by univariable P value (`analysis_guides/regression.md`)
 - **Collinearity**: Note if VIF checked, in footnote
 
 ## gtsummary Code

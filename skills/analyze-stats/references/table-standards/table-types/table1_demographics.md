@@ -31,9 +31,9 @@ for categorical variables.
 
 ### Mean (SD) vs Median (IQR): choose by skewness, and couple the test
 
-The selection criterion is **`|skewness| > 1`** (equivalently a Shapiro–Wilk rejection or a clear visual departure), **not** a `|mean − median| / SD > 0.5` rule. The mean−median/SD ratio fails exactly where it matters: a strongly right-skewed lab with a large SD (triglycerides, glucose, HbA1c, creatinine, often diastolic BP) can have skewness 2–4 yet `|mean − median|/SD ≈ 0.3`, so the heuristic wrongly keeps it as mean (SD). Use skewness so heavy-tailed labs are reported as median (IQR).
+The selection criterion is **`|skewness| > 1`**, read beside a histogram or Q-Q plot. It is **not** a Shapiro–Wilk P value (`analysis_guides/test_selection.md`), and **not** a `|mean − median| / SD > 0.5` rule. The mean−median/SD ratio fails exactly where it matters: a strongly right-skewed lab with a large SD (triglycerides, glucose, HbA1c, creatinine, often diastolic BP) can have skewness 2–4 yet `|mean − median|/SD ≈ 0.3`, so the heuristic wrongly keeps it as mean (SD). Use skewness so heavy-tailed labs are reported as median (IQR).
 
-**Couple the statistic to the test** — a variable shown as median (IQR) must be compared with a **rank test (Wilcoxon / Mann–Whitney)**, and a variable shown as mean (SD) with a **t-test**. Reporting median (IQR) but a t-test p-value (or vice versa) is an internal inconsistency a reviewer will flag (and `/self-review` Phase 2.5a checks prose↔table statistic-type match).
+**Couple the statistic to the test** — a variable shown as median (IQR) must be compared with a **rank test (Wilcoxon / Mann–Whitney)**, and a variable shown as mean (SD) with a **Welch t-test**. Reporting median (IQR) but a t-test p-value (or vice versa) is an internal inconsistency a reviewer will flag (and `/self-review` Phase 2.5a checks prose↔table statistic-type match).
 
 ```python
 import numpy as np

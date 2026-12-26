@@ -37,8 +37,8 @@ intervention).
 
 ## Statistical methods
 - The primary analysis and estimand: the contrast, the population (**intention-to-treat** as
-  primary — everyone as randomized; per-protocol as a secondary, and the primary population for a
-  non-inferiority trial stated), and how missing data were handled (not naive complete-case for a
+  primary — everyone as randomized; per-protocol as a secondary; for a non-inferiority or
+  equivalence trial, state the primary population and report both), and how missing data were handled (not naive complete-case for a
   dropout-prone endpoint).
 - Pre-specified subgroups and interim analyses / stopping rules; multiplicity handling; software.
 
