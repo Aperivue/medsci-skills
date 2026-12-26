@@ -184,17 +184,18 @@ For diagnostic accuracy:
 > subgroup examined will be reported with its confidence interval and the
 > interaction test."
 
-**Missing data (40-60 words)**
+**Missing data (60-90 words)**
 
 > "Missing values will be counted for each variable. Values are expected to be missing
-> in [which variables], and missingness [may / is not expected to] depend on the
-> outcome because [reason]. The primary analysis will therefore use [complete cases / multiple imputation with the outcome in the
+> in [which variables], and missingness is expected to depend on [observed variables / the
+> outcome / the missing value itself] because [reason]. The primary analysis will therefore use [complete cases / multiple imputation with the outcome in the
 > imputation model / a likelihood-based mixed model]. A sensitivity analysis will
 > assess [the departure from this assumption that would matter most]. [If imputation
 > is primary: complete-case results will also be reported.]"
 
-Choose the method from which variable is missing and whether that depends on the outcome
-(`/analyze-stats`, `missing_data.md`).
+Choose the method from which variable is missing and what that depends on (`/analyze-stats`, `missing_data.md`).
+Multiple imputation and mixed models assume the data are missing at random given the variables in the model. If
+missingness may depend on the missing value itself, plan a delta-adjusted sensitivity analysis.
 
 **Software and significance level (20-30 words)**
 

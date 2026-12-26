@@ -28,7 +28,9 @@ Synthetic example:
 - Take it from the research question and the **pre-specified primary analysis**, never from the largest
   or most favourable number.
 - A plan counts only if it was fixed before the results: read its Status line, not the date on the file. If it has no
-  Status line, ask the user. If there is no protocol, registration or such a plan, ask the user which question the study was set up
+  Status line, ask the user. For a reanalysis of
+  published data, "before the results" means before anyone planning had read the source results; such a dated plan counts, and
+  the paper still says the source results were public. If there is no protocol, registration or such a plan, ask the user which question the study was set up
   to answer and use the analysis that answers it. Never call that analysis pre-specified, in the claim or in the
   Methods, and say in the paper what is true: "no analysis plan was recorded", "the plan was made after the results
   were known", "the source results were already public when this reanalysis was planned, and we {had / had not}
@@ -39,6 +41,7 @@ Synthetic example:
   examinations, the model identified [n] vs [n] of [N] cancers." Do not fill in the hoped-for direction.
 - When the results exist, fill the blank with what was found. If the primary result is null, negative or
   imprecise, that is the claim.
+- If the plan names a companion measure and its interval includes a loss that could matter, say so in the claim.
 - If two sentences are needed, decide which question is primary.
 - Use a comparison and a primary analysis only where the design has them. A prevalence study claims what was
   measured, a methods paper what the method makes possible and how that was shown, a case report or series what

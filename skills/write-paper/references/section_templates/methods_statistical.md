@@ -1,6 +1,6 @@
 # Statistical Methods — Section Templates for Radiology Papers
 
-Reusable paragraph templates for the Statistical Analysis subsection of Methods. Adapt to the specific study; do not copy verbatim. All templates use past tense (Methods convention).
+Reusable paragraph templates for the Statistical Analysis subsection of Methods. Adapt to the specific study; do not copy verbatim, and name only the tests, corrections and software settings that were actually used. All templates use past tense (Methods convention).
 
 ---
 
@@ -36,7 +36,9 @@ Differences in {outcome} among {3+} groups were assessed using Welch analysis of
 ## 3. Diagnostic Accuracy
 
 ### Template
-Diagnostic performance of {model/reader/test} was evaluated by calculating sensitivity, specificity, positive predictive value (PPV), negative predictive value (NPV), and accuracy with exact binomial 95% confidence intervals (CIs). The area under the receiver operating characteristic curve (AUC) was calculated with 95% CIs using the DeLong method. The operating point was determined by {maximizing the Youden index / using a pre-specified sensitivity threshold of X% / clinical consensus}. AUC values were compared between {model A} and {model B} using the DeLong test for correlated ROC curves.
+Diagnostic performance of {model/reader/test} was evaluated by calculating sensitivity, specificity, positive predictive value (PPV), negative predictive value (NPV), and accuracy with exact binomial 95% confidence intervals (CIs). The area under the receiver operating characteristic curve (AUC) was calculated with 95% CIs using the DeLong method. The operating point was determined by {maximizing the Youden index in the tuning data / using a pre-specified sensitivity threshold of X% / clinical consensus}. AUC values were compared between {model A} and {model B} using the DeLong test for correlated ROC curves.
+
+A cutoff chosen on the same cases that are used to report accuracy makes the accuracy optimistic. If that was done, say so.
 
 ### Sensitivity/Specificity at Fixed Threshold
 At the pre-specified operating point of {threshold}, sensitivity and specificity were calculated with 95% CIs using the exact binomial method.
@@ -72,7 +74,7 @@ For ordinal ratings, inter-rater agreement was assessed using the weighted kappa
 ### Template
 Overall survival and progression-free survival were estimated using the Kaplan-Meier method and compared between groups using the log-rank test. Median survival times were reported with 95% CIs. Multivariable analysis was performed using the Cox proportional hazards model, reporting hazard ratios (HRs) with 95% CIs. The proportional hazards assumption was verified using Schoenfeld residuals. The model was adjusted for {covariates}, {chosen before the analysis from clinical knowledge / prior studies / a causal diagram}.
 
-Use the last clause only if it is true. If covariates were selected from the data, state the method used and report it as a limitation, or refit with a justified set (`/analyze-stats`, `regression.md`).
+Use the last clause only if it is true. If covariates were selected from the data, state the method used and report it as a limitation, or refit with a justified set. A prediction model may use penalisation, or data-driven selection repeated inside the bootstrap (`/analyze-stats`, `regression.md`).
 
 ### Template (Retrospective Cohort — Time Zero + Interval Censoring)
 Time zero was defined as the date of the first {qualifying examination / treatment / enrollment}. {Outcome} status was ascertained at subsequent {screening visits / follow-up examinations}, and the exact date of {outcome} onset was unknown. Therefore, the time to {outcome} was interval-censored between the last {negative / event-free} examination and the first {positive / event-detected} examination. Participants who remained {event-free / negative} at the last available examination were right-censored at that date. Standard Kaplan-Meier estimates were reported for comparability with prior literature, and interval-censored analyses using the Turnbull nonparametric maximum likelihood estimator were performed as {primary analysis / sensitivity analysis}.
