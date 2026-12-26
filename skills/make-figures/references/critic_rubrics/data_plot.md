@@ -45,6 +45,7 @@ list to the user.
 
 ### Forest plot
 - Effect estimates aligned to a vertical reference line (null effect)
+- In a non-inferiority or equivalence comparison, the pre-specified margin (both limits for equivalence) drawn and labelled beside the null line (`render_core_figures.py` draws only the null line; add the margin to the returned figure with `ax.axvline`)
 - CIs drawn as horizontal bars with appropriate caps
 - Box size proportional to study weight
 - Diamond summary at the bottom; pooled estimate and CI printed

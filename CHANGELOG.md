@@ -40,6 +40,11 @@
 - **`/design-study` asks who needs the answer, and strengthens the design before narrowing the claim** while the
   design can still change. `/find-cohort-gap` ranks finalists by what the answer changes and by feasibility before
   the pattern score, which no longer predicts a journal tier.
+- **`/analyze-stats` plans from the question, not from the data table.** A new guide, `analysis_plan.md`, writes the
+  target number and the size that would change the decision first, chooses the simplest method that estimates it, gives
+  each sensitivity analysis one named doubt, and records whether the plan was made before the results were seen.
+- **`/make-figures` draws the line the reader decides by**, such as a non-inferiority margin or a target sensitivity,
+  only when it was set in advance or has a cited source.
 - **`/self-review`, `/peer-review` and `/humanize` treat a claim weaker than its evidence as a problem too.**
   An overclaim is now corrected by naming what was measured, not by adding "may potentially". `/humanize`
   no longer sets wording strength from the P value.
@@ -69,6 +74,19 @@
 
 ### Fixed
 
+- **Six journal profiles match the journals' current instructions** (issue #813, reported by Zaious of
+  [Journal Atlas](https://github.com/Zaious/journal-atlas)). JASN: 4,500 or 3,500 words including Methods,
+  a 300-word abstract, 6 figures and 6 tables, and Key Points instead of a Significance Statement. J Korean
+  Med Sci: charges, a required graphical abstract, and figures as PPT or PDF only. European Radiology:
+  either spelling, an Introduction, and its P value format. Clinical and Molecular Hepatology: what the
+  6,000 words exclude, and 8 panels per figure. Medical Image Analysis: the required Statement of
+  Significance and a 250-word abstract. Artificial Intelligence in Medicine: the APC.
+- **Eleven more points in four of those profiles are corrected** (issue #813, Zaious). J Korean Med Sci:
+  units, guideline, opinion and editorial limits, review time. JASN: AI may be used beyond language editing
+  when it is reported. European Radiology: which article types need a graphical abstract, and its current
+  template. Artificial Intelligence in Medicine: publication frequency.
+- **`/self-review` no longer tells J Korean Med Sci authors to remove an AI-use disclosure from the
+  manuscript.** The journal asks for it in both the cover letter and the submitted work.
 - **Four `/self-review` alerts that were never judged right on 80 published papers are corrected.**
   - An uncited routine method (DeLong, bootstrap, multiple imputation, Benjamini-Hochberg, propensity
     score and similar) is now Minor. Models and equations whose source the reader needs (Fine-Gray,

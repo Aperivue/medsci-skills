@@ -20,7 +20,9 @@ general medicine, Korean population, East Asian medicine, clinical epidemiology,
 - Brief Communication (1,500 words, 3 figures)
 - Case Report (1,500 words, 4 figures)
 - Case Conference for CME (2,500 words, 6 figures)
-- Editorial / Opinion / Guideline (600–1,500 words)
+- Guideline (no word limit)
+- Opinion (1,500 words)
+- Editorial (600 words)
 - Correspondence (600 words, 1 figure)
 
 ## Classification
@@ -29,4 +31,9 @@ general medicine, Korean population, East Asian medicine, clinical epidemiology,
 - **Field:** General Medicine
 
 ## Special Notes
-JKMS is the flagship English-language generalist medical journal published by the Korean Academy of Medical Sciences, weekly online-only. References use Vancouver format with EndNote `jkms.ens` provided. Strict 3,000-word limit for original articles (Methods + Results + Discussion + Conclusion); abstract structured to 350 words (Background-Methods-Results-Conclusion). Submission requires title-page docx, main-body docx, tables/figures separate uploads, cover letter (addressed to EIC), per-author ICMJE COI, CRediT contributor declarations, and Data Availability Statement. APC charged on acceptance. AI policy follows ICMJE: disclose AI use in cover letter; AI cannot be listed as author. Typical review timeline ~8 weeks. Particularly receptive to Korean cohort studies with broad medical relevance and to single-institution observational work with clear clinical implications.
+JKMS is the flagship English-language generalist medical journal published by the Korean Academy of Medical Sciences, weekly online-only. References use Vancouver format with EndNote `jkms.ens` provided. Strict 3,000-word limit for original articles (Introduction + Methods + Results + Discussion); abstract structured to 350 words (Background-Methods-Results-Conclusion). Submission requires title-page docx, main-body docx, tables/figures separate uploads, a graphical abstract (original, review and special articles, case reports, brief communications), cover letter (addressed to EIC), per-author ICMJE COI, CRediT contributor declarations, and Data Availability Statement. APC KRW 1,287,000 for original articles (KRW 1,540,000 for submissions from 1 January 2027). AI policy follows ICMJE: disclose AI use in both the cover letter and the submitted work; AI cannot be listed as author. Peer review usually takes 4–8 weeks. Particularly receptive to Korean cohort studies with broad medical relevance and to single-institution observational work with clear clinical implications.
+
+## Verification
+- **Source:** https://jkms.org/index.php?main=instruction and https://jkms.org/index.php?main=charges
+- **Date:** 2026-12-26
+- **Note:** checked on these pages: charges, article type limits, what the 3,000 words include, review time, the graphical abstract requirement and where AI use is disclosed. Other lines were not re-checked.

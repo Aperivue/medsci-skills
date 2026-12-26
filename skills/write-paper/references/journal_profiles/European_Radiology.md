@@ -7,7 +7,7 @@
 - **Impact Factor:** ~7.0 (2023–2024)
 - **Scope:** All subspecialties of diagnostic and interventional radiology; AI/machine learning in radiology
 - **Open Access option:** Yes (Springer Open Choice); fully OA version: European Radiology Experimental
-- **Language:** English (British English preferred)
+- **Language:** English (British or American spelling, used consistently)
 
 ---
 
@@ -53,39 +53,38 @@ Key Points
 Question  Size-based criteria cannot reliably separate malignant from benign indeterminate
           thyroid nodules, so many patients undergo biopsies that turn out benign.
 Findings  A CT radiomics model reached an AUC of 0.87 in the external test set, compared with
-          0.62 for size-based criteria (P < .001).
+          0.62 for size-based criteria (p < 0.001).
 Clinical relevance statement  Adding the radiomics model to size criteria identifies benign
           indeterminate thyroid nodules on routine CT and reduces referrals for biopsy.
 ```
+
+Set the *p* in italics in the manuscript.
 
 ---
 
 ## Style Requirements
 
-### British English
+### Spelling
 
-Use British English throughout:
-- colour (not color), characterise (not characterize), optimise (not optimize)
-- focussed (not focused, though both acceptable)
+British or American English, used consistently throughout.
 
 ### Statistical Reporting
 
 European Radiology endorses EQUATOR reporting guidelines. Specify:
-- Exact p-values to 3 decimal places (P = .034, not P < .05); values < .001 reported as P < .001
+- P values: a small italic *p*, one space on each side of the operator, a zero before the decimal point, and two digits after it unless the value is very small or near the significance level (*p* = 0.21, *p* = 0.034, *p* < 0.001)
 - 95% confidence intervals in parentheses
 - Effect sizes with units
 
 ### Number Formatting
 
 - Decimal separator: period (not comma) — European Radiology uses standard English number format
-- P values: no space between P and = (P = .034)
 - Percentages: [value]% without space
 
 ---
 
 ## Required Sections (Original Article)
 
-1. **Objectives** (not "Introduction" — European Radiology uses "Objectives")
+1. **Introduction** — at most 400 words, in short paragraphs ("Objectives" is a heading of the abstract)
 2. **Methods** — Ethics approval, study design, participants, imaging, analysis, statistics
 3. **Results**
 4. **Discussion** — Typically includes Limitations as a subsection
@@ -115,12 +114,12 @@ or
 
 ## Visual Abstract / Graphical Abstract
 
-- **Status:** Mandatory from first revision for all Original Articles (January 2025)
+- **Status:** Mandatory at the revision stage for Original Articles (including systematic reviews and meta-analyses), Reviews (including narrative reviews), Technical Developments and Guidelines
 - **Reference:** Kelly BS. Eur Radiol 2025;35:5875–5877. doi:10.1007/s00330-025-11555-8
-- **Template:** EURA-GA-Jan2025.pptx (download from journal website)
+- **Template:** [EURA-GA.pptx](https://journals.myesr.org/eur-radiol/wp-content/uploads/sites/2/2026/03/EURA-GA.pptx)
 - **Format:** Landscape, single page, 16:9
 - **Structure:** Title → Hypothesis/Question → Methodology + Visual element → Badges (cohort, modality, center) → Main finding → Citation
-- **Generation:** `/make-figures` with `--template european_radiology`
+- **Generation:** `/make-figures` with `--template` and the absolute path of the downloaded `EURA-GA.pptx`
 - **Visual element:** Use the study's actual figure (ROC curve, flow diagram). The editorial states these abstracts should "complement and elevate" the research, not just decorate it.
 
 ---
@@ -133,7 +132,6 @@ or
 4. **No EQUATOR checklist** — must upload completed checklist (STROBE, STARD, TRIPOD, etc.) with submission
 5. **Underpowered study** — European Radiology expects adequate sample sizes; single-center studies with <100 participants rarely accepted for original articles
 6. **Statistical errors** — incomplete reporting of CIs, missing paired analyses for paired data
-7. **British English violations** — minor but reviewers flag it
 
 ---
 
@@ -161,4 +159,9 @@ European Radiology is well-suited for:
 - Technical advances with proof-of-concept validation
 - Diagnostic accuracy studies with adequate sample size (typically N ≥ 200)
 
-Not well-suited for: small single-center series (< 50 patients), case reports unless highly unusual, studies where the only novelty is a larger sample of an already well-validated technique.
+Not well-suited for: small single-center series (< 50 patients), case reports (not an accepted article type), studies where the only novelty is a larger sample of an already well-validated technique.
+
+## Verification
+- **Source:** https://journals.myesr.org/eur-radiol/for-authors/article-types/ and https://journals.myesr.org/eur-radiol/for-authors/mandatory-files/ and https://journals.myesr.org/eur-radiol/for-authors/optional-files/
+- **Date:** 2026-12-26
+- **Note:** checked on these pages: spelling, P value format, the Introduction, the abstract headings, the graphical abstract and the list of article types. Other lines were not re-checked.

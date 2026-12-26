@@ -33,9 +33,9 @@ footnotes:
 
 p_value:
   case: lowercase
-  italic: false
+  italic: true
   symbol: "p"
-  leading_zero: varies
+  leading_zero: true
   significance_asterisks: true  # * allowed for p<.05
 
 ci_format:

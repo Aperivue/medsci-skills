@@ -198,13 +198,18 @@
     },
     {
       "path": "skills/analyze-stats/SKILL.md",
-      "size": 30575,
-      "sha256": "266e5aed3d4d7ec5b618bbd4e1c779d584a95049dbb4b96866d4ba3365202c2f"
+      "size": 31569,
+      "sha256": "c80dddef881485a4d21df491c022f4ebd0273ab1f2d979043cc285f5f0cc35af"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/agreement_reliability.md",
       "size": 9505,
       "sha256": "ad41b9d32e1f229aca74bc3605aa5e82885d4dc24b8df2e0cbe684db0219e1f4"
+    },
+    {
+      "path": "skills/analyze-stats/references/analysis_guides/analysis_plan.md",
+      "size": 9272,
+      "sha256": "c71e08017045397a12899747b0d251532ab2837a658375f6a7a6210d8fdc929e"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/burden_decomposition_forecasting.md",
@@ -318,8 +323,8 @@
     },
     {
       "path": "skills/analyze-stats/references/table-standards/journal-profiles/european_radiology.yaml",
-      "size": 1337,
-      "sha256": "c3b435367bbd16f66e1e5ad850936da8523dbc50d572e509b6e9ace5fb67a19c"
+      "size": 1334,
+      "sha256": "fbf13e301bc86e8993f7dc4772a5d5a23a395b29384881cd5614e25b3c88dd51"
     },
     {
       "path": "skills/analyze-stats/references/table-standards/journal-profiles/jama.yaml",
@@ -343,8 +348,8 @@
     },
     {
       "path": "skills/analyze-stats/references/table-standards/table-standards.md",
-      "size": 10376,
-      "sha256": "41627018af3e9d822130367660fd552a766167951fca9418aae4c04def0829e1"
+      "size": 10386,
+      "sha256": "77ed834c1b2366fe288022e71574ee1d7e49da7dcd1b7958f827797a258db9f4"
     },
     {
       "path": "skills/analyze-stats/references/table-standards/table-types/agreement.md",
@@ -508,8 +513,8 @@
     },
     {
       "path": "skills/analyze-stats/skill.yml",
-      "size": 1798,
-      "sha256": "eb88eddff554dcfd5ee3ba59a82f523c128b02bbc38affaf149c673b51fbc582"
+      "size": 1861,
+      "sha256": "6bfc21bf4299b821c67fc2f14fa64f86181e01a7d108501b81f4371329e0bdb3"
     },
     {
       "path": "skills/architecture-zoo/SKILL.md",
@@ -1518,8 +1523,8 @@
     },
     {
       "path": "skills/find-journal/references/journal_profiles/European_Radiology.md",
-      "size": 2511,
-      "sha256": "af21c7aa473f0be18fe2e843a7d6c34bf3171a177ae3f407f54847964b898679"
+      "size": 3035,
+      "sha256": "b411cdc4c9cca12bd9bed705a1a5510eac81f23418fcf9bec3994b0bb16b8a66"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/Hepatology_Communications.md",
@@ -1588,8 +1593,8 @@
     },
     {
       "path": "skills/find-journal/references/journal_profiles/JASN.md",
-      "size": 2099,
-      "sha256": "2b4afcac75abd0e344c3cbf491c7f48a34055ecbecce54759a956d90c42d1731"
+      "size": 2220,
+      "sha256": "ba430e5c692217a229aa82582639dad5235f3b3c638b83f6385f9443ed1510e6"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/JCSM.md",
@@ -1598,8 +1603,8 @@
     },
     {
       "path": "skills/find-journal/references/journal_profiles/JKMS.md",
-      "size": 2492,
-      "sha256": "2cac2d72b48ff8dabd2f9212d535ea3b8f8c61dcf97f015574595af30f9867f2"
+      "size": 3067,
+      "sha256": "b973f9987bee414829cdd6a683f13b9e3b14fabb57071019764ad38207cf6a16"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/JMIR.md",
@@ -1728,8 +1733,8 @@
     },
     {
       "path": "skills/find-journal/references/journal_profiles/Medical_Image_Analysis.md",
-      "size": 1768,
-      "sha256": "96c0e1bf48e998f5d63ea412ea66c6cb218c21eabc876de660014a2e8f989e67"
+      "size": 2132,
+      "sha256": "734a2422716f6b3088eb8084c417d46deeffec7b7de85378c4ec88e49487cca8"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/NEJM.md",
@@ -2233,13 +2238,13 @@
     },
     {
       "path": "skills/make-figures/SKILL.md",
-      "size": 37914,
-      "sha256": "e5a805a2b1fcf0d287237d49cdb50efdd0bc43e6004cc558008664737f554b62"
+      "size": 37928,
+      "sha256": "7f74e443dd8048ba3e00902637f866f9d4b40218810eb2467edf3b399072b1cc"
     },
     {
       "path": "skills/make-figures/references/critic_rubrics/data_plot.md",
-      "size": 7728,
-      "sha256": "21334143086b59449fa1ffa3ad8f2ad3a7acd9f2948f236332352f8fe6077ae3"
+      "size": 7982,
+      "sha256": "21704ec364f7d9663ef0047cc9c00da23e7936f722b1fe8d1e18e477c2f57bf9"
     },
     {
       "path": "skills/make-figures/references/critic_rubrics/flow_diagram.md",
@@ -2248,8 +2253,8 @@
     },
     {
       "path": "skills/make-figures/references/design_principles.md",
-      "size": 8469,
-      "sha256": "814c170741eb0b32ba612b65c10ba7697f52950ff4626cd0dc2cf3bd1ffe21cb"
+      "size": 9253,
+      "sha256": "f6b15755fdbc7a15bb4046951a1fa66e5f9907bdcba3cb323dd1cc51bacaf9b5"
     },
     {
       "path": "skills/make-figures/references/exemplar_diagrams/README.md",
@@ -2418,8 +2423,8 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/README.md",
-      "size": 12870,
-      "sha256": "4a7e76f2a3ffaee0058ac7ee3b73e1e00173706f796f11bc2bde29a086607f08"
+      "size": 13340,
+      "sha256": "6f4491e8edea930c1ee60ed9bba47e22894ca91bde4aa0c959e890918054c4e1"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/ai_assistance_effect.md",
@@ -2468,8 +2473,8 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/forest_plot.md",
-      "size": 3873,
-      "sha256": "eb9ef288b5b5cebe19fde46e60b2aa3db7b9d65d59805be07da2879e5d57c4dc"
+      "size": 4016,
+      "sha256": "b53e0e3bb9a07b08cc8e33e89674b99ae57185d1c959d7deab55b9a7b786e4f0"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/funnel_plot.md",
@@ -2500,6 +2505,11 @@
       "path": "skills/make-figures/references/exemplar_plots/mrmc_roc.md",
       "size": 3069,
       "sha256": "65fe48288db1df49cadf931f59795585714878686352d8ee0258febedc43bfb3"
+    },
+    {
+      "path": "skills/make-figures/references/exemplar_plots/nomogram.md",
+      "size": 5174,
+      "sha256": "d0d11db4779e08612c7d396904d85314f05e2627108d7a5a9acc96cf11b27826"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/prisma_flow.md",
@@ -2593,8 +2603,8 @@
     },
     {
       "path": "skills/make-figures/references/visual_abstract_templates/template_guide.md",
-      "size": 7029,
-      "sha256": "79ff60f7ffb4a330c1cbf1ec8717196dbc5bf32726910ea4cbca575c8a4ecb65"
+      "size": 7015,
+      "sha256": "45316706fafeebf54bb9150354eef281abb77c763d1a3da03442e1c9fdaba61b"
     },
     {
       "path": "skills/make-figures/scripts/_strobe_cascade.py",
@@ -6499,7 +6509,7 @@
     {
       "path": "skills/self-review/scripts/disclosure_placement_challenge/verify.sh",
       "size": 6688,
-      "sha256": "695dbebf3c71404b46e9d3eaa051abb4bd815a30b0888c11479ffcffae7bb7a8"
+      "sha256": "27033fd7aca8b6be0403f9b4807a84379831faf1ba3e6a9fe09968c0db24572e"
     },
     {
       "path": "skills/self-review/scripts/refinement_regression.py",
@@ -7168,8 +7178,8 @@
     },
     {
       "path": "skills/write-paper/SKILL.md",
-      "size": 39974,
-      "sha256": "425b07a70514a010a3fc4b197a06cd3025e5f5612ee770963f44b47b00a1951b"
+      "size": 40016,
+      "sha256": "763cd9d8ac606cf51872b4799c79a71f9c575617325b7294d7bfdde07375d197"
     },
     {
       "path": "skills/write-paper/references/exemplar_abstract.md",
@@ -7323,8 +7333,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Artificial_Intelligence_in_Medicine.md",
-      "size": 3492,
-      "sha256": "12a515fe526cb9cfcd09cabf168b9c47f2d1b6cb6918c74751bbb0f91d6558ff"
+      "size": 3903,
+      "sha256": "6f5482673c407d1463827fdba73826c1a556e3d39533797a3a33fd7ca5fb52e0"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/British_Journal_of_Clinical_Pharmacology.md",
@@ -7363,8 +7373,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Clinical_and_Molecular_Hepatology.md",
-      "size": 8585,
-      "sha256": "b268d9cf8caa255e72ab4cbc7960473de7666e8c65e86cb3d2e41ea6791a0642"
+      "size": 8848,
+      "sha256": "caa10d7fdf96cb045da209cfbadbbd0228a8566cfc6fc264ecbaabacbe3d7689"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Diabetes_Metabolism_Journal.md",
@@ -7393,8 +7403,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/European_Radiology.md",
-      "size": 7230,
-      "sha256": "414c8b21de8f343b407b4e336c93c7d2512151216b337e83795fcda55400a6a3"
+      "size": 7888,
+      "sha256": "a2c8f09527ceaf191c398832b2c2443f80b66ed9ed1038e4a655d9ba7a230078"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Hepatology_Communications.md",
@@ -7458,8 +7468,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JASN.md",
-      "size": 6619,
-      "sha256": "9f64bc923ec708e10f514636fa31cac57f1611167304ea9d4d86920a18b6bd58"
+      "size": 7426,
+      "sha256": "30763affe1c513764f277a76668770a1f01560b3515713f8f151329063711247"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JCSM.md",
@@ -7468,8 +7478,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JKMS.md",
-      "size": 11442,
-      "sha256": "bd4fb2f56caf9d6b9a4ad2afb9bd30b7dd50a3e7889689039202a726e499351a"
+      "size": 12838,
+      "sha256": "3efef49023216108554faee046189927c83e93af7b6ffb3d5ca5bad8bb6076d1"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/JMIR.md",
@@ -7543,8 +7553,8 @@
     },
     {
       "path": "skills/write-paper/references/journal_profiles/Medical_Image_Analysis.md",
-      "size": 6828,
-      "sha256": "3f0c2d9ccc70e8b163326334f8ce52ef2eca83ad94b1b3738d44fb3661902cf8"
+      "size": 7652,
+      "sha256": "aa038dbd7e0945445127532c03578030ca02b32ce9d75ab2f3b94747569de6f8"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/NEJM.md",
@@ -7698,8 +7708,8 @@
     },
     {
       "path": "skills/write-paper/references/section_guides/argument.md",
-      "size": 11293,
-      "sha256": "c63e85f0eee042f9d31f05dd9007cc1f0694a087ed54d5d2480ab82c626f505e"
+      "size": 11618,
+      "sha256": "40397c65bdd33828d834db5ade96e465de3d6a6b4c07e32ef97682f48b2486c4"
     },
     {
       "path": "skills/write-paper/references/section_guides/discussion.md",
@@ -7733,8 +7743,8 @@
     },
     {
       "path": "skills/write-paper/references/section_guides/title_abstract.md",
-      "size": 7758,
-      "sha256": "d8e3e3f07db01b020ff3c74508181d6c95bb69beb9ef48cd1aab95ad50529b84"
+      "size": 7793,
+      "sha256": "711e951ec2944719bb4ce78b5c4ca56fc910a09b71aa4921d1f00c66273448af"
     },
     {
       "path": "skills/write-paper/references/section_templates/methods_statistical.md",

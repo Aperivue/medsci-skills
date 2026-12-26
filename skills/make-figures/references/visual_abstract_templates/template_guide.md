@@ -29,11 +29,11 @@ The script iterates through all shapes on slide index 0 and matches by **text co
 
 ## European Radiology Template — **not bundled; supply your own**
 
-European Radiology requires a graphical abstract from first revision and publishes its own template,
-`EURA-GA-Jan2025.pptx`. **Download it from the journal** and point the generator at it:
+European Radiology requires a graphical abstract at the revision stage and publishes its own template,
+`EURA-GA.pptx`. **Download it from the journal** and point the generator at it:
 
 ```bash
-python scripts/generate_visual_abstract.py --template /absolute/path/to/EURA-GA-Jan2025.pptx ...
+python scripts/generate_visual_abstract.py --template /absolute/path/to/EURA-GA.pptx ...
 ```
 
 We used to ship a copy. We no longer do, and the reason is worth stating plainly: what we were

@@ -84,8 +84,8 @@ If `GEMINI_API_KEY` is not set, use `${CLAUDE_SKILL_DIR}/references/medical_illu
 
 ## Visual Abstract / Graphical Abstract
 
-European Radiology made graphical abstracts mandatory for all Original Articles from first revision
-(Jan 2025); other journals encourage or accept them (status list in `template_guide.md`). Check the
+European Radiology requires a graphical abstract at the revision stage for Original Articles, Reviews,
+Technical Developments and Guidelines; other journals encourage or accept them (status list in `template_guide.md`). Check the
 target journal profile (`write-paper/references/journal_profiles/`) for its visual abstract
 requirements before starting.
 
@@ -149,11 +149,11 @@ When the abstract reuses manuscript material, also check before export:
 | JACC Central Illustration | `jacc_central_illustration.pptx` | JACC family journals (use `--type central-illustration`) |
 
 **Using a journal's own template.** We do not redistribute journals' templates (e.g., European
-Radiology's `EURA-GA-Jan2025.pptx`): download it and pass its absolute path:
+Radiology's `EURA-GA.pptx`): download it and pass its absolute path:
 
 ```bash
 python ${CLAUDE_SKILL_DIR}/scripts/generate_visual_abstract.py \
-  --template /absolute/path/to/EURA-GA-Jan2025.pptx  ...
+  --template /absolute/path/to/EURA-GA.pptx  ...
 ```
 
 `--template` takes an absolute path to any `.pptx`. The script locates the fields by their text

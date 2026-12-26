@@ -61,10 +61,16 @@ Propose an analysis plan; the user decides the research question and endpoints. 
 clinical definition, cutoff, diagnostic criterion or guideline claim you could not confirm
 `[VERIFY]`.
 
-1. **Detect the analysis type** from the table in Analysis-Specific Guidelines, or accept the
-   user's specification.
-2. **List the specific tests** to be performed.
-3. **Identify primary and secondary endpoints**.
+Read `${CLAUDE_SKILL_DIR}/references/analysis_guides/analysis_plan.md` first: it takes the plan from the
+question to the primary analysis, and gives the plan format to show the user.
+
+1. **Write the target number** before choosing a test: population, comparison, outcome and time, the
+   unit in which the reader decides, and how deaths, crossover, missing or unreadable results count.
+   State the size that would change the decision, with its source, or say that none is stated.
+2. **Choose the simplest method that estimates it**, using the table in Analysis-Specific
+   Guidelines, or accept the user's specification. Name the reason for each step up in complexity.
+3. **Name one primary analysis** (or pre-specified co-primaries), then the secondary endpoints. Give each sensitivity analysis one
+   named doubt, and say before running it what result would change the conclusion.
 4. **State the assumptions** that will be checked (normality, homogeneity, independence).
 5. **Note data cleaning** needed (recoding, outlier handling, missing-data strategy).
 6. **Anchor the estimand to the research question.**
@@ -100,7 +106,9 @@ clinical definition, cutoff, diagnostic criterion or guideline claim you could n
    cases directly, model only the sign-negative remainder — is usually the clinically meaningful
    choice for a pathognomonic sign, because a sign-positive patient is already diagnosed.
 
-Present the plan and **wait for user approval** before executing.
+Present the plan, with its status (pre-specified in a dated document, decided before results, decided
+after, or timing unknown), and **wait for user approval** before executing. Save the approved plan as
+the guide's section 4 directs, never inside a run's output directory.
 
 ### Phase 3: Execute
 
@@ -236,7 +244,8 @@ say so and recommend biostatistician review before the results are reported.
    proportions.
 4. **Multiple comparisons**: for 3+ tests on the same dataset, apply Bonferroni or
    Benjamini-Hochberg correction, state the method, and report both uncorrected and corrected
-   p-values.
+   p-values. Sensitivity analyses of the same estimand, and co-primaries that must all succeed,
+   do not count towards the three.
 5. **Sample size**: state n for each group/analysis.
 6. **Missing data**: report how many cases were excluded and why.
 7. **Decimal places**: p-values to 3 decimals, proportions to 1 decimal, means/SDs to the
