@@ -495,6 +495,15 @@ def _remainder_is_split(after: str, expected: int, final: int) -> bool:
     return False
 
 
+def _story(para: str, start: int, end: int) -> str:
+    """The sentence with the starting count, and the one before it when that names one source: "The study used the MIMIC-IV
+    database. Of 1,000 patients, ...". After "MIMIC-IV and eICU" nothing says which of the two the count belongs to."""
+    at = max((m.end() for m in re.finditer(r"\.\s+", para[:start])), default=0)
+    before = re.split(r"\.\s+", para[:at].rstrip().rstrip("."))[-1]
+    several = re.search(r"\b(?:and|or|two|both|three|several|versus|plus|as\s+well\s+as)\b|[,;]", re.sub(r"\d\s+and\s+(?=\w*\s*\d)", " ", before))
+    return ("" if several else before + " ") + para[at:end]
+
+
 def _other_dataset(story: str, last: str, final: str, after: str) -> bool:
     """Whether the final count belongs to other people than the start. `story` runs up to the first exclusion's reason, `last`
     from there to the wording of the final count, `final` is that wording and `after` the rest of its sentence.
@@ -607,7 +616,7 @@ def _read_flow(flat: str, raw: str, sm: re.Match, head: re.Match, fm: re.Match):
     if _LIST_CONSENT_RE.search(flat[fm.end(fg):sentence_end]):
         return None
     first = items[order[0]][1]
-    if _other_dataset(raw[max(flat.rfind(". ", 0, lo), 0):first], flat[first:max(fm.start(), first)], flat[fm.start():hi], flat[fm.end(fg):sentence_end]):
+    if _other_dataset(_story(raw, sm.start(), first), flat[first:max(fm.start(), first)], flat[fm.start():hi], flat[fm.end(fg):sentence_end]):
         return None
     if (re.search(r"\binclud(?:ed|ing)\s", flat[fm.start():fm.start(fg)], re.I)
             and _LIST_SUBSET_RE.match(flat[fm.end(fg):sentence_end])):
@@ -669,7 +678,7 @@ def check_cascade_text(text: str) -> list[dict]:
             continue
         if _COMPLETE_UNIT_RE.match(after) and _unit(para[m.end(1):m.start(2)]) == "people":
             continue
-        if _other_dataset(para[:m.end(2)], para[m.end(2):m.start(3)], "", after):
+        if _other_dataset(_story(para, m.start(), m.end(2)), para[m.end(2):m.start(3)], "", after):
             continue
         steps = [c for c in re.split(r"[.;]\s", para[m.end(2):m.start(3)] + after)[1:] if _LIST_VERB_RE.search(c)]
         if steps or _LIST_CONSENT_RE.search(after) or _LIST_SIDE_RE.search(para[m.end(2):m.start(3)] + after):

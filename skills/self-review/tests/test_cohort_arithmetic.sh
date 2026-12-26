@@ -387,6 +387,9 @@ flow_case "silent: split, 320 responders. Non-responders numbered 280" 0 "Of 1,0
 flow_case "The number of deaths was 20" 1 "Of 1,200 patients, 200 were excluded for age, leaving 980 patients. The number of deaths was 20."
 flow_case "They came from 20 hospitals" 1 "Of 1,200 patients, 200 were excluded for age, leaving 980 patients. They came from 20 hospitals."
 flow_case "Images were read by 20 radiologists" 1 "Of 1,200 patients, 200 were excluded for age, leaving 980 patients. Images were read by 20 radiologists."
+flow_case "the dataset is named in the sentence before" 1 "The study used the MIMIC-IV database. Of 1,000 patients, 200 were excluded for missing data. In the MIMIC-IV database, 700 patients comprised the final cohort."
+flow_case "silent: the sentence before names two datasets" 0 "The study used the MIMIC-IV and eICU databases. Of 1,000 patients, 200 were excluded for missing data. In the eICU database, 450 patients comprised the final cohort."
+flow_case "silent: the sentence before names an external dataset too" 0 "We used our registry and an external dataset. Of 1,000 patients, 200 were excluded for missing data. In the external dataset, 450 patients comprised the final cohort."
 
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"
