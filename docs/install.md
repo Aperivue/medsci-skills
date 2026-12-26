@@ -154,7 +154,7 @@ when you update. To stay on a release instead, add the marketplace with its tag 
 plugins as above:
 
 ```text
-/plugin marketplace add Aperivue/medsci-skills@v6.8.0
+/plugin marketplace add Aperivue/medsci-skills@v6.9.0
 ```
 
 To move to a later release, remove the marketplace (`/plugin marketplace remove medsci-skills`, which
@@ -164,6 +164,10 @@ also uninstalls its plugins), add it again with the new tag, and reinstall the p
 (`/medsci-analysis:analyze-stats`); the same skill installed into the skills folder by the `npx`,
 `gh skill`, classroom, or manual paths is invoked bare (`/analyze-stats`). Both run the same skill —
 press `/` and use Tab completion rather than typing the long form.
+
+**Installed both ways?** Each skill then shows twice, once bare and once under its plugin, and an update to
+one copy does not reach the other. Plugins enabled in your claude.ai account can also appear in Claude Code
+beside a local install. Keep one: disable the plugins from `/plugin` or in claude.ai, or remove the local copies.
 
 ## GitHub CLI (`gh skill`)
 
@@ -249,10 +253,10 @@ latest:
 
 | Channel | Command |
 |---|---|
-| npx | `npx medsci-skills@6.8.0 install` |
-| Claude Code plugin | `/plugin marketplace add Aperivue/medsci-skills@v6.8.0` (see [Staying on one release](#claude-code-plugin-marketplace)) |
-| GitHub CLI | `gh skill install Aperivue/medsci-skills --all --pin v6.8.0 --agent claude-code --scope user` |
-| git | `git clone --branch v6.8.0 https://github.com/Aperivue/medsci-skills.git`, then `python3 medsci-skills/installers/install.py` |
+| npx | `npx medsci-skills@6.9.0 install` |
+| Claude Code plugin | `/plugin marketplace add Aperivue/medsci-skills@v6.9.0` (see [Staying on one release](#claude-code-plugin-marketplace)) |
+| GitHub CLI | `gh skill install Aperivue/medsci-skills --all --pin v6.9.0 --agent claude-code --scope user` |
+| git | `git clone --branch v6.9.0 https://github.com/Aperivue/medsci-skills.git`, then `python3 medsci-skills/installers/install.py` |
 | Classroom ZIP | download the ZIP attached to that [release](https://github.com/Aperivue/medsci-skills/releases) instead of the latest one |
 
 The one-click updater and `npx medsci-skills@latest install` move you to the newest version, so skip

@@ -1,8 +1,9 @@
 # Changelog
 
-## [Unreleased]
+## [6.9.0] - 2026-12-26
 
-**Results to check after updating.** Each line is explained under Fixed.
+**Some earlier results need to be run or drawn again.** Several analysis and figure scripts gave wrong
+numbers or misplaced figure elements in the situations below. Each line is explained under Fixed.
 
 | If you used | What to do |
 |---|---|
@@ -15,6 +16,17 @@
 | `dta_meta_analysis.R`, or the DTA code in the `/meta-analysis` guides | Always re-run |
 | `survey_weighted_analysis.py` | Re-run if a sampling unit (PSU) had no complete case, overall or within a subgroup you analysed |
 | A `/model-scaffold` repository | Regenerate it, or copy the changes over |
+
+**New in this version**
+
+- **Reader studies:** `/analyze-stats` compares AUC, sensitivity and specificity between reading conditions
+  with readers and cases both treated as random.
+- **External validation of AI models:** the guides ask for the result at the unchanged development threshold
+  at each site, not only the AUC.
+- **Writing:** `/write-paper` carries one claim sentence through the paper, and `/search-lit` helps turn prior
+  work into a follow-up question.
+- **Fewer false alarms:** the manuscript checks accept many more wordings that published papers use correctly.
+- **Figures:** core figures come out at print size as PDF, EPS and 600-dpi PNG.
 
 ### Added
 
@@ -192,6 +204,7 @@
   studies, with intervals that miss the true value too often. **Re-run earlier DTA meta-analyses**: the
   summary CSV now has a `Model` column. When a cell is zero in every study there is no finite
   estimate, and the script says so instead of presenting one. The unused `subgroup_col` setting is removed.
+  The R code in the `/meta-analysis` guides changed in the same way.
 - `/analyze-stats` guides: KNHANES has a separate weight (`wt_tot`) in published analyses that link
   nutrition with other variables, and the guide now sends you to the KDCA user guide for the weight to use; KCHS is a two-stage design; I²_GX measures
   dilution bias in MR-Egger, not heterogeneity (also corrected in the peer-review and
