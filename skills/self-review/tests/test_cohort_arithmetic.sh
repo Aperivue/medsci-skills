@@ -370,6 +370,10 @@ flow_case "the second hospital, then the second cohort" 1 "Of 1,000 patients in 
 flow_case "a database named without its noun first" 1 "Of 1,000 patients in MIMIC-IV, 200 were excluded for missing data. In the MIMIC-IV database, 700 patients comprised the final cohort."
 flow_case "a database named in a bracket first" 1 "Of 1,000 patients in a public database (MIMIC-IV), 200 were excluded for missing data. In the MIMIC IV cohort, 700 patients comprised the final cohort."
 flow_case "silent: from one named database to another" 0 "Of 1,000 patients in MIMIC-IV, 200 were excluded for missing data. In the eICU database, 450 patients comprised the final cohort."
+flow_case "silent: split, Placebo was used in 300 patients" 0 "Of 1,200 patients, 200 were excluded for age, leaving 700 patients receiving aspirin. Placebo was used in 300 patients."
+flow_case "silent: split, Placebo was received by 300 patients" 0 "Of 1,200 patients, 200 were excluded for age, leaving 700 patients receiving aspirin. Placebo was received by 300 patients."
+flow_case "silent: split, Another drug was prescribed for 300" 0 "Of 1,200 patients, 200 were excluded for age, leaving 700 patients receiving aspirin. Another drug was prescribed for 300."
+flow_case "silent: split, 300 patients underwent surgery" 0 "Of 1,200 patients, 200 were excluded for age, leaving 700 patients receiving aspirin. 300 patients underwent surgery."
 
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"

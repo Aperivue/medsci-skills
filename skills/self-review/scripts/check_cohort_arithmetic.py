@@ -397,12 +397,13 @@ _COMPLETE_WORDS_RE = re.compile(r"\band\s+(?:one|two|three|four|five|six|seven|e
 # "leaving 320 women and 280 men": a second count in the same sentence is the other part of the remainder, unless its
 # wording makes it a subset ("of whom 20", "with 20") or an event ("and 20 died").
 _SUBSET_BEFORE_RE = re.compile(r"\b(?:of\s+(?:whom|which|these|them)|with|including|among\s+(?:whom|which|these|them)|after|during|had|has|have)\s*,?\s+(?:(?:only|about|another|a\s+total\s+of)\s+)?$", re.I)
-# In a later sentence the count must belong to a named part or to "the other" people: "The second group comprised 300 patients."
+# In a later sentence the count must belong to a named part, to "the other" people or to another treatment:
+# "The second group comprised 300 patients.", "Placebo was used in 300 patients."
 _PART_WORD = r"(?:arm|group|cohort|subset|subgroup|half|set|sample|dataset|population|controls|cases)s?"
 _PART_BEFORE_RE = re.compile(rf"\b{_PART_WORD}\b[^.;\d]{{0,40}}$|\b(?:other|remaining|rest|further|another|additional)\s+(?:\w+\s+){{0,2}}?$"
-                             r"|\b(?:given|administered|offered)\s+to\s+$", re.I)
+                             r"|\b(?:given|administered|offered|prescribed|used|applied|performed|received|undergone|assigned|allocated)\s+(?:to|in|by|for|on|with)\s+(?:the\s+|a\s+total\s+of\s+)?$", re.I)
 _PART_AFTER_RE = re.compile(rf"\s*(?:[A-Za-z][\w-]*\s+){{0,3}}?(?:(?:in|to|into|formed|comprised|constituted|served\s+as|as)\s+(?:the\s+|an?\s+)?(?:[\w-]+\s+){{0,3}}?{_PART_WORD}\b"
-                            r"|(?:were|was)\s+(?:\w+ly\s+)?(?:treated|assigned|allocated|randomi[sz]ed)\b|received\b)", re.I)
+                            r"|(?:were|was)\s+(?:\w+ly\s+)?(?:treated|managed|given|assigned|allocated|randomi[sz]ed)\b|(?:received|underwent|took|used)\b)", re.I)
 # "20 deaths in the control group": a count of events, whichever part it names.
 _EVENT_RE = re.compile(r"(?:\s*(?:(?!in|with|for|from|who)[A-Za-z][\w-]*\s+){0,4}?(?:deaths?|died|events?|recurrences?|relapsed?|complications?|dropouts?|withdr[ae]w\w*|"
                        r"lost|strokes?|infarctions?|experienced|developed|readmitted|discontinued|dropped)\b(?!-|\s+(?:patients|participants|survivors)\b))", re.I)
