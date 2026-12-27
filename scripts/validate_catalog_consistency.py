@@ -66,7 +66,7 @@ AUTO_DERIVED_KEYS = ("journal_profiles_find", "journal_profiles_write", "plugins
 
 
 def disk_counts() -> dict[str, int]:
-    # `skills` counts canonical skills only. A v6 compatibility alias (a SKILL.md-only redirect to
+    # `skills` counts canonical skills only. A compatibility alias (a SKILL.md-only redirect to
     # a renamed skill, see scripts/skill_aliases.py) ships and installs, but it is not a skill a
     # doc may advertise; it is counted separately as `skill_aliases` and asserted like `skills`.
     canonical, aliases = partition(ROOT / "skills")

@@ -2,30 +2,33 @@
 
 # manage-project
 
-> Use when managing a manuscript project over time. Scaffolds the project structure, tracks writing progress across phases, maintains project memory files, and generates submission checklists and backwards timelines (commands init, status, sync-memory, checklist, timeline).
+> Use when setting up, inheriting or managing a manuscript project. Classifies an unfamiliar project folder and lists what is missing, scaffolds the structure, tracks writing progress, maintains project memory files, and generates submission checklists and backwards timelines.
 
 **Invoke:** `/manage-project`
 
 ## When to use
 
-`manage-project` activates on requests such as: manage project, project init, project status, submission checklist, project scaffold, create project, new paper project.
+`manage-project` activates on requests such as: manage project, project init, project status, submission checklist, project scaffold, create project, new paper project, new project, intake project, project intake, classify project, organize project, what is this project.
 
 ## Quality Card
 
-**Purpose** — Track and scaffold a manuscript project across phases with checklists and timelines from real project state.
+**Purpose** — Classify a new or messy project, then track and scaffold a manuscript project across phases with checklists and timelines from real project state.
 
 **Safety boundaries**
 
 - Reads/writes project state and scaffolding; never edits canonical manuscript artifacts.
 - Status and timelines reflect actual project files, not invented progress.
+- Intake scaffolds new lightweight files, does not overwrite existing ones, and flags missing inputs rather than inventing them.
 
 **Known limitations**
 
+- Classification is heuristic and may need correction on unusual projects.
 - Timelines are planning aids, not commitments; depend on user-maintained state.
 - No standalone demo; an orchestration/tracking utility.
 
 **Validation**
 
+- `review the scaffolded files and correct the classification if needed`
 - `reconcile reported phase against the project's SSOT/artifacts`
 
 **Evidence** — `manual_workflow`
@@ -35,6 +38,7 @@
 **References** (`skills/manage-project/references/`):
 
 - `init_scaffold.md`
+- `intake.md`
 - `pre_submission_checklist.md`
 - `project_state_template.json`
 - `scaffold_templates.md`

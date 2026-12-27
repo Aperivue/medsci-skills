@@ -87,27 +87,19 @@
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/architecture-zoo",
-        "./skills/explainability",
         "./skills/imaging-data",
         "./skills/mllm-eval",
         "./skills/model-assessment",
         "./skills/model-card",
-        "./skills/model-evaluation",
         "./skills/model-scaffold",
         "./skills/model-selection",
-        "./skills/model-sourcing",
-        "./skills/model-validation",
-        "./skills/preprocess-imaging",
-        "./skills/profile-imaging",
-        "./skills/radiomics-ml",
-        "./skills/uncertainty-imaging"
+        "./skills/radiomics-ml"
       ]
     },
     {
       "name": "medsci-analysis",
       "displayName": "MedSci Analysis & Figures",
-      "description": "Reproducible statistical analysis, publication-ready figures, batch/cross-national/replication analysis, and meta-analysis synthesis.",
+      "description": "Reproducible statistical analysis, publication-ready figures, replication, cross-national and batch cohort analysis, and meta-analysis synthesis.",
       "author": {
         "name": "Aperivue",
         "url": "https://github.com/Aperivue"
@@ -127,6 +119,7 @@
         "./skills/analyze-stats",
         "./skills/batch-cohort",
         "./skills/cross-national",
+        "./skills/extend-cohort-study",
         "./skills/make-figures",
         "./skills/meta-analysis",
         "./skills/replicate-study"

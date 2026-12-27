@@ -1,5 +1,8 @@
 # Upgrading from v5 to v6
 
+**On v7 or later, read [MIGRATION-v7.md](MIGRATION-v7.md) as well:** the eight old names below no
+longer work, and four more skills were renamed.
+
 For people who already use MedSci Skills v5: what changed, and what to do.
 Every change is listed in [CHANGELOG.md](CHANGELOG.md).
 

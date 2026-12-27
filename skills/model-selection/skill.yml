@@ -38,9 +38,6 @@ forbidden_actions:
   - mark_hardware_verified_without_executing_it
   - report_an_arm_as_independent_validation_when_a_provenance_conflict_is_flagged
   - download_or_execute_a_third_party_model_as_part_of_the_audit
-aliases:
-  - architecture-zoo
-  - model-sourcing
 
 # v2.1 quality card
 purpose: "Start a medical-imaging model study from a defensible, paper-grounded architecture archetype, then establish what the chosen third-party artifact's numbers are allowed to claim — by writing provenance facts that live in different documents into one record and auditing the relationships between them, chiefly whether an evaluation arm sits on the benchmark the model was developed against."

@@ -47,11 +47,6 @@ forbidden_actions:
   - present_a_saliency_map_as_proof_of_model_correctness_or_causation
   - report_a_split_metric_uncertainty_or_explainability_audit_pass_without_running_the_detector
   - reimplement_mapie_captum_pytorch_grad_cam_or_an_ood_library
-aliases:
-  - model-validation
-  - model-evaluation
-  - uncertainty-imaging
-  - explainability
 
 # v2.1 quality card
 purpose: "Catch the structural validity failures of an engineer-built imaging model's evaluation — patient-level leakage, tuning on the test set, an internal split sold as external validation, a single-run or task-incorrect headline metric — and, where the claim reaches deployment or interpretability, the point predictions, unmeasured coverage, unvalidated OOD guard, or unsanity-checked saliency map that would otherwise reach a clinical manuscript."

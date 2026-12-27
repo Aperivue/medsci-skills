@@ -2,6 +2,35 @@
 
 ## [Unreleased]
 
+**What you will notice**
+
+- **51 skills instead of 54, with nothing removed from what they do.** `intake-project` is now `/manage-project intake`;
+  `replicate-study`, `cross-national` and `batch-cohort` are the three modes of the new `extend-cohort-study`. The four
+  old names still work until v8.
+- **The eight old names from v6 stop working** (`architecture-zoo`, `model-sourcing`, `profile-imaging`,
+  `preprocess-imaging`, `model-validation`, `model-evaluation`, `uncertainty-imaging`, `explainability`).
+  [MIGRATION-v7.md](MIGRATION-v7.md) lists the new name for each and how to update.
+
+### Changed
+
+- **`/extend-cohort-study`** loads only the instructions of the mode in use. The variable mapping tables, survey coding
+  notes and the design-extraction template moved to its `references/` folder unchanged. With China in the design, it now
+  points to the three-country mapping table instead of the two-country one.
+- **`/manage-project intake`** keeps the four intake phases, the confirmation before any file is created and the folder
+  layout. Its `PROJECT.md` and `STATUS.md` templates are the ones `/manage-project` already had.
+- **Less Korean in an English repository.** The speaker notes of the six demo talks, the classroom prompts and
+  emails, the `/render-pdf-doc` PDF references and the critiques quoted in the `/present-paper` references are now in
+  English; translated quotes are marked. The slides are unchanged. Under `skills/`, Korean stays only where a feature
+  needs it (patient-data patterns, survey variable labels, trigger phrases, detector patterns, the opt-in `_ko`
+  templates). `README.ko.md` stays too.
+
+### Removed
+
+- The eight v6 alias folders, as announced in [MIGRATION-v6.md](MIGRATION-v6.md). The installer removes them from an
+  existing install and first backs up any that you changed.
+- The Korean copy of the slide guide (the English `docs/slide_guide_en.md` stays) and three internal records in Korean:
+  the July 2026 improvement audit, the phase 1C scope note and the map of maintainer rules to skills.
+
 ### Fixed
 
 - **Five wrong or missed alerts that came in with 6.9.1.**
@@ -20,19 +49,6 @@
   - `/sync-submission` AI disclosure (new advisory `ai_disclosure_unclear`): "ChatGPT was used to improve grammar" does not
     say of which text. When the paper has no other disclosure and nothing else in it is about such a tool, the check now
     names what a disclosure would still need if the text was this paper. It is an advisory, not a blocker.
-
-### Changed
-
-- **Less Korean in an English repository.** The speaker notes of the six demo talks, the classroom prompts and
-  emails, the `/render-pdf-doc` PDF references and the critiques quoted in the `/present-paper` references are now in
-  English; translated quotes are marked. The slides are unchanged. Under `skills/`, Korean stays only where a feature needs it (patient-data
-  patterns, survey variable labels, trigger phrases, detector patterns, the opt-in `_ko` templates).
-  `README.ko.md` stays too.
-
-### Removed
-
-- The Korean copy of the slide guide (the English `docs/slide_guide_en.md` stays) and two internal records in Korean:
-  the July 2026 improvement audit and the phase 1C scope note.
 
 ## [6.9.1] - 2026-12-27
 

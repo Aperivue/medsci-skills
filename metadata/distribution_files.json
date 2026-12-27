@@ -517,11 +517,6 @@
       "sha256": "6bfc21bf4299b821c67fc2f14fa64f86181e01a7d108501b81f4371329e0bdb3"
     },
     {
-      "path": "skills/architecture-zoo/SKILL.md",
-      "size": 428,
-      "sha256": "393fd0a313f64a9e80ffedc31b899b0cfc0ff23d1de76267e957becfd67bd120"
-    },
-    {
       "path": "skills/author-strategy/SKILL.md",
       "size": 8016,
       "sha256": "872932f290f97e9d0679932bcbf0183e944a411a7bddeb71defd0d80c99e0c45"
@@ -568,13 +563,8 @@
     },
     {
       "path": "skills/batch-cohort/SKILL.md",
-      "size": 9905,
-      "sha256": "8f9b00b4e83b4261ba27e0a598245601e3d2d73816e9756aa18e4849f3fc17ed"
-    },
-    {
-      "path": "skills/batch-cohort/skill.yml",
-      "size": 1304,
-      "sha256": "9ba41af6e18f694dc6ec23e3be9cdd7eeb16d25624f30e982efeea4d63fe089b"
+      "size": 356,
+      "sha256": "3aa8b11ac4ee917de104e896da4baf5ee3ded90bb1219f42e596566d8907b488"
     },
     {
       "path": "skills/calc-sample-size/SKILL.md",
@@ -1023,23 +1013,8 @@
     },
     {
       "path": "skills/cross-national/SKILL.md",
-      "size": 9744,
-      "sha256": "cd1659f013b942595fd592aaba73492900b3dd77112d80ff0d0b95966d25501b"
-    },
-    {
-      "path": "skills/cross-national/references/additional_variables.md",
-      "size": 3472,
-      "sha256": "515f640f13b7ac722edc045197d45593518953615ea8edf4e4af36c880e1a6ea"
-    },
-    {
-      "path": "skills/cross-national/references/chns_coding.md",
-      "size": 4071,
-      "sha256": "09ac8d478693f32558b2abe648bac0f6d87a4bebadb1778fb3f485a9c09d4dd9"
-    },
-    {
-      "path": "skills/cross-national/skill.yml",
-      "size": 1408,
-      "sha256": "cef56c6f75bf3d3cd212402c95531adc97d511d3c819c6817d0e74f0720d9624"
+      "size": 380,
+      "sha256": "4c4cf6a47c4a7562cf2cd8fae1dfd67ff8bcf89705c32ced693291c162b648c8"
     },
     {
       "path": "skills/define-variables/SKILL.md",
@@ -1272,9 +1247,54 @@
       "sha256": "088b8335dc909a1a46751b0e2ff5a0426cf9fe402a125484e19d1af7f7de9639"
     },
     {
-      "path": "skills/explainability/SKILL.md",
-      "size": 422,
-      "sha256": "57f05bb3e77dc941280de79b6d5dfa9eccdbd52a78d5c3887777194eb4cddb4c"
+      "path": "skills/extend-cohort-study/SKILL.md",
+      "size": 3828,
+      "sha256": "ea6eaf19e4ada12e48fe4290c1ab1bd937383ecb272c87f0e5f5a1277bcee31c"
+    },
+    {
+      "path": "skills/extend-cohort-study/references/additional_variables.md",
+      "size": 3520,
+      "sha256": "2449ce375e675d4582da276db11d5c59fca65849be5c02b09a339df8be75ed73"
+    },
+    {
+      "path": "skills/extend-cohort-study/references/batch.md",
+      "size": 9429,
+      "sha256": "0a2cd6b5ba1d0d9a48cf579999c92d2b7ce15538ee0c08c9e4f2d64395abf184"
+    },
+    {
+      "path": "skills/extend-cohort-study/references/chns_coding.md",
+      "size": 4119,
+      "sha256": "a2ad8f073edd51edac7c32a793c821ba20153bc245e8369e6c017f5c249bed89"
+    },
+    {
+      "path": "skills/extend-cohort-study/references/cross_national.md",
+      "size": 9432,
+      "sha256": "c9f78a45a674a7efd06482794782af2253fa0ff63cda5614de7fbb6a7e823124"
+    },
+    {
+      "path": "skills/extend-cohort-study/references/harmonization_3country.csv",
+      "size": 12796,
+      "sha256": "eb14510d0c2b9a70a6684dc152bfc2e40dae16eced557f68fe10f7b84a73fc9f"
+    },
+    {
+      "path": "skills/extend-cohort-study/references/harmonization_knhanes_nhanes.csv",
+      "size": 12013,
+      "sha256": "ecc9301ee2437e29df267e9a50e87923cb7114729152843bb8f52c72d05e7952"
+    },
+    {
+      "path": "skills/extend-cohort-study/references/methodology_extraction_template.md",
+      "size": 3168,
+      "sha256": "8a7eba48826c92fe04523a2a489b272dd9a1f31ceaddb188aadc5973414e3f19"
+    },
+    {
+      "path": "skills/extend-cohort-study/references/replicate.md",
+      "size": 6394,
+      "sha256": "6d018bef7ced9c7cacbe38c354c285e431cbcf67ba7ae1d46ceecc3543346577"
+    },
+    {
+      "path": "skills/extend-cohort-study/skill.yml",
+      "size": 2798,
+      "sha256": "cd8e3d6a1388623ff15c43971e9aaafd55da7cb44783fdd5d7401ed27b5cd287"
     },
     {
       "path": "skills/fill-icmje-coi/SKILL.md",
@@ -2153,23 +2173,13 @@
     },
     {
       "path": "skills/imaging-data/skill.yml",
-      "size": 6292,
-      "sha256": "c027f47bb0cdf3c84cb26b7e4ed343abec2de72ca671c86e9b076dd5530b566d"
+      "size": 6240,
+      "sha256": "fd815d9e9f31efd69f2c37c0c0afdc3a02fe0d03ee8a58938b011c017360657e"
     },
     {
       "path": "skills/intake-project/SKILL.md",
-      "size": 6630,
-      "sha256": "619e13d9ed4427b00d46b43ada7daadf873272a373c6c089d081258304e08b12"
-    },
-    {
-      "path": "skills/intake-project/references/memory_templates.md",
-      "size": 295,
-      "sha256": "6a8a579d092060269248d80e2421a001d38cfc7900c70013a4ffa4d2ef5dc8a9"
-    },
-    {
-      "path": "skills/intake-project/skill.yml",
-      "size": 1249,
-      "sha256": "717c03d3576321d948e0d23fd2cc240c5f001a48bca74234cd897f715c71a05a"
+      "size": 355,
+      "sha256": "0ffdbb2629ff75ab8fbf9cc9940ef6f132f2331833ba05d93e15249c56b39d05"
     },
     {
       "path": "skills/lit-sync/SKILL.md",
@@ -2763,13 +2773,18 @@
     },
     {
       "path": "skills/manage-project/SKILL.md",
-      "size": 6649,
-      "sha256": "4fbea28512e95d6a5c3a0f5d7cfc510a739247cb8603175e3a746842bc4b0353"
+      "size": 7347,
+      "sha256": "ecbdbe3ffd254e2ffbab3e253ca4479719e0d1d654b10cd3ec6a0aa543b8b93b"
     },
     {
       "path": "skills/manage-project/references/init_scaffold.md",
       "size": 2445,
       "sha256": "454e6d0d9103133398f901ca228af78777a057d7842ea06afb97dd8e60408dcb"
+    },
+    {
+      "path": "skills/manage-project/references/intake.md",
+      "size": 6456,
+      "sha256": "5e6f74a23be3470b2f4eb98d63a4be205ae7b035324bf821f94e6f58b9bd75ff"
     },
     {
       "path": "skills/manage-project/references/pre_submission_checklist.md",
@@ -2813,8 +2828,8 @@
     },
     {
       "path": "skills/manage-project/skill.yml",
-      "size": 1338,
-      "sha256": "906dc1976f44e8479e1a5c58a20ec8de4bdd8785d601122b423fb49a48c624e8"
+      "size": 2042,
+      "sha256": "efa3a390cc6f8a4b2142effff9d34b0b2f4fcf248405ab9fcf01726e43b77581"
     },
     {
       "path": "skills/manage-project/templates/SSOT.yaml.template",
@@ -3658,8 +3673,8 @@
     },
     {
       "path": "skills/model-assessment/skill.yml",
-      "size": 7739,
-      "sha256": "fc757ba841a621e4fec225381b9a4bcc97f4d76eb326a79c179b28e5fb8aed16"
+      "size": 7645,
+      "sha256": "38f05c2d8c51b101c5ab7dd7e5b651683e9582a7444c3c45aa311457cbc91c39"
     },
     {
       "path": "skills/model-assessment/templates/metrics_manifest.json",
@@ -3720,11 +3735,6 @@
       "path": "skills/model-card/skill.yml",
       "size": 2877,
       "sha256": "309d6a1b3660117a7b64a6751f7ad65512fd8761b37ed878e739b3c998e2bb94"
-    },
-    {
-      "path": "skills/model-evaluation/SKILL.md",
-      "size": 428,
-      "sha256": "62ae275bef88a209146c9c5706c75f046d0239010e6b60e2e5c2c73cdfae9125"
     },
     {
       "path": "skills/model-scaffold/SKILL.md",
@@ -3868,18 +3878,8 @@
     },
     {
       "path": "skills/model-selection/skill.yml",
-      "size": 5266,
-      "sha256": "acfdaefc4ad8d465088d9eecfa35d45d8f7c079ba69b50e7e20fce72e57d8bb5"
-    },
-    {
-      "path": "skills/model-sourcing/SKILL.md",
-      "size": 425,
-      "sha256": "89f2e51e10b9ba54ac78bcce8e63e75565b0e3883cce570b1d62399629357faf"
-    },
-    {
-      "path": "skills/model-validation/SKILL.md",
-      "size": 413,
-      "sha256": "9d71cfde99d365a99f16711cff8e6bbc3f55b1b07a7bcd87d7cb246c09f0faad"
+      "size": 5217,
+      "sha256": "957044a84ce4365a43ae10dd72862cf12b7771cd12bf64628e5f337a7a6d6038"
     },
     {
       "path": "skills/obsidian-paper-vault/SKILL.md",
@@ -3948,8 +3948,8 @@
     },
     {
       "path": "skills/orchestrate/SKILL.md",
-      "size": 36343,
-      "sha256": "cb0bb38426580f2c30845b4ee6d972b3a247da59760ab1c8fd4141c604d15db6"
+      "size": 36100,
+      "sha256": "39bab4a382913c548942477cdebe9773ae0fda9f5ef7c3988fbfa61ea224887c"
     },
     {
       "path": "skills/orchestrate/references/data_flow_contract.md",
@@ -4792,11 +4792,6 @@
       "sha256": "aff8fcd8108ca1df38de11ce594005dfa94baec8947e14dba9214538e77b1eaa"
     },
     {
-      "path": "skills/preprocess-imaging/SKILL.md",
-      "size": 412,
-      "sha256": "3233e23bf28d832a9c3a9e32ef83c9902b3446671b933fc52aa62b216c329e5f"
-    },
-    {
       "path": "skills/present-paper/SKILL.md",
       "size": 44308,
       "sha256": "df4b7b89323a851c5cd1e23867f3a49c0e0337549ec5ec573fba9d4edde03803"
@@ -5032,11 +5027,6 @@
       "sha256": "86000c8e306385e81fba157518019a38d84803f071dfa60ff2a5b80b3d9842fb"
     },
     {
-      "path": "skills/profile-imaging/SKILL.md",
-      "size": 401,
-      "sha256": "58502b5d35265401908a9c4d4c2f3590c0b39325d186f9e5b02ea3e102f38b92"
-    },
-    {
       "path": "skills/publish-skill/SKILL.md",
       "size": 15699,
       "sha256": "2d2dd4f712474752d6dcfd63f658aaae283a99e273d6a627aafeea55cd199393"
@@ -5163,8 +5153,8 @@
     },
     {
       "path": "skills/render-pdf-doc/skill.yml",
-      "size": 3258,
-      "sha256": "218bb31bb8d3cd7c32dbedb336542158405c881eed5e08b61d02b97f7c484f78"
+      "size": 3239,
+      "sha256": "548fd9d23ce83357d4f1288b5adf4b7d5e5bbfd6f3fc055874e13d2cce069b45"
     },
     {
       "path": "skills/render-pdf-doc/templates/anchor-doc.md",
@@ -5208,28 +5198,8 @@
     },
     {
       "path": "skills/replicate-study/SKILL.md",
-      "size": 6839,
-      "sha256": "b1f3d1b6092f9fe57da0192d6f9502fe9397b04115854208010517b0d70d8bb8"
-    },
-    {
-      "path": "skills/replicate-study/references/harmonization_3country.csv",
-      "size": 12796,
-      "sha256": "eb14510d0c2b9a70a6684dc152bfc2e40dae16eced557f68fe10f7b84a73fc9f"
-    },
-    {
-      "path": "skills/replicate-study/references/harmonization_knhanes_nhanes.csv",
-      "size": 12013,
-      "sha256": "ecc9301ee2437e29df267e9a50e87923cb7114729152843bb8f52c72d05e7952"
-    },
-    {
-      "path": "skills/replicate-study/references/methodology_extraction_template.md",
-      "size": 3168,
-      "sha256": "8a7eba48826c92fe04523a2a489b272dd9a1f31ceaddb188aadc5973414e3f19"
-    },
-    {
-      "path": "skills/replicate-study/skill.yml",
-      "size": 1409,
-      "sha256": "d7569cdfd0ca3f79fc22ddfbc9411da60722d68670793bd8ff5281ec2f2c3284"
+      "size": 373,
+      "sha256": "de797f24be4544823064a504cf70564e5bb7fcd5ab3f24504f3c59dd6b9f3ffc"
     },
     {
       "path": "skills/review-paper/SKILL.md",
@@ -7065,11 +7035,6 @@
       "path": "skills/sync-submission/skill.yml",
       "size": 2736,
       "sha256": "ed880953ab130995994e371baa5347cffe8c79bef21a0fa1f4fd48f115b03acf"
-    },
-    {
-      "path": "skills/uncertainty-imaging/SKILL.md",
-      "size": 424,
-      "sha256": "805a31550e8e68ea60560b49b4d3409e1fd1581e46ce24b24352b23abf466984"
     },
     {
       "path": "skills/verify-refs/SKILL.md",

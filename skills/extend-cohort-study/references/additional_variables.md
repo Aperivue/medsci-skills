@@ -1,6 +1,6 @@
 # Additional KNHANES / NHANES variables and composite-score warnings
 
-Load-on-demand companion to `/cross-national` Phase 2. Read it when the study uses asthma, sleep,
+Load-on-demand companion to `/extend-cohort-study` cross-national mode, Phase 2 (`cross_national.md`). Read it when the study uses asthma, sleep,
 physical-activity, diet, hypertension/lipid-treatment, or non-HDL-cholesterol variables, or a
 composite score such as LE8.
 

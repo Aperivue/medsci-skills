@@ -60,10 +60,10 @@ Buckets:
 | `skills/fill-protocol/references/best_practices.md` | A | `맑은 고딕` font + a Korean IRB form-label matching demo (`연구대상자 정보`, whitespace normalization) — translating it would break the demonstrated feature. |
 | `skills/sync-submission/scripts/blind_sweep.py` | A | `성명` shown as a native-script (hangul) example. |
 | `skills/sync-submission/scripts/author_registry_example.yaml` | A | `성명` as a hangul `native_names` example comment. |
-| `skills/replicate-study/references/harmonization_knhanes_nhanes.csv` | A | KNHANES authoritative Korean variable labels (`개인아이디`, `조사연도`). Notes already English. |
-| `skills/replicate-study/references/harmonization_3country.csv` | A | KNHANES authoritative Korean variable labels. |
-| `skills/replicate-study/tests/fixtures/main_alcohol_rows/harmonization_3country.csv` | A | Test fixture: rows copied from the reference CSV, keeping its KNHANES Korean variable labels. |
-| `skills/replicate-study/tests/fixtures/main_alcohol_rows/harmonization_knhanes_nhanes.csv` | A | Test fixture: rows copied from the reference CSV, keeping its KNHANES Korean variable labels. |
+| `skills/extend-cohort-study/references/harmonization_knhanes_nhanes.csv` | A | KNHANES authoritative Korean variable labels (`개인아이디`, `조사연도`). Notes already English. |
+| `skills/extend-cohort-study/references/harmonization_3country.csv` | A | KNHANES authoritative Korean variable labels. |
+| `skills/extend-cohort-study/tests/fixtures/main_alcohol_rows/harmonization_3country.csv` | A | Test fixture: rows copied from the reference CSV, keeping its KNHANES Korean variable labels. |
+| `skills/extend-cohort-study/tests/fixtures/main_alcohol_rows/harmonization_knhanes_nhanes.csv` | A | Test fixture: rows copied from the reference CSV, keeping its KNHANES Korean variable labels. |
 | `skills/define-variables/SKILL.md` | D | Korean only in `triggers:`. |
 | `skills/render-pdf-doc/tests/test_font_faces.py` | A | Synthetic Hangul glyphs distinguish CJK coverage from Greek coverage across font collection faces. |
 
@@ -79,14 +79,12 @@ Buckets:
 |---|---|---|
 | `skills/add-journal/SKILL.md` | D | Korean only in `triggers:` (`저널 프로필 추가`). |
 | `skills/author-strategy/SKILL.md` | D | Korean only in `triggers:` (body example query translated in PR2). |
-| `skills/batch-cohort/SKILL.md` | D | Korean only in `triggers:`. |
 | `skills/ma-scout/SKILL.md` | D | Korean only in `triggers:` (body tables translated in PR2). |
-| `skills/cross-national/SKILL.md` | D | Korean only in `triggers:` (한미 비교 …). |
 | `skills/find-cohort-gap/SKILL.md` | D | Korean only in `triggers:`. |
 | `skills/humanize/SKILL.md` | D | Korean only in `triggers:`. |
 | `skills/polish-language/SKILL.md` | D | Korean only in `triggers:`. |
 | `skills/peer-review/SKILL.md` | D | Korean only in `triggers:`. |
-| `skills/replicate-study/SKILL.md` | D | Korean only in `triggers:`. |
+| `skills/extend-cohort-study/SKILL.md` | D | Korean only in `triggers:`. |
 | `skills/search-lit/SKILL.md` | D | Korean only in `triggers:` (`선행 연구`, `후속 연구`). |
 | `skills/setup-medsci/SKILL.md` | D | Korean only in `triggers:`. |
 

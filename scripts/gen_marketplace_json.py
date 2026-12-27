@@ -106,7 +106,7 @@ PLUGIN_DESC_BY_CATEGORY: dict[str, str] = {
     ),
     "analysis_figures": (
         "Reproducible statistical analysis, publication-ready figures, "
-        "batch/cross-national/replication analysis, and meta-analysis synthesis."
+        "replication, cross-national and batch cohort analysis, and meta-analysis synthesis."
     ),
     "writing_manuscript": (
         "IMRAD manuscript and IRB-protocol drafting, AI-pattern removal, "
@@ -162,8 +162,8 @@ def build(catalog_path: Path = CATALOG) -> dict:
     if not isinstance(categories, list) or not categories:
         raise MarketplaceError(f"{catalog_path} has no 'categories' array")
 
-    # v6 compatibility aliases ship in their target skill's plugin, so a namespaced
-    # `/medsci-modeling:architecture-zoo` keeps resolving until the stub is removed in v7.
+    # compatibility aliases ship in their target skill's plugin, so a namespaced
+    # `/medsci-analysis:replicate-study` keeps resolving until the stub is removed in v8.
     alias_slugs: dict[str, list[str]] = {}
     for a in catalog.get("aliases") or []:
         alias_slugs.setdefault(a.get("category"), []).append(a.get("slug"))

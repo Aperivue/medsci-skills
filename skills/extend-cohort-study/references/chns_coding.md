@@ -1,6 +1,6 @@
 # CHNS variable coding (3-country design)
 
-Load-on-demand companion to `/cross-national` Phase 2. Read it when the design includes China (CHNS);
+Load-on-demand companion to `/extend-cohort-study` cross-national mode, Phase 2 (`cross_national.md`). Read it when the design includes China (CHNS);
 a 2-country (KR+US) design needs none of it.
 
 ## CHNS Variable Coding Reference (validated via 3-country batch)

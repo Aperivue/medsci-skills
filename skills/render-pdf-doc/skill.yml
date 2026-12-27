@@ -27,7 +27,6 @@ side_effects:
   - writes_pdf_artifacts
   - reads_os_font_table  # for CJK font detection (Apple SD Gothic Neo / Noto Sans CJK KR)
 downstream_consumers:
-  - intake-project
   - manage-project
   - write-protocol  # when no institutional .docx form exists; see fill-protocol for the form-fill alternative
 forbidden_actions:

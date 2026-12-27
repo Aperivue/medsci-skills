@@ -44,9 +44,9 @@ R, PyTorch) are never installed for you: it prints the size and the command and 
 alone.
 
 **Some skills run R.** `/calc-sample-size` runs its R code to get the N it reports,
-`/meta-analysis` (`meta`, `metafor`, `mada`) and `/cross-national` run their analyses in R,
-`/make-figures` draws flow diagrams in R (DiagrammeR), and `/batch-cohort` and `/replicate-study`
-run R when their analysis template is an R script. `/analyze-stats` runs its analysis in Python
+`/meta-analysis` (`meta`, `metafor`, `mada`) runs its analyses in R, `/make-figures`
+draws flow diagrams in R (DiagrammeR), and `/extend-cohort-study` runs its cross-national analyses
+in R and its other modes in R when the analysis template is an R script. `/analyze-stats` runs its analysis in Python
 by default; the R code it writes beside it (`gtsummary` tables, a survey-design cross-check) needs
 R only when you run it. PyTorch is similar for `/model-scaffold`: writing the training code needs
 nothing; running it needs torch.
@@ -127,7 +127,7 @@ ones you want:
 | `medsci-literature` | Literature search, full-text retrieval, Zotero sync, reference-integrity audits |
 | `medsci-data` | Study design, variable operationalization, sample size, data cleaning, de-identification, codebooks, dataset versioning |
 | `medsci-modeling` | Architecture selection, reproducible model-scaffold repos, split/leakage and validation audits, Model Card/Datasheet, model & LLM/MLLM evaluation |
-| `medsci-analysis` | Statistics, figures, batch/cross-national/replication analysis, meta-analysis |
+| `medsci-analysis` | Statistics, figures, replication, cross-national and batch cohort analysis, meta-analysis |
 | `medsci-writing` | IMRAD & protocol drafting, AI-pattern removal, AI-search optimization, reviewer responses |
 | `medsci-review` | Self-review, peer review, reporting-guideline compliance |
 | `medsci-submission` | Submission packaging, journal selection, ICMJE/IRB form filling, grant proposals |
@@ -218,9 +218,9 @@ npx skills add Aperivue/medsci-skills --skill '*' -a claude-code -g
 it does not do, compared with `npx medsci-skills install`:
 
 - It does not run the MedSci Skills installer, so it makes no backup of a skill you edited and sets
-  up no update reminder. Upgrading from v5, follow the `gh skill` notes in
-  [MIGRATION-v6.md](../MIGRATION-v6.md#updating-by-install-channel).
-- `--skill '*'` also installs the eight v6 alias folders, which only redirect to the renamed skills.
+  up no update reminder. Upgrading from an older major version, follow the `gh skill` notes in
+  [MIGRATION-v7.md](../MIGRATION-v7.md#updating-by-install-channel).
+- `--skill '*'` also installs the four v7 alias folders, which only redirect to the renamed skills.
 - It sends anonymous usage data to its developer unless you set `DISABLE_TELEMETRY=1`; MedSci
   Skills itself sends none.
 

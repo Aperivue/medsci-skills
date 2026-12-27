@@ -8,16 +8,15 @@ One reference page per skill, generated from each skill's `SKILL.md` and `skill.
 - [add-journal](add-journal.md) — Use when a target journal has no profile yet. _(evidence: manual_workflow)_
 - [analyze-stats](analyze-stats.md) — Use when data needs statistical analysis. _(evidence: demo)_
 - [author-strategy](author-strategy.md) — Use when analyzing a researcher's publication record from PubMed. _(evidence: manual_workflow)_
-- [batch-cohort](batch-cohort.md) — Use when one validated cohort analysis must be repeated across many exposure/outcome pairs. _(evidence: manual_workflow)_
 - [calc-sample-size](calc-sample-size.md) — Use when planning how many patients or cases a study needs before data collection (power analysis, IRB justification). _(evidence: manual_workflow)_
 - [check-reporting](check-reporting.md) — Use when auditing a manuscript item by item against a reporting guideline or risk-of-bias tool. _(evidence: demo)_
 - [clean-data](clean-data.md) — Use when a clinical CSV/Excel dataset needs profiling and cleaning before analysis (missing values, outliers, duplicates, type mismatches). _(evidence: manual_workflow)_
 - [contribute](contribute.md) — Use when sending local changes back to the project (an added journal profile, a fixed checklist item, an adapted skill) or reporting a false positive or bug. _(evidence: bundled_script)_
-- [cross-national](cross-national.md) — Use when comparing an exposure-outcome association across countries with parallel national surveys (KNHANES, NHANES, CHNS). _(evidence: manual_workflow)_
 - [define-variables](define-variables.md) — Use when exposure, outcome, covariate or eligibility definitions and cutoffs need a citable basis before the protocol. _(evidence: manual_workflow)_
 - [deidentify](deidentify.md) — Use when clinical data may contain PHI and must be de-identified before any LLM-assisted analysis. _(evidence: bundled_script)_
 - [design-ai-benchmarking](design-ai-benchmarking.md) — Use when designing a study that benchmarks AI systems against a human-expert panel, before data collection. _(evidence: manual_workflow)_
 - [design-study](design-study.md) — Use when checking a radiology or medical AI study design before drafting or submission. _(evidence: manual_workflow)_
+- [extend-cohort-study](extend-cohort-study.md) — Use when carrying a cohort or survey analysis over to other data or variables. _(evidence: manual_workflow)_
 - [fill-icmje-coi](fill-icmje-coi.md) — Use when each author needs an ICMJE Conflict of Interest disclosure form (coi_disclosure.docx) for submission. _(evidence: bundled_script)_
 - [fill-protocol](fill-protocol.md) — Use when an institutional Word form (.doc/.docx IRB protocol, ethics application, grant template) must be filled without breaking its styles, tables, fonts or page layout. _(evidence: bundled_script)_
 - [find-cohort-gap](find-cohort-gap.md) — Use when looking for research topics a longitudinal cohort database can answer (NHIS, UK Biobank, an institutional EMR or registry). _(evidence: bundled_script)_
@@ -27,11 +26,10 @@ One reference page per skill, generated from each skill's `SKILL.md` and `skill.
 - [grant-builder](grant-builder.md) — Use when drafting a grant or challenge proposal for a radiology or medical AI project, including a Korean government industry-academia plan. _(evidence: manual_workflow)_
 - [humanize](humanize.md) — Use when a manuscript or response-to-reviewers letter reads as AI-written. _(evidence: manual_workflow)_
 - [imaging-data](imaging-data.md) — Use when preparing a medical-imaging dataset (DICOM/NIfTI) for modelling. _(evidence: ci_validator)_
-- [intake-project](intake-project.md) — Use when starting or inheriting a radiology research project and need to know what it is. _(evidence: manual_workflow)_
 - [lit-sync](lit-sync.md) — Use when references (a .bib from /search-lit, a DOI/PMID list or a PDF folder) should land in Zotero and keep the manuscript refs.bib current. _(evidence: manual_workflow)_
 - [ma-scout](ma-scout.md) — Use when looking for a meta-analysis topic before any protocol exists. _(evidence: manual_workflow)_
 - [make-figures](make-figures.md) — Use when a paper needs publication-ready figures or a visual abstract. _(evidence: demo)_
-- [manage-project](manage-project.md) — Use when managing a manuscript project over time. _(evidence: manual_workflow)_
+- [manage-project](manage-project.md) — Use when setting up, inheriting or managing a manuscript project. _(evidence: manual_workflow)_
 - [manage-refs](manage-refs.md) — Use when references must be written, rendered or converted. _(evidence: bundled_script)_
 - [meta-analysis](meta-analysis.md) — Use when running a systematic review and meta-analysis, DTA or intervention. _(evidence: demo)_
 - [mllm-eval](mllm-eval.md) — Use when designing or auditing how an LLM or multimodal LLM is evaluated on a clinical task (report generation, VQA, text extraction). _(evidence: ci_validator)_
@@ -47,7 +45,6 @@ One reference page per skill, generated from each skill's `SKILL.md` and `skill.
 - [publish-skill](publish-skill.md) — Use when turning a personal agent skill into an open-source, distributable one. _(evidence: bundled_script)_
 - [radiomics-ml](radiomics-ml.md) — Use when building or auditing a radiomics or tabular clinical-ML prediction model with a classical learner (LASSO, SVM, random forest, XGBoost and similar). _(evidence: ci_validator)_
 - [render-pdf-doc](render-pdf-doc.md) — Use when rendering a Markdown document (English or Korean) such as a proposal, IRB cover letter, handout or reference table to PDF via pandoc and xelatex, with auto-fitted table widths and CJK fonts. _(evidence: bundled_script)_
-- [replicate-study](replicate-study.md) — Use when applying a published cohort study's methodology to a different database. _(evidence: manual_workflow)_
 - [review-paper](review-paper.md) — Use when writing a literature review article (narrative, scoping PRISMA-ScR or systematic).
 - [revise](revise.md) — Use when a manuscript comes back with reviewer or editor comments. _(evidence: bundled_script)_
 - [search-lit](search-lit.md) — Use when finding papers or building a reference list. _(evidence: bundled_script)_
@@ -59,13 +56,9 @@ One reference page per skill, generated from each skill's `SKILL.md` and `skill.
 - [write-paper](write-paper.md) — Use when drafting a medical research manuscript or any IMRAD section. _(evidence: demo)_
 - [write-protocol](write-protocol.md) — Use when drafting an IRB or ethics research protocol. _(evidence: manual_workflow)_
 
-## Renamed skills (compatibility aliases until v7)
+## Renamed skills (compatibility aliases until v8)
 
-- `/architecture-zoo` → [model-selection](model-selection.md)
-- `/explainability` → [model-assessment](model-assessment.md)
-- `/model-evaluation` → [model-assessment](model-assessment.md)
-- `/model-sourcing` → [model-selection](model-selection.md)
-- `/model-validation` → [model-assessment](model-assessment.md)
-- `/preprocess-imaging` → [imaging-data](imaging-data.md)
-- `/profile-imaging` → [imaging-data](imaging-data.md)
-- `/uncertainty-imaging` → [model-assessment](model-assessment.md)
+- `/batch-cohort` → [extend-cohort-study](extend-cohort-study.md)
+- `/cross-national` → [extend-cohort-study](extend-cohort-study.md)
+- `/intake-project` → [manage-project](manage-project.md)
+- `/replicate-study` → [extend-cohort-study](extend-cohort-study.md)

@@ -98,9 +98,9 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: python3 installers/tests/test_txn.py
 
-      - name: "v5 -> v6 upgrade test (renamed skills become alias stubs; a user-modified one is backed up, never pruned)"
+      - name: "v5/v6 -> v7 upgrade test (renamed skills become alias stubs, retired names are pruned, a user-modified copy is backed up)"
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: python3 installers/tests/test_v6_upgrade.py
+        run: python3 installers/tests/test_v7_upgrade.py
 
       - name: Updater verify / safe-extract / check-update test (offline)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
@@ -638,9 +638,9 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: bash skills/author-strategy/tests/test_archetype_classifier.sh
 
-      - name: Run replicate-study alcohol harmonization test
+      - name: Run extend-cohort-study alcohol harmonization test
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: python3 skills/replicate-study/tests/test_alcohol_harmonization.py -v
+        run: python3 skills/extend-cohort-study/tests/test_alcohol_harmonization.py -v
 
       # --- Tier 0/1 skill regression tests (existing + new, now CI-wired) ---
       - name: Run make-figures legend-reconcile test
@@ -1326,8 +1326,8 @@ jobs:
           python-version: "3.11"
       - name: Transactional installer crash-recovery + legacy-migration test
         run: python installers/tests/test_txn.py
-      - name: "v5 -> v6 upgrade test (the upgrade a macOS or Windows user runs, not only Ubuntu's)"
-        run: python installers/tests/test_v6_upgrade.py
+      - name: "v5/v6 -> v7 upgrade test (the upgrade a macOS or Windows user runs, not only Ubuntu's)"
+        run: python installers/tests/test_v7_upgrade.py
       - name: Updater verify / safe-extract / check-update test (offline)
         run: python installers/tests/test_update.py
       - name: Opt-in SessionStart update-notify hook test (settings merge + hook logic)
@@ -1357,8 +1357,8 @@ jobs:
           python-version: "3.9"
       - name: Transactional installer crash-recovery + legacy-migration test (3.9)
         run: python installers/tests/test_txn.py
-      - name: v5 -> v6 upgrade test (3.9)
-        run: python installers/tests/test_v6_upgrade.py
+      - name: v5/v6 -> v7 upgrade test (3.9)
+        run: python installers/tests/test_v7_upgrade.py
       - name: Updater verify / safe-extract / check-update test (3.9)
         run: python installers/tests/test_update.py
       - name: SessionStart update-notify hook test (3.9)

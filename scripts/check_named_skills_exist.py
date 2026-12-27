@@ -71,8 +71,8 @@ def main() -> int:
 
     skills_dir = a.root / "skills"
     dirs = [d for d in skills_dir.iterdir() if (d / "SKILL.md").is_file()]
-    # A v6 compatibility alias ships, but only as a redirect the model is told never to pick: a
-    # skill that names it sends its user through a stub removed in v7. Name the target instead.
+    # A compatibility alias ships, but only as a redirect the model is told never to pick: a
+    # skill that names it sends its user through a stub the next major version removes. Name the target instead.
     renamed = {d.name: t for d in dirs if (t := alias_target(d)) is not None}
     shipped = {d.name for d in dirs} - set(renamed)
 
@@ -87,7 +87,7 @@ def main() -> int:
                 if name in shipped or name in NOT_A_SKILL:
                     continue
                 if name in renamed:
-                    name = f"{name}  (renamed to /{renamed[name]} in v6 — name the target)"
+                    name = f"{name}  (renamed to /{renamed[name]} — name the target)"
                 bad.append((md.parts[-2], i, name, line.strip()[:96]))
 
     if not bad:

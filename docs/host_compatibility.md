@@ -37,12 +37,12 @@ OpenClaw and Hermes stay on the roadmap with no install code or support claim un
 
 These are points where the repository or a workflow assumes a Claude Code environment. The skill **packages** are portable; some **workflows** are not.
 
-**Frontmatter (spec-clean except 14 files).** Each `SKILL.md` uses `name`, `description` and `metadata.triggers`, all within the open standard: `triggers` sits under the standard's `metadata` map. Two Claude Code fields remain, and they are **not** in the standard:
+**Frontmatter (spec-clean except 8 files).** Each `SKILL.md` uses `name`, `description` and `metadata.triggers`, all within the open standard: `triggers` sits under the standard's `metadata` map. Two Claude Code fields remain, and they are **not** in the standard:
 
-- `model` — in the six skills that name a model (`opus` in five, `sonnet` in one). A skill with no `model` runs on the session's model.
-- `disable-model-invocation: true` — in the eight v6 alias stubs, so that Claude Code never picks an old name on its own. Codex does not read this field and lists the aliases to its model; see [MIGRATION-v6.md](../MIGRATION-v6.md#renamed-skills).
+- `model` — in the four skills that name a model (`opus` in three, `sonnet` in one). A skill with no `model` runs on the session's model.
+- `disable-model-invocation: true` — in the four v7 alias stubs, so that Claude Code never picks an old name on its own. Codex does not read this field and lists the aliases to its model; see [MIGRATION-v7.md](../MIGRATION-v7.md#renamed-skills).
 
-What happens to a field outside the standard depends on who reads the file. Claude Code ignores a field it does not recognise, and Codex reads only `name`, `description` and `metadata.short-description`. Stricter consumers reject it: the spec's reference validator (`skills-ref validate`) and a claude.ai skill upload (as well as the Skills API and `package_skill.py`) accept only `name`, `description`, `license`, `compatibility`, `metadata` and `allowed-tools`, and fail on anything else with `Unexpected key(s) in SKILL.md frontmatter`. Those 14 files have to lose the field before they can be uploaded to claude.ai. The former `tools` field was removed in v6 because hosts ignored it; it was not converted to the standard's `allowed-tools`, which pre-approves tools rather than listing them.
+What happens to a field outside the standard depends on who reads the file. Claude Code ignores a field it does not recognise, and Codex reads only `name`, `description` and `metadata.short-description`. Stricter consumers reject it: the spec's reference validator (`skills-ref validate`) and a claude.ai skill upload (as well as the Skills API and `package_skill.py`) accept only `name`, `description`, `license`, `compatibility`, `metadata` and `allowed-tools`, and fail on anything else with `Unexpected key(s) in SKILL.md frontmatter`. Those 8 files have to lose the field before they can be uploaded to claude.ai. The former `tools` field was removed in v6 because hosts ignored it; it was not converted to the standard's `allowed-tools`, which pre-approves tools rather than listing them.
 
 **Install / config paths.**
 - `~/.claude/skills`, `~/.agents/skills` — install destinations (both verified above).
@@ -54,7 +54,7 @@ What happens to a field outside the standard depends on who reads the file. Clau
 
 ## Skill portability vs full-workflow portability
 
-- **Skill packaging is portable.** Every `SKILL.md` + bundled `scripts/`/`references/` installs into the verified hosts above without modification. The exceptions are the stricter consumers named under [Frontmatter](#claude-specific-assumptions-inventory): 14 files carry a Claude Code field that `skills-ref` and claude.ai upload reject.
+- **Skill packaging is portable.** Every `SKILL.md` + bundled `scripts/`/`references/` installs into the verified hosts above without modification. The exceptions are the stricter consumers named under [Frontmatter](#claude-specific-assumptions-inventory): 8 files carry a Claude Code field that `skills-ref` and claude.ai upload reject.
 - **Full-workflow portability varies.** A workflow degrades off-Claude when it depends on (a) a Claude MCP server for live data (citation verification, Zotero sync, Drive I/O), (b) host-local `~/.claude/rules` / `~/.claude/hooks`, or (c) the `${CLAUDE_SKILL_DIR}` substitution, which only Claude Code performs.
 
 Skills whose value is mostly **bundled deterministic scripts + reference material** (for example reporting-checklist audits, figure generation, sample-size calculation, statistical code) port most cleanly. Skills whose value depends on **live MCP retrieval** (literature search, reference verification, Zotero/Drive sync) need those servers configured on the target host, or fall back to manual steps. Per-skill specifics are recorded in each skill's Quality Card (`evidence_surface` and `known_limitations`).

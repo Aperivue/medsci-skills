@@ -40,9 +40,6 @@ forbidden_actions:
   - approve_a_pipeline_that_fits_normalisation_on_non_train_data
   - report_a_profile_or_preprocessing_audit_pass_without_running_the_detector
   - reimplement_MONAI_or_TorchIO_transforms
-aliases:
-  - profile-imaging
-  - preprocess-imaging
 
 # v2.1 quality card
 purpose: "Establish what a medical-imaging dataset actually is — and what it will not support — before a plan is committed to, then catch data-stage leakage in the preparation pipeline before it silently inflates every downstream metric, so resampling, loss/metric family, pre-specified subgroups and the held-out set rest on measured facts rather than tutorial defaults."

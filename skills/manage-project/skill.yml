@@ -4,13 +4,16 @@ layer: D
 owner_domain: project_management
 maturity: official
 
-when_to_use: "Manage a manuscript project: scaffold structure, track writing progress across phases, maintain memory, and generate checklists and backwards timelines."
-when_NOT_to_use: "First-time intake of a messy project (use intake-project)."
+when_to_use: "Take in and manage a manuscript project: classify a new or messy folder, summarize its state and flag missing inputs, scaffold structure, track writing progress across phases, maintain memory, and generate checklists and backwards timelines."
+when_NOT_to_use: "Planning which skills a research goal needs (use orchestrate); reviewing the study design (use design-study)."
 
 inputs:
+  - "raw project description / existing files"
   - "project.yaml / SSOT"
   - "current phase state"
 outputs:
+  - "project classification and state summary"
+  - "scaffolded memory files"
   - "progress status"
   - "submission checklist"
   - "backwards timeline"
@@ -18,20 +21,28 @@ side_effects:
   - writes_project_state
   - scaffolds_project_files
 downstream_consumers:
+  - design-study
   - sync-submission
   - self-review
 forbidden_actions:
   - fabricate_progress_or_deadlines
   - overwrite_canonical_manuscript_artifacts
+  - overwrite_existing_project_artifacts
+  - fabricate_missing_inputs
+aliases:
+  - intake-project
 
 # v2.1 quality card
-purpose: "Track and scaffold a manuscript project across phases with checklists and timelines from real project state."
+purpose: "Classify a new or messy project, then track and scaffold a manuscript project across phases with checklists and timelines from real project state."
 safety_boundaries:
   - "Reads/writes project state and scaffolding; never edits canonical manuscript artifacts."
   - "Status and timelines reflect actual project files, not invented progress."
+  - "Intake scaffolds new lightweight files, does not overwrite existing ones, and flags missing inputs rather than inventing them."
 known_limitations:
+  - "Classification is heuristic and may need correction on unusual projects."
   - "Timelines are planning aids, not commitments; depend on user-maintained state."
   - "No standalone demo; an orchestration/tracking utility."
 validation_commands:
+  - "review the scaffolded files and correct the classification if needed"
   - "reconcile reported phase against the project's SSOT/artifacts"
 evidence_surface: manual_workflow
