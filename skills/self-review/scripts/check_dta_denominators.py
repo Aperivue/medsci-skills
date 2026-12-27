@@ -236,7 +236,9 @@ def audit(text: str, source: str) -> Report:
     # When some of them add up to the reference count they are parts of it, and the overall one is still compared; so is one
     # close to it (cases left out, or read by several readers), or one whose specificity has the reference's negatives.
     denoms = {int(m.group(2)) for m in SENS_RE.finditer(text)} | _sensitivity_row_denominators(text)
-    if len(denoms) >= 3:
+    # "Overall sensitivity 27/30" is about everyone, however many subgroups follow.
+    overall = sens and re.search(r"\boverall\b[^.;|\n]*$", text[:sens.start()] + sens.group(0).split(sens.group(2))[0], re.I)
+    if len(denoms) >= 3 and not overall:
         sums = {sum(c) for k in (2, 3) for c in combinations(sorted(denoms)[:20], k)}
         refs = [r for r in refs if r[1] in sums or (spec and int(spec.group(2)) == r[0])
                 or any(0.8 * r[1] <= d <= 1.25 * r[1] for d in denoms)]

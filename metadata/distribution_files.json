@@ -5808,8 +5808,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_dta_denominators.py",
-      "size": 16418,
-      "sha256": "83e2ef6cc1c9ffddcda5c43f3413df6f1e8e5af3723898c28f423154741cc9b0"
+      "size": 16644,
+      "sha256": "9719bf351c2cc487a2470f5404c159fb91f5ed1c44d6367b31cce927375bd02b"
     },
     {
       "path": "skills/self-review/scripts/check_dta_denominators_challenge/expected/bad.txt",
@@ -6093,8 +6093,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_null_calibration.py",
-      "size": 26749,
-      "sha256": "61349e68d74ae32cc329ccf5863cdb18b0b8f0eaf0bc58fe76b16bac95f02f96"
+      "size": 27349,
+      "sha256": "5952f7128ad3dcc3fe9114d5baf9963e64af68a366f0fca6dc7a01a3ac7594bb"
     },
     {
       "path": "skills/self-review/scripts/check_paired_difference_estimator.py",
@@ -6203,8 +6203,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_reported_p_from_counts.py",
-      "size": 23656,
-      "sha256": "dd389eab57c28ea7dd0bd5b574165e759f012369955c8414250693bf8e68efff"
+      "size": 24348,
+      "sha256": "832f6d3e595cf8f6b181e673a423248193c983fa37dc3825570493edcfb9d7f5"
     },
     {
       "path": "skills/self-review/scripts/check_reported_p_from_counts_challenge/expected/bad.txt",

@@ -845,6 +845,13 @@ STILL_REPORTED = [
            "| Total, site B | 40 | 4 |", "| Men | 20 | 2 |", "| Women | 20 | 2 |")),
     # Features chosen on the training data, then cross-validated on the same data: the held-out folds took part in the choice.
     (CV, "CV_SELECTION_LEAKAGE", paper("Feature selection was performed only on the training data before fitting. We evaluated accuracy using 5-fold cross-validation on the training data.")),
+    (SELF + "check_dta_denominators.py", "DTA_DENOMINATOR_MISMATCH",
+     DTA + "Overall sensitivity was 90% (27/30) and specificity was 90% (63/70). Sensitivity was 80% (8/10) for small and sensitivity was 80% (12/15) for large nodules.\n"),
+    # The interval belongs to another outcome.
+    (*NULL, paper(abstract="## Abstract\n\nAspirin did not improve pain (mean difference, 0.1 [95% CI, -0.2 to 0.3]) and survival was better. "
+                           "Aspirin did not improve survival.\n\n")),
+    (*NULL, paper(abstract="## Abstract\n\nAspirin did not improve pain and improved survival (HR, 0.8 [95% CI, 0.7 to 0.9]). "
+                           "Aspirin did not improve survival.\n\n")),
     # The interval belongs to another treatment.
     (SELF + "check_null_calibration.py", "CONFIRM_NULL_NO_MDE",
      "# Pain trial\n\n## Abstract\n\n### Results\n\nThere was no significant difference in pain between aspirin and placebo (mean difference, 0.1 [95% CI, -0.2 to 0.3]).\n\n"
@@ -853,6 +860,9 @@ STILL_REPORTED = [
 
 # More correct texts, each flagged at some point while the fixes were written.
 STILL_SILENT = [
+    (SELF + "check_reported_p_from_counts.py", "P_NOT_REPRODUCIBLE",
+     table("| Item | Combined therapy (n = 100) | Drug A (n = 50) | Drug B (n = 50) | P value |", "| --- | --- | --- | --- | --- |",
+           "| Response | 80 (80%) | 10 (20%) | 12 (24%) | <0.001 |", "| Smoker | 41 (41%) | 21 (42%) | 20 (40%) | 0.97 |", "| Male | 55 (55%) | 25 (50%) | 25 (50%) | >0.99 |")),
     (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
      table("| Group | n | Events |", "| --- | --- | --- |", "| Stage I | 40 | 4 |", "| Stage II | 30 | 3 |", "| Total early stage | 70 | 7 |",
            "| Stage III | 20 | 2 |", "| Stage IV | 10 | 1 |", "| Total | 100 | 10 |")),
