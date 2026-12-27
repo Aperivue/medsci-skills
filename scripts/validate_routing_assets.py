@@ -18,6 +18,11 @@ Two scans, deliberately narrow to avoid prose false positives:
      `-- description` under the checklists block must exist in
      references/checklists/.
 
+A bare ``references/<path>`` is not scanned on purpose: such mentions often name
+another skill's folder or a file in the user's own project, which a path check
+cannot tell from a broken pointer. Write a pointer to a bundled file with the
+${CLAUDE_SKILL_DIR}/ prefix so that scan A covers it.
+
 Exit 0 when every referenced asset exists. With --strict, exit 1 if any are
 missing (CI gate). Stdlib-only.
 """

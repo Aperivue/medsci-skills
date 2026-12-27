@@ -30,9 +30,16 @@
   existing install and first backs up any that you changed.
 - The Korean copy of the slide guide (the English `docs/slide_guide_en.md` stays) and three internal records in Korean:
   the July 2026 improvement audit, the phase 1C scope note and the map of maintainer rules to skills.
+- Finished planning records under `docs/`: the draft issues, the context-engineering design, the model-engineering
+  roadmap, the classroom distribution plan and two decision notes on shared code and reference loading. The rules
+  still in force are in the validators and `CONTRIBUTING.md`. Also the unused `demo.gif` and its recording script.
 
 ### Fixed
 
+- **Documentation that had fallen behind.** The validation page lists all five locked demos and says that CI compares
+  file hashes instead of rerunning the analyses. The skill template shows the current `skill.yml` format, which every
+  skill needs. The email examples of `/fulltext-retrieval` no longer use an address at a real domain, and neither do
+  the invented patients in the `/deidentify` tests.
 - **Five wrong or missed alerts that came in with 6.9.1.**
   - `/self-review` null results (`CONFIRM_NULL_NO_MDE`): "Baseline aspirin use was not associated with mortality" is
     reported again. Only a comparison of the groups at baseline is left out.
@@ -5956,7 +5963,7 @@ demo. Additive and backward-compatible; **55 skills / 44 guidelines / 51 integri
 ## [5.17.0] - 2026-07-04
 
 Model-engineering produce-side depth — completion. Deployment safety plus the final wiring and candidate
-items of the [produce-side depth roadmap](docs/roadmap_model_engineering_depth.md): a new
+items of the [produce-side depth roadmap](https://github.com/Aperivue/medsci-skills/blob/v6.9.1/docs/roadmap_model_engineering_depth.md): a new
 `uncertainty-imaging` skill + `check_uncertainty_reporting` gate (uncertainty quantification / OOD /
 selective prediction for a deployment-framed model), an MLOps wiring reference for `model-scaffold`, and
 an `architecture-zoo` graph-neural-net family card (brain connectomes) that closes the last candidate
@@ -5975,7 +5982,7 @@ skills **54 → 55**, integrity detectors **49 → 50**. PRs #279–#281.
   subject-level gates (`model-validation`, `radiomics-ml`, `explainability`, `uncertainty-imaging`,
   `check-reporting`) still apply. Reference-only — no skill, no detector, no count change. PR #281.
 - **MLOps wiring reference** (`model-scaffold/references/mlops_guide.md`, Item 6 — the final item of the
-  [model-engineering produce-side depth roadmap](docs/roadmap_model_engineering_depth.md)). A
+  [model-engineering produce-side depth roadmap](https://github.com/Aperivue/medsci-skills/blob/v6.9.1/docs/roadmap_model_engineering_depth.md)). A
   reproducibility-safe **wiring + reporting** reference — experiment tracking (W&B / MLflow /
   TensorBoard), config / data / environment versioning, pipeline orchestration via the framework's own
   (nnU-Net / MONAI bundles), CI-for-ML (gate the network-free properties, never a real training run),
@@ -5987,7 +5994,7 @@ skills **54 → 55**, integrity detectors **49 → 50**. PRs #279–#281.
 ### Added
 
 - **`uncertainty-imaging` skill + `check_uncertainty_reporting` detector** (Item 5 of the
-  [model-engineering produce-side depth roadmap](docs/roadmap_model_engineering_depth.md), deployment
+  [model-engineering produce-side depth roadmap](https://github.com/Aperivue/medsci-skills/blob/v6.9.1/docs/roadmap_model_engineering_depth.md), deployment
   safety). Designs and audits the uncertainty-quantification / out-of-distribution / selective-prediction
   layer of a deployment-framed medical-imaging model, so a clinical-use claim carries calibrated per-case
   uncertainty (MC-dropout / deep ensemble / conformal / Bayesian), an OOD guard validated on a held-out
@@ -6006,7 +6013,7 @@ skills **54 → 55**, integrity detectors **49 → 50**. PRs #279–#281.
 ## [5.16.0] - 2026-07-04
 
 Model-engineering produce-side depth, clinical fine-tuning focus — Items 3–4 of the
-[produce-side depth roadmap](docs/roadmap_model_engineering_depth.md). A new `radiomics-ml` skill +
+[produce-side depth roadmap](https://github.com/Aperivue/medsci-skills/blob/v6.9.1/docs/roadmap_model_engineering_depth.md). A new `radiomics-ml` skill +
 `check_radiomics_ml` detector for the most common solo-doable clinical-ML workflow (radiomics /
 tabular features → any classical learner → a clinical outcome, no GPU), broadened to the full
 classical/statistical-ML family with a learner-agnostic gate; and a `model-scaffold` fine-tuning
@@ -6037,7 +6044,7 @@ integrity detectors **48 → 49**. PRs #276–#278.
 ### Added
 
 - **`model-scaffold` fine-tuning mode** (Item 4 of the
-  [model-engineering produce-side depth roadmap](docs/roadmap_model_engineering_depth.md), clinical
+  [model-engineering produce-side depth roadmap](https://github.com/Aperivue/medsci-skills/blob/v6.9.1/docs/roadmap_model_engineering_depth.md), clinical
   fine-tuning focus). Extends the scaffold from train-from-scratch to the target user's real workflow —
   **fine-tune a pretrained backbone on collected clinical data**. New `--task finetune` +
   `--from-pretrained <source>` emits a leakage-safe transfer-learning repo with a frozen→unfrozen
@@ -6052,7 +6059,7 @@ integrity detectors **48 → 49**. PRs #276–#278.
   `check_training_hygiene` + `check_preprocessing_leakage` — **no new skill, no new detector**
   (skills stay **54**, integrity detectors stay **49**). PR #278.
 - **`radiomics-ml` skill + `check_radiomics_ml` detector** (Item 3 of the
-  [model-engineering produce-side depth roadmap](docs/roadmap_model_engineering_depth.md), clinical
+  [model-engineering produce-side depth roadmap](https://github.com/Aperivue/medsci-skills/blob/v6.9.1/docs/roadmap_model_engineering_depth.md), clinical
   fine-tuning focus). Produces and audits a radiomics / tabular clinical-ML study — features → random
   forest / XGBoost / regularised logistic → a clinical outcome, the most common solo-doable clinical-ML
   workflow (no GPU, no engineer). Emits a pipeline manifest and a stdlib-only deterministic gate with
@@ -6069,14 +6076,14 @@ integrity detectors **48 → 49**. PRs #276–#278.
 Model-engineering produce-side depth. Two new skills that *produce* the leakage-safe, rigorously
 reported artifacts the review lane previously only audited — `preprocess-imaging` (data-stage
 leakage) and `explainability` (interpretability rigor) — Items 1–2 of the
-[produce-side depth roadmap](docs/roadmap_model_engineering_depth.md), plus a multi-host README/About
+[produce-side depth roadmap](https://github.com/Aperivue/medsci-skills/blob/v6.9.1/docs/roadmap_model_engineering_depth.md), plus a multi-host README/About
 refresh, copy-paste citation ergonomics, a release-cadence policy, and a real-project precision fix.
 Skills **51 → 53**, integrity detectors **46 → 48**. PRs #271–#275.
 
 ### Added
 
 - **`explainability` skill + `check_explainability_report` detector** (Item 2 of the
-  [model-engineering produce-side depth roadmap](docs/roadmap_model_engineering_depth.md)). Produces and
+  [model-engineering produce-side depth roadmap](https://github.com/Aperivue/medsci-skills/blob/v6.9.1/docs/roadmap_model_engineering_depth.md)). Produces and
   audits the interpretability analysis of a medical-imaging model (Grad-CAM / attention-rollout /
   saliency / integrated-gradients) so it clears the rigor bar reviewers expect: it *produces* what
   `self-review` previously only audited. Emits an explainability-report manifest and a stdlib-only
@@ -6091,7 +6098,7 @@ Skills **51 → 53**, integrity detectors **46 → 48**. PRs #271–#275.
   previously-dropped `check_figure_citation`). PR #275.
 
 - **`preprocess-imaging` skill + `check_preprocessing_leakage` detector** (Item 1 of the
-  [model-engineering produce-side depth roadmap](docs/roadmap_model_engineering_depth.md)). Designs and
+  [model-engineering produce-side depth roadmap](https://github.com/Aperivue/medsci-skills/blob/v6.9.1/docs/roadmap_model_engineering_depth.md)). Designs and
   audits the data-preparation stage of a medical-imaging model *before* `model-scaffold` builds the
   training repo, extending the split-leakage moat upstream to preprocessing. Emits a declarative
   preprocessing manifest (transforms with `type`/`fit_scope`/`stage` + patient-level split) and a

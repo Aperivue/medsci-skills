@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Regression test for scripts/validate_routing_assets.py — the gate that guards
-# extracted references/ pointers (see docs/skill_references_load_model.md).
+# extracted references/ pointers.
 # Confirms a valid ${CLAUDE_SKILL_DIR}/references/... pointer passes and a
 # dangling one fails under --strict. This is the coverage the validator lacked.
 set -u

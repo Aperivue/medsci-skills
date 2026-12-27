@@ -3,8 +3,7 @@
 
 Skills ship standalone (`/publish-skill`), so a runtime cross-skill import is forbidden.
 Build-time vendoring — keep one canonical copy, copy it byte-identical into the consuming skill —
-is the portability-preserving pattern (see docs/dedup_audit.md; same idea as the vendored citation
-writer). It is only safe if something asserts the copies never drift apart.
+is the portability-preserving pattern (same idea as the vendored citation writer). It is only safe if something asserts the copies never drift apart.
 
 This gate used to guard exactly ONE vendored set: the domain probes. Meanwhile SIX risk-of-bias
 checklists (RoB2, NOS, ROBINS_I, QUADAS2, PROBAST, PRISMA_DTA) were vendored from `/check-reporting`

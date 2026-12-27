@@ -88,7 +88,7 @@ npx medsci-skills install
 
 全部 51 个技能按研究阶段分组的表格（每个技能名都链接到其说明页）见英文 README 的 [Skills 一节](https://github.com/Aperivue/medsci-skills/blob/v6.9.1/README.md#skills)。在终端中，`npx medsci-skills list` 会列出相同的分组。不确定该用哪个时，从 `/orchestrate` 开始。
 
-v7 中改名的技能（旧名称在 v8 之前仍可使用）：`extend-cohort-study` ← `batch-cohort`、`cross-national`、`replicate-study`；`manage-project` ← `intake-project`。v6 中改名的八个旧名称已不再可用。升级请见 [MIGRATION-v7.md](https://github.com/Aperivue/medsci-skills/blob/v6.9.1/MIGRATION-v7.md)（英文）。
+v7 中改名的技能（旧名称在 v8 之前仍可使用）：`extend-cohort-study` ← `batch-cohort`、`cross-national`、`replicate-study`；`manage-project` ← `intake-project`。v6 中改名的八个旧名称已不再可用。升级请见 [MIGRATION-v7.md](https://github.com/Aperivue/medsci-skills/blob/main/MIGRATION-v7.md)（英文）。
 
 ## 患者数据与安全
 

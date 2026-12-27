@@ -64,15 +64,7 @@ PROBAST-AI reporting from `check-reporting`.
 
 - **Novel architecture development / a new training framework.** We wire and report MONAI / nnU-Net /
   timm / scikit-learn; we do not reimplement them or invent architectures.
-- **Autonomous training / experiment tracking (MLOps).** Left to the frameworks + W&B / MLflow; a thin
-  integration reference is roadmap Item 6.
+- **Autonomous training / experiment tracking (MLOps).** Left to the frameworks + W&B / MLflow;
+  `model-scaffold`'s `references/mlops_guide.md` covers how to wire and report them.
 - **Anything that runs a model on real patient data or fabricates a metric.** Every number comes from
   the researcher's executed code.
-
-*Candidate gaps (open):* none outstanding — the six-item model-engineering produce-side depth
-roadmap is complete, and the `model-selection` graph-neural-net entry for brain-connectome studies
-has landed (`references/graph.md`: GCN / GraphSAGE / GAT / GIN / BrainGNN; integrate PyTorch
-Geometric / DGL, no `model-scaffold` graph template). The fine-tuning / SAM-adaptation /
-diffusion-augmentation produce path landed in `model-scaffold --task finetune` +
-`references/finetuning_guide.md`. See
-[`roadmap_model_engineering_depth.md`](roadmap_model_engineering_depth.md).
