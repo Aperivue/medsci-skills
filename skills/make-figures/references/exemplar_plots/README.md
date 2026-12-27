@@ -107,6 +107,11 @@ the figure types that do not yet have a generator.
   explaining sparse-tail uncertainty; overall-association and non-linearity tests, adjustment set,
   and survey-design caveat in the caption. No extrapolation or data-mined threshold claims.
   Pairs `analyze-stats` `analysis_guides/survey_weighted.md` and review probe O12.
+- `interrupted_time_series.md` — interrupted time series (segmented regression): observed points by
+  calendar interval, the intervention line and any transition period, fitted pre- and post-intervention
+  segments with the projected counterfactual, level and slope change with CIs, autocorrelation and
+  seasonality handling in the caption, a control series where one exists; no single line or
+  before-after means, no data-chosen break point, co-interventions named.
 - `clinical_timeline.md` — CARE case-report timeline: relative time axis, symptoms/tests/treatment/
   outcome lanes, index presentation marker, final follow-up endpoint, de-identification discipline,
   and annotated imaging-panel pairing when imaging is the teaching point. Pairs `write-paper`

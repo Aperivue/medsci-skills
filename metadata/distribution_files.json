@@ -2433,8 +2433,8 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/README.md",
-      "size": 13340,
-      "sha256": "6f4491e8edea930c1ee60ed9bba47e22894ca91bde4aa0c959e890918054c4e1"
+      "size": 13811,
+      "sha256": "99ad322500de1cca71c7374938a96b538309eb96783f7b16e9663c48115f6dc0"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/ai_assistance_effect.md",
@@ -2495,6 +2495,11 @@
       "path": "skills/make-figures/references/exemplar_plots/imaging_panel.md",
       "size": 3148,
       "sha256": "05b8f10b3a3405868b744c2d610070ef284c31f2ef393b3e3c4a8247bb80f1d3"
+    },
+    {
+      "path": "skills/make-figures/references/exemplar_plots/interrupted_time_series.md",
+      "size": 5007,
+      "sha256": "cf1d50b3b258df5eb986a0731d9896d1510fcf0ebacdff82b9353d451f19d111"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/km_curve.md",
