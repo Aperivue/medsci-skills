@@ -409,6 +409,13 @@ flow_case "a place inside the list of reasons" 1 "Of 1,000 patients, 200 were ex
 flow_case "the one place, named two sentences before" 1 "The study ran at Hospital B. Records were searched by two readers. Of 1,000 patients, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort."
 flow_case "all patients placed there between the counts" 1 "Of 1,000 patients, 200 were excluded for missing data. All patients were enrolled at Hospital B. At Hospital B, 450 patients comprised the final cohort." "= 800, but final stated 450"
 flow_case "silent: other patients placed there between the counts" 0 "Of 1,000 patients, 200 were excluded for missing data. The validation patients were enrolled at Hospital B. At Hospital B, 450 patients comprised the final cohort."
+flow_case "enrolled there, without 'all'" 1 "Of 1,000 patients, 200 were excluded for missing data. Patients were enrolled at Hospital B. At Hospital B, 450 patients comprised the final cohort."
+flow_case "missing data at Hospital B" 1 "Of 1,000 patients, 200 were excluded for missing data at Hospital B. At Hospital B, 450 patients comprised the final cohort."
+flow_case "the one place, named a paragraph before" 1 "Patients were recruited at Hospital B.
+
+Of 1,000 patients, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort."
+flow_case "the sentence with the screened count names it" 1 "Hospital A contributed 500 patients. At Hospital B, 1,000 patients were screened. Of these 1,000 patients, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort."
+flow_case "a care setting is no other place" 1 "Of 1,000 patients, 200 were excluded for missing data. At the Follow-Up Clinic, 450 patients comprised the final cohort."
 flow_case "silent: two places named two sentences before" 0 "Hospital A and Hospital B took part. Records were searched by two readers. Of 1,000 patients, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort."
 flow_case "silent: 'hospital because' is not Hospital B" 0 "Of 1,000 patients admitted to our hospital because of stroke, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort."
 flow_case "At Month 6 is a time" 1 "Of 1,000 patients, 200 were excluded for missing data. At Month 6, 450 patients comprised the final cohort."

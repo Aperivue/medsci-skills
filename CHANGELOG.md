@@ -17,9 +17,9 @@
     longer compared with the exclusions of the main cohort, unless they came from Hospital B too.
   - `/sync-submission` contributions (`CREDIT_INITIALS_UNRESOLVED`): `M.J.G.` for Maria Jose Garcia Lopez, with the
     second family name left out, matches its author.
-  - `/sync-submission` AI disclosure (`ai_disclosure_tokens`): "ChatGPT was used to improve grammar" in the Methods is
-    read as a disclosure when nothing else in the paper is about such a tool, so a missing version or author check is
-    reported again.
+  - `/sync-submission` AI disclosure (new advisory `ai_disclosure_unclear`): "ChatGPT was used to improve grammar" does not
+    say of which text. When the paper has no other disclosure and nothing else in it is about such a tool, the check now
+    names what a disclosure would still need if the text was this paper. It is an advisory, not a blocker.
 
 ## [6.9.1] - 2026-12-27
 

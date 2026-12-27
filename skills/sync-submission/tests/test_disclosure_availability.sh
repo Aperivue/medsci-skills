@@ -211,23 +211,32 @@ grammar() {  # Methods text, Results text
   { printf '# Stroke after surgery\n\n## Methods\n\nWe reviewed 200 patients.\n\n%s\n\n## Results\n\n%s\n\n' "$1" "$2"; cat "$TMP/no_ai_no_code.md"; } > "$TMP/grammar.md"
   run --manuscript "$TMP/grammar.md" --journal radiology
 }
-ck "Methods: ChatGPT was used to improve grammar -> owes tokens" 1 "$(grammar "ChatGPT was used to improve grammar." "Ten patients died.")"
-ck "...named as such" "hard:ai_disclosure_tokens" "$(rules)"
-ck "Methods: we used ChatGPT only for grammar and spelling" 1 "$(grammar "We used ChatGPT only for grammar and spelling correction." "Ten patients died.")"
-ck "Methods: the same with version and authors -> clean" 0 "$(grammar "ChatGPT (GPT-5, OpenAI) was used to improve grammar, and the authors reviewed the text." "Ten patients died.")"
-ck "Methods: grammar of the leaflets is the study" 0 "$(grammar "ChatGPT was used to improve grammar of the leaflets." "Ten patients died.")"
-ck "Methods: a study of the tool" 0 "$(grammar "ChatGPT was used to improve readability." "ChatGPT lowered the reading grade by two.")"
+ck "Methods: ChatGPT was used to improve grammar -> advisory" 0 "$(grammar "ChatGPT was used to improve grammar." "Ten patients died.")"
+ck "...named as such" "soft:ai_disclosure_unclear" "$(rules)"
+grammar "We used ChatGPT only for grammar and spelling correction." "Ten patients died." >/dev/null; ck "Methods: we used ChatGPT only for grammar and spelling" "soft:ai_disclosure_unclear" "$(rules)"
+grammar "ChatGPT (GPT-5, OpenAI) was used to improve grammar, and the authors reviewed the text." "Ten patients died." >/dev/null; ck "Methods: the same with version and authors -> clean" "" "$(rules)"
+grammar "ChatGPT was used to improve grammar of the leaflets." "Ten patients died." >/dev/null; ck "Methods: grammar of the leaflets is the study" "" "$(rules)"
+grammar "ChatGPT was used to improve readability." "ChatGPT lowered the reading grade by two." >/dev/null; ck "Methods: a study of the tool" "" "$(rules)"
 
-ck "Methods: a study of AI on leaflets" 0 "$(grammar "We collected 50 leaflets. ChatGPT was used to improve readability." "The AI-generated versions had a mean reading grade of 7.")"
-ck "Methods: a dictionary corrected the spelling, not the model" 0 "$(grammar "Reports were labeled with Llama 3. A dictionary was used to correct spelling." "The model reached an F1 score of 0.91.")"
-ck "Methods: a tool that scores essays" 0 "$(grammar "GPT-4o was used to evaluate student essays for grammar, clarity, and wording." "Ten essays failed.")"
-ck "Methods: another use in the same sentence" 0 "$(grammar "We used ChatGPT to generate discharge instructions and to improve readability." "Ten patients died.")"
-ck "Methods: the review is of study material" 0 "$(grammar "ChatGPT was used to improve readability. We reviewed the ChatGPT-generated leaflets for accuracy." "Ten patients died.")"
-ck "Methods: the review is of the paper" 1 "$(grammar "ChatGPT was used to improve grammar. The authors reviewed and edited the ChatGPT-generated text and take full responsibility for the content." "Ten patients died.")"
-ck "Methods: a survey about the tool" 0 "$(grammar "Students were asked whether they had used ChatGPT to improve grammar." "Ten had.")"
+grammar "We collected 50 leaflets. ChatGPT was used to improve readability." "The AI-generated versions had a mean reading grade of 7." >/dev/null; ck "Methods: a study of AI on leaflets" "" "$(rules)"
+grammar "Reports were labeled with Llama 3. A dictionary was used to correct spelling." "The model reached an F1 score of 0.91." >/dev/null; ck "Methods: a dictionary corrected the spelling, not the model" "" "$(rules)"
+grammar "GPT-4o was used to evaluate student essays for grammar, clarity, and wording." "Ten essays failed." >/dev/null; ck "Methods: a tool that scores essays" "" "$(rules)"
+grammar "We used ChatGPT to generate discharge instructions and to improve readability." "Ten patients died." >/dev/null; ck "Methods: another use in the same sentence" "" "$(rules)"
+grammar "ChatGPT was used to improve readability. We reviewed the ChatGPT-generated leaflets for accuracy." "Ten patients died." >/dev/null; ck "Methods: the review is of study material" "" "$(rules)"
+grammar "ChatGPT was used to improve grammar. The authors reviewed and edited the ChatGPT-generated text and take full responsibility for the content." "Ten patients died." >/dev/null; ck "Methods: the review is of the paper" "hard:ai_disclosure_tokens" "$(rules)"
+grammar "Students were asked whether they had used ChatGPT to improve grammar." "Ten had." >/dev/null; ck "Methods: a survey about the tool" "" "$(rules)"
 grammar "ChatGPT was used to improve grammar." "Ten patients died." >/dev/null
 printf '\n## Acknowledgments\nThe authors used GPT-4o (OpenAI) for language editing and reviewed all output.\n' >> "$TMP/grammar.md"
 ck "a full disclosure elsewhere answers for it" 0 "$(run --manuscript "$TMP/grammar.md" --journal radiology)"
+
+grammar "ChatGPT was used to improve grammar." "Ten patients died." >/dev/null
+printf '\n## Acknowledgments\nThe authors reviewed and edited the text generated by ChatGPT (GPT-5, OpenAI) and take full responsibility for the content.\n' >> "$TMP/grammar.md"
+run --manuscript "$TMP/grammar.md" --journal radiology >/dev/null; ck "version and authors in another section" "" "$(rules)"
+grammar "ChatGPT (GPT-5, OpenAI) was used to improve grammar." "Ten patients died." >/dev/null
+printf '\n## Acknowledgments\nThe authors take full responsibility for the content.\n' >> "$TMP/grammar.md"
+run --manuscript "$TMP/grammar.md" --journal radiology >/dev/null; ck "responsibility taken in another section" "" "$(rules)"
+grammar "The questionnaire was drafted by two physicians. We used ChatGPT to improve readability." "Ten patients died." >/dev/null
+ck "a text named the sentence before -> never a blocker" "soft:ai_disclosure_unclear" "$(rules)"
 
 echo "----"
 echo "test_disclosure_availability: $pass passed, $fail failed"
