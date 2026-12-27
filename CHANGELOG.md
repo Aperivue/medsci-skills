@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [7.0.0] - 2026-12-27
 
 **What you will notice**
 
@@ -10,6 +10,9 @@
 - **The eight old names from v6 stop working** (`architecture-zoo`, `model-sourcing`, `profile-imaging`,
   `preprocess-imaging`, `model-validation`, `model-evaluation`, `uncertainty-imaging`, `explainability`).
   [MIGRATION-v7.md](MIGRATION-v7.md) lists the new name for each and how to update.
+- **Fewer wrong alerts** from the manuscript checks in `/self-review` and `/sync-submission`, and some missed alerts
+  are back. Run both again before you submit. Many alerts are still wrong, so read each one before you act on it;
+  the measured share is under *Fixed*.
 
 ### Changed
 
