@@ -65,5 +65,28 @@ null_case "the next sentence's interval is another outcome's" 1 "There was no di
 null_case "the next sentence names another outcome at its end" 1 "Aspirin had no effect on stroke. OR was 1.50 (95% CI, 1.20-1.90) with respect to bleeding."
 null_case "an earlier outcome's interval" 1 "HR for death was 0.5 (95% CI, 0.3-0.8) and aspirin was not associated with stroke."
 
+# (5) "Baseline" excuses a comparison of the groups, not a result about something measured at baseline.
+baseline_case() {  # name, expected exit under --strict, Conclusion sentence
+  printf '# T\n\n## Conclusion\n\n%s\n' "$3" > "$OUT.md"
+  python3 "$SCRIPT" --manuscript "$OUT.md" --out "$OUT" --strict --quiet >/dev/null 2>&1
+  check "$1" test "$?" -eq "$2"
+  rm -f "$OUT.md"
+}
+baseline_case "a result about a baseline exposure" 1 "Baseline aspirin use was not associated with mortality."
+baseline_case "  the same worded as no difference" 1 "Baseline aspirin use made no difference to mortality."
+baseline_case "  the same, the outcome named" 1 "Baseline aspirin users did not differ in overall survival."
+baseline_case "an exposure measured 'at baseline'" 1 "Aspirin was not associated with death among adults with diabetes at baseline."
+baseline_case "silent: groups alike" 0 "Baseline characteristics did not differ between groups."
+baseline_case "silent: no significant difference in baseline age" 0 "There was no significant difference in baseline age."
+baseline_case "silent: groups alike at baseline" 0 "There was no evidence of a difference between groups at baseline."
+baseline_case "silent: group assignment" 0 "Baseline characteristics were not associated with group assignment."
+baseline_case "silent: 'for the two groups'" 0 "Baseline characteristics did not differ for the two groups."
+baseline_case "silent: 'no association with treatment allocation'" 0 "Baseline characteristics showed no association with treatment allocation."
+baseline_case "silent: 'no significant association with treatment group'" 0 "Baseline characteristics had no significant association with treatment group."
+baseline_case "  a result worded as no association" 1 "Baseline aspirin use showed no association with mortality."
+baseline_case "  a treatment response is a result" 1 "Baseline lactate showed no association with treatment response."
+baseline_case "silent: predicted mortality at baseline" 0 "Baseline risk scores showed no difference in predicted mortality between groups."
+baseline_case "silent: a mortality risk score at baseline" 0 "Baseline characteristics showed no difference in mortality risk score."
+
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"

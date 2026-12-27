@@ -91,6 +91,8 @@ that something was fixed. A review steered by a checklist finds what the checkli
 2026-10-05 a blind pass found two defects that a checklist-guided review had passed. Fix what it
 finds, and say in the pull request how many rounds ran.
 
+- After marking a pull request ready, wait for the Codex review to show Completed (usually 1-4 minutes). Fix each finding or reply with the reason for not fixing it, then report the pull request as ready to merge.
+
 **Do not reconstruct missing local context.** If a task depends on a manuscript, a project folder,
 a reviewer's comment or anything else that is not in this repository, say that it is missing and
 ask. Do not infer it from file names or commit history.

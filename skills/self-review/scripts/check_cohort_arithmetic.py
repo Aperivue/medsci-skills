@@ -394,6 +394,30 @@ _COMPLETE_OTHER_RE = re.compile(r"\s+(?:(?!(?:with|for|in|after|before|who|from)
 _COMPLETE_UNIT_RE = re.compile(r"\s+(?:(?!(?:with|for|in|after|before|who|from)\b)[a-z][\w-]*\s+)?(?:eyes?|lesions?|nodules?|images?|scans?|samples?|specimens?|visits?|knees?|hips?|breasts?|tumou?rs?|procedures?)\b", re.I)
 _COMPLETE_WORDS_RE = re.compile(r"\band\s+(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty(?:-\w+)?)\s+"
                                 rf"(?:(?:{_PEOPLE}|others?|more)\s+)?(?:for|due|because|with|without|who|had|were|was|withdrew|declined|refused|died)\b", re.I)
+# "leaving 320 women and 280 men": a second count in the same sentence is the other part of the remainder, unless its
+# wording makes it a subset ("of whom 20", "with 20") or an event ("and 20 died").
+_SUBSET_BEFORE_RE = re.compile(r"\b(?:of\s+(?:whom|which|these|them)|with|including|among\s+(?:whom|which|these|them)|after|during|(?<!we\s)(?<!also\s)ha(?:d|s|ve))\s*,?\s+(?:(?:only|about|another|a\s+total\s+of)\s+)?$", re.I)
+# Whatever else it says, a later sentence gives the other part when the count belongs to a named part, to "the other" people or to another treatment:
+# "The second group comprised 300 patients.", "Placebo was used in 300 patients."
+_PART_WORD = r"(?:arm|group|cohort|subset|subgroup|half|set|sample|dataset|population|controls|cases)s?"
+_PART_BEFORE_RE = re.compile(rf"\b{_PART_WORD}\b[^.;\d]{{0,40}}$|\b(?:other|remaining|rest|further|another|additional)\s+(?:\w+\s+){{0,2}}?$"
+                             r"|\b(?:given|administered|offered|prescribed|used|applied|performed|received|undergone|assigned|allocated)\s+(?:to|in|by|for|on|with)\s+(?:the\s+|a\s+total\s+of\s+)?$", re.I)
+_PART_AFTER_RE = re.compile(rf"\s*(?:[A-Za-z][\w-]*\s+){{0,3}}?(?:(?:in|to|into|formed|comprised|constituted|served\s+as|as)\s+(?:the\s+|an?\s+)?(?:[\w-]+\s+){{0,3}}?{_PART_WORD}\b"
+                            r"|(?:were|was)\s+(?:\w+ly\s+)?(?:treated|managed|given|assigned|allocated|randomi[sz]ed)\b|(?:received|underwent|took|used)\b)", re.I)
+# "leaving 320 women. There were 280 men.": a later sentence may give the other part in any wording, unless it counts
+# events ("The number of deaths was 20"), a feature of some patients ("20 patients had diabetes") or no patients at all.
+_EVENT_BEFORE_RE = re.compile(r"\b(?:deaths?|died|events?|recurrences?|relapses?|complications?|dropouts?|withdrawals?|lost|loss(?:es)?|readmissions?)\b", re.I)
+_NO_PART_RE = re.compile(rf"\s+(?:(?!who\b|with\b|in\b)[A-Za-z][\w-]*\s+){{0,2}}?(?:had|have|has|hospitals?|cent(?:er|re)s?|sites?|countries|readers?|radiologists?|variables?|features?|"
+                         r"who\s+(?:died|relapsed|withdrew|developed|experienced|were\s+lost)|predictors?|covariates?|bootstrap|iterations?|folds?)\b(?!\s+(?:formed|surgery))", re.I)
+# "20 deaths in the control group": a count of events, whichever part it names.
+_EVENT_RE = re.compile(r"(?:\s*(?:(?!in|with|for|from|who)[A-Za-z][\w-]*\s+){0,4}?(?:deaths?|died|events?|recurrences?|relapsed?|complications?|dropouts?|withdr[ae]w\w*|"
+                       r"lost|strokes?|infarctions?|experienced|developed|readmitted|discontinued|dropped)\b(?!-|\s+(?:patients|participants|survivors|subjects|women|men|controls|cases(?!\s+(?:occurred|developed|during|over|were|was)))\b))", re.I)
+# "In the external dataset, 450 patients comprised the final cohort": the final count of other people than the start's.
+_DATA = r"(?:data\s?(?:set|base)s?|cohorts?|registr(?:y|ies)|hospitals?|cent(?:er|re)s?|institutions?|sites?|populations?|samples?|sets?|groups?|arms?)"
+_OTHER_DATA_RE = re.compile(rf"\b(?:external(?:ly)?|independent|separate|second|third|another|other|replication|validation)\s+"
+                            rf"(?:(?!\d)[\w-]+\s+){{0,2}}?{_DATA}\b|\b(?:for|in|at)\s+(?:the\s+)?external\s+(?:validation|testing|test)\b", re.I)
+_IN_DATA_RE = re.compile(rf"(?:^|[.;,]\s+|\b(?:and|while|whereas)\s+)(?:in|from|at|within|for)\s+(?:the\s+|an?\s+|our\s+)?((?:(?!\d)[\w-]+\s+){{1,4}}?{_DATA})\s*,", re.I)
+_SAME_DATA_RE = re.compile(r"\b(?:final|entire|whole|overall|total|study|analy\w+|present|current|intention|full|complete|eligible|main|primary|same|this|remaining|resulting|patient)\b", re.I)
 _LIST_REACH = 3000  # characters; a flow longer than this is not one statement
 _LIST_MAX_NUMBERS = 200  # a paragraph with more numbers is pasted data, not a sentence
 # "163 251 patients": several journals group thousands with a space.
@@ -422,7 +446,7 @@ def _first(m: re.Match):
 def _list_cascades(text: str) -> list[dict]:
     """Every exclusion flow of one paragraph that can be read completely, balanced or not."""
     out = []
-    for para in re.split(r"\n[ \t]*\n", text):
+    for number, para in enumerate(re.split(r"\n[ \t]*\n", text)):
         if para.lstrip().startswith("|") or "exclu" not in para.lower() and "remov" not in para.lower():
             continue
         if len(re.findall(r"\d+", para)) > _LIST_MAX_NUMBERS or re.search(r"\d{12}", para):
@@ -444,16 +468,67 @@ def _list_cascades(text: str) -> list[dict]:
                 continue
             c = _read_flow(flat, raw, starts[-1], head, fm)
             if c:
+                c["para"], c["span"] = number, (_place(raw, starts[-1].start()), _place(raw, fm.end()))
                 c["where"] = raw[starts[-1].start():fm.end()][:160]
                 out.append(c)
                 done = head.end()
     return out
 
 
-def _states(text: str, *values: int) -> bool:
-    text = _NOT_A_COUNT_RE.sub(" ", text)
-    found = {int(x.replace(",", "")) for x in re.findall(r"(?<![\d,.])\d[\d,]*\d|(?<![\d,.])\d", text)}
-    return any(v > 0 and v in found for v in values)
+def _remainder_is_split(after: str, expected: int, final: int) -> bool:
+    """Whether the text after the final count says that the count is one part of the remainder: it gives the other part
+    ("... in arm A and 280 in arm B"), or the right remainder itself as a number of people or things.
+    A number that merely equals the difference ("There were 20 deaths") explains nothing."""
+    text = _NOT_A_COUNT_RE.sub(lambda m: re.sub(r"\d", "_", m.group(0)), re.sub(r"\s+", " ", after))
+    for m in re.finditer(r"(?<![\w,.])(?:\d[\d,]*\d|\d)(?![\w])", text):
+        value = int(m.group(0).replace(",", ""))
+        before, rest = re.split(r"[.;]\s", text[:m.start()])[-1], re.split(r"[.;](?:\s|$)", text[m.end():])[0]
+        if value == expected and re.match(rf"\s+(?:(?!bootstrap|simulat|permut|resampl)[A-Za-z][\w-]*\s+){{0,2}}?(?:{_PEOPLE}|{_OTHER_UNITS})\b", rest, re.I):
+            return True
+        if value != expected - final or value <= 0 or _EVENT_RE.match(rest):
+            continue
+        same_sentence = not re.search(r"\.\s", text[:m.start()])
+        if not _SUBSET_BEFORE_RE.search(before) and (same_sentence or not _EVENT_BEFORE_RE.search(before) and not _NO_PART_RE.match(rest)):
+            return True
+        if _PART_BEFORE_RE.search(before) or _PART_AFTER_RE.match(rest):
+            return True
+    return False
+
+
+def _story(para: str, start: int, end: int) -> str:
+    """The sentence with the starting count, and the one before it when that names one source: "The study used the MIMIC-IV
+    database. Of 1,000 patients, ...". After "MIMIC-IV and eICU" nothing says which of the two the count belongs to."""
+    at = max((m.end() for m in re.finditer(r"\.\s+", para[:start])), default=0)
+    before = re.split(r"\.\s+", para[:at].rstrip().rstrip("."))[-1]
+    several = re.search(r"\b(?:and|or|two|both|three|several|versus|plus|as\s+well\s+as)\b|[,;]", re.sub(r"\d\s+and\s+(?=\w*\s*\d)", " ", before))
+    return ("" if several else before + " ") + para[at:end]
+
+
+def _other_dataset(story: str, last: str, final: str, after: str) -> bool:
+    """Whether the final count belongs to other people than the start. `story` runs up to the first exclusion's reason, `last`
+    from there to the wording of the final count, `final` is that wording and `after` the rest of its sentence.
+    A dataset that `story` names is the start's own. In "treated at another hospital, leaving 850" it is a reason, so
+    between the two counts a dataset is read only where a sentence opens with it."""
+    plain = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+    known = plain(story)
+    known_kinds = {m.group(0).split()[0].lower() for m in _OTHER_DATA_RE.finditer(story)}  # "second hospital", then "second cohort"
+    named = [m.group(1) for m in _IN_DATA_RE.finditer(last) if re.search(r"[A-Z]", m.group(1)) and not _SAME_DATA_RE.search(m.group(1))]
+    opens = re.compile(rf"\s*(?:(?:in|at|from|for|the|an?|our|final)\s+){{0,3}}?(?={_OTHER_DATA_RE.pattern})", re.I)
+    for sentence in re.split(r"(?<=\.)\s", last)[1:]:
+        if opens.match(sentence):
+            named.append(_OTHER_DATA_RE.search(sentence).group(0))
+    named += [m.group(0) for m in _OTHER_DATA_RE.finditer(final)]
+    source = re.match(rf"\s*(?:(?:{_PEOPLE}|{_OTHER_UNITS})\s+)?(?=(?:in|from|of|at|for)\s)(?:[\w-]+\s+){{1,3}}?(?={_OTHER_DATA_RE.pattern})", after, re.I)
+    named += [_OTHER_DATA_RE.search(after, source.end()).group(0)] if source else []
+    named = [x for x in named if x.split()[0].lower() not in known_kinds]
+    # "MIMIC-IV", then "the MIMIC-IV database": the name decides, not the noun after it.
+    names = [[w for w in x.split() if re.search(r"[A-Z]", w) and not re.fullmatch(_DATA, w, re.I)] or [x] for x in named]
+    return any(plain(w) not in known for words in names for w in words)
+
+
+def _place(text: str, at: int) -> int:
+    """A position that survives a change of white space and of the thousands separator."""
+    return sum(ch.isalnum() for ch in text[:at])
 
 
 def _read_flow(flat: str, raw: str, sm: re.Match, head: re.Match, fm: re.Match):
@@ -540,6 +615,9 @@ def _read_flow(flat: str, raw: str, sm: re.Match, head: re.Match, fm: re.Match):
         return None
     if _LIST_CONSENT_RE.search(flat[fm.end(fg):sentence_end]):
         return None
+    first = items[order[0]][1]
+    if _other_dataset(_story(raw, sm.start(), first), flat[first:max(fm.start(), first)], flat[fm.start():hi], flat[fm.end(fg):sentence_end]):
+        return None
     if (re.search(r"\binclud(?:ed|ing)\s", flat[fm.start():fm.start(fg)], re.I)
             and _LIST_SUBSET_RE.match(flat[fm.end(fg):sentence_end])):
         return None
@@ -563,7 +641,7 @@ def _read_flow(flat: str, raw: str, sm: re.Match, head: re.Match, fm: re.Match):
         # The remainder may itself be split ("300 in arm A and 280 in arm B"), and exclusions may belong to
         # parallel analyses, each in a sentence of its own and taken from the start: then some of them alone give
         # the final count. Within one sentence that is the error itself, a group left out of the subtraction.
-        if _states(raw[fm.end(fg):fm.end(fg) + _LIST_REACH], expected, expected - final):
+        if _remainder_is_split(raw[fm.end(fg):fm.end(fg) + _LIST_REACH], expected, final):
             return None
         sums = {0}
         for v in values[:12]:
@@ -576,12 +654,15 @@ def _read_flow(flat: str, raw: str, sm: re.Match, head: re.Match, fm: re.Match):
 def check_cascade_text(text: str) -> list[dict]:
     claims = []
     flows = _list_cascades(text)
-    read = {(c["start"], c["final"]) for c in flows}
     # (a) complete-case: total - missing == complete
-    paras = [p for p in re.split(r"\n[ \t]*\n", text) if not p.lstrip().startswith("|")]
-    for para, m in ((p, m) for p in paras for m in COMPLETE_CASE_RE.finditer(p)):
+    paras = [(i, p) for i, p in enumerate(re.split(r"\n[ \t]*\n", text)) if not p.lstrip().startswith("|")]
+    for i, para, m in ((i, p, m) for i, p in paras for m in COMPLETE_CASE_RE.finditer(p)):
         total, missing, complete = (_num(m.group(1)), _num(m.group(2)), _num(m.group(3)))
-        if None in (total, missing, complete) or (total, complete) in read:
+        if None in (total, missing, complete):
+            continue
+        # The same words were read as a flow already. The same two counts elsewhere are another statement.
+        a, b = _place(para, m.start()), _place(para, m.end())
+        if any(c["para"] == i and (c["start"], c["final"]) == (total, complete) and c["span"][0] < b and a < c["span"][1] for c in flows):
             continue
         if missing >= total:
             continue  # three numbers of different things: nobody can miss more than the total
@@ -597,6 +678,8 @@ def check_cascade_text(text: str) -> list[dict]:
             continue
         if _COMPLETE_UNIT_RE.match(after) and _unit(para[m.end(1):m.start(2)]) == "people":
             continue
+        if _other_dataset(_story(para, m.start(), m.end(2)), para[m.end(2):m.start(3)], "", after):
+            continue
         steps = [c for c in re.split(r"[.;]\s", para[m.end(2):m.start(3)] + after)[1:] if _LIST_VERB_RE.search(c)]
         if steps or _LIST_CONSENT_RE.search(after) or _LIST_SIDE_RE.search(para[m.end(2):m.start(3)] + after):
             continue
@@ -604,7 +687,7 @@ def check_cascade_text(text: str) -> list[dict]:
                                            and re.search(r"\binclud(?:ed|ing)\s", para[m.end(2):m.start(3)], re.I)):
             continue  # the last number is one part or a subset of what remains
         if abs((total - missing) - complete) >= 1:  # off by >= 1 (not rounding)
-            if _states(para[m.end(3):], int(total - missing), int(total - missing - complete)):
+            if _remainder_is_split(para[m.end(3):], int(total - missing), int(complete)):
                 continue  # the remainder is split: "leaving 450 with diabetes and 450 without"
             claims.append({
                 "verdict": "CASCADE_SUM",
