@@ -62,7 +62,7 @@ NESTING = re.compile(
     r"|\bwithin\s+each\s+(?:(?:training|outer|inner|cross[-\s]?validation|CV)\s+){0,3}fold\b|\binside\s+(?:the\s+)?training\s+(?:fold|partition|split)"
     r"|\bper[-\s]?fold\b|\bfold[-\s]specific\b|\bfor\s+each\s+(?:training\s+)?fold\b"
     r"|\bon\s+the\s+training\s+(?:fold|partition|split|set)\s+only\b"
-    r"|\b(?:select(?:ed|ion)|LASSO|RFE|Boruta)\b(?![^.\n]*\b(?:full|entire|whole|all)\s+(?:cohort|dataset|data|sample|patients))(?:(?!\band\b)[^.,;\n]){0,120}\b(?:exclusively|only|solely|confined|restricted|limited)\s+(?:\w+\s+)?(?:using|on|in|within|to|from)\s+the\s+training\s+(?:folds?|partitions?|splits?)\b"
+    r"|\b(?:select(?:ed|ion)|RFE|Boruta)\b(?![^.\n]*\b(?:full|entire|whole|all)\s+(?:cohort|dataset|data|sample|patients))(?:(?!\band\b)[^.,;\n]){0,120}\b(?:exclusively|only|solely|confined|restricted|limited)\s+(?:\w+\s+)?(?:using|on|in|within|to|from)\s+the\s+training\s+(?:folds?|partitions?|splits?)\b"
     r"|\brefit(?:ted)?\s+within\b|\brepeated\s+(?:in|within|inside)\s+each\s+fold"
     r"|\bselection\s+was\s+(?:performed|done|repeated)\s+(?:in|within|inside)\s+each\b",
     re.IGNORECASE)
