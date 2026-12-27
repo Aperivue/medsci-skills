@@ -65,9 +65,7 @@ CATEGORY_BY_OWNER_DOMAIN: dict[str, tuple[str, str]] = {
     # Analysis & figures
     "statistical_analysis": ("analysis_figures", "Analysis & Figures"),
     "figure_generation": ("analysis_figures", "Analysis & Figures"),
-    "batch_analysis": ("analysis_figures", "Analysis & Figures"),
-    "cross_national_comparison": ("analysis_figures", "Analysis & Figures"),
-    "study_replication": ("analysis_figures", "Analysis & Figures"),
+    "cohort_reanalysis": ("analysis_figures", "Analysis & Figures"),
     "meta_analysis_integrity": ("analysis_figures", "Analysis & Figures"),
     # Writing & manuscript
     "manuscript_drafting": ("writing_manuscript", "Writing & Manuscript"),
@@ -88,7 +86,6 @@ CATEGORY_BY_OWNER_DOMAIN: dict[str, tuple[str, str]] = {
     "grant_proposal": ("submission_journals", "Submission & Journals"),
     # Project & workflow
     "orchestration": ("project_workflow", "Project & Workflow"),
-    "project_intake": ("project_workflow", "Project & Workflow"),
     "project_management": ("project_workflow", "Project & Workflow"),
     "research_gap_analysis": ("project_workflow", "Project & Workflow"),
     "ma_topic_discovery": ("project_workflow", "Project & Workflow"),
@@ -188,7 +185,7 @@ def build(skills_dir: Path = SKILLS_DIR) -> dict:
     if not skill_dirs:
         raise SkillError("no skills with a SKILL.md found")
 
-    # v6 compatibility aliases (SKILL.md-only redirects to a renamed skill) are listed apart from
+    # compatibility aliases (SKILL.md-only redirects to a renamed skill) are listed apart from
     # the skills: `skill_count` is what the storefront and README advertise, and a stub is not a
     # skill. A malformed stub aborts generation like an unmapped owner_domain does.
     problems = alias_problems(skills_dir)

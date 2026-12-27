@@ -1,0 +1,56 @@
+schema_version: 2
+name: extend-cohort-study
+layer: B
+owner_domain: cohort_reanalysis
+maturity: official
+
+when_to_use: "Carry a cohort or survey analysis whose method is fixed over to another database (replicate a published study), to parallel national surveys (KNHANES + NHANES + CHNS or similar), or to many exposure/outcome combinations (one validated template, N scripts)."
+when_NOT_to_use: "A single fresh analysis of one dataset (use analyze-stats); finding a topic in a cohort (use find-cohort-gap); defining variables or cutoffs (use define-variables); pooling published studies (use meta-analysis)."
+
+inputs:
+  - "source study paper, research question or validated methodology template"
+  - "target database, or parallel survey datasets"
+  - "variable mapping / harmonization plan"
+  - "exposure/outcome combination matrix (batch mode)"
+outputs:
+  - "variable mapping / harmonization table"
+  - "analysis code (one study, one script per country, or N scripts)"
+  - "replication difference report"
+  - "cross-national comparison tables"
+  - "batch summary matrix"
+side_effects:
+  - writes_project_artifacts
+  - executes_analysis_code
+downstream_consumers:
+  - analyze-stats
+  - self-review
+forbidden_actions:
+  - misrepresent_method_deviations_as_identical
+  - fabricate_replication_results
+  - harmonize_variables_without_documented_mapping
+  - ignore_survey_weights
+  - alter_methodology_per_combination_without_disclosure
+  - fabricate_results_matrix
+aliases:
+  - replicate-study
+  - cross-national
+  - batch-cohort
+
+# v2.1 quality card
+purpose: "Re-run a fixed cohort method on a new database, in parallel national surveys, or across many variable pairs, and report exactly where the data forced a deviation."
+safety_boundaries:
+  - "Method deviations forced by the target data are documented in a difference report or an explicit mapping, not hidden."
+  - "Survey weights are always applied where the survey has them; data are never pooled across countries."
+  - "The method is held constant across a batch; only exposure, outcome and covariates change."
+  - "Results come from executed code on the target data; no results are pre-filled."
+known_limitations:
+  - "Perfect replication is rarely possible; residual method differences remain and are disclosed."
+  - "Cross-survey comparability is limited by instrument differences; residual non-comparability remains."
+  - "A batch inherits the source template's assumptions; a flawed template propagates."
+  - "No standalone demo; depends on a faithful variable mapping."
+validation_commands:
+  - "execute the generated code and review the difference report"
+  - "re-run weighted analysis per country and reconcile"
+  - "execute each generated script and reconcile the summary matrix"
+  - "/self-review"
+evidence_surface: manual_workflow

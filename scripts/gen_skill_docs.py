@@ -366,7 +366,7 @@ def render_index(skills: list[tuple[str, dict[str, str], str]],
     if aliases:
         # A compatibility alias gets no page of its own (it has nothing to document); the index
         # says where the old name now lives so an old link or muscle memory still lands somewhere.
-        out += ["", "## Renamed skills (compatibility aliases until v7)", ""]
+        out += ["", "## Renamed skills (compatibility aliases until v8)", ""]
         out += [f"- `/{a}` → [{t}]({t}.md)" for a, t in sorted(aliases.items())]
     out.append("")
     return "\n".join(out)

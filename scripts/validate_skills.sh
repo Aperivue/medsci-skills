@@ -164,7 +164,7 @@ for skill_dir in "${SKILL_DIRS[@]}"; do
   # An indented `triggers:` between `metadata:` and the next top-level key.
   has_meta_triggers=$(printf '%s\n' "$fm_block" | awk '/^metadata:[[:space:]]*$/ { m = 1; next } /^[^[:space:]]/ { m = 0 } m && /^[[:space:]]+triggers:/ { c++ } END { print c + 0 }')
 
-  # A v6 compatibility alias (scripts/skill_aliases.py) is a SKILL.md-only redirect the model is
+  # A compatibility alias (scripts/skill_aliases.py) is a SKILL.md-only redirect the model is
   # told never to pick on its own: name + description + disable-model-invocation, and deliberately
   # NO triggers/model — triggers on a stub would route requests to it. Its shape is held
   # strict here (target and declaration by skill_aliases.py), not waved through.

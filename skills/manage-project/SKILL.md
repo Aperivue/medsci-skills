@@ -1,13 +1,22 @@
 ---
 name: manage-project
-description: Use when managing a manuscript project over time. Scaffolds the project structure, tracks writing progress across phases, maintains project memory files, and generates submission checklists and backwards timelines (commands init, status, sync-memory, checklist, timeline).
+description: Use when setting up, inheriting or managing a manuscript project. Classifies an unfamiliar project folder and lists what is missing, scaffolds the structure, tracks writing progress, maintains project memory files, and generates submission checklists and backwards timelines.
 metadata:
-  triggers: "manage project, project init, project status, submission checklist, project scaffold, create project, new paper project"
+  triggers: "manage project, project init, project status, submission checklist, project scaffold, create project, new paper project, new project, intake project, project intake, classify project, organize project, what is this project"
 ---
 
 # Manage-Project Skill -- Research Project Management
 
 ## Commands
+
+### `/manage-project intake [folder]`
+
+Use it first when the folder is new to you, messy or inherited, or the user asks what a project is.
+Read `${CLAUDE_SKILL_DIR}/references/intake.md` and follow it: discover the context, classify the
+project type and stage, **confirm the classification with the user before creating any file**, list
+the missing inputs, and end with the normalized Project Intake Summary and three to five next
+actions. The same file holds the canonical folder structure for reorganizing a project that was
+never scaffolded. It never overwrites an existing project file.
 
 ### `/manage-project init {name} --type {type} --journal {journal} [--ssot] [--zotero-collection NAME]`
 

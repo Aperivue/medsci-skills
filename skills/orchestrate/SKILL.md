@@ -19,8 +19,7 @@ yourself — invoke the skill that owns it.
 |-------|--------|---------------|
 | **search-lit** | Literature | Find papers, verify citations, build reference lists, check if a topic has been studied, turn key prior studies into a follow-up question |
 | **design-study** | Methodology | Review study design, identify leakage/bias, pick reporting guideline, validate analysis plan |
-| **intake-project** | Project setup | New or messy project folder, "what is this project?", classify and scaffold |
-| **manage-project** | Project mgmt | Scaffold directories, track progress, generate checklists and timelines |
+| **manage-project** | Project setup and mgmt | New or messy project folder, "what is this project?" (`intake`); scaffold directories, track progress, generate checklists and timelines |
 | **analyze-stats** | Statistics | Generate R/Python code for diagnostic accuracy, demographics, meta-analysis stats, agreement, regression (logistic/linear), propensity score, repeated measures |
 | **make-figures** | Visualization | ROC curves, forest plots, flow diagrams (PRISMA/CONSORT/STARD), Kaplan-Meier, Bland-Altman, visual/graphical abstracts |
 | **meta-analysis** | Systematic review | Full MA pipeline: protocol, search, screening, extraction, synthesis, PRISMA-DTA |
@@ -55,9 +54,7 @@ yourself — invoke the skill that owns it.
 | **review-paper** | Writing | Scaffold/draft a literature review (narrative / scoping PRISMA-ScR / systematic). Distinct from `write-paper` (original research) and `meta-analysis` (pooling) |
 | **polish-language** | Quality | Academic-English consistency lint + non-native clarity polish (abbreviations, US/UK spelling, ranges, P/p case, units). Style-only; distinct from `humanize` (AI-tell removal) and `check-reporting` (guideline items) |
 | **author-strategy** | Analysis | PubMed author-profile analysis: study-type classification, trajectory-archetype, publication-strategy report from a name |
-| **batch-cohort** | Analysis | Generate N analysis scripts from one validated methodology template × many exposure/outcome combinations (same method, swap variables) + summary matrix |
-| **replicate-study** | Analysis | Replicate an existing cohort study's methodology on a different database: design extraction, variable-harmonization table, replication-difference report |
-| **cross-national** | Analysis | Cross-national comparison study (KNHANES + NHANES + CHNS or parallel surveys): variable harmonization + parallel weighted analysis |
+| **extend-cohort-study** | Analysis | Carry a fixed cohort method over: replicate a published study on another database (harmonization table, difference report); compare countries in parallel surveys (KNHANES + NHANES + CHNS); or run one validated template over many exposure/outcome combinations with a summary matrix |
 | **ma-scout** | Systematic review | Meta-analysis topic discovery + feasibility (professor-first profile→gap, or topic-first question→gap→co-author) before a protocol exists |
 | **find-cohort-gap** | Methodology | Research-gap discovery from a longitudinal cohort DB: profile strengths, match PI expertise, literature-saturation scan, ranked topic proposals |
 | **design-ai-benchmarking** | Methodology | Design/validity review for benchmarking AI systems against a human-expert reference panel (rubrics, calibration probes, panel construction, IRR targets) — before data collection |
@@ -84,7 +81,7 @@ it. The rows below cover modes and flags, look-alike skills, and non-English phr
 
 | User says something like... | Route to |
 |-----------------------------|----------|
-| "I have a messy folder, help me organize" | `/intake-project` |
+| "I have a messy folder, help me organize" | `/manage-project intake` |
 | "Set up a new project" / "Create project scaffold" | `/manage-project init` |
 | "Review my manuscript before submission" | `/self-review` |
 | "Brutally / harshly check before submission" / "top-tier journal final check" / "multi-reviewer / panel review" / "review it from stats, clinical, and imaging angles" / "혹독하게 제출 전 점검" | `/self-review --panel --json` |
@@ -115,7 +112,7 @@ below); N1–N11 are defined in `${CLAUDE_SKILL_DIR}/references/dialogue_nodes.m
 
 | Scenario | Skill chain | Nodes |
 |----------|-------------|-------|
-| **New project, no prior work** | `intake-project` -> `search-lit` (Build on Prior Work: the user chooses the question; if the question is already fixed, a background search and Crowding Check) -> `design-study` -> `manage-project init` | N1, N2 (if user wants manuscript output), N3 |
+| **New project, no prior work** | `manage-project intake` -> `search-lit` (Build on Prior Work: the user chooses the question; if the question is already fixed, a background search and Crowding Check) -> `design-study` -> `manage-project init` | N1, N2 (if user wants manuscript output), N3 |
 | **Data ready, need a paper** | `manage-project init` -> `analyze-stats` -> `make-figures` -> `write-paper` | N6 (PHI gate), N3, N4 (journal timing), N2 |
 | **Draft exists, prepare for submission** | `self-review` -> `check-reporting` -> `verify-refs` -> `humanize` -> `academic-aio` (opt-in `--aio`) -> `manage-refs` (DOCX build + xref QC `--strict`) -> `manage-project checklist` | N4 (if not yet locked), N8 (only if self-review returns fatal) |
 | **Submission rendering & cascade reformat** | `manage-refs` (Workflow A pandoc citeproc, or B Zotero CWYW) -> `manage-refs scripts/check_xref.py --strict` -> `verify-refs` -> `sync-submission build` | N10 (Workflow A vs B selection — see manage-refs SKILL.md decision tree) |
@@ -129,7 +126,7 @@ below); N1–N11 are defined in `${CLAUDE_SKILL_DIR}/references/dialogue_nodes.m
 | **Grant writing** | `search-lit` -> `grant-builder` | N2 (option 5) |
 | **Conference presentation** | `present-paper` (handles its own pipeline internally) | N1 |
 | **New study, need IRB protocol** | `search-lit` (Build on Prior Work; if the question is already fixed, a background search and Crowding Check) -> `design-study` -> `calc-sample-size` -> `define-variables` -> `write-protocol` | N3, N2 (option 4 — protocol) |
-| **Observational cohort study (retro/screening/registry)** | `intake-project` -> `search-lit` (Build on Prior Work; if the question is already fixed, a background search and Crowding Check) -> `design-study` -> `define-variables` -> `write-protocol` -> `analyze-stats` -> `write-paper` | N1, N2, N3 |
+| **Observational cohort study (retro/screening/registry)** | `manage-project intake` -> `search-lit` (Build on Prior Work; if the question is already fixed, a background search and Crowding Check) -> `design-study` -> `define-variables` -> `write-protocol` -> `analyze-stats` -> `write-paper` | N1, N2, N3 |
 | **Data with PHI, need full pipeline** | `deidentify` -> `clean-data` -> `analyze-stats` -> `make-figures` -> `write-paper` | N6 (mandatory), N3, N4 |
 | **Data ready, need cleaning first** | `clean-data` -> `analyze-stats` -> `make-figures` -> `write-paper` | N6, N3, N4 |
 | **Full submission chain** | `write-paper` -> `self-review` -> `check-reporting` -> `find-journal` -> `write-paper` (Phase 8+ cover letter) -> `manage-project checklist` | N4, N8 (if recovery triggered), N9 (on re-entry) |

@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+**What you will notice**
+
+- **51 skills instead of 54, with nothing removed from what they do.** `intake-project` is now `/manage-project intake`;
+  `replicate-study`, `cross-national` and `batch-cohort` are the three modes of the new `extend-cohort-study`. The four
+  old names still work until v8.
+- **The eight old names from v6 stop working** (`architecture-zoo`, `model-sourcing`, `profile-imaging`,
+  `preprocess-imaging`, `model-validation`, `model-evaluation`, `uncertainty-imaging`, `explainability`).
+  [MIGRATION-v7.md](MIGRATION-v7.md) lists the new name for each and how to update.
+
+### Changed
+
+- **`/extend-cohort-study`** loads only the instructions of the mode in use. The variable mapping tables, survey coding
+  notes and the design-extraction template moved to its `references/` folder unchanged. With China in the design, it now
+  points to the three-country mapping table instead of the two-country one.
+- **`/manage-project intake`** keeps the four intake phases, the confirmation before any file is created and the folder
+  layout. Its `PROJECT.md` and `STATUS.md` templates are the ones `/manage-project` already had.
+
+### Removed
+
+- The eight v6 alias folders, as announced in [MIGRATION-v6.md](MIGRATION-v6.md). The installer removes them from an
+  existing install and first backs up any that you changed.
+
 ### Fixed
 
 - **Five wrong or missed alerts that came in with 6.9.1.**

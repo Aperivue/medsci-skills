@@ -214,7 +214,7 @@ def main() -> int:
         skill_file = skill_dir / "SKILL.md"
         if not skill_file.exists():
             continue
-        # A v6 compatibility alias carries no contract by design (SKILL.md only); its shape and
+        # A compatibility alias carries no contract by design (SKILL.md only); its shape and
         # its target's `aliases:` declaration are checked below, so it is not silently exempt.
         target = alias_target(skill_dir)
         if target is not None:

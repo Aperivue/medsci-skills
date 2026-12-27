@@ -26,7 +26,7 @@ report and work on a fix; please allow reasonable time before public disclosure.
 | Version | Receives security fixes |
 |---|---|
 | Latest release (6.x) | Yes |
-| Anything older, including 5.x | No. Fixes ship as a new release; update to it ([MIGRATION-v6.md](MIGRATION-v6.md) covers 5.x → 6.x) |
+| Anything older, including 5.x | No. Fixes ship as a new release; update to it ([MIGRATION-v7.md](MIGRATION-v7.md) covers 6.x → 7.x, [MIGRATION-v6.md](MIGRATION-v6.md) covers 5.x → 6.x) |
 
 There are no maintenance branches: every fix goes to `main` and out in the next release.
 

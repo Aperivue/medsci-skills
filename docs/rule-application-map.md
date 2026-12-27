@@ -17,7 +17,7 @@
 | `citation-safety.md` | `/verify-refs --strict` (first-author cross-check), `/manage-refs` Gate 1 | ENFORCED |
 | `numerical-safety.md` | `/analyze-stats` Phase 2.5, `/write-paper` Phase 7.1, `/revise` Step 2.5 (`[VERIFY-CSV]` tagging), `/meta-analysis`, `/self-review` | ENFORCED |
 | `data-integrity.md` | `/analyze-stats`, `/clean-data`, `/define-variables` Tier 0, `/meta-analysis` extraction phases | ENFORCED |
-| `dictionary-first.md` | `/define-variables` Tier 0 (data-dictionary citation), `/replicate-study`, `/cross-national` | ENFORCED for DB-backed observational research |
+| `dictionary-first.md` | `/define-variables` Tier 0 (data-dictionary citation), `/extend-cohort-study` | ENFORCED for DB-backed observational research |
 | `pptx-mac-compatibility.md` | `/present-paper` Phase 3 Mode A (PPTX generation/edit) | ENFORCED |
 | `journal-ai-image-policies` (now a local skill; the shipped policy table is `skills/make-figures/SKILL.md` → *Journal AI-Image Policies*) | `/make-figures` (figure generation entry); also `/write-paper` cover-letter-time AI disclosure | ENFORCED for JACC family / NEJM (default to non-AI assets) |
 | `zotero-workflow.md` | `/lit-sync` setup + ongoing, `/manage-refs` Workflow B (CWYW) | ENFORCED for projects using Zotero |
@@ -27,7 +27,7 @@
 | `routing.md` → *Model Routing* (was `model-routing.md`) | session-level model selection (opus vs sonnet) | ADVISORY |
 | `email-drafts` (now a local skill, `~/.claude/skills/email-drafts/`) | when invoking `gws-draft.py` (e.g., `/manage-project` follow-ups, contributor replies) | ENFORCED |
 | `terminal-ux.md` | all skills' user-facing output (absolute paths, alias usage, command length) | ADVISORY |
-| `work-directory.md` | session start, `/intake-project`, `/manage-project init` | ENFORCED |
+| `work-directory.md` | session start, `/manage-project intake`, `/manage-project init` | ENFORCED |
 | `language.md` | all skills' Communication Rules section | ENFORCED |
 | `user-profile.md` | `/write-paper` author block generation, `/find-journal` profile matching, all CV-touching skills | ENFORCED — never write outdated affiliation |
 | `post-submission-harvest` (now a local skill, `~/.claude/skills/post-submission-harvest/`) | `/handoff`, `/manage-project` at submission/acceptance milestone | ENFORCED at milestone trigger |

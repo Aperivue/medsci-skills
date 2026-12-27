@@ -86,7 +86,7 @@ def validate(root: Path) -> list[str]:
     skills_dir = root / "skills"
     skill_owner_domain: dict[str, str] = {}
     skill_dirs = sorted(p for p in skills_dir.glob("*") if p.is_dir()) if skills_dir.is_dir() else []
-    # A v6 compatibility alias (SKILL.md-only redirect) owns no domain and ships no skill.yml; it
+    # A compatibility alias (SKILL.md-only redirect) owns no domain and ships no skill.yml; it
     # can be neither an owner nor an overlap, so it is not a registry member at all.
     skill_dirs = [sd for sd in skill_dirs if alias_target(sd) is None]
     for sd in skill_dirs:

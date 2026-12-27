@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Which `skills/<name>/` directories are compatibility aliases rather than skills.
 
-v6.0 merged twelve imaging skills into seven. The nine retired names still ship, until v7, as
-alias stubs — a `SKILL.md` and nothing else — so that `/architecture-zoo` and a namespaced
-`/medsci-modeling:architecture-zoo` keep resolving for people whose muscle memory, notes and
+v7.0 merged four skills into others. The retired names still ship, until v8, as
+alias stubs — a `SKILL.md` and nothing else — so that `/replicate-study` and a namespaced
+`/medsci-analysis:replicate-study` keep resolving for people whose muscle memory, notes and
 CLAUDE.md files still say the old name, and so that an upgrade replaces the old skill instead of
 pruning it. A stub is not a skill: it has no contract, no scripts, no docs page, must not be counted
 as one, must not be routed to, and must not be named by another skill.
