@@ -5,7 +5,7 @@
     python3 build_deck.py --plain OUT     # the same slides without the band
 
 Every number on a slide is read from analysis/tables/ and qc/ at build time; none is typed in.
-Slide text is English; speaker notes are Korean prose.
+Slide text and speaker notes are in English.
 
 Ten presented slides, then a Backup divider and three backup slides.
 """
@@ -98,19 +98,19 @@ SLIDES = [
      {0: "External validation of a spleen model: where a good CT score stops",
       1: "Presenter", 14: "Department\nInstitution, City, Country",
       13: "MedSci Skills · Demo 5 · tooling demonstration"},
-     dict(notes="10분입니다. 결론부터 말씀드리면, 외부 CT에서는 정직하게 잘 나왔고 MRI에서는 무너졌습니다. "
-                "무너진 이유는 모델이 아니라 전처리 계약이었고, 파이프라인은 그 사실을 한 번도 알려주지 않았습니다. "
-                "오늘 보실 것은 그 침묵입니다.")),
+     dict(notes="This is a ten-minute talk. The conclusion first: the model did honestly well on external CT and "
+                "collapsed on MRI. The cause of the collapse was the preprocessing contract, not the model, and the "
+                "pipeline never once said so. That silence is what to look at today.")),
     ("Disclosure", None, {0: "Disclosures", 1: "None", 13: "None"},
-     dict(notes="이해관계와 연구비는 없습니다.")),
+     dict(notes="We have no conflicts of interest and no funding to declare.")),
     ("Content", "Question",
      {0: title_ok("A good external CT score does not show where it stops"),
       1: ["Spleen segmentation, two open datasets",
           "Rungs 1 and 2 are ordinary validation",
           "Rung 3 is a [[constructed test]], not a chance finding"]},
-     dict(notes="질문을 좁혔습니다. 모델을 얻을 수 있느냐가 아니라, 그렇게 나온 연구가 방어 가능하냐입니다. "
-                "미리 밝히면 3번 rung은 우연히 발견한 것이 아니라 우리가 설계해서 넣은 시험입니다. "
-                "그 점은 뒤에서 다시 말씀드리겠습니다.")),
+     dict(notes="We narrowed the question. It is not whether you can get a model, but whether the study that comes out is "
+                "defensible. To be open from the start, rung 3 was not found by chance; it is a test we designed and put "
+                "in. I will come back to that point later.")),
     ("Study Design", "Methods",
      {0: title_ok(f"Three rungs tested {t2[R1]['n_evaluated']} internal, {t2[R2]['n_evaluated']} CT "
                   f"and {t2[R3]['n_evaluated']} MRI cases"),
@@ -118,33 +118,35 @@ SLIDES = [
       14: f"Patient-level split: {n_train} train, {n_test} held out; seed {seed}",
       15: f"Labels shipped with each dataset; {n_free} cases have no spleen"},
      dict(picture=FIG / "fig5_case_flow.png",
-          notes="케이스 회계입니다. 제외마다 이유가 붙어 있고, 라벨된 360건 중 3건은 비장이 아예 없습니다. "
-                "그 3건은 Dice가 정의되지 않으므로 분포에서 빼고 따로 보고합니다. 이 규칙은 예측을 보기 전에 고정했습니다.")),
+          notes="This is the case accounting. Every exclusion has a reason, and 3 of the 360 labelled cases have no "
+                "spleen at all. Dice is undefined for those 3, so they are left out of the distribution and reported "
+                "separately. This rule was fixed before we saw any predictions.")),
     ("Result · Figure", "Results",
      {0: title_ok(f"Dice fell from {med(R1)} to {med(R2)} on CT, {med(R3)} on MRI"),
       14: f"Change from internal: {ci_text(t2[R2]['delta_dice_vs_internal_95CI'])} on CT; "
           f"{ci_text(t2[R3]['delta_dice_vs_internal_95CI'])} on MRI. Bootstrap, 10,000 resamples."},
      dict(picture=FIG / "across_cohorts_dice.png", align="ctr",
-          notes="사다리입니다. 내부에서 외부 CT로 가면서 0.0662 떨어지는데, 이건 정직한 낙폭입니다. "
-                "MRI로 가면 거의 전부 잃습니다. 두 낙폭 모두 차이 자체에 구간을 붙였습니다. "
-                "중앙값 두 개의 뺄셈은 그 자체로는 추론량이 아니기 때문입니다.")),
+          notes="This is the ladder. Going from internal to external CT, Dice drops by 0.0662, and that is an honest "
+                "drop. Going to MRI loses almost everything. For both drops the interval is on the difference itself, "
+                "because subtracting one median from another is not an inferential quantity on its own.")),
     ("Result · Figure", "Results",
      {0: title_ok(f"Weakest on enlarged spleens: {enl['dice_median_95CI'].split(' ')[0]} "
                   f"against {nor['dice_median_95CI'].split(' ')[0]}"),
       14: f"External CT, median Dice. Enlarged {enl['stratum'].split(' ', 1)[1]}, n = {enl['n_scored']}; "
           f"normal {nor['stratum'].split(' ', 1)[1]}, n = {nor['n_scored']}. Cut-points fixed before scoring."},
      dict(picture=FIG / "fig3_subgroups_external_ct.png", align="ctr",
-          notes="사전 지정한 subgroup입니다. 비장비대에서 가장 나쁩니다. 그런데 비장 분할이 존재하는 이유가 바로 "
-                "비장비대 측정입니다. 0.8932라는 헤드라인이 정확히 그걸 가립니다. 층 간 차이는 검정하지 않았고, "
-                "추정치로만 봅니다.")),
+          notes="These are the prespecified subgroups. Performance is worst in splenomegaly, and yet measuring "
+                "splenomegaly is the very reason spleen segmentation exists. The headline of 0.8932 hides exactly that. "
+                "We did not test the difference between strata; read these as estimates only.")),
     ("Result · Figure", "Results",
      {0: title_ok(f"{pct(mri)} of MRI voxels hit the CT clip ceiling, CT {pct(ct)}"),
       14: f"Voxels with a negative value: {ct['cases_with_any_negative_voxel']} CT cases, "
           f"{mri['cases_with_any_negative_voxel']} MRI cases. Clip window {ct['clip_window_HU']} HU."},
      dict(picture=FIG / "fig4_normalisation_evidence.png", align="ctr",
-          notes="훈련 plan이 CT 정규화를 싣고 추론까지 옵니다. HU는 공기 바닥으로 정의되는데 CT는 300건 전부 음수 "
-                "복셀이 있고 MRI는 하나도 없습니다. 같은 clip을 적용하면 MRI는 중앙값 기준 23% 복셀이 천장에서 "
-                "뭉개집니다. 그리고 모달리티를 알려 줄 인자가 명령어에 없습니다. 정규화기가 체크포인트에 실려 다닙니다.")),
+          notes="The training plan carries the CT normalisation all the way into inference. HU is defined with air at the "
+                "floor; all 300 CT cases have negative voxels and no MRI case does. Apply the same clip and, at the "
+                "median, 23% of MRI voxels are crushed against the ceiling. The command has no argument that would tell "
+                "it the modality. The normaliser travels inside the checkpoint.")),
     ("Result · Table", "Results",
      {0: title_ok(f"Two repairs, no retraining: MRI Dice back to {one_dp.pop()}"),
       13: f"Dice rose from [[2|{med(R3)}]] to [[{med(R3B)}]] by rescaling the input.",
@@ -154,54 +156,57 @@ SLIDES = [
              for label, a in (("As run", R3), ("Input rescaled", R3B), ("Normaliser z-scored", R3C))],
           accent={(1, 1): 2, (2, 1): 1, (3, 1): 1},
           widths=COL_W,
-          notes="대조군 두 개입니다. 하나는 잘못된 정규화기를 두고 입력을 고쳤고, 다른 하나는 입력을 두고 "
-                "정규화기를 바꿨습니다. 둘 다 재학습 없이 0.3 부근에 도달했고, 구간은 서로 겹칩니다. "
-                "즉 중요한 것은 데이터가 학습된 강도 도메인에 닿느냐 하나입니다. 두 예측 모두 실행 전에 적었고, "
-                "두 번째는 방향이 틀렸습니다. 그리고 0.3은 여전히 낮아서, 복구가 아니라 원인의 위치를 가리키는 증거입니다.")),
+          notes="These are two control arms. One kept the wrong normaliser and repaired the input; the other kept the "
+                "input and changed the normaliser. Both reached about 0.3 without retraining, and their intervals "
+                "overlap. So one thing matters: whether the data reach the intensity domain the model was trained on. "
+                "Both predictions were written down before the runs, and the second was wrong in direction. And 0.3 is "
+                "still low, so this is evidence of where the cause lies, not a repair.")),
     ("Limitations", "Limits",
      {0: "Three limits on what this case study shows",
       13: f"Small internal set", 16: f"Only {t2[R1]['n_scored']} held-out cases; the interval runs {interval(R1)}",
       14: "Cause not isolated", 17: "Preprocessing and representation shift stay entangled",
       15: "One organ, one team", 18: "Two public datasets; no claim beyond this task"},
-     dict(notes="한계 세 가지입니다. 내부 held-out이 9건이라 구간이 넓습니다. 올바르게 정규화한 MRI 대조군을 돌리지 "
-                "않아서 전처리 실패와 표현 전이 실패를 분리하지 못했습니다. 그게 다음 실험이고, 재학습 없이 추론 한 번이면 됩니다. "
-                "그리고 장기 하나, 팀 하나이므로 일반화 주장은 하지 않습니다.")),
+     dict(notes="There are three limitations. The internal held-out set has 9 cases, so the interval is wide. We did not "
+                "run a correctly normalised MRI control, so preprocessing failure and representation transfer failure are "
+                "not separated. That is the next experiment, and it takes one inference run with no retraining. And this "
+                "is one organ and one team, so we make no claim of generality.")),
     ("Take-home", "Summary",
      {0: "What to take from this",
       1: [f"External CT: Dice [[{med(R2)}]] against [[2|{med(R1)}]]",
           f"On MRI, Dice fell to {med(R3)}",
           "The run exited 0 and never warned"]},
-     dict(notes="정리합니다. 외부 CT는 내부보다 조금 낮은 정직한 값이었고, MRI에서는 Dice가 0.0152까지 떨어졌습니다. "
-                "그런데 파이프라인은 정상 종료했고 경고가 없었습니다. 이 슬라이드의 숫자는 모두 분석 표에서 읽어 온 것이라, "
-                "결과가 바뀌면 덱도 같이 바뀝니다.")),
+     dict(notes="To close: external CT gave an honest value a little below the internal one, and on MRI Dice fell to "
+                "0.0152. Yet the pipeline exited normally and gave no warning. Every number on these slides is read from "
+                "the analysis tables, so when a result changes, the deck changes with it.")),
     ("Section", None,
      {0: "Backup", 14: "Detail behind the results"},
-     dict(notes="여기부터는 질문이 나올 때만 쓰는 자료입니다.")),
+     dict(notes="From here on, these slides are only for questions.")),
     ("Result · Figure", "Backup",
      {0: title_ok("The external median hides a tail that reaches zero"),
       14: f"Empty predictions on external CT: {t2[R2]['n_empty_prediction']} of {t2[R2]['n_evaluated']}. "
           f"HD95 exists for {t2[R3]['n_with_hd95']} of {t2[R3]['n_scored']} MRI cases."},
      dict(picture=FIG / "fig1_dice_by_arm.png", align="ctr",
-          notes="중앙값만 보면 안 되는 이유입니다. 외부 CT는 0까지 내려가는 꼬리를 갖고 있고, 빈 예측이 28건입니다. "
-                f"비장이 없는 케이스 {t2[R2]['n_false_positive_on_target_free']}건에는 오히려 비장을 그렸습니다. "
-                "HD95는 예측이 비면 정의가 안 되는데, 그게 가장 크게 실패한 케이스들이라 분모가 다릅니다.")),
+          notes="This is why the median alone is not enough. External CT has a tail that goes down to 0, with 28 empty "
+                f"predictions. In {t2[R2]['n_false_positive_on_target_free']} cases that have no spleen, the model drew "
+                "one anyway. HD95 is undefined when the prediction is empty, and those are the cases that failed worst, "
+                "so the denominator is different.")),
     ("Content", "Backup",
      {0: title_ok(f"The usual nnU-Net use trips the leakage gate {naive['summary']['n_major']} times"),
       1: ["**Split leakage**: disjointness proved by set arithmetic",
           "**Preprocessing**: the declared manifest passes",
           f"Fitting on all cases raises [[{naive['summary']['n_major']} Major]] findings, "
           f"{naive['claims'][0]['verdict']}"]},
-     dict(notes="게이트 두 개가 학습 전에 돌았습니다. 중요한 건 반사실입니다. nnU-Net을 평범하게 쓰면 held-out까지 "
-                "포함해 fingerprint를 맞추게 되고, 같은 게이트가 그것을 Major로 거부합니다. 통과하는 게이트만 보여 주면 "
-                "게이트가 실패할 수 있다는 증거가 없습니다.")),
+     dict(notes="Two gates ran before training. What matters is the counterfactual. Ordinary use of nnU-Net fits the "
+                "fingerprint with the held-out cases included, and the same gate rejects that as Major. Show only gates "
+                "that pass and there is no evidence that a gate can fail.")),
     ("Content", "Backup",
      {0: title_ok(f"Our profiler flagged the intensity scale, as {scale['severity']}"),
       1: [f"**{scale['verdict']}**, filed {scale['severity']}",
           "500 of 600 cases bottom out near air; the rest do not",
           "A routing and severity gap, [[not a detection gap]]"]},
-     dict(notes="가장 불편한 슬라이드입니다. 우리 프로파일러가 학습 전에 이미 잡았습니다. 다만 Minor로, 아무도 다시 읽지 "
-                "않는 디렉터리에 남겼습니다. 그러니 문제는 탐지가 아니라 전달과 심각도입니다. "
-                "이건 이 사례가 제기하는 가설이지, 이 사례가 증명한 성질은 아닙니다.")),
+     dict(notes="This is the most uncomfortable slide. Our own profiler had already caught the problem before training. "
+                "But it filed it as Minor, in a directory nobody reads again. So the problem is delivery and severity, "
+                "not detection. This is a hypothesis the case raises, not a property the case proves.")),
 ]
 # the profiler line quotes the file, not a typed count
 _m = re.match(r"(\d+)/(\d+) cases", scale["detail"])

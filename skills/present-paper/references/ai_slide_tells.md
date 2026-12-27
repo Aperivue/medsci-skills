@@ -9,15 +9,17 @@ exists. This file is so that the deck does not need catching.
 
 Reviewers now say roughly a third of the decks they receive were made by an AI, that they can spot
 it instantly, and — this is the part that matters — that the tell is **not that the deck is ugly.**
-Templates have solved ugly. The tell is that *the deck stops communicating*:
+Templates have solved ugly. The tell is that *the deck stops communicating* (the block quotes in
+this file are translated from Korean):
 
-> "AI로 만든 슬라이드는 특유의 '쪼' 때문에 무슨 말을 하고 싶은 것인지 전달이 일단 잘 안 된다.
-> 만드는 사람의 생각을 잘 읽을 수가 없음."
+> "Slides made with AI have a particular affectation about them, and because of it, what they are
+> trying to say just does not come across. You can't really read what the person making them was
+> thinking."
 
 And the diagnosis behind it:
 
-> "이건 읽는 사람에게 메시지가 잘 전달되기를 바라는 게 아니라, 그냥 '딸깍'으로 만드는 사람 자기가
-> 편하기 위함인 것 같다."
+> "This doesn't come from wanting the message to reach the reader. It seems to be just for the
+> convenience of the person making it, with one click."
 
 That is the whole problem in one sentence. **A generated deck optimises the maker's comfort. A
 presentation exists to serve the audience.** Every rule below follows from that, and any rule that
@@ -136,8 +138,8 @@ deck still carrying theirs.
 
 ## 4. Arrows are claims, and unlabelled arrows are arguments waiting to happen
 
-> "다이어그램 요소별 상관관계는 매우 중요하고, 화살표 하나 잘못 그렸을 때 사람들마다 해석이 달라져서
-> 대환장 혼란으로 이어지는 경우를 많이 봤음."
+> "How the elements of a diagram relate to each other is very important, and I have often seen one
+> wrongly drawn arrow lead to utter chaos because everyone interpreted it differently."
 
 An arrow asserts something: **causes**, **becomes**, **flows into**, **is compared with**,
 **predicts**, **is a subset of**. Six different claims, one glyph. Draw it without a label and every
@@ -152,9 +154,9 @@ in a scientific talk.
 
 This is the single highest-yield rule in this file, and it comes from someone who kept trying:
 
-> "에이전틱하게 PPT 도구를 사용하거나 / 웹페이지 형식으로 구성하는 경우는 거의 100% 실패함. 그나마
-> 성공률을 높일 방법은 다이어그램 / 플롯을 모두 잘 알려진 도구(matplotlib 등)를 활용해 '코드'로
-> 그리도록 시킨 다음, 그 결과를 그대로 삽입하도록 지시하는 방법인 듯."
+> "Using PPT tools agentically, or building it as a web page, fails almost 100% of the time. If
+> anything raises the success rate, it seems to be having it draw every diagram and plot as 'code'
+> with well-known tools (matplotlib and so on), and then telling it to insert the result as is."
 
 So:
 
@@ -201,9 +203,9 @@ around them held it.
 
 ## 6. A vague brief produces a deck nobody can use — including you
 
-> "적당히 '큰 주제'를 던져주고 만들라고 하면, 적당한 나도 모르고 / 청중도 모를 자료가 만들어지곤
-> 하지만, 각 장표마다 내러티브 / 대본 수준으로 글을 정교하게 쓰면, 70~80% 수준의 원하는대로
-> 발표자료가 완성되는 것 같다."
+> "Throw it a loose 'big topic' and tell it to make something, and you tend to get so-so material
+> that neither I nor the audience understands. But if you write carefully for each slide, at the
+> level of a narrative or a script, the deck seems to come out 70-80% the way you want."
 
 70–80% is the ceiling **when the brief is a per-slide script**, and it is far below that when the
 brief is a topic. This is why Phase 2 (Script) comes before Phase 3 (Slides) and is not optional:
@@ -212,8 +214,8 @@ in exactly the way everyone can see.**
 
 And be honest about what 70–80% means to the person giving the talk:
 
-> "기술자에게 20%가 어긋나는 것은 폭망이므로 … 그 20%를 조정하고, 뜯어 고치는 데 들어가는 시간은
-> 직접 100% 만드는 시간보다 오래 걸리기도 한다."
+> "To an engineer, being 20% off is a disaster, so … the time it takes to adjust and rework that 20%
+> is sometimes longer than making 100% of it yourself."
 
 So the skill's job is **not** to hand over a finished deck. It is to do the mechanical work
 faithfully — the layout, the Mac-compat XML, the fonts, the notes, the figure cropping — and to be
@@ -224,8 +226,8 @@ diagram costs more than no diagram.
 
 ## 7. What the audience actually wants
 
-> "생각보다 청중들은 발표자료의 시각적 아름다움보다, 그냥 백지에 글자만 적어넣더라도 메시지가 잘
-> 전달되는걸 더 선호한다."
+> "More than you would think, audiences prefer a message that comes across well, even if it is only
+> words on a blank page, to a deck that is visually beautiful."
 
 If a choice ever comes down to *prettier* versus *clearer*, it is not a choice.
 
@@ -233,12 +235,12 @@ If a choice ever comes down to *prettier* versus *clearer*, it is not a choice.
 
 ## The line this skill is trying to stay on
 
-> "AI딸깍이냐, AI부스팅이냐 따라 차이는 엄청나지요."
+> "AI as a button or AI as a booster: the difference is enormous."
 
-**Button (딸깍):** topic in, deck out, nobody thought about anything, and everyone in the room can
+**Button:** topic in, deck out, nobody thought about anything, and everyone in the room can
 tell.
 
-**Booster (부스팅):** you decide what each slide must prove; the tool builds it faithfully, draws
+**Booster:** you decide what each slide must prove; the tool builds it faithfully, draws
 the figures as code, keeps the arrows honest, handles the XML that PowerPoint for Mac will otherwise
 corrupt, and tells you where it is unsure.
 

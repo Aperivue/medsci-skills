@@ -25,7 +25,7 @@ typed-in figures in the deck script; change a result and the deck changes with i
 the finding, and the figures are the ones the analysis produced. The Grad-CAM slide credits the
 public dataset's images (PneumoniaMNIST, MedMNIST v2, CC BY 4.0, Yang et al. 2023) in its source line.
 
-Slide text is English; speaker notes are Korean prose, per the presenter's convention.
+Slide text and speaker notes are in English.
 
 ```bash
 bash make_deck.sh                              # build + both gates

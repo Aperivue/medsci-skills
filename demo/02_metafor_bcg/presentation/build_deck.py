@@ -5,7 +5,7 @@
     python3 build_deck.py --band OUT      # the same slides with the section band, written to OUT
 
 Every number on a slide is read from analysis/tables/ at build time; none is typed in.
-Slide text is English; speaker notes are Korean prose.
+Slide text and speaker notes are in English.
 
 Emphasis in this deck, one meaning each for the whole deck:
     [[words]]    first accent  = the point of the slide
@@ -67,25 +67,29 @@ SLIDES = [
      {0: f"BCG vaccination and tuberculosis: a random-effects meta-analysis of {k} trials",
       1: "Presenter", 14: "Department\nInstitution, City, Country",
       13: "MedSci Skills · Demo 2 · tooling demonstration"},
-     dict(notes=f"10분입니다. 고전적인 BCG 데이터셋 {k}개 시험의 메타분석입니다. 통합 추정치는 위험을 절반 가까이 낮추지만, "
-                f"이 발표에서 정말 볼 것은 이질성입니다. I²가 {f('I2_percent', 0)}% 수준이면 요약치 하나를 그대로 읽는 것이 정직하지 않습니다.")),
+     dict(notes=f"This is a ten-minute talk. It is a meta-analysis of the {k} trials in the classic BCG dataset. The "
+                "pooled estimate lowers the risk by about half, but the thing to look at in this talk is the "
+                f"heterogeneity. With I² around {f('I2_percent', 0)}%, it is not honest to read a single summary value as "
+                "it stands.")),
     ("Disclosure", None, {0: "Disclosures", 1: "None", 13: "None"},
-     dict(notes="이해관계와 연구비는 없습니다.")),
+     dict(notes="We have no conflicts of interest and no funding to declare.")),
     ("Key Finding", "Results",
      {0: f"BCG roughly halved tuberculosis risk in {k} trials",
       13: f("pooled_RR"), 14: "pooled risk ratio, BCG against control",
       15: f"95% CI {f('pooled_RR_lci')} to {f('pooled_RR_uci')} · {k} trials · {n_part} participants",
       16: "analysis/tables/meta_results.csv"},
-     dict(notes=f"통합 위험비는 {f('pooled_RR')}이고 95% 신뢰구간은 {f('pooled_RR_lci')}에서 {f('pooled_RR_uci')}입니다. "
-                f"시험 {k}개, 대상자 {n_part}명입니다. 평균적으로는 결핵 위험이 절반 정도로 줄었다는 뜻입니다. "
-                f"다만 이 숫자는 평균 효과의 정밀도일 뿐이고, 다음 장부터 그 평균이 얼마나 대표성이 있는지 봅니다.")),
+     dict(notes=f"The pooled risk ratio is {f('pooled_RR')}, with a 95% confidence interval from {f('pooled_RR_lci')} to "
+                f"{f('pooled_RR_uci')}. That is {k} trials and {n_part} participants. On average, the risk of tuberculosis "
+                "fell by about half. But the interval only gives the precision of the average effect, and from the next "
+                "slide we look at how representative that average is.")),
     ("Result · Figure", "Results",
      {0: "Trial estimates scatter widely around the pooled one",
       14: f"{k} trials, {n_part} participants. {n_below1} of {k} trial estimates below 1. "
           f"Random effects (REML), tau² {f('tau2')}."},
      dict(picture=FIGURES / "forest.png", align="ctr",
-          notes=f"숲그림입니다. 시험별 추정치가 한쪽에 몰려 있지 않고 넓게 퍼져 있고, 점추정치가 1보다 작은 시험은 {k}개 중 {n_below1}개입니다. "
-                f"통합값 하나만 인용하면 그 퍼짐이 사라집니다.")),
+          notes="This is the forest plot. The trial estimates are not clustered on one spot but spread widely, and "
+                f"{n_below1} of the {k} trials have a point estimate below 1. Quote only the pooled value and that spread "
+                "disappears.")),
     ("Result · Table", "Results",
      {0: f"At I² {f('I2_percent', 1)}%, a new trial could show no benefit",
       13: "[[Prediction interval]] crosses 1; [[2|confidence interval]] does not.",
@@ -97,33 +101,37 @@ SLIDES = [
           accent={(2, 3): 1,       # the prediction interval: the point
                   (1, 3): 2},      # the confidence interval it is set against
           widths=[5.2, 2.0, 2.0, 3.03],
-          notes=f"핵심 슬라이드입니다. 신뢰구간은 평균 효과의 정밀도이고, 예측구간은 새 시험이 어디에 떨어질지를 말합니다. "
-                f"신뢰구간은 {f('pooled_RR_lci')}에서 {f('pooled_RR_uci')}로 1을 벗어나지만, 예측구간은 {f('pred_interval_lb')}에서 "
-                f"{f('pred_interval_ub')}로 1을 넘어갑니다. 한 시험을 빼도 통합값은 {f3(loo_lo)}에서 {f3(loo_hi)} 사이라 "
-                f"특정 시험 하나가 결과를 끌고 가지는 않습니다. 통합 RR만 보고하면 예측구간 사실이 보이지 않습니다.")),
+          notes="This is the central slide. The confidence interval is the precision of the average effect; the "
+                f"prediction interval says where a new trial would fall. The confidence interval, {f('pooled_RR_lci')} to "
+                f"{f('pooled_RR_uci')}, excludes 1, but the prediction interval runs from {f('pred_interval_lb')} to "
+                f"{f('pred_interval_ub')} and crosses 1. Leaving out any one trial keeps the pooled value between "
+                f"{f3(loo_lo)} and {f3(loo_hi)}, so no single trial drives the result. Report only the pooled RR and the "
+                "prediction interval stays out of sight.")),
     ("Result · Figure", "Results",
      {0: "Neither small-study test found funnel asymmetry",
       14: f"Egger z = {f('egger_z', 2)}, p = {f('egger_p')}. Rank test tau = {f('ranktest_tau')}, p = {f('ranktest_p')}. "
           f"k = {k}, so power is low."},
      dict(picture=FIGURES / "funnel.png", align="ctr",
-          notes=f"깔때기 그림과 두 검정 모두 유의하지 않습니다. 다만 k가 {k}이면 이 검정들은 검정력이 낮습니다. "
-                f"'출판편향 없음'이 아니라 '이 표본으로는 판단 못 함'이 정확한 서술입니다.")),
+          notes=f"The funnel plot shows no clear asymmetry, and neither test is significant. But with k = {k} these tests "
+                "have low power. The accurate statement is 'this sample cannot tell', not 'there is no publication bias'.")),
     ("Limitations", "Limits",
      {0: "Three limits on reading the pooled value as the answer",
       13: "Very high heterogeneity", 16: f"I² {f('I2_percent', 1)}%: one summary does not describe a future trial",
       14: f"Only {k} trials", 17: "Egger and rank tests have little power at this size",
       15: "Illustrative search counts", 18: "Trials are metafor's dat.bcg; no risk-of-bias or GRADE rating was done"},
-     dict(notes="한계 세 가지입니다. 이질성이 매우 커서 요약치 하나가 새 시험을 설명하지 못합니다. 시험이 적어 비대칭 검정의 검정력이 낮습니다. "
-                "그리고 이 분석은 방법 시연이라 PRISMA 상류 단계의 검색 건수는 예시이고, 연구별 비뚤림 평가와 GRADE는 범위 밖입니다. "
-                "그 사실을 숨기지 않고 적었습니다.")),
+     dict(notes="There are three limitations. Heterogeneity is very high, so one summary value does not describe a new "
+                "trial. There are few trials, so the asymmetry tests have low power. And this analysis is a demonstration "
+                "of method: the search counts in the upstream PRISMA stages are illustrative, and study-level risk of "
+                "bias and GRADE are out of scope. We state that openly on the slide.")),
     ("Take-home", "Summary",
      {0: "What to take from this",
       1: [f"Pooled [[2|RR {f('pooled_RR')}]]: risk about halved",
           f"[[Prediction interval]] {f('pred_interval_lb')} to {f('pred_interval_ub')}",
           f"Bias tests: no asymmetry, but k = {k}"]},
-     dict(notes=f"정리합니다. 통합 RR {f('pooled_RR')}는 위험이 절반 가까이 줄었다는 평균입니다. 그러나 예측구간이 "
-                f"{f('pred_interval_lb')}에서 {f('pred_interval_ub')}라 새 시험에서 효과가 없을 수도 있습니다. "
-                f"비대칭 검정은 유의하지 않았지만 시험 수가 적어 결론을 내리지 못합니다.")),
+     dict(notes=f"To close: the pooled RR of {f('pooled_RR')} is an average, and it says the risk fell by about half. But "
+                f"the prediction interval runs from {f('pred_interval_lb')} to {f('pred_interval_ub')}, so a new trial "
+                "could show no effect. The asymmetry tests were not significant, but with this few trials they settle "
+                "nothing.")),
 ]
 
 for _name, _sec, _content, _opt in SLIDES:      # the length rules of the brief, checked at build time

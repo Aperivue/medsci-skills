@@ -30,7 +30,7 @@ The two accents have one meaning each across the deck: the first marks the resul
 (external CT, MRI, the repaired arm); the second marks what it is set against (the internal
 baseline, the arm as run).
 
-Slide text is English; speaker notes are Korean prose, per the presenter's convention.
+Slide text and speaker notes are in English.
 
 ```bash
 bash make_deck.sh                              # build + both gates

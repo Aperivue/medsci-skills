@@ -1,53 +1,53 @@
 # Known Pitfalls — Korean Academic PDF via pandoc + xelatex
 
-> Locale: Korean. This reference intentionally contains Korean examples — it demonstrates Korean-PDF rendering failure modes (a locale feature of `/render-pdf-doc`). See `docs/locale_inventory.md`.
+> Failure modes when rendering Korean PDFs (a locale feature of `/render-pdf-doc`).
 
-## 1. 균등 분할 dash separator (`|---|---|---|`)
+## 1. Evenly split dash separator (`|---|---|---|`)
 
-**증상**: 첫 열에 짧은 라벨만 있어도 데이터 열과 같은 폭 → 데이터 wrap, 가독성 저하.
+**Symptom**: the first column holds only short labels but gets the same width as the data columns, so the data wrap and are hard to read.
 
-**해결**: `scripts/infer_colwidths.py` 사용. Header + cell content 최대 display-width(CJK=2)에 비례한 dash count로 separator 행을 교체.
+**Fix**: use `scripts/infer_colwidths.py`. It replaces the separator row with dash counts proportional to the maximum display width (CJK = 2) of the header and cell content.
 
-수동 override: `{tbl-colwidths="[20,40,40]"}` 캡션 뒤에 부착 (Quarto 1.4+ HTML만; PDF는 위 스크립트 권장).
+Manual override: attach `{tbl-colwidths="[20,40,40]"}` after the caption (Quarto 1.4+, HTML only; for PDF use the script above).
 
-## 2. CJKmainfont 미설정 → Hangul fallback
+## 2. CJKmainfont not set → Hangul fallback
 
-**증상**: Times New Roman 등 라틴 폰트로 fallback. 한글 글자가 빈 □ 또는 깨진 글리프로 출력.
+**Symptom**: text falls back to a Latin font such as Times New Roman. Hangul prints as empty □ boxes or broken glyphs.
 
-**해결**: frontmatter에 `mainfont` + `CJKmainfont` 모두 명시. macOS는 `Apple SD Gothic Neo`, Linux는 `Noto Sans CJK KR`. xeCJK는 xelatex와 함께 자동 로드.
+**Fix**: set both `mainfont` and `CJKmainfont` in the frontmatter: `Apple SD Gothic Neo` on macOS, `Noto Sans CJK KR` on Linux. xeCJK loads automatically with xelatex.
 
-## 3. CJKmainfont 설정 시 smart quotes 깨짐
+## 3. Smart quotes break when CJKmainfont is set
 
-**증상**: pandoc issue 7509 — CJKmainfont 활성화 시 `"hello"`의 곧은 따옴표가 CJK 폰트로 렌더되어 `”hello”` 처럼 보임.
+**Symptom**: pandoc issue 7509 — with CJKmainfont active, the straight quotes in `"hello"` are rendered in the CJK font and look like `”hello”`.
 
-**해결**: 본문에 영문 quote 많을 때만 영향. 필요 시 `--smart=off` 또는 본문 quote를 `\enquote{...}`로 명시.
+**Fix**: this matters only when the body has many English quotes. If needed, use `--smart=off` or write the quotes explicitly as `\enquote{...}`.
 
-## 4. Em-dash 줄바꿈 깨짐
+## 4. Line breaks fail at em-dashes
 
-**증상**: `—` 양쪽 공백 없이 사용 시 xelatex가 줄바꿈 안 함 → 우측 마진 침범.
+**Symptom**: when `—` is used without spaces on both sides, xelatex does not break the line, and the text runs into the right margin.
 
-**해결**: 본문에서는 em-dash 25개 미만 권장. 필요 시 양쪽 공백 추가 또는 `\,—\,`.
+**Fix**: keep the body under 25 em-dashes. If needed, add a space on each side or use `\,—\,`.
 
-## 5. 회람 PDF에 변경이력 / 버전번호 / PI attribution 노출
+## 5. Change history, version numbers or PI attribution visible in a circulated PDF
 
-**증상**: 첫 수신자가 "v3.2.2" 같은 내부 버전·작성자 코멘트를 보고 혼란.
+**Symptom**: the first recipient sees an internal version such as "v3.2.2" or an author comment and is confused.
 
-**해결**: 회람용 markdown은 별도 파일로 (`anchor_circulation.md` 등). 변경이력 섹션은 supplementary로 분리. frontmatter `redact_internal: true` 옵션은 future work.
+**Fix**: keep the circulation markdown in a separate file (`anchor_circulation.md` or similar). Move the change-history section to a supplementary file. A frontmatter option `redact_internal: true` is future work.
 
-## 6. xelatex 미설치 (Linux CI)
+## 6. xelatex not installed (Linux CI)
 
 ```bash
 sudo apt-get install -y texlive-xetex texlive-lang-cjk fonts-noto-cjk
 ```
 
-macOS는 `brew install --cask mactex-no-gui` (~5 GB) 또는 `basictex` + `tlmgr install xecjk` (경량).
+On macOS, `brew install --cask mactex-no-gui` (~5 GB), or `basictex` + `tlmgr install xecjk` (lightweight).
 
-## 7. Pipe table 안에 ` | ` 문자
+## 7. A ` | ` character inside a pipe table
 
-**증상**: 셀 본문에 `|`가 있으면 컬럼이 잘못 분리됨.
+**Symptom**: a `|` in the cell text splits the columns in the wrong place.
 
-**해결**: `\|` escape, 또는 grid table (`+---+---+`) 사용. infer_colwidths.py는 pipe table만 처리.
+**Fix**: escape it as `\|`, or use a grid table (`+---+---+`). infer_colwidths.py handles pipe tables only.
 
 ## 8. Quarto `tbl-colwidths` PDF regression
 
-Quarto 1.4+에서 PDF에서는 무시되는 케이스 보고 (issues 6089, 9200). HTML은 OK. PDF 신뢰 불가 → raw pandoc + infer_colwidths 사용.
+In Quarto 1.4+ it is reported to be ignored for PDF in some cases (issues 6089, 9200). HTML is fine. PDF is not reliable, so use raw pandoc + infer_colwidths.

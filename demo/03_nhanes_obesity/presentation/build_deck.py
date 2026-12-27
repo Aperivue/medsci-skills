@@ -5,7 +5,7 @@
     python3 build_deck.py --plain OUT     # the same slides without the band
 
 Every number on a slide is read from analysis/tables/ at build time; none is typed in.
-Slide text is English; speaker notes are Korean prose.
+Slide text and speaker notes are in English.
 
 Emphasis, for the whole deck: [[first accent]] = the point of the slide (the estimate or finding);
 [[2|second accent]] = what that point is set against (the self-report estimate against HbA1c,
@@ -75,10 +75,11 @@ SLIDES = [
      {0: "Obesity and diabetes in US adults: a survey-weighted association in NHANES 2017–2018",
       1: "Presenter", 14: "Department\nInstitution, City, Country",
       13: "MedSci Skills · Demo 3 · tooling demonstration"},
-     dict(notes="10분입니다. 복합표본 설계를 무시하고 그냥 로지스틱을 돌리는 게 이 분야에서 가장 흔한 "
-                "실수입니다. 여기서는 가중치·층·PSU를 전부 반영했고, 그래서 구간이 단순 분석보다 넓습니다.")),
+     dict(notes="This is a ten-minute talk. The most common mistake in this field is to ignore the complex sample design "
+                "and run a plain logistic regression. Here the weights, strata and PSUs are all accounted for, which is "
+                "why the intervals are wider than in a naive analysis.")),
     ("Disclosure", None, {0: "Disclosures", 1: "None", 13: "None"},
-     dict(notes="이해관계와 연구비는 없습니다.")),
+     dict(notes="We have no conflicts of interest and no funding to declare.")),
     ("Result · Table", "Question",
      {0: f"Weighted prevalence: obesity {f('weighted_obesity_prev_pct', 1)}%, "
          f"diabetes {f('weighted_diabetes_prev_pct', 1)}%",
@@ -89,31 +90,34 @@ SLIDES = [
                  ["Obesity (BMI 30 or more)", f("weighted_obesity_prev_pct", 1), ci1("weighted_obesity")],
                  ["Diabetes (self-reported)", f("weighted_diabetes_prev_pct", 1), ci1("weighted_diabetes")]],
           widths=PREV_W,
-          notes="가중 유병률입니다. NHANES는 특정 집단을 과대표집하므로 가중치 없이 센 비율은 "
-                "미국 인구를 추정하지 않습니다. 구간도 설계를 반영해 계산했습니다. 질문은 하나입니다. "
-                "나이, 성별, 인종을 보정한 뒤에도 비만이 당뇨와 연관되는가.")),
+          notes="These are weighted prevalences. NHANES oversamples certain groups, so a proportion counted without "
+                "weights does not estimate the US population. The intervals also account for the design. There is one "
+                "question: after adjusting for age, sex and race, is obesity still associated with diabetes?")),
     ("Study Design", "Methods",
      {0: f"{N} adults remained after a stated exclusion cascade",
       13: f"US adults aged 20 or older; NHANES 2017–2018",
       14: f"Survey-weighted logistic regression, {f('n_strata', 0)} strata",
       15: "Self-reported diabetes; obesity is BMI 30 or more"},
      dict(picture=F / "strobe_flow.png",
-          notes="STROBE 흐름도입니다. 제외마다 이유와 숫자가 붙고, 빼기가 정확히 분석 대상 수로 떨어집니다. "
-                "이 산술이 안 맞으면 아래 모든 숫자가 의심스러워집니다. 오른쪽은 대상, 설계, 결과 정의입니다.")),
+          notes="This is the STROBE flow diagram. Every exclusion has a reason and a number, and the subtraction lands "
+                "exactly on the analysed sample. If this arithmetic does not add up, every number below it is in doubt. "
+                "On the right are the participants, the design and the outcome definition.")),
     ("Result · Figure", "Results",
      {0: "Obesity had the largest adjusted odds of the model",
       14: f"Design-based logistic regression, n = {N}; covariates are age, sex and race/ethnicity. "
           f"Obesity {p_text(k['aOR_obesity_p'])}."},
      dict(picture=F / "forest_or.png", align="ctr",
-          notes="조정 오즈비 숲그림입니다. 설계 기반 회귀라 표준오차가 단순 무작위표본 가정보다 큽니다. "
-                "공변량은 나이, 성별, 인종이고, 무엇을 왜 넣었는지가 이 결과의 신뢰도를 결정합니다.")),
+          notes="This is the forest plot of adjusted odds ratios. The regression is design-based, so the standard errors "
+                "are larger than under simple random sampling. The covariates are age, sex and race, and what was "
+                "included and why decides how far this result can be trusted.")),
     ("Key Finding", "Results",
      {0: f"Obesity carried {f('aOR_obesity')}-fold adjusted odds of diabetes",
       13: f("aOR_obesity"), 14: "adjusted odds ratio, obesity against no obesity",
       15: f"95% CI {ci('aOR_obesity')} · {p_text(k['aOR_obesity_p'])} · n = {N}",
       16: "analysis/tables/regression_or.csv"},
-     dict(notes="핵심 숫자입니다. 조정 오즈비와 95% 신뢰구간입니다. 구간의 아래쪽 끝도 2를 넘으므로 "
-                "연관이 우연이라고 보기는 어렵습니다. 다만 단면연구라 방향은 말할 수 없습니다.")),
+     dict(notes="This is the main number: the adjusted odds ratio with its 95% confidence interval. Even the lower end of "
+                "the interval is above 2, so chance is an unlikely explanation for the association. But the study is "
+                "cross-sectional, so it cannot say anything about direction.")),
     ("Result · Table", "Results",
      {0: "The HbA1c definition gave nearly the same odds ratio",
       13: f"Obesity: [[{f('aOR_obesity_hba1c')}]] by HbA1c against [[2|{f('aOR_obesity')}]] by self-report.",
@@ -122,24 +126,26 @@ SLIDES = [
                  ["Self-reported diabetes", N, f("aOR_obesity"), ci("aOR_obesity")],
                  ["HbA1c 6.5% or more", n("sens_n_hba1c"), f("aOR_obesity_hba1c"), ci("aOR_obesity_hba1c")]],
           widths=CI_W,
-          notes="민감도 분석입니다. 결과를 자가보고 대신 HbA1c 6.5% 이상으로 정의해도 오즈비가 거의 같습니다. "
-                "자가보고는 진단받지 않은 당뇨를 놓칠 수 있어서, 이 일치가 결과를 뒷받침합니다. "
-                "두 정의가 같은 사람들을 가리키는 것은 아닙니다.")),
+          notes="This is the sensitivity analysis. Defining the outcome as HbA1c of 6.5% or more instead of self-report "
+                "gives almost the same odds ratio. Self-report can miss undiagnosed diabetes, so this agreement supports "
+                "the result. The two definitions do not pick out the same people.")),
     ("Limitations", "Limits",
      {0: "Three reasons to read this as association only",
       13: "Cross-sectional", 16: "Exposure and outcome were measured together, so there is no order in time",
       14: "Self-reported diabetes", 17: "Undiagnosed cases are missed; the HbA1c outcome gave a similar estimate",
       15: "One BMI cutoff", 18: "Residual confounding by diet, activity and income is likely"},
-     dict(notes="한계 세 가지입니다. 단면연구라 연관성까지만 말할 수 있고, 그건 취향이 아니라 설계의 한계입니다. "
-                "자가보고 결과는 HbA1c로 확인했지만 완전히 해소되지는 않습니다. 비만은 BMI 하나로 정의했고, "
-                "식이·활동·사회경제적 요인은 보정하지 못했습니다.")),
+     dict(notes="There are three limitations. The study is cross-sectional, so it can speak only of association; that is "
+                "a limit of the design, not a matter of taste. The self-reported outcome was checked against HbA1c, but "
+                "that does not resolve the problem completely. Obesity was defined by BMI alone, and diet, activity and "
+                "socioeconomic factors were not adjusted for.")),
     ("Take-home", "Summary",
      {0: "What to take from this",
       1: [f"[[{f('aOR_obesity')}-fold]] adjusted odds of diabetes",
           "Same answer with an HbA1c outcome",
           "An association, [[2|not a cause]]"]},
-     dict(notes="정리합니다. 비만과 당뇨의 조정 오즈비는 약 3배였고, HbA1c로 정의해도 같은 결과였습니다. "
-                "다만 단면연구라 원인이라고는 말하지 않습니다. 이 슬라이드의 숫자는 모두 분석 표에서 읽어 온 것입니다.")),
+     dict(notes="To close: the adjusted odds ratio of obesity for diabetes was about 3, and defining diabetes by HbA1c "
+                "gave the same answer. But the study is cross-sectional, so we do not call it a cause. Every number on "
+                "these slides is read from the analysis tables.")),
 ]
 
 

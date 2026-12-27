@@ -222,8 +222,8 @@ entertained; an investor experiences it as evasion.
 **Special warning for this archetype.** Investors now report telling their portfolio founders **never
 to use AI for an IR deck** — and it is not about looks:
 
-> "만드는 사람은 효율적이라고 느낄지 모르겠으나, 슬라이드를 만드는 목적을 달성하기 위해 결코
-> 효과적이지는 않음."
+> "The person making it may feel it is efficient, but it is never effective at achieving the purpose
+> the slides are made for." (translated from Korean)
 
 The deck *is* the evidence that you have thought about the problem. A generated one is evidence of
 the opposite, and the person reading it does this all day.

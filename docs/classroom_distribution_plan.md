@@ -108,13 +108,13 @@ cost rises when a model is asked to inspect the whole repository.
 Bad classroom prompt:
 
 ```text
-이 레포를 전부 보고 설치해줘.
+Look through this whole repository and install it.
 ```
 
 Better classroom prompt:
 
 ```text
-설치 파일만 실행해줘. 레포 전체를 읽지 말고, 설치가 끝나면 로그와 테스트 프롬프트만 보여줘.
+Run only the installer. Do not read the whole repository; when it finishes, show me only the log and the test prompt.
 ```
 
 Best classroom path:

@@ -22,7 +22,7 @@ figures the analysis already produced, `plain_table` and `set_cell` for the two 
 typed-in figures in the deck script; change a result and the deck changes with it. Titles state
 the finding, and the figures are the ones the analysis produced.
 
-Slide text is English; speaker notes are Korean prose, per the presenter's convention.
+Slide text and speaker notes are in English.
 
 ```bash
 bash make_deck.sh                              # build + both gates

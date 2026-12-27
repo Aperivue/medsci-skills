@@ -76,7 +76,7 @@ Write `{project_root}/variable_operationalization.md` (or the path the user spec
      the reading form and version), `abstracted` (copied from charts or reports by the study team;
      name the document type), or `derived` (computed by the study team; cite the input rows).
      See Failure Mode 5
-   - `Dict. sheet & row`: e.g. `5-1.복부초음파 r12` — mandatory if a DB dictionary exists
+   - `Dict. sheet & row`: e.g. `5-1.AbdominalUltrasound r12` — mandatory if a DB dictionary exists
    - `Dict. verbatim`: full code→meaning string copied from the dictionary — mandatory under the same condition
    - `Canonical source`: BibTeX key (e.g., `@rinella2023_aasld_masld`), so downstream skills can re-verify
    - `Definition`: one line, verbatim from the guideline where possible
