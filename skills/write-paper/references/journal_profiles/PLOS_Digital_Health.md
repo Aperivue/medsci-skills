@@ -10,19 +10,19 @@
 - **Impact Factor**: Not stated on the journal's public pages ("We do not consider Impact Factor to be a reliable or useful metric to assess the performance of individual articles but will provide the metric to individuals when specifically requested") [TODO: verify at JCR]
 - **Open Access**: Full OA under CC BY; the publication fee is listed on PLOS's fees page, not on the journal pages consulted [TODO: verify at journal site]
 - **Acceptance rate**: Not stated on the pages consulted; PLOS links a metrics page with "publication timings and acceptance rates" [TODO: verify at journal site]
-- **Peer review**: Single-anonymized ("PLOS Digital Health uses single-anonymized peer review"); staff check the manuscript against the publication criteria, then an Academic Editor (usually an Editorial Board member, occasionally a Guest Editor) decides whether to consult external reviewers. Reviewers may sign their reviews; authors can choose to publish the peer review history.
+- **Peer review**: Single-anonymized ("PLOS Digital Health uses single-anonymized peer review"); after internal checks a Section Editor reviews the manuscript against the publication criteria and either rejects it or sends it to an Academic Editor (usually an Editorial Board member, occasionally a Guest Editor), who decides whether to consult external reviewers. Reviewers may sign their reviews; authors can choose to publish the peer review history.
 
 ## Manuscript Types and Word Limits
 
 | Type | Body Word Limit | Abstract | References | Figures/Tables |
 |------|----------------|----------|------------|----------------|
 | Research Article | No limit ("Manuscripts can be any length") | Unstructured in the file, 300 words maximum | No limit stated | No limit |
-| Review (narrative) | Around 4,000 | Not stated [TODO: verify at journal site] | Suggested limit of 100 | Recommended 5 figures |
-| Opinion | No more than 1,000 | Not stated [TODO: verify at journal site] | Suggested maximum of 15 | A figure encouraged |
+| Review (narrative; commissioned) | Around 4,000 | Not stated [TODO: verify at journal site] | Suggested limit of 100 | Recommended 5 figures |
+| Opinion (commissioned) | No more than 1,000 | Not stated [TODO: verify at journal site] | Suggested maximum of 15 | A figure encouraged |
 | Formal Comment (by invitation only) | Not stated | Not stated | Not stated | Not stated |
 | Editorial (in-house or Editorial Board) | Not applicable | Not applicable | Not applicable | Not applicable |
 
-Research Articles include articles whose primary focus is a new method, software, database or tool; these must also meet the utility, availability and validation criteria for specific study types. Opinions are "not routinely peer reviewed". Editors do not consider unsolicited Formal Comments. Full title up to 200 characters and short title up to 70 characters, in sentence case; for clinical trials, systematic reviews and meta-analyses the subtitle names the study design.
+Research Articles include articles whose primary focus is a new method, software, database or tool; these must also meet the utility, availability and validation criteria for specific study types. Opinions are "not routinely peer reviewed". Editors do not consider unsolicited Formal Comments. The journal-information page describes the journal as publishing "primary research articles, commissioned opinions and reviews", so ask the journal before planning an unsolicited Review or Opinion. Full title up to 200 characters and short title up to 70 characters, in sentence case; for clinical trials, systematic reviews and meta-analyses the subtitle names the study design.
 
 ---
 
@@ -77,9 +77,10 @@ PLOS's research-reporting page states:
 - Bayesian analysis: the choice of priors and the Markov chain Monte Carlo settings.
 - Define units in all tables and figures, make clear which measures of variance and central tendency are shown, and give the full results of any regression (coefficients, standard errors, p-values and confidence intervals) as a Supporting Information file.
 
-The pages consulted give no p-value format. Per the add-journal defaults, mark for verification:
+The same page sets the format for results ("Reporting parameters" and "P-values"):
 
-- Exact p-values to 2-3 significant figures (p < 0.001 below that) [TODO: verify at journal site]
+- Exact p-values for all values of 0.001 or more; below that, p < 0.001, or exponentials in studies of genetic associations ("Report exact p-values for all values greater than or equal to 0.001. P-values less than 0.001 may be expressed as p < 0.001, or as exponentials in studies of genetic associations.")
+- Test statistics (F/t/r) with their degrees of freedom; effect sizes and confidence intervals where appropriate; numerator and denominator alongside any percentage.
 
 ---
 
@@ -105,7 +106,7 @@ The pages consulted give no list of rejection reasons. The publication criteria 
 5. Clearly outlined utility and accessibility for the broader community.
 6. Appropriate standards and practice of open science (PLOS data policy: data "fully available without restriction, with rare exception").
 
-Staff check each submission against these criteria before it goes to an Academic Editor, who judges whether it "describes a sufficient body of work to support a major advance in its particular field". Preliminary placeholder studies are not considered.
+A Section Editor checks each submission against these criteria and either rejects it or sends it to an Academic Editor, who judges whether it "describes a sufficient body of work to support a major advance in its particular field". Preliminary placeholder studies are not considered.
 
 ---
 
@@ -125,7 +126,7 @@ Authors may recommend an Academic Editor (the editors may choose another), and a
 - **Requirement level:** Required — "Any AI use to generate or revise content for a PLOS submission, or to support research reported in a PLOS article, must be clearly disclosed".
 - **Permitted scope:** "AI tools may be used to support development or revision of a PLOS submission. However, articles should report the listed authors' own work and ideas, and AI tools cannot be listed as authors." Authors stay accountable for accuracy, plagiarism, citing all relevant and no irrelevant sources, and for the ideas being their own; using AI to fabricate or misrepresent primary data is a breach of publication ethics. Language improvements (spelling, grammar, rephrasing for clarity) need no disclosure; translation disclosure is recommended but not required; cover letters need none.
 - **Disclosure location:** In the body of the article: a dedicated section of the Methods, the Acknowledgements, or the relevant figure legend(s). The disclosure names the tools, how they were used and which parts were affected, and how the outputs' validity was evaluated.
-- **AI-generated images:** No separate rule in the AI section; AI use affecting a figure is disclosed in its legend.
+- **AI-generated images:** Allowed — the AI FAQ ("Does PLOS allow AI use in figure preparation?") answers yes, provided AI-generated content is not used to misrepresent primary research outputs, does not introduce invalid content and does not place personal or sensitive data at risk; any AI use for figure preparation is disclosed in the figure legend. The same FAQ says AI use for generating or developing analysis scripts or software code must be disclosed.
 - **Policy URL:** https://journals.plos.org/digitalhealth/s/ethical-publishing-practice (section "Artificial Intelligence Tools and Technologies")
 
 ---
@@ -145,11 +146,11 @@ Submit here for digital health research with a clear health or health-care outco
 | Access | Full OA, CC BY |
 | Length | No word, figure or supporting-information limits for Research Articles |
 | Abstract | 300 words, no headings, plus a 150-200 word Author Summary |
-| Peer review | Single-anonymized; Academic Editor decides on external review |
+| Peer review | Single-anonymized; Section Editor screens, Academic Editor decides on external review |
 | Open science | Data Availability Statement; data available without restriction, with rare exception; persistent identifier for analysis code |
 | Indexing | PubMed, PubMed Central, Scopus, Web of Science, DOAJ; not yet MEDLINE |
 
 - **AI-use disclosure placement**: Methods, Acknowledgements, or figure legend
   <!-- machine-read by /self-review check_classical_style.py --profile; source: this profile's own "Disclosure location: In the body of the article: a dedicated section of the Methods, the Acknowledgements, or the relevant figure legend(s)" -->
 
-<!-- Profile verified 2026-12-27 against: https://journals.plos.org/digitalhealth/s/submission-guidelines (title lengths; "it must not exceed 300 words"; Author Summary "150-200 word"; "PLOS uses "Vancouver" style"; "Manuscripts can be any length."; "Footnotes are not permitted."; cover letter questions; reporting guidelines STARD, STROBE, MIAME, CONSORT, TREND, TIDieR, PRISMA, STROBE-MR; medRxiv forwarding), https://journals.plos.org/digitalhealth/s/what-we-publish (Reviews "around 4,000 words with a recommended 5 figures and a suggested limit of 100 references"; Opinions "no more than 1,000 words ... suggested maximum of 15 references"), https://journals.plos.org/digitalhealth/s/journal-information (scope, sections, criteria, CC BY, metrics, indexing), https://journals.plos.org/digitalhealth/s/editorial-and-peer-review-process ("single-anonymized peer review"), https://journals.plos.org/digitalhealth/s/best-practices-in-research-reporting (Statistical Reporting), https://journals.plos.org/digitalhealth/s/figures (figure table) and https://journals.plos.org/digitalhealth/s/ethical-publishing-practice (AI policy and FAQs). All pages returned 200 to a script on 2026-12-27. ISSN from api.crossref.org (electronic 2767-3170). -->
+<!-- Profile verified 2026-12-27 against: https://journals.plos.org/digitalhealth/s/submission-guidelines (title lengths; "it must not exceed 300 words"; Author Summary "150-200 word"; "PLOS uses "Vancouver" style"; "Manuscripts can be any length."; "Footnotes are not permitted."; cover letter questions; reporting guidelines STARD, STROBE, MIAME, CONSORT, TREND, TIDieR, PRISMA, STROBE-MR; medRxiv forwarding), https://journals.plos.org/digitalhealth/s/what-we-publish (Reviews "around 4,000 words with a recommended 5 figures and a suggested limit of 100 references"; Opinions "no more than 1,000 words ... suggested maximum of 15 references"), https://journals.plos.org/digitalhealth/s/journal-information (scope, sections, criteria, CC BY, metrics, indexing), https://journals.plos.org/digitalhealth/s/editorial-and-peer-review-process ("single-anonymized peer review"; "each new submission is assigned to a Section Editor"), https://journals.plos.org/digitalhealth/s/best-practices-in-research-reporting (Statistical Reporting; Reporting parameters; P-values), https://journals.plos.org/digitalhealth/s/figures (figure table) and https://journals.plos.org/digitalhealth/s/ethical-publishing-practice (AI policy and FAQs). All pages returned 200 to a script on 2026-12-27. ISSN from api.crossref.org (electronic 2767-3170). -->

@@ -15,8 +15,8 @@ digital health, machine learning, natural language processing, clinical decision
 
 ## Article Types Accepted
 - Research Article (including articles reporting new methods, software, databases and tools)
-- Review (narrative)
-- Opinion
+- Review (narrative; commissioned — ask the journal before submitting one unsolicited)
+- Opinion (commissioned — ask the journal before submitting one unsolicited)
 - Formal Comment (by invitation only)
 - Editorial (written in-house or by the Editorial Board)
 
