@@ -8,8 +8,8 @@
 - **ISSN**: 1932-6203 (online)
 - **Frequency**: Continuous online publication
 - **Impact Factor**: Not stated on the journal's public pages ("We do not consider Impact Factor to be a reliable or useful metric to assess the performance of individual articles but will provide the metric to individuals when specifically requested") [TODO: verify at JCR]
-- **Open Access**: Full OA under CC BY; the publication fee is listed on PLOS's fees page, not on the journal pages consulted [TODO: verify at journal site]
-- **Acceptance rate**: 30.74% for the Jan-Jun 2023 submission cohort (48.2% in Jan-Jun 2020), with 30.82% desk-rejected without peer review, per the journal-information timings table; rates "are calculated from submission cohorts and are therefore only available with delay"
+- **Open Access**: Full OA under CC BY; publication fee per https://plos.org/fees/: US$2,477 for Research Articles and Study Protocols, $1,536 for Lab Protocols, $1,852 for a Registered Report Protocol and $1,088 for the Registered Report Article (fees change; the rate on the submission date applies)
+- **Acceptance rate**: 26% for 2025 (median 32 days to first decision; 18,300 articles), per https://plos.org/metrics/; the older journal-information timings table gives 30.74% for the Jan-Jun 2023 submission cohort (48.2% in Jan-Jun 2020), with 30.82% desk-rejected without peer review, per the journal-information timings table; rates "are calculated from submission cohorts and are therefore only available with delay"
 - **Peer review**: Single-anonymized ("PLOS One uses single-anonymized peer review"); an in-house quality check (competing interests, ethics, financial disclosures, data availability) comes first, then a member of the Editorial Board conducts peer review and decides to accept, invite revision, or reject. Reviewers may sign their reviews; authors can choose to publish the Peer Review History.
 
 ## Manuscript Types and Word Limits
@@ -18,10 +18,12 @@
 |------|----------------|----------|------------|----------------|
 | Research Article (incl. clinical trials, systematic reviews, meta-analyses, methods/software/databases) | No limit ("Manuscripts can be any length") | 300 words maximum | No limit stated | No limit |
 | Registered Report Protocol / Registered Report | No limit stated | 300 words maximum | No limit stated | No limit stated |
-| Lab Protocol (protocols.io partnership) | Not stated [TODO: verify at journal site] | Not stated | Not stated | Not stated |
-| Study Protocol | Not stated [TODO: verify at journal site] | Not stated | Not stated | Not stated |
+| Lab Protocol (protocols.io partnership) | No limit (general guidelines apply) | 300 words maximum | No limit stated | No limit; step-by-step protocol as supporting information file S1 |
+| Study Protocol | No limit (general guidelines apply) | 300 words maximum | No limit stated | No limit; clinical-trial protocols put the SPIRIT schedule as Figure 1 |
 | Collection Review / Collection Overview (commissioned only) | Not stated | Not stated | Not stated | Not stated |
 | Formal Comment (by invitation only) | Not stated | Not stated | Not stated | Not stated |
+
+Lab Protocols and Study Protocols follow the general submission guidelines and publication criteria. A Lab Protocol pairs a step-by-step protocol on protocols.io with the PLOS One article, which must show the protocol adds value and works (a linked peer-reviewed study that used it, or validation or benchmarking data). A Study Protocol must have "Protocol" in the title, relate to a study that has not yet generated results, and be submitted before participant recruitment is complete (or before data collection is complete if there is no recruitment); clinical-trial protocols need prior registration, the ethics-approved protocol as supporting information and a SPIRIT checklist, and systematic-review protocols a PRISMA-P checklist.
 
 Systematic reviews and meta-analyses are submitted as "Research Article". Clinical Trials are assessed against the same criteria as Research Articles plus the clinical-trial requirements. Full title up to 250 characters and short title up to 100 characters. Unsolicited Collection Reviews, Collection Overviews and Formal Comments are not considered.
 
@@ -71,9 +73,12 @@ The submission guidelines ("Reporting of statistical methods") state:
 - Describe handling of missing or excluded data.
 - Define the significance threshold (alpha); give sample sizes and how they were determined, with the inputs for power, effect size and alpha of any sample size calculation; report the number of independent replications where relevant.
 
-The pages consulted give no p-value format. Per the add-journal defaults, mark for verification:
+The same page, under "Reporting of statistical results", sets the format for results:
 
-- Exact p-values to 2-3 significant figures (p < 0.001 below that) [TODO: verify at journal site]
+- Exact p-values for all values of 0.001 or more; below that, p < 0.001, or exponentials in studies of genetic associations ("Report exact p-values for all values greater than or equal to 0.001. P-values less than 0.001 may be expressed as p < 0.001, or as exponentials in studies of genetic associations.")
+- Test statistics (F/t/r) with their degrees of freedom; effect sizes and confidence intervals where appropriate; numerator and denominator alongside any percentage.
+- Corrections for multiple comparisons (or why none were applied) and whether tests were one- or two-tailed.
+- Full results of any regression (coefficients, standard errors, p-values, confidence intervals and goodness of fit) as a supplementary file.
 
 ---
 
@@ -122,7 +127,7 @@ Do not include requests to reduce or waive publication fees in the cover letter.
 - **Requirement level:** Required — "Any AI use to generate or revise content for a PLOS submission, or to support research reported in a PLOS article, must be clearly disclosed".
 - **Permitted scope:** "AI tools may be used to support development or revision of a PLOS submission. However, articles should report the listed authors' own work and ideas, and AI tools cannot be listed as authors." Authors stay accountable for accuracy, plagiarism, citing all relevant and no irrelevant sources, and for the ideas being their own; using AI to fabricate or misrepresent primary data is a breach of publication ethics. Language improvements (spelling, grammar, rephrasing for clarity) need no disclosure; translation disclosure is recommended but not required.
 - **Disclosure location:** In the body of the article: a dedicated section of the Methods, the Acknowledgement section, or the relevant figure legend(s). The disclosure names the tools, how they were used and which parts were affected, and how the outputs' validity was evaluated.
-- **AI-generated images:** No separate rule in the AI section; AI use affecting a figure is disclosed in its legend.
+- **AI-generated images:** Allowed — the AI FAQ ("Does PLOS allow AI use in figure preparation?") answers yes, provided AI-generated content is not used to misrepresent primary research outputs, does not introduce invalid content and does not place personal or sensitive data at risk; any AI use for figure preparation is disclosed in the figure legend. The same FAQ says AI use for generating or developing analysis scripts or software code must be disclosed.
 - **Policy URL:** https://journals.plos.org/plosone/s/ethical-publishing-practice (section "Artificial Intelligence Tools and Technologies")
 
 ---
@@ -149,4 +154,4 @@ Submit here for methodologically sound clinical or medical-AI work where novelty
 - **AI-use disclosure placement**: Methods, Acknowledgements, or figure legend
   <!-- machine-read by /self-review check_classical_style.py --profile; source: this profile's own "Disclosure location: In the body of the article: a dedicated section of the Methods, the Acknowledgement section, or the relevant figure legend(s)" -->
 
-<!-- Profile verified 2026-12-27 against: https://journals.plos.org/plosone/s/submission-guidelines (title "250 characters" / short title "100 characters"; abstract "Not exceed 300 words"; "PLOS uses "Vancouver" style"; "Manuscripts can be any length."; "Footnotes are not permitted."; Manuscript Organization; cover letter "length limit is 1 page"; reporting guidelines STARD, STROBE, MIAME, CONSORT, TREND, PRISMA, COREQ, SRQR, ARRIVE, PRISMA-P, SPIRIT; Reporting of statistical methods), https://journals.plos.org/plosone/s/what-we-publish (article types), https://journals.plos.org/plosone/s/journal-information (scope, seven criteria, timings table, CC BY, metrics, indexing), https://journals.plos.org/plosone/s/editorial-and-peer-review-process ("single-anonymized peer review"), https://journals.plos.org/plosone/s/figures (figure table) and https://journals.plos.org/plosone/s/ethical-publishing-practice (AI policy and FAQs). All pages returned 200 to a script on 2026-12-27. ISSN from api.crossref.org (electronic 1932-6203). -->
+<!-- Profile verified 2026-12-27 against: https://journals.plos.org/plosone/s/submission-guidelines (title "250 characters" / short title "100 characters"; abstract "Not exceed 300 words"; "PLOS uses "Vancouver" style"; "Manuscripts can be any length."; "Footnotes are not permitted."; Manuscript Organization; cover letter "length limit is 1 page"; reporting guidelines STARD, STROBE, MIAME, CONSORT, TREND, PRISMA, COREQ, SRQR, ARRIVE, PRISMA-P, SPIRIT; Reporting of statistical methods; Reporting of statistical results; Lab Protocols; Study Protocols), https://journals.plos.org/plosone/s/what-we-publish (article types), https://journals.plos.org/plosone/s/journal-information (scope, seven criteria, timings table, CC BY, metrics, indexing), https://journals.plos.org/plosone/s/editorial-and-peer-review-process ("single-anonymized peer review"), https://journals.plos.org/plosone/s/figures (figure table), https://plos.org/metrics/ (2025 metrics) and https://plos.org/fees/ (current fees) and https://journals.plos.org/plosone/s/ethical-publishing-practice (AI policy and FAQs). All pages returned 200 to a script on 2026-12-27. ISSN from api.crossref.org (electronic 1932-6203). -->
