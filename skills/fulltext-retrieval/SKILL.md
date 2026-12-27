@@ -27,10 +27,10 @@ Requires Python 3.10+ (stdlib only) and a contact email, which Unpaywall's Terms
 require. The script paces its requests (0.3–0.5 s delays) for the APIs' rate limits.
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/fetch_oa.py" dois.txt --output pdfs/ --email your@email.com
+python "${CLAUDE_SKILL_DIR}/fetch_oa.py" dois.txt --output pdfs/ --email YOUR_EMAIL
 
 # Verbose mode for debugging (per-DOI source trace)
-python "${CLAUDE_SKILL_DIR}/fetch_oa.py" dois.txt -o pdfs/ -e your@email.com --verbose
+python "${CLAUDE_SKILL_DIR}/fetch_oa.py" dois.txt -o pdfs/ -e YOUR_EMAIL --verbose
 ```
 
 Input formats:

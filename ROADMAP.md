@@ -42,8 +42,7 @@ reader studies, analysis, core figures, reporting (CLAIM, STARD / STARD-AI, TRIP
 and pre-submission checks, shown end to end on public data.
 
 - Build on the existing model-engineering lane
-  ([`docs/method_coverage_map.md`](docs/method_coverage_map.md),
-  [`docs/roadmap_model_engineering_depth.md`](docs/roadmap_model_engineering_depth.md)).
+  ([`docs/method_coverage_map.md`](docs/method_coverage_map.md)).
   MONAI and nnU-Net are integrated, never reimplemented.
 - Executable analysis guides and design-time help (sample size, adjustment sets, target
   trial emulation) are deepened first where this path needs them.

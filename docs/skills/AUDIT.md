@@ -11,15 +11,17 @@ This page describes what is actually checked in this repository, what is reviewe
 | `scripts/validate_catalog_consistency.py` | Catalog counts (skills, reporting guidelines, journal profiles) recomputed from disk and asserted equal across `metadata/catalog_counts.json` and the public docs. |
 | `scripts/validate_routing_assets.py --strict` | Every `${CLAUDE_SKILL_DIR}` asset reference in a `SKILL.md` resolves to a file that exists. |
 | `scripts/gen_skill_docs.py --check` | The generated per-skill pages under `docs/skills/` are in sync with each `SKILL.md` + `skill.yml` (no drift). |
-| `scripts/version_dataset.py verify --strict` | The three demo projects' `manifest.lock.json` (input + output SHA-256) still reproduce. |
+| `scripts/version_dataset.py verify --strict` | The `manifest.lock.json` (input + output SHA-256) of demos 1 to 5 still matches the committed files. |
 
 ## Dynamic evidence (reproducible demos)
 
-Three end-to-end demos exercise the core pipeline on public data, each pinned by a `manifest.lock.json` that CI verifies:
+Five end-to-end demos exercise the pipeline on public data, each pinned by a `manifest.lock.json` that CI verifies. CI compares file hashes; it does not rerun the analyses:
 
 - [`demo/01_wisconsin_bc/`](../../demo/01_wisconsin_bc/) — diagnostic accuracy (STARD 2015).
 - [`demo/02_metafor_bcg/`](../../demo/02_metafor_bcg/) — meta-analysis (PRISMA 2020).
 - [`demo/03_nhanes_obesity/`](../../demo/03_nhanes_obesity/) — survey epidemiology (STROBE).
+- [`demo/04_pneumoniamnist_cnn/`](../../demo/04_pneumoniamnist_cnn/) — model engineering, CNN (CLAIM / TRIPOD+AI).
+- [`demo/05_msd_amos_spleen/`](../../demo/05_msd_amos_spleen/) — 3-D segmentation with external validation (CLAIM / Metrics Reloaded).
 
 ## Evidence surface (per-skill)
 
@@ -35,7 +37,7 @@ Each skill's Quality Card carries an `evidence_surface` label — the strongest 
 
 ## Trust boundaries
 
-**What these gates establish:** structural validity, absence of known PII patterns, citation/asset/count integrity, generated-doc sync, and reproducibility of the demo outputs.
+**What these gates establish:** structural validity, absence of known PII patterns, citation/asset/count integrity, generated-doc sync, and that the committed demo files match their locks.
 
 **What is reviewed by hand, not automated:** clinical correctness, statistical appropriateness for a given dataset, and writing quality. The skills enforce *process* (verified references, reporting-guideline items, drift checks); they do not certify that a study's design or conclusions are correct. Several skills are `manual_workflow` and depend on a connected Claude MCP server (PubMed, CrossRef, Zotero); off-Claude they degrade to manual steps (see [`host_compatibility.md`](../host_compatibility.md)).
 

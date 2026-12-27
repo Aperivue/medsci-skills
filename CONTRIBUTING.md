@@ -67,8 +67,8 @@ Per-skill documentation under `docs/skills/` is **generated** from each `skills/
 ## Skill Addition Workflow
 
 1. Open an issue describing the workflow, target users, expected artifacts, and safety boundaries.
-2. Add a skill under `skills/<skill-name>/` with a `SKILL.md` file.
-3. Include `skill.yml` when the skill has stable inputs, outputs, downstream consumers, or deterministic scripts.
+2. Add a skill under `skills/<skill-name>/` with a `SKILL.md` file, starting from [`docs/SKILL_TEMPLATE.md`](docs/SKILL_TEMPLATE.md).
+3. Include `skill.yml`; every skill must ship one ([schema](docs/skill_yml_schema_v2.md)).
 4. Keep examples public and anonymized. Use synthetic or public datasets whenever possible.
 5. Add focused tests or validation scripts for deterministic behavior.
 6. Run the repository validators before opening a pull request.

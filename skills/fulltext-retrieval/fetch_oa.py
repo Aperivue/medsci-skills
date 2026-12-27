@@ -797,7 +797,7 @@ def main():
     args = parser.parse_args()
 
     if not args.email:
-        parser.error("a contact email is required (Unpaywall TOS): pass --email you@lab.org "
+        parser.error("a contact email is required (Unpaywall TOS): pass --email YOUR_EMAIL "
                      "or set MEDSCI_CONTACT_EMAIL")
 
     logging.basicConfig(
