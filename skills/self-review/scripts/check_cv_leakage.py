@@ -84,7 +84,7 @@ def _selects_with_penalty(text: str) -> "re.Match | None":
         ends = [e for e in (text.find("\n", m.end()), text.find(". ", m.end())) if e >= 0]
         sentence = text[a:min(ends, default=len(text))]
         if not AS_A_MODEL.search(sentence) or (
-                SELECTS.search(sentence) and re.search(r"\b(?:features?|variables?|predictors?|\w*markers?|genes?|proteins?)\b", sentence, re.IGNORECASE)):
+                SELECTS.search(sentence) and re.search(r"\b(?:features?|variables?|predictors?|covariates?|parameters?|factors?|characteristics|coefficients?|items?|\w*markers?|genes?|proteins?)\b", sentence, re.IGNORECASE)):
             return m
     return None
 

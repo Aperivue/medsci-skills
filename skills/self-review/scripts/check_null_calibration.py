@@ -214,13 +214,24 @@ def _abstract_gives_interval(sentence: str, start: int, end: int, results: list[
         if not m:
             continue
         # "Aspirin did not improve pain (0.1 [95% CI, ...]) and survival was better" gives no interval for survival.
-        a = max((t.end() for t in NEXT_RESULT.finditer(s, 0, m.start())), default=0)
+        a = max((t.end() for t in NEXT_RESULT.finditer(s) if t.end() <= m.start()), default=0)
         turn = NEXT_RESULT.search(s, m.end())
         b = turn.start() if turn else len(s)
         if all(re.search(outcome + re.escape(w) + r"\b", s[a:b], re.IGNORECASE) for w in words) and (
                 _has_own_interval(s[:b], m.start(), m.end())):
             return True
     return False
+
+
+def _rated_claim(sentence: str, start: int, end: int) -> bool:
+    """The GRADE rating is of this null result: not in "reduced pain with moderate certainty and had no effect on
+    mortality", but in "moderate-certainty evidence that X reduced pain and had no effect on mortality"."""
+    half = re.split(r"\b(?:but|whereas|while)\b|;", sentence[:start])[-1]
+    if re.search(rf"(?:{GRADE_RATING.pattern})" + r"[^.;]{0,20}\b(?:that|shows?|showed|suggests?|suggested|indicates?|indicated)\b", half, re.IGNORECASE):
+        return True
+    a = max((t.end() for t in NEXT_RESULT.finditer(sentence) if t.end() <= start), default=0)
+    turn = NEXT_RESULT.search(sentence, end)
+    return bool(GRADE_RATING.search(sentence[a:turn.start() if turn else len(sentence)]))
 
 
 def _sentences(paragraph: str) -> list[str]:
@@ -319,7 +330,7 @@ def check(text: str) -> list[dict]:
                 if (PRECISION_TOKEN.search(NOT_PRECISION.sub("", beside)) or PRINTED_INTERVAL.search(estimate)
                         or _has_own_interval(sentence, nm.start(), nm.end())):
                     continue
-                if rated and GRADE_RATING.search(re.split(r"\b(?:but|whereas|while)\b|;", before)[-1] + sentence[nm.start():]):
+                if rated and _rated_claim(sentence, nm.start(), nm.end()):
                     continue
                 if place == "abstract" and _abstract_gives_interval(sentence, nm.start(), nm.end(), in_abstract):
                     continue

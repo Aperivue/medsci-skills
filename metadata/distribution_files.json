@@ -5803,8 +5803,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_cv_leakage.py",
-      "size": 9967,
-      "sha256": "855f88f839f6a6c2fce626c12c0a90d44c9e0472e9a9525141a11bc34283de06"
+      "size": 10037,
+      "sha256": "8978f25ebafd4bb822ddd17071048533be896480c9cd617d9015586d8ee3ed50"
     },
     {
       "path": "skills/self-review/scripts/check_dta_denominators.py",
@@ -6093,8 +6093,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_null_calibration.py",
-      "size": 27349,
-      "sha256": "5952f7128ad3dcc3fe9114d5baf9963e64af68a366f0fca6dc7a01a3ac7594bb"
+      "size": 28071,
+      "sha256": "361ebc6b0ea9e9b9167fb1fc8bc0dd570687b125204b2638b53504756102a60f"
     },
     {
       "path": "skills/self-review/scripts/check_paired_difference_estimator.py",
@@ -6308,8 +6308,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_scope_coherence.py",
-      "size": 34067,
-      "sha256": "fbea9a8f4b794755684815dfbf17a846b542132e7457f8c36de895fc28e11145"
+      "size": 35516,
+      "sha256": "41eb505ee09fde001da5fc7aeb1acd140ed44acb91cb47f49f15e42ad2cc1f21"
     },
     {
       "path": "skills/self-review/scripts/check_supplement_hygiene.py",

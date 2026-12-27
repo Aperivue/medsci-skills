@@ -847,6 +847,14 @@ STILL_REPORTED = [
     (CV, "CV_SELECTION_LEAKAGE", paper("Feature selection was performed only on the training data before fitting. We evaluated accuracy using 5-fold cross-validation on the training data.")),
     (SELF + "check_dta_denominators.py", "DTA_DENOMINATOR_MISMATCH",
      DTA + "Overall sensitivity was 90% (27/30) and specificity was 90% (63/70). Sensitivity was 80% (8/10) for small and sensitivity was 80% (12/15) for large nodules.\n"),
+    # LASSO chooses the covariates of another model.
+    (CV, "CV_SELECTION_LEAKAGE", paper("LASSO selected 12 covariates from the full cohort before fitting random forest. We evaluated accuracy using 5-fold cross-validation.")),
+    # The rating is of the other result.
+    (*NULL, paper("We rated evidence with GRADE.", rest="## Conclusion\n\nAspirin reduced pain with moderate certainty and had no effect on mortality.")),
+    # The hazard ratio is about something else than the claim.
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
+     conclusion("Plaque was a prognostic marker of stroke.").replace(
+         "## Conclusion", "## Results\n\nOver 15 years of follow-up, smoking predicted cancer mortality (HR = 1.80, 95% CI 1.20-2.10).\n\n## Conclusion")),
     # The interval belongs to another outcome.
     (*NULL, paper(abstract="## Abstract\n\nAspirin did not improve pain (mean difference, 0.1 [95% CI, -0.2 to 0.3]) and survival was better. "
                            "Aspirin did not improve survival.\n\n")),
@@ -860,6 +868,7 @@ STILL_REPORTED = [
 
 # More correct texts, each flagged at some point while the fixes were written.
 STILL_SILENT = [
+    (*NULL, paper("We rated evidence with GRADE.", rest="## Conclusion\n\nThere was moderate-certainty evidence that aspirin reduced pain and had no effect on mortality.")),
     (SELF + "check_reported_p_from_counts.py", "P_NOT_REPRODUCIBLE",
      table("| Item | Combined therapy (n = 100) | Drug A (n = 50) | Drug B (n = 50) | P value |", "| --- | --- | --- | --- | --- |",
            "| Response | 80 (80%) | 10 (20%) | 12 (24%) | <0.001 |", "| Smoker | 41 (41%) | 21 (42%) | 20 (40%) | 0.97 |", "| Male | 55 (55%) | 25 (50%) | 25 (50%) | >0.99 |")),
