@@ -155,7 +155,7 @@ SINGLE_RANGE_RE = re.compile(r"\s*(\d+)\s*[–—-]\s*(\d+)\s*")
 
 
 # "mean [SD] age, 39 [11] years": the label in square brackets says what the brackets after a number hold.
-BRACKET_LEGEND_RE = re.compile(r"\[\s*(?:SDs?|SEs?|SEM|IQRs?|range|min(?:imum)?\s*[-\u2013,]\s*max(?:imum)?|(?:95\s*%\s*)?CIs?|%|n)\s*\]", re.I)
+BRACKET_LEGEND_RE = re.compile(r"\[\s*(?:SDs?|SEs?|SEM|IQRs?|range|min(?:imum)?\s*[-\u2013,]\s*max(?:imum)?|(?:95\s*%\s*)?CIs?|%|n|No\.?)\s*\]", re.I)
 # No reference list reaches this number: "[24-1950]" is a range and "[1995-2002]" the years of a scanner.
 REF_NUMBER_MAX = 999
 
@@ -167,11 +167,28 @@ def _is_not_reference(text: str, m: "re.Match") -> bool:
         return True
     if re.match(r"\s*=\s*[-\u2212]?\d", text[m.end():]):
         return True  # degrees of freedom: "QE[127] = 151.48"
+    values = re.fullmatch(r"\s*\d+(?:\s*,\s*\d+)+\s*", m.group(1))
+    if values and (len(set(numbers)) == 1 or (len(numbers) == 3 and len(set(numbers)) == 2 and min(numbers) >= 16)):
+        return True  # "[160, 160, 128] voxels": a size; a citation does not name one reference twice
     before = text[text.rfind("\n", 0, m.start()) + 1:m.start()]
+    # "| Score, mean (SD) [No.] | 4.9 (1.2) [704] |": the row label says what the cell holds.
+    if before.lstrip().startswith("|") and re.search(r"\d\)?\s*$", before) and BRACKET_LEGEND_RE.search(before.split("|")[1]):
+        return True
     if before.rfind("\u201c") > before.rfind("\u201d") and re.match(r"\s+\w", text[m.end():]) and "\u201d" in text[m.end():].split("\n", 1)[0]:
         return True  # inside a quotation: a prompt or a questionnaire item, not this paper's citation
     sentence = re.split(r"(?<=[.!?])\s+(?=[A-Z])", before)[-1]
     return bool(re.search(r"(?<![\w-])(?!(?:19|20)\d\d\s)\d+(?:\.\d+)?\s+$", sentence) and BRACKET_LEGEND_RE.search(sentence))
+
+
+def _percent_counts(text: str, length: "int | None") -> set[int]:
+    """Where "(60.5% [712])" gives the count behind a percentage. Two such numbers at more than twice the length of
+    the reference list, or one of them at 100 or more, show that the paper writes counts this way; a mistyped citation does not."""
+    found = [m for m in REF_CITE_RE.finditer(text) if m.group(1).strip().isdigit() and text[m.end():m.end() + 1] == ")"
+             and re.search(r"\(\s*\d+(?:\.\d+)?\s?%\s+$", text[max(0, m.start() - 12):m.start()])]
+    large = [int(m.group(1)) for m in found if length is not None and int(m.group(1)) > 2 * length]
+    if not (len(large) > 1 or any(n >= 100 for n in large)):
+        return set()
+    return {m.start() for m in found}
 
 
 def _is_interval(text: str, m: "re.Match") -> bool:
@@ -179,6 +196,7 @@ def _is_interval(text: str, m: "re.Match") -> bool:
     if not ends:
         return False
     line = text[text.rfind("\n", 0, m.start()) + 1:m.start()]
+    line = re.sub(r"(\d)\s*(?:\u00b1|\+/-)\s*\d+(?:\.\d+)?(\s*)$", r"\1\2", line)  # "60.2 \u00b1 15.6 [36-100]"
     value = re.search(r"(?<![\w.-])(\d+(?:\.\d+)?)\s?(?:%|years?|months?|weeks?|days?|hours?|min(?:utes)?|[mcµμ]?m|[kmµμ]?g|m[Ll]|points?)?(?:(?<=\d)\s?|\s)$", line)
     # In a table cell the interval stands beside its estimate, with the unit in the row label.
     # In text a P value or an n may follow it: "62 [55-70] (P = .03)".
@@ -269,15 +287,24 @@ SECTION_REF_RE = re.compile(r"\bSection\s+(\d+(?:\.\d+)?)\b")
 NUMBERED_HEADING_RE = re.compile(r"^#{1,6}\s+\*{0,2}\s*(\d+(?:\.\d+)*)\b", re.MULTILINE)
 
 
+# "FDA Safety and Innovation Act Section 907", "Section 251 approval": a section of a law, not of this paper.
+LAW_BEFORE_RE = re.compile(r"\b(?:Act|Code|Law|Regulations?|Statute|Title\s+[IVXLC\d]+|C\.?F\.?R\.?|U\.?S\.?C\.?)(?:\s+of\s+\d{4})?,?\s*\(?$")
+LAW_AFTER_RE = re.compile(r"(?:\([a-z0-9]\))*\s+(?:approval|exemption|waiver|of\s+the\s+(?:[A-Z][\w&-]*\s+|(?:and|of|for|on)\s+){0,8}(?:Act|Code|Law|Regulations?)\b)")
+# "Supplementary Information 4, Section 1"
+SUPPLEMENT_BEFORE_RE = re.compile(r"\bsupplement(?:ary|al)\s+\w+(?:\s+[A-Z]?\d+)?[\s,(]*$", re.I)
+
+
 def _check_section_xref(body: str) -> list[dict]:
     """A `Section N` / `Section N.M` reference must resolve to a numbered heading.
     If the manuscript has no numbered headings at all (the common unnumbered-house-
     style case), every such reference dangles at typeset."""
     refs: list[str] = []
     for m in SECTION_REF_RE.finditer(body):
-        pre = body[max(0, m.start() - 18):m.start()].lower()
-        if "supplement" in pre or "appendix" in pre:
+        pre = body[max(0, m.start() - 60):m.start()]
+        if re.search(r"supplement|appendix", pre[-18:], re.I) or SUPPLEMENT_BEFORE_RE.search(pre):
             continue  # "Supplementary Section 3" points at the supplement, not a body section
+        if LAW_BEFORE_RE.search(pre) or LAW_AFTER_RE.match(body, m.end()):
+            continue
         refs.append(m.group(1))
     if not refs:
         return []
@@ -410,8 +437,10 @@ def _reference_series(body: str, full_text: str) -> list[dict]:
     first: dict[int, int] = {}  # reference number -> earliest position
     in_float: set[int] = set()  # first cited in a table, a caption or a box
     floats = _float_spans(body)
+    length = _reference_list_length(full_text)
+    counts = _percent_counts(body, length)
     for m in REF_CITE_RE.finditer(body):
-        if _is_interval(body, m) or _is_not_reference(body, m):
+        if m.start() in counts or _is_interval(body, m) or _is_not_reference(body, m):
             continue
         in_row = any(a <= m.start() < b for a, b in floats)
         for _supp, num, off in _expand_numlist(m.group(1)):
@@ -439,7 +468,6 @@ def _reference_series(body: str, full_text: str) -> list[dict]:
         return claims  # order is wrong; gap/count numbers are not yet meaningful
     cited = set(first)
     hi = max(cited)
-    length = _reference_list_length(full_text)
     if length is not None and hi > length:
         # A citation points past the end of the list — the dominant fault. The apparent
         # gap up to [hi] is an artifact of the dangling number, so report only this.

@@ -56,6 +56,24 @@
   - `/sync-submission` AI disclosure (new advisory `ai_disclosure_unclear`): "ChatGPT was used to improve grammar" does not
     say of which text. When the paper has no other disclosure and nothing else in it is about such a tool, the check now
     names what a disclosure would still need if the text was this paper. It is an advisory, not a blocker.
+- **Wrong alerts found by reading 84 published papers.** The checks below stay silent on correct wording that they used
+  to flag. On 120 other papers, alerts fell from 198 to 185, and AI judges found no true alert among those that went
+  away. Fewer than half of the remaining alerts were judged true (79 of 185), so read each one before you act on it.
+  - `/self-review` references (`REFERENCE_ORDER`, `REFERENCE_COUNT_MISMATCH`, `DANGLING_SECTION_XREF`): counts after a
+    percentage (`60.5% [712]`), image sizes (`[160, 160, 160]`), counts and ranges in table cells, and sections of a law
+    ("Section 251 approval", `45 CFR §46`, also in `SECTION_SYMBOL`).
+  - `/self-review` cross-validation (`CV_SELECTION_LEAKAGE`): LASSO or elastic net counts where it selects features, not
+    where it is only one of the models. The Introduction and tables are left out, "3-fold higher"
+    is not cross-validation, and "nested 5-fold cross-validation" is recognised.
+  - `/self-review` null results (`CONFIRM_NULL_NO_MDE`): a result with its own GRADE rating ("with moderate certainty").
+  - `/self-review` tables: a table whose percentages all run along the row, rows about a named subgroup, group sizes in the first body row
+    (`PERCENT_MISMATCH`); several Total rows (`PARTITION_OVERLAP`); a P value over three or more groups
+    (`P_NOT_REPRODUCIBLE`); sensitivity over several tasks (`DTA_DENOMINATOR_MISMATCH`).
+  - `/sync-submission` contributions (`CREDIT_INITIALS_UNRESOLVED`, `CREDIT_AUTHOR_UNLISTED`): family names of two words
+    ("D. Van Dyck"), nursing degrees after a name, `J. T.-S.`, `T.W-C.`, `S.Z.1` beside `S.Z.2`, and "CCD and AO".
+  - `/sync-submission` statements: "received no specific grant", "no funding was granted for this study" and thanks for
+    financial support count as a funding statement; a code statement that says "not applicable" or why the code is closed
+    needs no link, unless the journal requires one.
 
 ## [6.9.1] - 2026-12-27
 

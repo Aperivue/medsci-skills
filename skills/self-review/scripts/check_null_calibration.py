@@ -164,6 +164,26 @@ def _has_own_interval(sentence: str, start: int, end: int) -> bool:
     return bool(PRINTED_INTERVAL.search(after) or PRINTED_INTERVAL.search(clause))
 
 
+# A GRADE rating weighs imprecision: "no evidence of benefit, with moderate certainty", in a paper that rates its evidence.
+GRADE_RATING = re.compile(r"\b(?:low|moderate)[-\s]+(?:to[-\s]+\w+[-\s]+)?certainty\b|\bhigh[-\s]+certainty\s+evidence\b", re.IGNORECASE)
+RATES_EVIDENCE = re.compile(r"\bGRADE\b|\b(?i:certainty\s+of\s+(?:the\s+)?evidence|certainty\s+evidence)\b")
+
+NEXT_RESULT = re.compile(
+    r";|(?<=[)\]]),?\s+(?:and|but|whereas|while|although)\b|,\s+(?:and|but|whereas|while|although)\b"
+    r"|\b(?:and|but)\s+(?=(?:[\w-]+\s+){0,3}(?:was|were|did|had|improved|reduced|increased|decreased|lowered|raised)\b)", re.IGNORECASE)
+
+
+def _rated_claim(sentence: str, start: int, end: int) -> bool:
+    """The GRADE rating is of this null result: not in "reduced pain with moderate certainty and had no effect on
+    mortality", but in "moderate-certainty evidence that X reduced pain and had no effect on mortality"."""
+    half = re.split(r"\b(?:but|whereas|while)\b|;", sentence[:start])[-1]
+    if re.search(rf"(?:{GRADE_RATING.pattern})" + r"[^.;]{0,20}\b(?:that|shows?|showed|suggests?|suggested|indicates?|indicated)\b", half, re.IGNORECASE):
+        return True
+    a = max((t.end() for t in NEXT_RESULT.finditer(sentence) if t.end() <= start), default=0)
+    turn = NEXT_RESULT.search(sentence, end)
+    return bool(GRADE_RATING.search(sentence[a:turn.start() if turn else len(sentence)]))
+
+
 def _sentences(paragraph: str) -> list[str]:
     out, start = [], 0
     for m in SENTENCE_END.finditer(paragraph):
@@ -224,6 +244,7 @@ def check(text: str) -> list[dict]:
     claims: list[dict] = []
     seen: set[str] = set()
     places = headline_paragraphs(text)
+    rated = bool(RATES_EVIDENCE.search(text))
     concluded = any(place == "conclusion" for place, _ in places)
     opening = next((para for place, para in places if place == "discussion"), None)
     for place, para in places:
@@ -257,6 +278,11 @@ def check(text: str) -> list[dict]:
                     estimate = ""  # "no effect on stroke. The odds ratio for bleeding was ...": another outcome
                 if (PRECISION_TOKEN.search(NOT_PRECISION.sub("", beside)) or PRINTED_INTERVAL.search(estimate)
                         or _has_own_interval(sentence, nm.start(), nm.end())):
+                    continue
+                if rated and _rated_claim(sentence, nm.start(), nm.end()):
+                    continue
+                # "coincided with fewer X but not with fewer Y" describes two trends, not a test.
+                if nm.group(0).lower() == "not with" and re.search(r"\bcoincid\w+\s+with\b[^.;]*$", before):
                     continue
                 key = re.sub(r"\s+", " ", nm.group(0).strip().lower())
                 if key in seen:
