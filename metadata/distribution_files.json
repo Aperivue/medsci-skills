@@ -5793,8 +5793,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_cohort_arithmetic.py",
-      "size": 80354,
-      "sha256": "581c8ddbddc575cd31b0cf0f1a1affd4a18a1bd92b421e0b63d538c68998f948"
+      "size": 80449,
+      "sha256": "4be0a6a53f630a34b099d9ccda4de90376a568c25b3fd38c7066e221ca6e0be2"
     },
     {
       "path": "skills/self-review/scripts/check_confounding_completeness.py",
@@ -5803,8 +5803,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_cv_leakage.py",
-      "size": 10745,
-      "sha256": "7eb3fd849c6edf30c3ca20ae3fd93e56627dd27f2eb5e4bf3a957cc8d9c3f80e"
+      "size": 9298,
+      "sha256": "a796730b19075093027305b7dc377ae88260fe4a61e28d60e1a2ffe20f1b7441"
     },
     {
       "path": "skills/self-review/scripts/check_dta_denominators.py",
@@ -6093,8 +6093,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_null_calibration.py",
-      "size": 28096,
-      "sha256": "1201599fb2c6e388d22395c3c93dc489295c02860df5e9ac9df9eb18873f172b"
+      "size": 23975,
+      "sha256": "3fbffc4226ede475aeba43699a4165a658d1965da56a01ac74e70e200fc5fecc"
     },
     {
       "path": "skills/self-review/scripts/check_paired_difference_estimator.py",

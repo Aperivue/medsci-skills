@@ -63,10 +63,9 @@
     percentage (`60.5% [712]`), image sizes (`[160, 160, 160]`), counts and ranges in table cells, and sections of a law
     ("Section 251 approval", `45 CFR §46`, also in `SECTION_SYMBOL`).
   - `/self-review` cross-validation (`CV_SELECTION_LEAKAGE`): LASSO or elastic net counts where it selects features, not
-    where it is only one of the models. The Introduction, tables and reviews of other studies are left out, "3-fold higher"
+    where it is only one of the models. The Introduction and tables are left out, "3-fold higher"
     is not cross-validation, and "nested 5-fold cross-validation" is recognised.
-  - `/self-review` null results (`CONFIRM_NULL_NO_MDE`): an abstract's conclusion that restates a result printed with its
-    interval in the same abstract, and a GRADE rating ("with moderate certainty").
+  - `/self-review` null results (`CONFIRM_NULL_NO_MDE`): a result with its own GRADE rating ("with moderate certainty").
   - `/self-review` tables: a table whose percentages all run along the row, rows about a named subgroup, group sizes in the first body row
     (`PERCENT_MISMATCH`); several Total rows (`PARTITION_OVERLAP`); a P value over three or more groups
     (`P_NOT_REPRODUCIBLE`); sensitivity over several tasks (`DTA_DENOMINATOR_MISMATCH`).

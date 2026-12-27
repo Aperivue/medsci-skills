@@ -125,11 +125,6 @@ CASES = [
     ("group sizes in the first body row", SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
      table("| (a) All lobes |  |  |", "| --- | --- | --- |", "| Score | 0 (n = 875) | 1 (n = 1103) |", "| Cancer | 24 (2.74%) | 35 (3.17%) |", "| Nodule | 840 (96.0%) | 1059 (96.0%) |"),
      table("| (a) All lobes |  |  |", "| --- | --- | --- |", "| Score | 0 (n = 875) | 1 (n = 1103) |", "| Cancer | 24 (2.74%) | 35 (3.17%) |", "| Nodule | 840 (96.0%) | 1059 (90.0%) |")),
-    ("a null restated in the abstract", *NULL,
-     paper(abstract="## Abstract\n\n### Results\n\nThere was no significant difference in weight loss (difference, 0.03 [95% CI, -0.05 to 0.10]).\n\n"
-                    "### Conclusions\n\nThe drug did not improve weight loss during treatment.\n\n"),
-     paper(abstract="## Abstract\n\n### Results\n\nThere was no significant difference in weight loss (difference, 0.03 [95% CI, -0.05 to 0.10]).\n\n"
-                    "### Conclusions\n\nThe drug did not improve survival during treatment.\n\n")),
     ("a null with its GRADE certainty", *NULL,
      paper("Evidence was rated with GRADE.", rest="## Conclusion\n\nFluid therapy showed no evidence of benefit, with moderate certainty."),
      paper("Evidence was rated with GRADE.", rest="## Conclusion\n\nFluid therapy showed no evidence of benefit, with moderate cost.")),
@@ -845,6 +840,13 @@ STILL_REPORTED = [
     # "in years" is a unit, not a part of the patients.
     (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
      table("| Characteristic, n (%) | All (n = 100) |", "| --- | --- |", "| Age in years | |", "| Under 50 | 30 (60%) |", "| 50 or older | 20 (40%) |")),
+    # A split after the grand total: the same people, other events.
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | n | Events |", "| --- | --- | --- |", "| Stage I | 40 | 4 |", "| Stage II | 30 | 3 |", "| Total early stage | 70 | 7 |", "| Stage III | 20 | 2 |",
+           "| Stage IV | 10 | 1 |", "| Total | 100 | 10 |", "| Male | 55 | 11 |", "| Female | 45 | 9 |")),
+    (CV, "CV_SELECTION_LEAKAGE", paper("Feature selection was not restricted to the training folds. We evaluated accuracy using 5-fold cross-validation.")),
+    # The interval is of the women only.
+    (*NULL, paper(abstract="## Abstract\n\nAspirin had no effect on pain in women (mean difference, 0.1 [95% CI, -0.2 to 0.3]). Aspirin had no effect on pain.\n\n")),
     # A stratum after the grand total.
     (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
      table("| Group | n |", "| --- | --- |", "| Stage I | 40 |", "| Stage II | 30 |", "| Total early stage | 70 |", "| Stage III | 20 |", "| Stage IV | 10 |", "| Total | 100 |", "| Unstaged | 15 |")),
@@ -900,9 +902,6 @@ STILL_SILENT = [
     (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
      table("| Group | n | Events |", "| --- | --- | --- |", "| Stage I | 40 | 4 |", "| Stage II | 30 | 3 |", "| Total early stage | 70 | 7 |",
            "| Stage III | 20 | 2 |", "| Stage IV | 10 | 1 |", "| Total | 100 | 10 |")),
-    (SELF + "check_null_calibration.py", "CONFIRM_NULL_NO_MDE",
-     "# Pain trial\n\n## Abstract\n\n### Results\n\nThere was no significant difference in pain between aspirin and placebo (mean difference, 0.1 [95% CI, -0.2 to 0.3]).\n\n"
-     "### Conclusions\n\nAspirin had no effect on pain.\n\n## Methods\n\nAdults were randomized.\n"),
     (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
      table("| Group | n |", "| --- | --- |", "| Stage I | 40 |", "| Stage II | 30 |", "| Total early stage | 70 |", "| Stage III | 20 |", "| Stage IV | 10 |", "| Total | 100 |")),
     (SELF + "check_reported_p_from_counts.py", "P_NOT_REPRODUCIBLE",

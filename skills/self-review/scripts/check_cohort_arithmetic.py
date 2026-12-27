@@ -853,7 +853,10 @@ def _partition_from_rows(label_of, n_of, ev_of, rows, source: str) -> list[dict]
             })
         # Rows after the last total ("Total 100, Unstaged 15") belong to it, unless they split a total once more.
         after, last = strata(rows[cuts[-1]:]), n_of(rows[totals[-1]])
-        if after and not claims and not any(agree(count(after), n_of(rows[i])) for i in totals):
+        same = [rows[i] for i in reversed(totals) if agree(count(after), n_of(rows[i]))]
+        if after and same:
+            check_events(same[0], after)
+        elif after and not claims:
             claims.append({
                 "verdict": "PARTITION_OVERLAP",
                 "severity": "Major",
