@@ -4933,8 +4933,8 @@
     },
     {
       "path": "skills/present-paper/scripts/check_slide_tells.py",
-      "size": 46507,
-      "sha256": "81e6c834326535be578a109ad73503bcbc331e173fbe87f0a0041adac411d768"
+      "size": 46532,
+      "sha256": "3054e0ee65dee4dd2172c66713ad59ea7515a93bf931f16bf3159f88a774b162"
     },
     {
       "path": "skills/present-paper/scripts/check_slide_tells_challenge/make_fixtures.py",

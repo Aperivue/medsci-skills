@@ -108,7 +108,6 @@ Then restart Claude Code Desktop, Codex Desktop, or Cursor and test with:
 Check that MedSci Skills is installed and show me five skills to start with.
 ```
 
-
 See [classroom_distribution_plan.md](classroom_distribution_plan.md) and
 [classroom_materials.md](classroom_materials.md) for instructor distribution, email templates, and
 first-class exercises.

@@ -25,9 +25,9 @@
 
 - **Less Korean in an English repository.** The speaker notes of the six demo talks, the classroom prompts and
   emails, the `/render-pdf-doc` PDF references and the critiques quoted in the `/present-paper` references are now in
-  English; translated quotes are marked. The slides are unchanged. Korean stays where a feature needs it (patient-data
-  patterns, survey variable labels, trigger phrases, detector patterns, the opt-in `_ko` templates) and in
-  `README.ko.md`.
+  English; translated quotes are marked. The slides are unchanged. Under `skills/`, Korean stays only where a feature needs it (patient-data
+  patterns, survey variable labels, trigger phrases, detector patterns, the opt-in `_ko` templates).
+  `README.ko.md` stays too.
 
 ### Removed
 

@@ -3,7 +3,7 @@
 
 People can tell. Reviewers report that a third of the decks they now see were made by an AI, that
 they can spot it immediately, and that the tell is not ugliness — it is that the deck stops
-communicating. "What it is trying to say does not come across." The maker was made comfortable; the
+communicating. "What it is trying to say does not come across" (translated from Korean). The maker was made comfortable; the
 audience was not served.
 
 The marks are mechanical, which means they can be caught mechanically:
