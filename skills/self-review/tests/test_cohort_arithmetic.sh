@@ -394,5 +394,32 @@ flow_case "silent: split, 280 men who had complete data" 0 "Of 1,000 patients, 4
 flow_case "silent: split, a sentence in between" 0 "Of 1,000 patients, 400 were excluded for missing data, leaving 320 women. All women had complete imaging. There were 280 men."
 flow_case "deaths after a sentence in between" 1 "Of 1,200 patients, 200 were excluded for age, leaving 980 patients. Median follow-up was 5 years. There were 20 deaths."
 
+# (16) A place that opens the sentence, by its label or its name, without "cohort" or "database" after it.
+flow_case "silent: At Hospital B" 0 "Of 1,000 patients, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort."
+flow_case "silent: In Center 2" 0 "Of 1,000 patients, 200 were excluded for missing data. In Center 2, 450 patients comprised the final cohort."
+flow_case "silent: At the University of Tokyo" 0 "Of 1,000 patients, 200 were excluded for missing data. At the University of Tokyo, 450 patients comprised the final cohort."
+flow_case "silent: from Hospital A to Hospital B" 0 "Of 1,000 patients at Hospital A, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort."
+flow_case "Hospital B throughout" 1 "Of 1,000 patients at Hospital B, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort." "= 800, but final stated 450"
+flow_case "Hospital B in the sentence before" 1 "The study ran at Hospital B. Of 1,000 patients, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort."
+flow_case "At Baseline is a time" 1 "Of 1,000 patients, 200 were excluded for missing data. At Baseline, 450 patients comprised the final cohort."
+flow_case "At Study Completion is a time" 1 "Of 1,000 patients, 200 were excluded for missing data. At Study Completion, 450 patients comprised the final cohort."
+flow_case "a place that opens an exclusion step" 1 "Of 1,000 patients, 200 were excluded for missing data. At Hospital B, 50 were excluded for prior surgery. The final cohort comprised 700 patients."
+flow_case "a place that opens another sentence" 1 "Of 1,000 patients, 200 were excluded for missing data. At Hospital B, scans were read centrally. The final cohort comprised 700 patients."
+flow_case "a place inside the list of reasons" 1 "Of 1,000 patients, 200 were excluded for age at Hospital A and at Hospital B, 50 were excluded for prior surgery, leaving 700 patients."
+flow_case "the one place, named two sentences before" 1 "The study ran at Hospital B. Records were searched by two readers. Of 1,000 patients, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort."
+flow_case "all patients placed there between the counts" 1 "Of 1,000 patients, 200 were excluded for missing data. All patients were enrolled at Hospital B. At Hospital B, 450 patients comprised the final cohort." "= 800, but final stated 450"
+flow_case "silent: other patients placed there between the counts" 0 "Of 1,000 patients, 200 were excluded for missing data. The validation patients were enrolled at Hospital B. At Hospital B, 450 patients comprised the final cohort."
+flow_case "enrolled there, without 'all'" 1 "Of 1,000 patients, 200 were excluded for missing data. Patients were enrolled at Hospital B. At Hospital B, 450 patients comprised the final cohort."
+flow_case "missing data at Hospital B" 1 "Of 1,000 patients, 200 were excluded for missing data at Hospital B. At Hospital B, 450 patients comprised the final cohort."
+flow_case "the one place, named a paragraph before" 1 "Patients were recruited at Hospital B.
+
+Of 1,000 patients, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort."
+flow_case "the sentence with the screened count names it" 1 "Hospital A contributed 500 patients. At Hospital B, 1,000 patients were screened. Of these 1,000 patients, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort."
+flow_case "a care setting is no other place" 1 "Of 1,000 patients, 200 were excluded for missing data. At the Follow-Up Clinic, 450 patients comprised the final cohort."
+flow_case "silent: two places named two sentences before" 0 "Hospital A and Hospital B took part. Records were searched by two readers. Of 1,000 patients, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort."
+flow_case "silent: 'hospital because' is not Hospital B" 0 "Of 1,000 patients admitted to our hospital because of stroke, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort."
+flow_case "At Month 6 is a time" 1 "Of 1,000 patients, 200 were excluded for missing data. At Month 6, 450 patients comprised the final cohort."
+flow_case "Hospital B as a reason" 1 "Of 1,000 patients, 100 were excluded for transfer to Hospital B, leaving 860 patients."
+
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"

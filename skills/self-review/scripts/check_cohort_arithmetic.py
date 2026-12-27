@@ -418,6 +418,13 @@ _OTHER_DATA_RE = re.compile(rf"\b(?:external(?:ly)?|independent|separate|second|
                             rf"(?:(?!\d)[\w-]+\s+){{0,2}}?{_DATA}\b|\b(?:for|in|at)\s+(?:the\s+)?external\s+(?:validation|testing|test)\b", re.I)
 _IN_DATA_RE = re.compile(rf"(?:^|[.;,]\s+|\b(?:and|while|whereas)\s+)(?:in|from|at|within|for)\s+(?:the\s+|an?\s+|our\s+)?((?:(?!\d)[\w-]+\s+){{1,4}}?{_DATA})\s*,", re.I)
 _SAME_DATA_RE = re.compile(r"\b(?:final|entire|whole|overall|total|study|analy\w+|present|current|intention|full|complete|eligible|main|primary|same|this|remaining|resulting|patient)\b", re.I)
+# "At Hospital B, 450 patients comprised the final cohort": a place that opens the sentence with the final count, told by a
+# label or by a word such as University. A bare name is not read: "At Diagnosis," and "At Johns Hopkins," look the same.
+_LABEL = r"(?:hospital|cent(?:er|re)|site|institution|clinic|cohort|data\s?(?:set|base)|registry)\s+(?-i:[A-Z]|\d{1,2}|[IVX]+)"
+_AT_PLACE_RE = re.compile(rf"(?:^|[.;]\s+|\b(?:and|while|whereas)\s+)(?:in|from|at)\s+(?:the\s+)?({_LABEL}"
+                          r"|(?-i:University|Institute|College)\s+of(?:\s+(?-i:[A-Z])[\w'\u2019-]+){1,3}|(?:(?-i:[A-Z])[\w'\u2019-]+\s+){1,4}(?-i:University|Institute|College))"
+                          r"\s*,\s*(?:(?:a\s+total\s+of|the\s+(?:remaining|other))\s+)?$", re.I)
+_ANY_LABEL_RE = re.compile(rf"\b{_LABEL}\b", re.I)
 _LIST_REACH = 3000  # characters; a flow longer than this is not one statement
 _LIST_MAX_NUMBERS = 200  # a paragraph with more numbers is pasted data, not a sentence
 # "163 251 patients": several journals group thousands with a space.
@@ -446,7 +453,8 @@ def _first(m: re.Match):
 def _list_cascades(text: str) -> list[dict]:
     """Every exclusion flow of one paragraph that can be read completely, balanced or not."""
     out = []
-    for number, para in enumerate(re.split(r"\n[ \t]*\n", text)):
+    paras = re.split(r"\n[ \t]*\n", text)
+    for number, para in enumerate(paras):
         if para.lstrip().startswith("|") or "exclu" not in para.lower() and "remov" not in para.lower():
             continue
         if len(re.findall(r"\d+", para)) > _LIST_MAX_NUMBERS or re.search(r"\d{12}", para):
@@ -466,7 +474,7 @@ def _list_cascades(text: str) -> list[dict]:
             fm = _LIST_FINAL_RE.search(flat, head.end(), head.end() + _LIST_REACH)
             if not starts or not fm:
                 continue
-            c = _read_flow(flat, raw, starts[-1], head, fm)
+            c = _read_flow(flat, raw, starts[-1], head, fm, "\n\n".join(paras[:number]) + "\n\n")
             if c:
                 c["para"], c["span"] = number, (_place(raw, starts[-1].start()), _place(raw, fm.end()))
                 c["where"] = raw[starts[-1].start():fm.end()][:160]
@@ -504,11 +512,14 @@ def _story(para: str, start: int, end: int) -> str:
     return ("" if several else before + " ") + para[at:end]
 
 
-def _other_dataset(story: str, last: str, final: str, after: str) -> bool:
+_ALL_OF_THEM_RE = re.compile(rf"\s*(?:(?:all|these|the)\s+)?(?:(?:of|the|these|remaining|included|enrolled|eligible|study)\s+){{0,3}}(?:{_PEOPLE})\b", re.I)
+
+
+def _other_dataset(story: str, last: str, final: str, after: str, earlier: str = "") -> bool:
     """Whether the final count belongs to other people than the start. `story` runs up to the first exclusion's reason, `last`
     from there to the wording of the final count, `final` is that wording and `after` the rest of its sentence.
     A dataset that `story` names is the start's own. In "treated at another hospital, leaving 850" it is a reason, so
-    between the two counts a dataset is read only where a sentence opens with it."""
+    between the two counts a dataset is read only where a sentence opens with it. `earlier` is the paper before the start."""
     plain = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
     known = plain(story)
     known_kinds = {m.group(0).split()[0].lower() for m in _OTHER_DATA_RE.finditer(story)}  # "second hospital", then "second cohort"
@@ -521,6 +532,19 @@ def _other_dataset(story: str, last: str, final: str, after: str) -> bool:
     source = re.match(rf"\s*(?:(?:{_PEOPLE}|{_OTHER_UNITS})\s+)?(?=(?:in|from|of|at|for)\s)(?:[\w-]+\s+){{1,3}}?(?={_OTHER_DATA_RE.pattern})", after, re.I)
     named += [_OTHER_DATA_RE.search(after, source.end()).group(0)] if source else []
     named = [x for x in named if x.split()[0].lower() not in known_kinds]
+    place = _AT_PLACE_RE.search(last)
+    if place:
+        here = re.compile(r"\b" + r"\s+".join(map(re.escape, place.group(1).split())) + r"\b", re.I)
+        # Named further up, it is the start's own place only when it is the one place there.
+        only = lambda x: here.search(x) and all(here.fullmatch(m.group(0)) for m in _ANY_LABEL_RE.finditer(x))
+        before = re.split(r"(?<=\.)\s+", re.sub(r"\s+", " ", earlier).strip())
+        # The sentence with the start is `story`'s, so `earlier` may end inside it.
+        alone = only(earlier) or any(only(x) for x in before[-2:])
+        # "All patients were enrolled at Hospital B" between the two counts says it as well.
+        between = re.split(r"(?<=\.)\s+", last[:place.start()] + ".")
+        said = any(here.search(x) and _ALL_OF_THEM_RE.match(x) for x in between) or re.search(rf"\bat\s+(?:the\s+)?{here.pattern}\W*$", between[0], re.I)
+        if not here.search(story) and not alone and not said:
+            return True
     # "MIMIC-IV", then "the MIMIC-IV database": the name decides, not the noun after it.
     names = [[w for w in x.split() if re.search(r"[A-Z]", w) and not re.fullmatch(_DATA, w, re.I)] or [x] for x in named]
     return any(plain(w) not in known for words in names for w in words)
@@ -531,7 +555,7 @@ def _place(text: str, at: int) -> int:
     return sum(ch.isalnum() for ch in text[:at])
 
 
-def _read_flow(flat: str, raw: str, sm: re.Match, head: re.Match, fm: re.Match):
+def _read_flow(flat: str, raw: str, sm: re.Match, head: re.Match, fm: re.Match, before: str = ""):
     start, sg = _first(sm)
     final, fg = _first(fm)
     lo, hi = sm.end(sg), fm.start(fg)
@@ -616,7 +640,7 @@ def _read_flow(flat: str, raw: str, sm: re.Match, head: re.Match, fm: re.Match):
     if _LIST_CONSENT_RE.search(flat[fm.end(fg):sentence_end]):
         return None
     first = items[order[0]][1]
-    if _other_dataset(_story(raw, sm.start(), first), flat[first:max(fm.start(), first)], flat[fm.start():hi], flat[fm.end(fg):sentence_end]):
+    if _other_dataset(_story(raw, sm.start(), first), flat[first:max(fm.start(), first)], flat[fm.start():hi], flat[fm.end(fg):sentence_end], before + raw[:sm.start()]):
         return None
     if (re.search(r"\binclud(?:ed|ing)\s", flat[fm.start():fm.start(fg)], re.I)
             and _LIST_SUBSET_RE.match(flat[fm.end(fg):sentence_end])):
@@ -678,7 +702,7 @@ def check_cascade_text(text: str) -> list[dict]:
             continue
         if _COMPLETE_UNIT_RE.match(after) and _unit(para[m.end(1):m.start(2)]) == "people":
             continue
-        if _other_dataset(_story(para, m.start(), m.end(2)), para[m.end(2):m.start(3)], "", after):
+        if _other_dataset(_story(para, m.start(), m.end(2)), para[m.end(2):m.start(3)], "", after, "\n\n".join(p for j, p in paras if j < i) + "\n\n" + para[:m.start()]):
             continue
         steps = [c for c in re.split(r"[.;]\s", para[m.end(2):m.start(3)] + after)[1:] if _LIST_VERB_RE.search(c)]
         if steps or _LIST_CONSENT_RE.search(after) or _LIST_SIDE_RE.search(para[m.end(2):m.start(3)] + after):

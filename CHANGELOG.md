@@ -12,6 +12,14 @@
   - `/self-review` participant counts (`CASCADE_SUM`): a later number that happens to equal the difference ("There were
     20 deaths") no longer hides an error, nor does a correct list in another paragraph with the same two totals. The
     final count of another dataset is no longer compared with the main exclusions.
+- **Three more alerts read real wording correctly.**
+  - `/self-review` participant counts (`CASCADE_SUM`): "At Hospital B, 450 patients comprised the final cohort" is no
+    longer compared with the exclusions of the main cohort, unless they came from Hospital B too.
+  - `/sync-submission` contributions (`CREDIT_INITIALS_UNRESOLVED`): `M.J.G.` for Maria Jose Garcia Lopez, with the
+    second family name left out, matches its author.
+  - `/sync-submission` AI disclosure (new advisory `ai_disclosure_unclear`): "ChatGPT was used to improve grammar" does not
+    say of which text. When the paper has no other disclosure and nothing else in it is about such a tool, the check now
+    names what a disclosure would still need if the text was this paper. It is an advisory, not a blocker.
 
 ## [6.9.1] - 2026-12-27
 

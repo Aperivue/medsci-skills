@@ -84,6 +84,21 @@ AI_WRITING_USE = re.compile(
 # In the Methods or the Discussion, "used GPT-4o to draft impressions" is what a study did. Help with this paper names it.
 THIS_PAPER = re.compile(r"\b(?:the|this|our)\s+(?:[\w-]+\s+){0,4}?(?:manuscript|paper|article|text)\b|\b(?:language|copy)[- ]?editing\b|\bproofreading\b|\bwriting\s+assistance\b|"
                         r"\bfor\s+(?:grammar|spelling)\b[^.\n]{0,20}\bcheck\w*|\bfor\s+(?:writing|drafting)(?:\s+and\s+editing)?\s*(?=[.,;]|$)|\bpreparation\s+of\s+this\s+work\b", re.IGNORECASE)
+# "ChatGPT was used to improve grammar." names no text. It may be about this paper when the tool itself is what was used,
+# nothing follows that names another text ("grammar of the leaflets"), and no other part of the paper speaks of such a tool
+# (see `grammar_help`). It may also be about a questionnaire of the study, so the finding is an advisory with an "if". The clause must open the sentence: "asked whether they used ChatGPT to ..." is a survey.
+_LANGUAGE = r"(?:english|language|grammar|grammatical (?:errors|accuracy)|spelling|punctuation|readability|clarity|wording)"
+_TOOL_WORDS = r"(?:ChatGPT|GPT|Claude|Copilot|Gemini|Llama|DeepSeek|Mistral|Qwen|Grok)[\w.-]*(?: (?:[\d.]+\w*|Opus|Sonnet|Haiku|Pro|Plus|version [\d.]+)){0,3}(?: ?\([^()\n]{1,60}\))?"
+GRAMMAR_ONLY = re.compile(
+    rf"(?:^|(?<=[.;] ))(?:{_TOOL_WORDS} (?:was|has been) (?:only |solely )?(?:used|employed|utili[sz]ed)|(?:we|the authors?) (?:only )?(?:used|employed|utili[sz]ed) {_TOOL_WORDS})"
+    rf" (?:only |solely |exclusively )?(?:to (?:only )?(?:improve|correct|check|edit|polish|refine|enhance)|for) (?:the |our )?"
+    rf"{_LANGUAGE}(?:(?:, and |, | and | or |/| ){_LANGUAGE}){{0,4}}(?: (?:only|corrections?|improvement|editing|checks?|checking))?"
+    r"(?=[.;]|$|,? (?:and|but|after which) (?:the |all )?(?:authors?|we)\b)", re.IGNORECASE)
+# What else in a paper says that the study is about such a tool. "AI" alone may be an imaging model, unless the text is
+# about how well something reads.
+TEXT_AI = re.compile(r"language models?|\bLLMs?\b|chatbots?|\bAI[- ](?:generated|written|simplified|edited|assisted (?:text|writing))|generative", re.IGNORECASE)
+ANY_AI = re.compile(r"\bAI\b|artificial intelligence", re.IGNORECASE)
+READS_WELL = re.compile(r"readab|clarity|wording|plain language|reading (?:grade|level|ease)|leaflets?|essays?|simplif", re.IGNORECASE)
 # The paragraph after the disclosure answers for it only when it says who checked the text or takes responsibility.
 TAKES_RESPONSIBILITY = re.compile(r"\b(?:we|authors?)\b[^.\n]{0,120}\b(?:responsib|accountab|review|check|edit|verif|approv)", re.IGNORECASE)
 PLACEHOLDER = re.compile(r"\[(?:version|date|tool|name|model|n)\]|\bTODO\b|XXXX|\bTBD\b", re.IGNORECASE)
@@ -237,6 +252,39 @@ def ai_disclosure_blocks(text: str) -> list[tuple[str, str]]:
     return out
 
 
+# What the authors review when they answer for the paper: "the output", "the ChatGPT-edited text", "all content".
+REVIEWS_THE_PAPER = re.compile(
+    r"\b(?:review|check|verif|edit|revis|approv|responsib)\w*(?:\s+(?:and|or|carefully|critically|\w+ed|the|all|its|any|this|full|for|of|final|resulting|entire|"
+    r"[\w.-]+-(?:generated|edited|assisted|suggested|revised|polished)|ChatGPT|AI))*"
+    r"\s+(?:outputs?|texts?|contents?|suggestions?|edits?|changes|corrections?|manuscript|paper|article|work|publication|draft|wording|language)\b", re.I)
+
+
+def grammar_help(text: str) -> list[tuple[str, str]]:
+    """In a paper without any other disclosure, the paragraph saying that a tool helped with grammar, of which text it does
+    not say, with the sentences anywhere in the paper that take responsibility."""
+    parts = [p.strip() for p in re.split(r"\n\s*\n|(?m:^(#{1,6}[ \t].*)$)", text) if p and p.strip()]
+    body = []
+    for p in parts:
+        if re.match(r"#+\s+\**\s*(?:[\d.]+\s+)?(?:references|bibliography)\b", p, re.I):
+            break
+        body.append(p)
+    for i, para in enumerate(body):
+        flat = re.sub(r"\s+", " ", para)
+        m = None if para.startswith("#") else GRAMMAR_ONLY.search(flat)
+        if not m:
+            continue
+        # "The authors reviewed the output of ChatGPT" beside it belongs to the disclosure, a review of study material does
+        # not. In another paragraph such a sentence is a disclosure of its own, which answers for this one.
+        rest = " ".join(x for x in re.split(r"(?<=[.!?])\s+", flat[:m.start()] + " " + flat[m.end():])
+                        if not TAKES_RESPONSIBILITY.search(x) or not REVIEWS_THE_PAPER.search(x))
+        rest += "\n" + "\n".join(p for j, p in enumerate(body) if j != i and not AI_LABEL.match(re.sub(r"^#+\s*", "", p)))
+        if AI_TRIGGER.search(rest) or TOOL_NAME.search(rest) or TEXT_AI.search(rest) or (
+                ANY_AI.search(rest) and READS_WELL.search(rest + m.group(0))):
+            continue
+        return [(para, " ".join(x for x in re.split(r"(?<=[.!?])\s+|\n", rest) if re.search(r"\b(?:responsib|accountab)", x, re.I)))]
+    return []
+
+
 def ai_missing(block: str, after: str, date_required: bool) -> list[str]:
     """What journals ask of a writing disclosure and this one lacks. ICMJE and most journals ask for the tool and how
     it was used, many for its version, and JAMA Network also for the dates. None asks how the tool was reached."""
@@ -298,7 +346,13 @@ def check(text: str, policy: dict, ai_study: bool, require: set[str], strict: bo
         if any(PLACEHOLDER.search(b) for b, _ in blocks):
             findings.append({"rule": "ai_disclosure_placeholder", "severity": "hard",
                              "detail": "AI disclosure contains an unresolved placeholder ([version]/[date]/TODO/...)"})
-    elif "ai_disclosure" in require:
+    elif grammar_help(text):
+        missing = writing_gaps(grammar_help(text), policy.get("ai_date_required", False))
+        if missing:
+            findings.append({"rule": "ai_disclosure_unclear", "severity": "soft",
+                             "detail": "the paper says that an AI tool helped with language but not of which text; if it was this "
+                                       f"paper, the disclosure also needs: {', '.join(missing)}"})
+    if not blocks and "ai_disclosure" in require:
         findings.append({"rule": "ai_disclosure_present", "severity": "hard",
                          "detail": "no AI-use disclosure found, but --require ai_disclosure was set"})
 

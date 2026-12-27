@@ -210,6 +210,12 @@ _KOREAN_SURNAME = re.compile(
     r"(?:Kim|Lee|Yi|Rhee|Park|Pak|Choi|Choe|Jung|Jeong|Chung|Kang|Cho|Jo|Yoon|Yun|Jang|Chang|Lim|Im|Han|Oh|Seo|Suh|Shin|"
     r"Kwon|Hwang|Ahn|An|Song|Yoo|Yu|Ryu|Hong|Jeon|Chun|Ko|Koh|Moon|Yang|Son|Bae|Baek|Paik|Heo|Hur|Nam|Noh|Roh|Ha|Joo|Ju|"
     r"Woo|Koo|Ku|Min|Na|Ji|Cha|Um|Eom|Sung|Do|Byun|Bang|Pyo|Ku|Shim|Sim|Won|Chae|Cheon|Ma|Seok|Ok|Kwak|Huh|Maeng|Jin)$", re.I)
+# "M.J.G." for Maria Jose Garcia Lopez: read only when both last words are family names of this kind, since "Mary Jane Grace
+# Tanaka" has one family name and may not leave it out.
+_IBERIAN_SURNAME = re.compile(
+    r"(?:\w{2,}[eio]z|Garcia|Romero|Torres|Moreno|Navarro|Molina|Ortega|Delgado|Castro|Rubio|Marin|Blanco|Serrano|Medina|Cortes|Castillo|"
+    r"Guerrero|Lozano|Cano|Prieto|Calvo|Vidal|Reyes|Aguilar|Herrera|Flores|Rivera|Vargas|Rojas|Mendoza|Morales|Ramos|Silva|Santos|"
+    r"Oliveira|Souza|Sousa|Pereira|Costa|Ferreira|Rodrigues|Almeida|Carvalho|Gomes|Martins|Fernandes|Lopes|Alves|Ribeiro|Barbosa|Pinto)$", re.I)
 _DEGREE = re.compile(r"(?:MD|PhD|MSc|MS|MPH|MBBS|BS|BSc|MA|RN|DDS|FRCR|FRCPC|FACR|Jr|Sr|II|III|DrPH|PharmD|MBA|DSc)$")
 GROUP_RE = re.compile(r"\b(?:Group|Consortium|Investigators?|Collaborat\w+|Network|Committee|Alliance|Initiative|Team|Society)\b|"
                       r"\bon behalf of\b|\bfor the\b", re.I)
@@ -280,7 +286,7 @@ def same_form(token: str, authors: list[str]) -> str:
 
 def match_rank(token: str, forms: list[list[str]]) -> float:
     """How well initials fit one author: 0 not at all, 0.5 with the second family name left out ("A.G." for Ana Garcia
-    Lopez), 1 with the names in family-first order or a middle name left out, 2 with every name in order."""
+    Lopez, "M.J.G." for Maria Jose Garcia Lopez), 1 with the names in family-first order or a middle name left out, 2 with every name in order."""
     parts = [p.lower() for p in token_parts(token)]
     fits = lambda p, w: w.lower().startswith(p)
     best = 0.0
@@ -297,7 +303,9 @@ def match_rank(token: str, forms: list[list[str]]) -> float:
             rest = iter(form[:-1])
             if all(any(fits(p, w) for w in rest) for p in parts[:-1]):
                 best = 1
-        if len(parts) == 2 and len(form) == 3 and re.search(r"(?:ez|iz|oz|[ao]s?)$", form[-1]) and all(map(fits, parts, form)):
+        two_family_names = (len(parts) == 2 and len(form) == 3 and re.search(r"(?:ez|iz|oz|[ao]s?)$", form[-1])
+                            or len(parts) == 3 and len(form) == 4 and all(map(_IBERIAN_SURNAME.match, form[-2:])))
+        if two_family_names and all(map(fits, parts, form)):
             best = max(best, 0.5)
     return best
 
