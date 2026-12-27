@@ -216,7 +216,7 @@ _IBERIAN_SURNAME = re.compile(
     r"(?:\w{2,}[eio]z|Garcia|Romero|Torres|Moreno|Navarro|Molina|Ortega|Delgado|Castro|Rubio|Marin|Blanco|Serrano|Medina|Cortes|Castillo|"
     r"Guerrero|Lozano|Cano|Prieto|Calvo|Vidal|Reyes|Aguilar|Herrera|Flores|Rivera|Vargas|Rojas|Mendoza|Morales|Ramos|Silva|Santos|"
     r"Oliveira|Souza|Sousa|Pereira|Costa|Ferreira|Rodrigues|Almeida|Carvalho|Gomes|Martins|Fernandes|Lopes|Alves|Ribeiro|Barbosa|Pinto)$", re.I)
-_DEGREE = re.compile(r"(?:MD|PhD|MSc|MS|MPH|MBBS|BS|BSc|MA|RN|DDS|FRCR|FRCPC|FACR|Jr|Sr|II|III|DrPH|PharmD|MBA|DSc)$")
+_DEGREE = re.compile(r"(?:MD|PhD|MSc|MS|MPH|MBBS|BS|BSc|MA|RN|NP|DNP|APRN|DDS|FRCR|FRCPC|FACR|Jr|Sr|II|III|DrPH|PharmD|MBA|DSc)$")
 GROUP_RE = re.compile(r"\b(?:Group|Consortium|Investigators?|Collaborat\w+|Network|Committee|Alliance|Initiative|Team|Society)\b|"
                       r"\bon behalf of\b|\bfor the\b", re.I)
 
@@ -259,10 +259,10 @@ def name_forms(name: str, syllables: bool = True) -> list[list[str]]:
     return forms
 
 
-# "A.B.C.", "Y.-R.J.W.", "D.v.d.V.", "L.Ki.", "YY.W.", "L. Z.", and "Y.K.K" with the last point missing.
+# "A.B.C.", "Y.-R.J.W.", "D.v.d.V.", "L.Ki.", "YY.W.", "L. Z.", "J. T.-S.", and "Y.K.K" or "T.W-C." with one point missing.
 _PIECE = r"(?:Ma?c[A-Z]|[A-Z]{1,2}[a-z]{0,2})"
 TOKEN_RE = re.compile(
-    rf"(?<![\w.-])(?:{_PIECE}\.(?:-?(?:{_PIECE}|[a-z]{{1,3}})\.){{0,6}}-?(?:{_PIECE}\.|[A-Z](?![\w.]))|[A-Z]\.(?: [A-Z]\.){{1,3}})")
+    rf"(?<![\w.-])(?:{_PIECE}\.(?:-?(?:{_PIECE}|[a-z]{{1,3}})(?:\.|-(?=[A-Z]\.))){{0,6}}-?(?:{_PIECE}\.|[A-Z](?![\w.]))|[A-Z]\.(?: [A-Z]\.(?:-[A-Z]\.)?){{1,3}})")
 # Written like initials, and usually nobody's.
 NOT_INITIALS = {"US", "UK", "USA", "UAE", "EU", "PHD", "MD", "MSC", "BSC", "DPHIL", "EG", "IE", "NO", "DRS"}
 
@@ -441,6 +441,14 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
         fit = [n for n in names if re.search(rf"\b{re.escape(m.group(0)[0])}[^,;\n]*?\b{re.escape(m.group(1))}$", n)]
         if len(fit) == 1:
             by_full.add(fit[0])
+    # "M. Rivas Santos", "D. Van Dyck": a family name of several words, printed whole.
+    for n in names:
+        words = n.split()
+        for k in range(1, len(words) - 1):
+            family = rf"(?:[-\s]?[A-Z]\.)*\s+{re.escape(' '.join(words[k:]))}\b"
+            if re.search(rf"\b{re.escape(words[0][0])}\.{family}", body_plain) and not any(
+                    o != n and o[0] == n[0] and o.endswith(" " + " ".join(words[k:])) for o in names):
+                by_full.add(n)
     spans = [m.span() for m in by_surname]
     used_initials = sorted({m.group(0) for m in TOKEN_RE.finditer(body_plain)
                             if not any(a <= m.start() < b for a, b in spans)})
@@ -481,6 +489,12 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
                     alike.setdefault(same_form(i, who), []).append(i)
             if len(who) > 1 and len(alike) == len(who):
                 owners.update({i: [n] for group, n in zip(alike.values(), who) for i in group})
+        # "S.Z.1" and "S.Z.2" for two authors: a number wherever the initials stand tells them apart.
+        numbered = set()
+        for ini, who in owners.items():
+            marks = [m.group(1) for m in re.finditer(rf"(?<![\w.-]){re.escape(ini)}(?![A-Za-z-])(\d?)(?!\d)", body_plain)]
+            if len(who) > 1 and set(marks) == {str(k + 1) for k in range(len(who))}:
+                numbered.add(ini)
         listed = by_full | {n for who in owners.values() for n in who}
         # "JK: design" and "C.S., D.N., and JK edited": initials without points, standing in a list.
         for m in re.finditer(r"(?:^|(?<=[\s(,;:/]))([A-Z]{2,4})(?=\s*(?:[,;:)/.]|\band\b|&|$|\n))|"
@@ -495,10 +509,16 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
             ranks = {n: match_rank(token, forms[n]) for n in names}
             if max(ranks.values()):
                 listed |= {n for n in names if ranks[n] == max(ranks.values())}
+        # "CCD and AO contributed": two such tokens side by side, each with every name of one author.
+        for m in re.finditer(r"\b([A-Z]{2,4})(?:,\s+|,?\s+and\s+)([A-Z]{2,4})(?=\s+[a-z]|\s*[.,;])", body_plain):
+            fits_two = [[n for n in names if match_rank(".".join(t) + ".", forms[n]) == 2] for t in m.groups()]
+            # "reviewed the CT and MR images"
+            if not set(m.groups()) & {"CT", "MR", "MRI", "US", "PET", "CXR", "AI", "ML", "DL", "IT"} and all(len(f) == 1 for f in fits_two) and fits_two[0] != fits_two[1]:
+                listed |= {n for f in fits_two for n in f}
         unlisted = [] if everyone_credited(body_plain) else [n for n in names if n not in listed]
         for ini in used_initials:
             who = owners[ini]
-            if len(who) == 1:
+            if len(who) == 1 or ini in numbered:
                 continue
             # "D.L.C." for Dana Cole: the byline and this section give the name differently.
             parts = [p.lower() for p in token_parts(ini)]
