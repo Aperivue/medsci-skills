@@ -1792,6 +1792,11 @@
       "sha256": "8255247f926b36e8829c5e760db70009f412f544f851da12f81a90df8cf5c999"
     },
     {
+      "path": "skills/find-journal/references/journal_profiles/PLOS_ONE.md",
+      "size": 3808,
+      "sha256": "469240bc93f2fd8e357867b09df4fa67b1b5a72b5def30fee753d41083e1d458"
+    },
+    {
       "path": "skills/find-journal/references/journal_profiles/RYAI.md",
       "size": 2355,
       "sha256": "4395a9d316f22d858d7577f68e0818faa4d22b56e26ad0879413b6ef53b53329"
@@ -7550,6 +7555,11 @@
       "path": "skills/write-paper/references/journal_profiles/PLOS_Medicine.md",
       "size": 8518,
       "sha256": "3620a76075b44b7d529cf83cbb1c57c1e4fea01601d7868aa5d1e632c2968da3"
+    },
+    {
+      "path": "skills/write-paper/references/journal_profiles/PLOS_ONE.md",
+      "size": 11867,
+      "sha256": "5bcde754486dc7c9e98ed081f84ca2eb2793b47cef1fbc6b4ea2405408e17864"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/RYAI.md",
