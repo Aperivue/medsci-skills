@@ -221,50 +221,6 @@ def _own_cross_sectional(text: str, own_only: bool = False) -> bool:
     return False
 
 
-OWN_FOLLOW_UP = re.compile(
-    r"\bover\s+(?:an?\s+)?(?:median\s+(?:of\s+)?)?\d+(?:\.\d+)?[\s-]*(?:years?|months?)\s+of\s+follow-?\s?up\b|"
-    r"\b(?:median|mean)\s+follow-?\s?up\s+(?:time\s+|period\s+|duration\s+)?(?:of|was)\s+\d", re.IGNORECASE)
-OWN_HAZARD_RATIO = re.compile(r"\b(?:a?HR|hazard\s+ratios?)\b[\s=:,(]*(?:of\s+|was\s+)?\d+\.\d+\s*[,;(\[]+\s*(?:95\s*%|CI|\d)", re.IGNORECASE)
-
-
-CLAIM_FRAME = re.compile(
-    r"(?:prognos|predict|marker|biomark|surveil|monitor|longitud|follow|future|patient|partici|adult|people|person|study|studi|"
-    r"results?$|findin|risks?$|assoc|relat|indep|strong|signif|value|usefu|could|might|should|would|there|these|those|this|that|with|"
-    r"have|been|were|also|which|their|from|between|among|after|using|based|suppor|sugges|provid|clinic|import|potent|"
-    r"conclu|overal|incre|decre|highe|lower|great|years?$|month|hazar|ratio|confid|inter|model|adjus|event|outco)", re.IGNORECASE)
-
-
-def _content(text: str) -> set[str]:
-    return {w[:5].lower() for w in re.findall(r"[A-Za-z][A-Za-z0-9]{2,}", text)
-            if (len(w) > 3 or w.isupper()) and not CLAIM_FRAME.match(w)}
-
-
-def _rests_on(followed: str, stated: str, claim: re.Match) -> bool:
-    """The hazard ratios concern what this claim is about, exposure and outcome: "smoking predicted
-    cancer mortality (HR ...)" does not support "Plaque was a prognostic marker of stroke"."""
-    a = max(stated.rfind(". ", 0, claim.start()), stated.rfind("\n", 0, claim.start())) + 1
-    ends = [e for e in (stated.find(". ", claim.end()), stated.find("\n", claim.end())) if e >= 0]
-    words = _content(stated[a:min(ends, default=len(stated))])
-    # One sentence must hold both: "plaque predicted cancer death" and "smoking predicted stroke" do not add up.
-    return bool(words) and any(len(words & _content(x)) >= min(2, len(words)) for x in followed.split("\n") if x)
-
-
-def _own_longitudinal(text: str) -> str:
-    """The sentences of the Results with this study's own hazard ratios, when they also give a follow-up time. Then
-    "cross-sectional" names one part of the paper, and a prognostic claim may rest on the other. Else empty."""
-    m = re.search(r"^(#{1,6})\s*\**\s*(?:\d+\.?\s+)?results?\b.*$", text, re.IGNORECASE | re.MULTILINE)
-    while m and len(m.group(1)) > 2:  # the Results of a structured abstract
-        m = re.compile(r"^(#{1,2})\s*\**\s*(?:\d+\.?\s+)?results?\b.*$", re.IGNORECASE | re.MULTILINE).search(text, m.end())
-    if not m:
-        return ""
-    rest = text[m.end():]
-    end = re.search(rf"^#{{1,{len(m.group(1))}}}\s", rest, re.MULTILINE)
-    results = rest[:end.start()] if end else rest
-    # A sentence with a citation may be about another cohort.
-    own = [x for x in re.split(r"\n|(?<=[.!?\]])\s+(?=[A-Z])", results) if not re.search(r"\[\d", x)]
-    return "\n".join(x for x in own if OWN_HAZARD_RATIO.search(x)) if OWN_FOLLOW_UP.search("\n".join(own)) else ""
-
-
 DIRECTIVE_VERB = re.compile(
     r"\bdefer(?:ral|red|ring)?\b|\bwithhold\b|\bforgo\b|\binitiat(?:e|ed|ion)\b|"
     r"\bdiscontinu(?:e|ed|ation)\b|start(?:ing)?\s+(?:statin|therapy|treatment|pharmacotherapy)|"
@@ -477,7 +433,6 @@ def check(text: str) -> list[dict]:
         })
 
     if _own_cross_sectional(text, own_only=True):
-        followed = _own_longitudinal(text)
         # Fire only on a prognostic/surveillance token that is NOT inside a
         # negation/deferral frame; iterate all matches so a real claim later in the
         # conclusion still fires even if an earlier mention was a disclaimer.
@@ -487,8 +442,7 @@ def check(text: str) -> list[dict]:
             if pm.group(0).lower().startswith("longitudinal") and ABSENCE_BEFORE.search(stated[:pm.start()]):
                 continue
             if (PROGNOSTIC_DISCLAIMER.search(window) or META_DOC_FRAME.search(window)
-                    or ANTIPATTERN_LABEL.search(window) or _is_background(stated, pm)
-                    or _rests_on(followed, stated, pm)):
+                    or ANTIPATTERN_LABEL.search(window) or _is_background(stated, pm)):
                 continue
             claims.append({
                 "verdict": "CROSS_SECTIONAL_PROGNOSTIC",

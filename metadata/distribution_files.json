@@ -6308,8 +6308,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_scope_coherence.py",
-      "size": 35643,
-      "sha256": "e2753e0b6945029b809a0a3b72824c3fde6523450037841a9442ca9a6b06aa42"
+      "size": 32633,
+      "sha256": "2d305d017919cc28899b5b4400984bad54250a4bfe6688e7fd3aa904ee545b73"
     },
     {
       "path": "skills/self-review/scripts/check_supplement_hygiene.py",

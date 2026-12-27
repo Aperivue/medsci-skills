@@ -147,11 +147,6 @@ CASES = [
     ("a table with a Total row for each set", SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
      table("| Group | Count |", "| --- | --- |", "| Set A | |", "| Male | 54 |", "| Female | 46 |", "| Total | 100 |", "| Set B | |", "| Male | 30 |", "| Female | 20 |", "| Total | 50 |"),
      table("| Group | Count |", "| --- | --- |", "| Set A | |", "| Male | 54 |", "| Female | 46 |", "| Total | 120 |", "| Set B | |", "| Male | 30 |", "| Female | 20 |", "| Total | 50 |")),
-    ("a cohort with a cross-sectional part", SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
-     conclusion("Plaque was a prognostic marker of stroke.").replace(
-         "## Conclusion", "## Results\n\nOver 15 years of follow-up, plaque predicted stroke (HR = 1.80, 95% CI 1.20-2.10).\n\n## Conclusion"),
-     conclusion("Plaque was a prognostic marker of stroke.").replace(
-         "## Conclusion", "## Results\n\nPlaque was common in adults with stroke (OR = 1.80).\n\n## Conclusion")),
     # The five alert types most often wrong in the December 2026 measurement.
     ("a null of a cited study", *NULL,
      paper(rest="## Discussion\n\nAn earlier trial showed no difference in survival [12]."),
@@ -852,6 +847,9 @@ STILL_REPORTED = [
      table("| Residence, n (column %) | Cases (n = 100) | Controls (n = 200) |", "| --- | --- | --- |", "| Urban | 30 (60.0%) | 20 (40.0%) |", "| Rural | 70 (70.0%) | 30 (30.0%) |")),
     (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
      table("Table 1. Residence. Values are n (column %).", "", "| Residence | Cases (n = 100) | Controls (n = 200) |", "| --- | --- | --- |", "| Urban | 30 (60.0%) | 20 (40.0%) |", "| Rural | 70 (70.0%) | 30 (30.0%) |")),
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
+     conclusion("Carotid plaque was a prognostic marker of stroke.").replace(
+         "## Conclusion", "## Results\n\nOver 15 years of follow-up, carotid plaque predicted cancer mortality (HR = 1.80, 95% CI 1.20-2.10).\n\n## Conclusion")),
     # One hazard ratio has the exposure, another the outcome.
     (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
      conclusion("Plaque was a prognostic marker of stroke.").replace(

@@ -70,7 +70,6 @@
   - `/self-review` tables: a table whose percentages all run along the row, rows about a named subgroup, group sizes in the first body row
     (`PERCENT_MISMATCH`); several Total rows (`PARTITION_OVERLAP`); a P value over three or more groups
     (`P_NOT_REPRODUCIBLE`); sensitivity over several tasks (`DTA_DENOMINATOR_MISMATCH`).
-  - `/self-review` scope (`CROSS_SECTIONAL_PROGNOSTIC`): a claim that follow-up and hazard ratios of the paper itself support.
   - `/sync-submission` contributions (`CREDIT_INITIALS_UNRESOLVED`, `CREDIT_AUTHOR_UNLISTED`): family names of two words
     ("D. Van Dyck"), nursing degrees after a name, `J. T.-S.`, `T.W-C.`, `S.Z.1` beside `S.Z.2`, and "CCD and AO".
   - `/sync-submission` statements: "received no specific grant", "no funding was granted for this study" and thanks for
