@@ -1787,6 +1787,11 @@
       "sha256": "81b3c1dd3f8342b3ee1ee1d3e6b26db93bab6be0f19c720ed0d8fba733e3d8e4"
     },
     {
+      "path": "skills/find-journal/references/journal_profiles/PLOS_Digital_Health.md",
+      "size": 4349,
+      "sha256": "d8f92a2537f02cbaae0163ab5deef0c5d31c8a062efcebcae1fe43487b76bba5"
+    },
+    {
       "path": "skills/find-journal/references/journal_profiles/PLOS_Medicine.md",
       "size": 1541,
       "sha256": "8255247f926b36e8829c5e760db70009f412f544f851da12f81a90df8cf5c999"
@@ -7545,6 +7550,11 @@
       "path": "skills/write-paper/references/journal_profiles/Nutrition_Metabolism_and_Cardiovascular_Diseases.md",
       "size": 8442,
       "sha256": "b080347afd5f77afd103054c2057041d5a4bde83df77e613c4a7bbcfea238943"
+    },
+    {
+      "path": "skills/write-paper/references/journal_profiles/PLOS_Digital_Health.md",
+      "size": 12479,
+      "sha256": "82df2f5f96990238c5aff5cb05e4b0ef5749b01fffee0069f6f6e490b99bdc0c"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/PLOS_Medicine.md",
