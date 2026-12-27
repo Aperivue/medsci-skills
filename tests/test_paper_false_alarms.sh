@@ -836,10 +836,29 @@ STILL_REPORTED = [
     # Two percentages swapped in a partition that adds up to 100.
     (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
      table("| Characteristic | Value |", "|---|---|", "| Stage I | 40 (40%) |", "| Stage II | 35 (25%) |", "| Stage III | 25 (35%) |")),
+    # Participants add up through the subtotals, events do not.
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | n | Events |", "| --- | --- | --- |", "| Stage I | 40 | 4 |", "| Stage II | 30 | 3 |", "| Total early stage | 70 | 7 |",
+           "| Stage III | 20 | 2 |", "| Stage IV | 10 | 1 |", "| Total | 100 | 20 |")),
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | n | Events |", "| --- | --- | --- |", "| Total | 100 | 20 |", "| Total, site A | 60 | 6 |", "| Men | 30 | 3 |", "| Women | 30 | 3 |",
+           "| Total, site B | 40 | 4 |", "| Men | 20 | 2 |", "| Women | 20 | 2 |")),
+    # Features chosen on the training data, then cross-validated on the same data: the held-out folds took part in the choice.
+    (CV, "CV_SELECTION_LEAKAGE", paper("Feature selection was performed only on the training data before fitting. We evaluated accuracy using 5-fold cross-validation on the training data.")),
+    # The interval belongs to another treatment.
+    (SELF + "check_null_calibration.py", "CONFIRM_NULL_NO_MDE",
+     "# Pain trial\n\n## Abstract\n\n### Results\n\nThere was no significant difference in pain between aspirin and placebo (mean difference, 0.1 [95% CI, -0.2 to 0.3]).\n\n"
+     "### Conclusions\n\nIbuprofen had no effect on pain.\n\n## Methods\n\nAdults were randomized.\n"),
 ]
 
 # More correct texts, each flagged at some point while the fixes were written.
 STILL_SILENT = [
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | n | Events |", "| --- | --- | --- |", "| Stage I | 40 | 4 |", "| Stage II | 30 | 3 |", "| Total early stage | 70 | 7 |",
+           "| Stage III | 20 | 2 |", "| Stage IV | 10 | 1 |", "| Total | 100 | 10 |")),
+    (SELF + "check_null_calibration.py", "CONFIRM_NULL_NO_MDE",
+     "# Pain trial\n\n## Abstract\n\n### Results\n\nThere was no significant difference in pain between aspirin and placebo (mean difference, 0.1 [95% CI, -0.2 to 0.3]).\n\n"
+     "### Conclusions\n\nAspirin had no effect on pain.\n\n## Methods\n\nAdults were randomized.\n"),
     (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
      table("| Group | n |", "| --- | --- |", "| Stage I | 40 |", "| Stage II | 30 |", "| Total early stage | 70 |", "| Stage III | 20 |", "| Stage IV | 10 |", "| Total | 100 |")),
     (SELF + "check_reported_p_from_counts.py", "P_NOT_REPRODUCIBLE",

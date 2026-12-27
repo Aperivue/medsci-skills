@@ -798,6 +798,22 @@ def _partition_from_rows(label_of, n_of, ev_of, rows, source: str) -> list[dict]
         count = lambda rs: sum(n for r in rs if not is_total(r) and (n := n_of(r)) is not None)
         agree = lambda x, y: abs(x - y) < 1
         subtotals = 0.0
+
+        def check_events(total_row, *addends) -> None:
+            # Participants add up; the events must too, in one of the ways the rows can be read.
+            tot_ev = ev_of(total_row)
+            sums = [sum(evs) for rs in addends if len(evs := [ev_of(r) for r in rs]) >= 2 and None not in evs]
+            if tot_ev is not None and sums and not any(agree(x, tot_ev) for x in sums):
+                claims.append({
+                    "verdict": "PARTITION_OVERLAP",
+                    "severity": "Major",
+                    "detail": f"stratum events sum to {int(sums[0]):,} but total events stated {int(tot_ev):,}",
+                    "where": source,
+                })
+
+        counted = lambda rs: [r for r in rs if n_of(r) is not None]
+        strata = lambda rs: [r for r in counted(rs) if not is_total(r)]
+        part_rows = []  # the subtotal rows that `subtotals` adds up
         for a, b in zip(cuts, cuts[1:]):
             block = rows[a:b]
             stated = next((n_of(r) for r in block if is_total(r) and n_of(r) is not None), None)
@@ -809,13 +825,21 @@ def _partition_from_rows(label_of, n_of, ev_of, rows, source: str) -> list[dict]
                 others = sum(n_of(rows[i]) for i in totals[1:])
                 if own or agree(others, stated) or agree(count(rows), stated) or len(totals) < 3:
                     claims += _partition_from_rows(label_of, n_of, ev_of, block, source)
+                    if not own and agree(count(rows), stated):
+                        check_events(block[0], strata(rows), [rows[i] for i in totals[1:]])
+                    elif not own and agree(others, stated):
+                        check_events(block[0], [rows[i] for i in totals[1:]])
                     continue
                 parts = others
             elif subtotals and (agree(subtotals + count(own), stated) or agree(count(rows[:b]), stated)):
+                readings = ([strata(rows[:b])] if agree(count(rows[:b]), stated) else []) + (
+                    [part_rows + own] if agree(subtotals + count(own), stated) else [])
+                check_events(next(r for r in block if is_total(r) and n_of(r) is not None), *readings)
                 continue  # "Early stage 70, III 20, IV 10, Total 100": the total of all rows above it
             elif len(own) >= 2 or not subtotals or stated <= subtotals:
                 claims += _partition_from_rows(label_of, n_of, ev_of, block, source)
                 subtotals += stated
+                part_rows += [r for r in block if is_total(r) and n_of(r) is not None][:1]
                 continue
             else:
                 parts = subtotals + count(own)

@@ -173,6 +173,9 @@ RESTATED_NULL = re.compile(
 OBJECT_END = re.compile(r"[.,;:(]|\b(?:but|and|or|vs|versus|compared|than|relative|during|after|before|among|at|when|while|although|over|within|between)\b", re.IGNORECASE)
 # "no difference in mortality among patients with diabetes": the result is about some of them.
 PART_OF_PATIENTS = re.compile(r"\bsubgroups?\b|\b(?:among|in)\s+(?:the\s+)?(?:patients|women|men|participants|adults|children|people|those)\s+(?:with(?:out)?|aged|who|older|younger)\b", re.IGNORECASE)
+BETWEEN_GROUPS = re.compile(r"\b(?:between|across)\s+(?:the\s+)?(?:\w+\s+)?(?:groups|arms)\b")
+COMPARED_ARMS = re.compile(r"\b(?:between|with|for|of|vs|versus|than|compared)\b", re.IGNORECASE)
+GENERIC_SUBJECT = {"treatment", "therapy", "intervention", "administration", "addition", "adding", "program", "programme", "skills", "training", "with", "this", "that", "overall"}
 SMALL_WORDS = {"with", "of", "the", "in", "on", "for", "to", "a", "an", "any", "a", "their", "its", "from", "significantly"}
 
 
@@ -197,9 +200,13 @@ def _abstract_gives_interval(sentence: str, start: int, end: int, results: list[
                 or labels - {w.lower() for w in re.findall(r"\b[A-Z]\b", s)}):
             continue
         # "Drug A had no effect on pain (...)" does not answer for "Drug B had no effect on pain".
-        if m and not re.match(r"\W*There\b", s) and not re.search(r"\b(?:between|across)\s+(?:the\s+)?(?:\w+\s+)?(?:groups|arms)\b", s):
+        if m and not re.match(r"\W*There\b", s) and not BETWEEN_GROUPS.search(s):
             own = {w.lower() for w in re.findall(r"\b(?:[\w-]{4,}|[A-Z])\b", s[:m.start()])}
             if not subject <= own:
+                continue
+        # "There was no difference in pain between aspirin and placebo (...)" does not answer for ibuprofen.
+        if m and re.match(r"\W*There\b", s) and COMPARED_ARMS.search(s) and not BETWEEN_GROUPS.search(s):
+            if not subject - GENERIC_SUBJECT <= {w.lower() for w in re.findall(r"\b(?:[\w-]{4,}|[A-Z])\b", s)}:
                 continue
         if m and all(re.search(outcome + re.escape(w) + r"\b", s, re.IGNORECASE) for w in words) and (
                 _has_own_interval(s, m.start(), m.end())):

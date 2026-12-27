@@ -57,8 +57,8 @@
     say of which text. When the paper has no other disclosure and nothing else in it is about such a tool, the check now
     names what a disclosure would still need if the text was this paper. It is an advisory, not a blocker.
 - **Wrong alerts found by reading 84 published papers.** The checks below stay silent on correct wording that they used
-  to flag. On 120 other papers, alerts fell from 198 to 183, and AI judges found no true alert among those that went
-  away. Fewer than half of the remaining alerts were judged true (79 of 183), so read each one before you act on it.
+  to flag. On 120 other papers, alerts fell from 198 to 184, and AI judges found no true alert among those that went
+  away. Fewer than half of the remaining alerts were judged true (79 of 184), so read each one before you act on it.
   - `/self-review` references (`REFERENCE_ORDER`, `REFERENCE_COUNT_MISMATCH`, `DANGLING_SECTION_XREF`): counts after a
     percentage (`60.5% [712]`), image sizes (`[160, 160, 160]`), counts and ranges in table cells, and sections of a law
     ("Section 251 approval", `45 CFR §46`, also in `SECTION_SYMBOL`).
