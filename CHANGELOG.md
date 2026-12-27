@@ -50,7 +50,8 @@
     say of which text. When the paper has no other disclosure and nothing else in it is about such a tool, the check now
     names what a disclosure would still need if the text was this paper. It is an advisory, not a blocker.
 - **Wrong alerts found by reading 84 published papers.** The checks below stay silent on correct wording that they used
-  to flag. What counts as an error has not changed.
+  to flag. On 120 other papers, alerts fell from 198 to 183, and AI judges found no true alert among those that went
+  away. Fewer than half of the remaining alerts were judged true (79 of 183), so read each one before you act on it.
   - `/self-review` references (`REFERENCE_ORDER`, `REFERENCE_COUNT_MISMATCH`, `DANGLING_SECTION_XREF`): counts after a
     percentage (`60.5% [712]`), image sizes (`[160, 160, 160]`), counts and ranges in table cells, and sections of a law
     ("Section 251 approval", `45 CFR §46`, also in `SECTION_SYMBOL`).
@@ -59,7 +60,7 @@
     is not cross-validation, and "nested 5-fold cross-validation" is recognised.
   - `/self-review` null results (`CONFIRM_NULL_NO_MDE`): an abstract's conclusion that restates a result printed with its
     interval in the same abstract, and a GRADE rating ("with moderate certainty").
-  - `/self-review` tables: percentages divided over a row, rows about a named subgroup, group sizes in the first body row
+  - `/self-review` tables: a table whose percentages all run along the row, rows about a named subgroup, group sizes in the first body row
     (`PERCENT_MISMATCH`); several Total rows (`PARTITION_OVERLAP`); a P value over three or more groups
     (`P_NOT_REPRODUCIBLE`); sensitivity over several tasks (`DTA_DENOMINATOR_MISMATCH`).
   - `/self-review` scope (`CROSS_SECTIONAL_PROGNOSTIC`): a paper that also reports follow-up and hazard ratios of its own.
