@@ -12,7 +12,9 @@ No real patient or person is represented.
   algorithm used by the Korean civil registry.
 - **Phone numbers**, **addresses**, **emails**, **chart numbers**, and
   **diagnoses** are all constructed for the purpose of exercising the
-  PHI detector regexes shipped with `/deidentify`.
+  PHI detector regexes shipped with `/deidentify`. Email addresses use only
+  domains reserved for examples (`example.com`, `example.org`, `example.net`
+  and names ending in `.example`), so none can belong to a real mailbox.
 
 These fixtures exist to verify that the de-identifier:
 1. Detects the PHI patterns the skill claims to detect.

@@ -88,7 +88,7 @@ agent를 다시 시작하고 `/orchestrate`를 입력한 뒤 하려는 일을 �
 
 51개 스킬 전체를 연구 단계별로 묶은 표는 영문 README의 [Skills 절](https://github.com/Aperivue/medsci-skills/blob/v6.9.1/README.md#skills)에 있습니다. 스킬 이름마다 설명 페이지가 연결되어 있습니다. 터미널에서는 `npx medsci-skills list`로 같은 분류를 볼 수 있습니다. 어떤 스킬을 써야 할지 모르겠다면 `/orchestrate`부터 시작하세요.
 
-v7에서 이름이 바뀐 스킬(옛 이름은 v8 전까지 계속 동작): `extend-cohort-study` ← `batch-cohort`, `cross-national`, `replicate-study`; `manage-project` ← `intake-project`. v6에서 바뀐 옛 이름 여덟 개는 더 이상 동작하지 않습니다. 업그레이드한다면 [MIGRATION-v7.md](https://github.com/Aperivue/medsci-skills/blob/v6.9.1/MIGRATION-v7.md)(영문)를 보세요.
+v7에서 이름이 바뀐 스킬(옛 이름은 v8 전까지 계속 동작): `extend-cohort-study` ← `batch-cohort`, `cross-national`, `replicate-study`; `manage-project` ← `intake-project`. v6에서 바뀐 옛 이름 여덟 개는 더 이상 동작하지 않습니다. 업그레이드한다면 [MIGRATION-v7.md](https://github.com/Aperivue/medsci-skills/blob/main/MIGRATION-v7.md)(영문)를 보세요.
 
 ## 자주 묻는 질문
 

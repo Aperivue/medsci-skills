@@ -37,7 +37,7 @@ cat > "$TMP/leaky.md" <<'MD'
 The pipeline failed on patient MRN 4471903 during the review.
 Subject 880101-1234567 was excluded after chart review.
 Approved under IRB 2024-0451 at Severance Hospital.
-Prof. Alan Poe suggested the change; reach me at a.poe@hospital.or.kr.
+Prof. Alan Poe suggested the change; reach me at a.poe@hospital.example.
 Output was written to /Users/apoe/manuscripts/draft.docx.
 MD
 

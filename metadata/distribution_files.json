@@ -1938,13 +1938,13 @@
     },
     {
       "path": "skills/fulltext-retrieval/SKILL.md",
-      "size": 7936,
-      "sha256": "48a9012e70762be1d3bf1140bbba154bb18f9d24c2e252f4dafac0f6e6969790"
+      "size": 7928,
+      "sha256": "cb82b869f557c231972451c45a2abe1da5de504e7094ecafc5200b8e20bcaea9"
     },
     {
       "path": "skills/fulltext-retrieval/fetch_oa.py",
-      "size": 37110,
-      "sha256": "8ae1348466de6058e774bff68cc32b374ff7add7de78096cea01ec32129eeddd"
+      "size": 37109,
+      "sha256": "ca744286b2ec3b4369b08a39d54b5559ed33f3703935ac5ef6f93fd4c50e6819"
     },
     {
       "path": "skills/fulltext-retrieval/fetch_oa_report_challenge/expected/projection.json",
