@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [7.0.0] - 2026-12-27
 
 **What you will notice**
 
@@ -10,6 +10,9 @@
 - **The eight old names from v6 stop working** (`architecture-zoo`, `model-sourcing`, `profile-imaging`,
   `preprocess-imaging`, `model-validation`, `model-evaluation`, `uncertainty-imaging`, `explainability`).
   [MIGRATION-v7.md](MIGRATION-v7.md) lists the new name for each and how to update.
+- **Eight alert errors are fixed** in the checks of participant counts, null results, author initials and AI-use
+  disclosure. Some wrong alerts stop and some missed ones return, so run `/self-review` and the `/sync-submission`
+  checks again before you submit.
 
 ### Changed
 
