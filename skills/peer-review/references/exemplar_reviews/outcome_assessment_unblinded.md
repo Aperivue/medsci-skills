@@ -44,8 +44,9 @@ outcome is affected or what the authors could do about it.)
 > assessors recorded a guess of the allocation, reporting it would show how well blinding held.
 >
 > The patient-reported disability result in Table [Y] points the same way but is smaller and
-> its interval includes no difference. I'd suggest presenting the two outcomes side by side
-> in the Abstract and Discussion, and qualifying the conclusion that the programme improves
+> its interval includes no difference. It is also rated by someone who knew the allocation,
+> the participant, so it is not an independent check on the clinician-rated score. I'd suggest
+> presenting the two outcomes side by side in the Abstract and Discussion, and qualifying the conclusion that the programme improves
 > function until a blinded or objective measure supports it.
 
 ## Severity calibration
