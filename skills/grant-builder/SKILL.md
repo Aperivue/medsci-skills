@@ -29,26 +29,26 @@ funding agency's template.
 ### Attachment 3 Standard Structure
 
 ```
-1. Significance & Aims (약 2p)
+1. Significance & Aims (about 2 p)
    - clinical problem with quantitative framing
    - domestic + international trends (3–5 year literature / guideline window)
    - differentiation of the proposed work
 
-2. Research Content & Methods (약 4p)
+2. Research Content & Methods (about 4 p)
    - staged roadmap (Phase 1 – N with time ranges)
    - pipeline schematic (mandatory when an AI pipeline is in scope)
    - per-subproject institution and personnel assignment
 
-3. Team Capability (약 1p)
+3. Team Capability (about 1 p)
    - expertise + representative record (SCI papers, patents) per investigator
    - cross-institution synergy (hospital = data / clinical; university = algorithm)
 
-4. Expected Outcomes & Utilization (약 2p)
+4. Expected Outcomes & Utilization (about 2 p)
    - quantitative targets: SCI papers, patents
    - qualitative targets: clinical impact, standardization contribution
    - linkage to follow-on larger grants (positioning as a seed)
 
-5. Budget Plan (약 1p)
+5. Budget Plan (about 1 p)
    - RA salaries, computing equipment, consumables, academic activities, indirect costs
 ```
 

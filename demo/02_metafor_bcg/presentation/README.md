@@ -25,7 +25,7 @@ are illustrative in this demo, so no slide presents them as a result.
 Emphasis has one meaning for the whole deck: the first accent marks the point of the slide, the
 second accent marks what it is set against (the confidence interval, against the prediction interval).
 
-Slide text is English; speaker notes are Korean prose, per the presenter's convention.
+Slide text and speaker notes are in English.
 
 ```bash
 bash make_deck.sh                              # build + both gates

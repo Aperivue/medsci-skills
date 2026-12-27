@@ -3,8 +3,8 @@
 
 This project's own house style used to require an all-caps eyebrow on *every* slide and a
 "2026 · COURSE" footer on *every* slide. That is the first thing reviewers name when they say they
-can spot an AI-made deck at a glance — "슬라이드 상단과 하단에 자잘한 글자들" — and it was not an
-accident of generation. It was in our style guide, and `build_pptx_nature_lancet.py` took `eyebrow`
+can spot an AI-made deck at a glance — "small bits of text along the top and bottom of the slides"
+(translated from Korean) — and it was not an accident of generation. It was in our style guide, and `build_pptx_nature_lancet.py` took `eyebrow`
 as a *required* argument, so every content slide got one whether or not it meant anything.
 
 Editing the style guide would have been a fix that changed nothing. The builder is what makes the

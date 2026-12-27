@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build this demo's talk and run both gates the repository requires of a deck.
-# Slide text is English, speaker notes Korean; every figure is cropped from a CC BY article (assets/SOURCES.md).
+# Slide text and speaker notes are in English; every figure is cropped from a CC BY article (assets/SOURCES.md).
 set -euo pipefail
 cd "$(dirname "$0")"
 SK="../../../skills/present-paper/scripts"

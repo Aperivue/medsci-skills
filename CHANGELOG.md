@@ -21,6 +21,19 @@
     say of which text. When the paper has no other disclosure and nothing else in it is about such a tool, the check now
     names what a disclosure would still need if the text was this paper. It is an advisory, not a blocker.
 
+### Changed
+
+- **Less Korean in an English repository.** The speaker notes of the six demo talks, the classroom prompts and
+  emails, the `/render-pdf-doc` PDF references and the critiques quoted in the `/present-paper` references are now in
+  English; translated quotes are marked. The slides are unchanged. Korean stays where a feature needs it (patient-data
+  patterns, survey variable labels, trigger phrases, detector patterns, the opt-in `_ko` templates) and in
+  `README.ko.md`.
+
+### Removed
+
+- The Korean copy of the slide guide (the English `docs/slide_guide_en.md` stays) and two internal records in Korean:
+  the July 2026 improvement audit and the phase 1C scope note.
+
 ## [6.9.1] - 2026-12-27
 
 **What you will notice**

@@ -89,8 +89,8 @@ layout and type before using those profiles. A budget pass alone is not a render
 ### The edge furniture is OFF by default (changed 2026-07-14)
 
 This style used to put an all-caps eyebrow on **every** slide and a `2026 · NEUROGENETICS` brand
-footer on **every** slide. That was wrong, and it was our own doing: *"슬라이드 상단과 하단에 자잘한
-글자들"* is the first thing reviewers name when they say they can spot an AI-made deck at a glance.
+footer on **every** slide. That was wrong, and it was our own doing: *"small bits of
+text along the top and bottom of the slides"* (translated from Korean) is the first thing reviewers name when they say they can spot an AI-made deck at a glance.
 We were manufacturing the tell and calling it house style.
 
 | Element | Where it survives | Why |

@@ -7,7 +7,7 @@ This ZIP is for non-programmer classroom installation.
 1. Unzip this folder.
 2. Double-click `installers/install-windows.cmd`.
 3. Restart Claude Code Desktop, Codex Desktop, or Cursor.
-4. Paste this first test prompt (or, in Korean, `MedSci Skills가 설치됐는지 확인하고, 오늘 실습에 쓸 대표 스킬 5개만 보여줘.`):
+4. Paste this first test prompt:
 
 ```text
 Check that MedSci Skills is installed and show me five skills to start with.

@@ -41,7 +41,8 @@ Usage (illustrative):
     # This style used to put an all-caps label at the top of every slide and a
     # "2026 · COURSE" footer at the bottom of every slide. That is the first thing
     # reviewers name when they say they can spot an AI-made deck at a glance —
-    # "슬라이드 상단과 하단에 자잘한 글자들" — and we were manufacturing it as house style.
+    # "small bits of text along the top and bottom of the slides" (translated
+    # from Korean) — and we were manufacturing it as house style.
     # Keep the eyebrow for the title slide and the section dividers, where it orients
     # someone who just walked in. Everywhere else it repeats what the audience knows.
     #
