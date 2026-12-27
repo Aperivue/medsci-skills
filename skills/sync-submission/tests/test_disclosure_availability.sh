@@ -237,6 +237,8 @@ printf '\n## Acknowledgments\nThe authors take full responsibility for the conte
 run --manuscript "$TMP/grammar.md" --journal radiology >/dev/null; ck "responsibility taken in another section" "" "$(rules)"
 grammar "The questionnaire was drafted by two physicians. We used ChatGPT to improve readability." "Ten patients died." >/dev/null
 ck "a text named the sentence before -> never a blocker" "soft:ai_disclosure_unclear" "$(rules)"
+grammar "ChatGPT was used to improve grammar." "Ten patients died." >/dev/null
+ck "an unclear sentence does not meet --require ai_disclosure" 1 "$(run --manuscript "$TMP/grammar.md" --journal radiology --require ai_disclosure)"
 
 echo "----"
 echo "test_disclosure_availability: $pass passed, $fail failed"

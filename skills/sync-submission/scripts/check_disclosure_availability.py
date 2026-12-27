@@ -352,7 +352,7 @@ def check(text: str, policy: dict, ai_study: bool, require: set[str], strict: bo
             findings.append({"rule": "ai_disclosure_unclear", "severity": "soft",
                              "detail": "the paper says that an AI tool helped with language but not of which text; if it was this "
                                        f"paper, the disclosure also needs: {', '.join(missing)}"})
-    elif "ai_disclosure" in require:
+    if not blocks and "ai_disclosure" in require:
         findings.append({"rule": "ai_disclosure_present", "severity": "hard",
                          "detail": "no AI-use disclosure found, but --require ai_disclosure was set"})
 
