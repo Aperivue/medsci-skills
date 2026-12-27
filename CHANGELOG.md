@@ -30,9 +30,16 @@
   existing install and first backs up any that you changed.
 - The Korean copy of the slide guide (the English `docs/slide_guide_en.md` stays) and three internal records in Korean:
   the July 2026 improvement audit, the phase 1C scope note and the map of maintainer rules to skills.
+- Finished planning records under `docs/`: the draft issues, the context-engineering design, the model-engineering
+  roadmap, the classroom distribution plan and two decision notes on shared code and reference loading. The rules
+  still in force are in the validators and `CONTRIBUTING.md`. Also the unused `demo.gif` and its recording script.
 
 ### Fixed
 
+- **Documentation that had fallen behind.** The validation page lists all five locked demos and says that CI compares
+  file hashes instead of rerunning the analyses. The skill template shows the current `skill.yml` format, which every
+  skill needs. The email examples of `/fulltext-retrieval` no longer use an address at a real domain, and neither do
+  the invented patients in the `/deidentify` tests.
 - **Five wrong or missed alerts that came in with 6.9.1.**
   - `/self-review` null results (`CONFIRM_NULL_NO_MDE`): "Baseline aspirin use was not associated with mortality" is
     reported again. Only a comparison of the groups at baseline is left out.

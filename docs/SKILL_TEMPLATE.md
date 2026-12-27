@@ -34,16 +34,22 @@ pre-approves tools rather than listing them.
 
 ---
 
-## Optional `skill.yml` Contract
+## `skill.yml` Contract
 
-Core skills and any skill that participates in multi-skill workflows should add
-`skill.yml` beside `SKILL.md`. Missing contracts are currently migration warnings;
-malformed contracts fail `scripts/validate_skills.sh`.
+Every skill ships a `skill.yml` beside `SKILL.md`. A missing or malformed contract fails
+`scripts/validate_skills.sh`. The fields are defined in
+[`skill_yml_schema_v2.md`](skill_yml_schema_v2.md).
 
 ```yaml
-schema_version: 1
+schema_version: 2
 name: skill-name
+layer: C                 # A script, B structured patch, C text, D decision only
 owner_domain: domain_from_capabilities_yml
+maturity: experimental   # official / experimental / community
+when_to_use:
+  - situation_this_skill_is_for
+when_NOT_to_use:
+  - neighbouring_case (use /other-skill)
 inputs:
   - input_artifact
 outputs:
@@ -174,7 +180,7 @@ writing MUST. `scripts/check_phase_budget.py` enforces the upper bound; nothing 
 - [ ] Output Contract section lists all files the skill produces
 - [ ] Reference files mentioned in SKILL.md actually exist in `references/`
 - [ ] Skill Interactions section documents upstream/downstream dependencies
-- [ ] `skill.yml` exists for pipeline/core skills and matches `capabilities.yml`
+- [ ] `skill.yml` exists and matches `capabilities.yml`
 - [ ] "What This Skill Does NOT Do" section defines scope boundaries
 - [ ] No hardcoded personal paths (use `${SKILL_DIR}` or `${CLAUDE_SKILL_DIR}`)
 - [ ] No PII or institution-specific content in examples
