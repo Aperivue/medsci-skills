@@ -782,9 +782,55 @@ def _alternatives(vals: list[float], tot: float) -> bool:
 
 def _partition_from_rows(label_of, n_of, ev_of, rows, source: str) -> list[dict]:
     claims = []
+    labelled = [label_of(r).strip() for r in rows if _is_total_label(label_of(r))]
+
+    def is_total(r) -> bool:
+        # Beside a "Total" row, "ALL" is a disease (acute lymphoblastic leukemia).
+        # and "Total volume < 2 mL" is a stratum.
+        return (_is_total_label(label_of(r)) and not (label_of(r).strip() == "ALL" and set(labelled) != {"ALL"})
+                and not re.match(r"\W*total\s+[a-z][^(]*[<>\u2264\u2265]", label_of(r), re.I))
+
+    totals = [i for i, r in enumerate(rows) if is_total(r) and n_of(r) is not None]
+    if len(totals) > 1:
+        # One Total row for each block ("Set A: male, female, total; Set B: male, female, total").
+        first = next(i for i, r in enumerate(rows) if n_of(r) is not None)
+        cuts = totals + [len(rows)] if totals[0] == first else [0] + [i + 1 for i in totals]
+        count = lambda rs: sum(n for r in rs if not is_total(r) and (n := n_of(r)) is not None)
+        agree = lambda x, y: abs(x - y) < 1
+        subtotals = 0.0
+        for a, b in zip(cuts, cuts[1:]):
+            block = rows[a:b]
+            stated = next((n_of(r) for r in block if is_total(r) and n_of(r) is not None), None)
+            own = [r for r in block if not is_total(r) and n_of(r) is not None]
+            if stated is None:
+                continue
+            if a == cuts[0] and totals[0] == first:
+                # A grand total printed first, before the blocks.
+                others = sum(n_of(rows[i]) for i in totals[1:])
+                if own or agree(others, stated) or agree(count(rows), stated) or len(totals) < 3:
+                    claims += _partition_from_rows(label_of, n_of, ev_of, block, source)
+                    continue
+                parts = others
+            elif subtotals and (agree(subtotals + count(own), stated) or agree(count(rows[:b]), stated)):
+                continue  # "Early stage 70, III 20, IV 10, Total 100": the total of all rows above it
+            elif len(own) >= 2 or not subtotals or stated <= subtotals:
+                claims += _partition_from_rows(label_of, n_of, ev_of, block, source)
+                subtotals += stated
+                continue
+            else:
+                parts = subtotals + count(own)
+            claims.append({
+                "verdict": "PARTITION_OVERLAP",
+                "severity": "Major",
+                "detail": (f"the subtotals and other rows sum to {int(parts):,} but the stated total is "
+                           f"{int(stated):,} (difference {int(parts - stated):+,}) — "
+                           f"non-disjoint strata or a missing/extra row"),
+                "where": source,
+            })
+        return claims
     body, total_row = [], None
     for r in rows:
-        if _is_total_label(label_of(r)):
+        if is_total(r):
             total_row = r
         else:
             body.append(r)

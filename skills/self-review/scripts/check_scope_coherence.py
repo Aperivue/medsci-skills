@@ -221,6 +221,28 @@ def _own_cross_sectional(text: str, own_only: bool = False) -> bool:
     return False
 
 
+OWN_FOLLOW_UP = re.compile(
+    r"\bover\s+(?:an?\s+)?(?:median\s+(?:of\s+)?)?\d+(?:\.\d+)?[\s-]*(?:years?|months?)\s+of\s+follow-?\s?up\b|"
+    r"\b(?:median|mean)\s+follow-?\s?up\s+(?:time\s+|period\s+|duration\s+)?(?:of|was)\s+\d", re.IGNORECASE)
+OWN_HAZARD_RATIO = re.compile(r"\b(?:a?HR|hazard\s+ratios?)\b[\s=:,(]*(?:of\s+|was\s+)?\d+\.\d+\s*[,;(\[]+\s*(?:95\s*%|CI|\d)", re.IGNORECASE)
+
+
+def _own_longitudinal(text: str) -> bool:
+    """The Results also follow the participants: a follow-up time and hazard ratios of this study's own. Then
+    "cross-sectional" names one part of the paper, and the prognostic claim may rest on the other."""
+    m = re.search(r"^(#{1,6})\s*\**\s*(?:\d+\.?\s+)?results?\b.*$", text, re.IGNORECASE | re.MULTILINE)
+    while m and len(m.group(1)) > 2:  # the Results of a structured abstract
+        m = re.compile(r"^(#{1,2})\s*\**\s*(?:\d+\.?\s+)?results?\b.*$", re.IGNORECASE | re.MULTILINE).search(text, m.end())
+    if not m:
+        return False
+    rest = text[m.end():]
+    end = re.search(rf"^#{{1,{len(m.group(1))}}}\s", rest, re.MULTILINE)
+    results = rest[:end.start()] if end else rest
+    # A sentence with a citation may be about another cohort.
+    results = "\n".join(x for x in re.split(r"\n|(?<=[.!?\]])\s+(?=[A-Z])", results) if not re.search(r"\[\d", x))
+    return bool(OWN_FOLLOW_UP.search(results) and OWN_HAZARD_RATIO.search(results))
+
+
 DIRECTIVE_VERB = re.compile(
     r"\bdefer(?:ral|red|ring)?\b|\bwithhold\b|\bforgo\b|\binitiat(?:e|ed|ion)\b|"
     r"\bdiscontinu(?:e|ed|ation)\b|start(?:ing)?\s+(?:statin|therapy|treatment|pharmacotherapy)|"
@@ -432,7 +454,7 @@ def check(text: str) -> list[dict]:
             "where": region[max(0, m.start() - 30):m.end() + 40].replace("\n", " ").strip()[:160],
         })
 
-    if _own_cross_sectional(text, own_only=True):
+    if _own_cross_sectional(text, own_only=True) and not _own_longitudinal(text):
         # Fire only on a prognostic/surveillance token that is NOT inside a
         # negation/deferral frame; iterate all matches so a real claim later in the
         # conclusion still fires even if an earlier mention was a disclaimer.

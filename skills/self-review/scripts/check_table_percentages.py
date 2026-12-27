@@ -67,7 +67,7 @@ PCT_LABEL_RE = re.compile(r"%|\bpercent", re.I)
 LAB_COUNT_RE = re.compile(r"\b(?:platelet|cell|blood|CD\d+|\w+(?:cyte|phil))s?\s+counts?\b|\bcounts?\b[^|]*(?:/|×|\bper\b)", re.I)
 COUNT_LABEL_RE = re.compile(r"\bcounts?\b|^\s*total\s+[a-z]+s\b|\b(?:total\s+)?(?:number|no\.?)\s+of\b|^\s*n\s*$|,\s*n\s*$|"
                             r"^\s*(?:n|no\.?|number|patients|participants)\s+at\s+risk\b", re.I)
-TOTAL_LABEL_RE = re.compile(r"^\s*(total|overall|all|entire cohort|full cohort|whole cohort)\b", re.I)
+TOTAL_LABEL_RE = re.compile(r"^\s*(total|overall|all|entire cohort|full cohort|whole cohort)\b(?!\s+[a-z][^|(]*[<>≤≥])", re.I)  # not "Total volume < 2 mL"
 SEP_RE = re.compile(r"^\s*\|?[\s:|-]*-[\s:|-]*\|?\s*$")
 # A row label that ends in a footnote marker ("Current smoker^a", "Obesity*", "BMI†",
 # "Smoker<sup>a</sup>", "Smokerᵃ"): the footnote may give the row its own denominator.
@@ -187,7 +187,7 @@ def _own_denominator_rows(rows: list[list[str]], col: int, head: str) -> set[int
 def _second_header(rows: list[list[str]], col: int) -> "re.Match | None":
     """The column's own n when the header runs over two rows: "| | Day 2 (n=814) | Day 7 (n=1156) |"."""
     first = rows[0] if rows else []
-    if len(first) <= col or first[0] or sum(bool(HEADER_N_RE.search(c)) for c in first) < 2:
+    if len(first) <= col or any(CELL_RE.match(c) for c in first) or sum(bool(HEADER_N_RE.search(c)) for c in first) < 2:
         return None
     return HEADER_N_RE.search(first[col])
 
@@ -259,6 +259,35 @@ def _section_sums(rows: list[list[str]], col: int, checked: set[int], tol: float
     return out
 
 
+# "Current menstruation in females": the rows below are about a part of the column's people.
+SUBGROUP_SECTION_RE = re.compile(r"\b(?:in|among)\s+(?:the\s+)?(?!(?:past|last|previous|prior|hospital|general|total|both|each|all)\b)[a-z-]{4,}\s*$", re.I)
+
+
+def _subgroup_rows(rows: list[list[str]], col: int, denom: int) -> set[int]:
+    """ids of the rows of such a section, when they all fit their own sum and that sum is below the column's n."""
+    out: set[int] = set()
+    for i, r in enumerate(rows):
+        if not (r and _is_section_row(r) and SUBGROUP_SECTION_RE.search(r[0])):
+            continue
+        below = []
+        for x in rows[i + 1:]:
+            if len(x) <= col or _is_section_row(x) or not _cell_count_pct(x[col]):
+                break
+            below.append(x)
+        total = sum(_cell_count_pct(x[col])[0] for x in below)
+        if len(below) >= 2 and 0 < total < denom and all(_fits(x[col], total) for x in below):
+            out |= {id(x) for x in below}
+    return out
+
+
+def _is_row_share(row: list[str]) -> bool:
+    """"Urban | 13,729 (19.5%) | 56,547 (80.5%)": the row's people divided over the columns. Equal counts
+    ("30 (50%) | 30 (50%)") would fit any table, so they show nothing."""
+    cells = [c for c in row[1:] if _cell_count_pct(c)]
+    counts = [_cell_count_pct(c)[0] for c in cells]
+    return len(set(counts)) >= 2 and all(counts) and all(_fits(c, sum(counts)) for c in cells)
+
+
 def _is_row_percentage(col: int, data_rows: list[list[str]]) -> bool:
     """True when every percentage in the column is of the integer in ONE other column of its row."""
     cells = []
@@ -303,12 +332,20 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
         data_rows = [r for r in rows if r and not TOTAL_LABEL_RE.match(r[0])]
         total_rows = [r for r in rows if r and TOTAL_LABEL_RE.match(r[0])]
 
+        # Such rows among rows of column percentages are an error, not a table laid out this way.
+        shares = {id(r) for r in data_rows if _is_row_share(r)}
+        in_columns = any(_fits(r[c], _to_int(m.group(1))) for r in data_rows if id(r) not in shares
+                         for c in range(1, min(ncols, len(r)))
+                         if _cell_count_pct(r[c]) and (m := HEADER_N_RE.search(header[c]) or _second_header(rows, c)))
+        if len(shares) < 2 or in_columns:
+            shares = set()
+
         for col in range(1, ncols):  # col 0 is the row label
             # gather count/pct cells in this column
             parsed = []
             own_denom = _own_denominator_rows(data_rows, col, header[col] if col < len(header) else "")
             for r in data_rows:
-                if col < len(r) and id(r) not in own_denom:
+                if col < len(r) and id(r) not in own_denom and id(r) not in shares:
                     cp = _cell_count_pct(r[col])
                     if cp:
                         parsed.append((r[0], r[col], *cp))  # label, raw, count, pct, has_pct
@@ -358,6 +395,10 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
             inferred = False
             if denom is None:
                 denom, src, inferred = sum(p[2] for p in parsed), "column count-sum", True
+
+            part = _subgroup_rows(data_rows, col, denom)
+            if part:
+                by_count_row |= {r[0] + "|" + r[col] for r in data_rows if id(r) in part}
 
             if _is_row_percentage(col, data_rows):
                 continue  # each row is a proportion of its own total, and they all reconcile

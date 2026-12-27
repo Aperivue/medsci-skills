@@ -164,6 +164,49 @@ def _has_own_interval(sentence: str, start: int, end: int) -> bool:
     return bool(PRINTED_INTERVAL.search(after) or PRINTED_INTERVAL.search(clause))
 
 
+# A GRADE rating weighs imprecision: "no evidence of benefit, with moderate certainty", in a paper that rates its evidence.
+GRADE_RATING = re.compile(r"\b(?:low|moderate)[-\s]+(?:to[-\s]+\w+[-\s]+)?certainty\b|\bhigh[-\s]+certainty\s+evidence\b", re.IGNORECASE)
+RATES_EVIDENCE = re.compile(r"\bGRADE\b|\b(?i:certainty\s+of\s+(?:the\s+)?evidence|certainty\s+evidence)\b")
+
+RESTATED_NULL = re.compile(
+    r"\bno\s+(?:statistically\s+)?(?:significant\s+)?(?:difference|effect|association|change|improvement)|\b(?:did|was|were)\s+not\b", re.IGNORECASE)
+OBJECT_END = re.compile(r"[.,;:(]|\b(?:but|and|or|vs|versus|compared|than|relative|during|after|before|among|at|when|while|although|over|within|between)\b", re.IGNORECASE)
+# "no difference in mortality among patients with diabetes": the result is about some of them.
+PART_OF_PATIENTS = re.compile(r"\bsubgroups?\b|\b(?:among|in)\s+(?:the\s+)?(?:patients|women|men|participants|adults|children|people|those)\s+(?:with(?:out)?|aged|who|older|younger)\b", re.IGNORECASE)
+SMALL_WORDS = {"with", "of", "the", "in", "on", "for", "to", "a", "an", "any", "a", "their", "its", "from", "significantly"}
+
+
+def _abstract_gives_interval(sentence: str, start: int, end: int, results: list[str]) -> bool:
+    """The abstract's conclusion restates a null of its own Results, where the same outcome stands with its interval:
+    "did not improve weight loss" after "no difference in weight loss (0.03 [95% CI, -0.05 to 0.10])"."""
+    cut = OBJECT_END.search(sentence, end)
+    if cut and cut.group(0).lower() in ("and", "or", "among", "within"):
+        return False  # "survival or quality of life", "survival among women": more, or less, than the result covers
+    named = sentence[end:cut.start() if cut else len(sentence)]
+    subject = {w.lower() for w in re.findall(r"\b(?:[\w-]{4,}|[A-Z])\b", re.split(r"[,;]", sentence[:start])[-1])}
+    words = [w for w in re.findall(r"[^\W_]+(?:[-/][^\W_]+)*", named.lower()) if w not in SMALL_WORDS]
+    if not words:
+        return False
+    # "at 1 year" must be the time of that result too.
+    when = re.findall(r"\b\d+[-\s]*(?:day|week|month|year|hour)", re.split(r"\b(?:but|and|while|whereas)\b|;", sentence[end:])[0], re.IGNORECASE)
+    labels = {w for w in subject if len(w) == 1}
+    outcome = r"(?:^|(?<=[,;(])|\b(?:in|the|of|for|on|and|overall|with))\s*" if len(words) == 1 else r"\b"
+    for s in results:
+        m = RESTATED_NULL.search(s)
+        if (any(w.lower() not in s.lower() for w in when) or PART_OF_PATIENTS.search(s)
+                or labels - {w.lower() for w in re.findall(r"\b[A-Z]\b", s)}):
+            continue
+        # "Drug A had no effect on pain (...)" does not answer for "Drug B had no effect on pain".
+        if m and not re.match(r"\W*There\b", s) and not re.search(r"\b(?:between|across)\s+(?:the\s+)?(?:\w+\s+)?(?:groups|arms)\b", s):
+            own = {w.lower() for w in re.findall(r"\b(?:[\w-]{4,}|[A-Z])\b", s[:m.start()])}
+            if not subject <= own:
+                continue
+        if m and all(re.search(outcome + re.escape(w) + r"\b", s, re.IGNORECASE) for w in words) and (
+                _has_own_interval(s, m.start(), m.end())):
+            return True
+    return False
+
+
 def _sentences(paragraph: str) -> list[str]:
     out, start = [], 0
     for m in SENTENCE_END.finditer(paragraph):
@@ -224,7 +267,9 @@ def check(text: str) -> list[dict]:
     claims: list[dict] = []
     seen: set[str] = set()
     places = headline_paragraphs(text)
+    rated = bool(RATES_EVIDENCE.search(text))
     concluded = any(place == "conclusion" for place, _ in places)
+    in_abstract = [s for place, para in places if place == "abstract" for s in _sentences(para)]
     opening = next((para for place, para in places if place == "discussion"), None)
     for place, para in places:
         sentences = _sentences(para)
@@ -257,6 +302,13 @@ def check(text: str) -> list[dict]:
                     estimate = ""  # "no effect on stroke. The odds ratio for bleeding was ...": another outcome
                 if (PRECISION_TOKEN.search(NOT_PRECISION.sub("", beside)) or PRINTED_INTERVAL.search(estimate)
                         or _has_own_interval(sentence, nm.start(), nm.end())):
+                    continue
+                if rated and GRADE_RATING.search(re.split(r"\b(?:but|whereas|while)\b|;", before)[-1] + sentence[nm.start():]):
+                    continue
+                if place == "abstract" and _abstract_gives_interval(sentence, nm.start(), nm.end(), in_abstract):
+                    continue
+                # "coincided with fewer X but not with fewer Y" describes two trends, not a test.
+                if nm.group(0).lower() == "not with" and re.search(r"\bcoincid\w+\s+with\b[^.;]*$", before):
                     continue
                 key = re.sub(r"\s+", " ", nm.group(0).strip().lower())
                 if key in seen:
