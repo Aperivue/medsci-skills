@@ -12,6 +12,14 @@
   - `/self-review` participant counts (`CASCADE_SUM`): a later number that happens to equal the difference ("There were
     20 deaths") no longer hides an error, nor does a correct list in another paragraph with the same two totals. The
     final count of another dataset is no longer compared with the main exclusions.
+- **Three more alerts read real wording correctly.**
+  - `/self-review` participant counts (`CASCADE_SUM`): "At Hospital B, 450 patients comprised the final cohort" is no
+    longer compared with the exclusions of the main cohort.
+  - `/sync-submission` contributions (`CREDIT_INITIALS_UNRESOLVED`): `M.J.G.` for Maria Jose Garcia Lopez, with the
+    second family name left out, matches its author.
+  - `/sync-submission` AI disclosure (`ai_disclosure_tokens`): "ChatGPT was used to improve grammar" in the Methods is
+    read as a disclosure when the study itself does not use the tool, so a missing version or author check is
+    reported again.
 
 ## [6.9.1] - 2026-12-27
 

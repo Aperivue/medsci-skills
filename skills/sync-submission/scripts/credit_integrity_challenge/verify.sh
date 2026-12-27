@@ -165,6 +165,19 @@ hasnt "a hyphen that only one of them has"       "$OUT" "CREDIT_INITIALS_UNRESOL
 initials_case "Jane Roe, Alan Doe" "J.R. designed the study. J.R and A.D. wrote the draft."
 hasnt "two spellings for one author"             "$OUT" "CREDIT_INITIALS_UNRESOLVED"
 
+echo "== a second family name left out =="
+initials_case "Maria Jose Garcia Lopez, Alan Doe" "M.J.G. designed the study. A.D. wrote the draft."
+hasnt "M.J.G. for Maria Jose Garcia Lopez"       "$OUT" "CREDIT_INITIALS_UNRESOLVED"
+hasnt "  and she is credited"                    "$OUT" "CREDIT_AUTHOR_UNLISTED"
+initials_case "María-José García López, Alan Doe" "M.-J.G. designed the study. A.D. wrote the draft."
+hasnt "M.-J.G. with a hyphen and accents"        "$OUT" "CREDIT_INITIALS_UNRESOLVED"
+initials_case "Maria Jose Garcia Lopez, Alan Doe" "M.J.T. designed the study. A.D. wrote the draft."
+has   "M.J.T. is still nobody"                   "$OUT" "CREDIT_INITIALS_UNRESOLVED"
+initials_case "Mary Jane Grace Turner, Alan Doe" "M.J.G. designed the study. A.D. wrote the draft."
+has   "M.J.G. for Mary Jane Grace Turner"        "$OUT" "CREDIT_INITIALS_UNRESOLVED"
+initials_case "Maria Jose Garcia Lopez, Mark John Green" "M.J.G. designed the study. M.J.G.L. wrote the draft."
+hasnt "the author who fits better keeps M.J.G."  "$OUT" "CREDIT_"
+
 echo "== the artifact names its own author =="
 python3 "$DET" --manuscript "$FIX/manuscript_bad.md" --out "$TMP/r.json" >/dev/null 2>&1
 has "qc JSON carries the detector key" "$(cat "$TMP/r.json")" '"detector": "check_credit_integrity"'

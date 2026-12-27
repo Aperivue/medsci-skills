@@ -394,5 +394,16 @@ flow_case "silent: split, 280 men who had complete data" 0 "Of 1,000 patients, 4
 flow_case "silent: split, a sentence in between" 0 "Of 1,000 patients, 400 were excluded for missing data, leaving 320 women. All women had complete imaging. There were 280 men."
 flow_case "deaths after a sentence in between" 1 "Of 1,200 patients, 200 were excluded for age, leaving 980 patients. Median follow-up was 5 years. There were 20 deaths."
 
+# (16) A place that opens the sentence, by its label or its name, without "cohort" or "database" after it.
+flow_case "silent: At Hospital B" 0 "Of 1,000 patients, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort."
+flow_case "silent: In Center 2" 0 "Of 1,000 patients, 200 were excluded for missing data. In Center 2, 450 patients comprised the final cohort."
+flow_case "silent: At Johns Hopkins" 0 "Of 1,000 patients, 200 were excluded for missing data. At Johns Hopkins, 450 patients comprised the final cohort."
+flow_case "silent: from Hospital A to Hospital B" 0 "Of 1,000 patients at Hospital A, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort."
+flow_case "Hospital B throughout" 1 "Of 1,000 patients at Hospital B, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort." "= 800, but final stated 450"
+flow_case "Hospital B in the sentence before" 1 "The study ran at Hospital B. Of 1,000 patients, 200 were excluded for missing data. At Hospital B, 450 patients comprised the final cohort."
+flow_case "At Baseline is a time" 1 "Of 1,000 patients, 200 were excluded for missing data. At Baseline, 450 patients comprised the final cohort."
+flow_case "At Month 6 is a time" 1 "Of 1,000 patients, 200 were excluded for missing data. At Month 6, 450 patients comprised the final cohort."
+flow_case "Hospital B as a reason" 1 "Of 1,000 patients, 100 were excluded for transfer to Hospital B, leaving 860 patients."
+
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"

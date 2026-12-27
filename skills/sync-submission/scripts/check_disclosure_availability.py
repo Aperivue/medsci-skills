@@ -84,6 +84,13 @@ AI_WRITING_USE = re.compile(
 # In the Methods or the Discussion, "used GPT-4o to draft impressions" is what a study did. Help with this paper names it.
 THIS_PAPER = re.compile(r"\b(?:the|this|our)\s+(?:[\w-]+\s+){0,4}?(?:manuscript|paper|article|text)\b|\b(?:language|copy)[- ]?editing\b|\bproofreading\b|\bwriting\s+assistance\b|"
                         r"\bfor\s+(?:grammar|spelling)\b[^.\n]{0,20}\bcheck\w*|\bfor\s+(?:writing|drafting)(?:\s+and\s+editing)?\s*(?=[.,;]|$)|\bpreparation\s+of\s+this\s+work\b", re.IGNORECASE)
+# "ChatGPT was used to improve grammar." names no text. In the Methods it is about this paper when nothing follows that
+# names another one ("grammar of the leaflets") and the study itself does not run the tool (see `ai_disclosure_blocks`).
+_LANGUAGE = r"(?:english|language|grammar|grammatical\s+(?:errors|accuracy)|spelling|punctuation|readability|clarity|wording|style)"
+GRAMMAR_ONLY = re.compile(
+    rf"\b(?:used|employed|utili[sz]ed)\b[^.;\n]{{0,50}}?\s(?:only\s+|solely\s+|exclusively\s+)?(?:to\s+(?:only\s+)?(?:improve|correct|check|edit|polish|refine|enhance)|for)\s+(?:the\s+|our\s+)?"
+    rf"{_LANGUAGE}(?:\s*(?:,\s*(?:and\s+)?|and\s+|or\s+|/\s*)?{_LANGUAGE})*(?:\s+(?:only|correction|corrections|improvement|editing|checks?|checking))?"
+    r"\s*(?=[.;]|$|,?\s+(?:and|but|after\s+which)\s+(?:the\s+|all\s+)?(?:authors?|we)\b)", re.IGNORECASE)
 # The paragraph after the disclosure answers for it only when it says who checked the text or takes responsibility.
 TAKES_RESPONSIBILITY = re.compile(r"\b(?:we|authors?)\b[^.\n]{0,120}\b(?:responsib|accountab|review|check|edit|verif|approv)", re.IGNORECASE)
 PLACEHOLDER = re.compile(r"\[(?:version|date|tool|name|model|n)\]|\bTODO\b|XXXX|\bTBD\b", re.IGNORECASE)
@@ -200,6 +207,15 @@ def ai_disclosure_blocks(text: str) -> list[tuple[str, str]]:
     section: list[tuple[int, str]] | None = None  # the AI section that the last block came from
     study = ""                         # what the abstract, Methods and Results say
     parts = [p.strip() for p in re.split(r"\n\s*\n|(?m:^(#{1,6}[ \t].*)$)", text) if p and p.strip()]
+    # The parts that say what the study did, each with the title: a tool named in two of them belongs to the study.
+    study_parts, at = [], ""
+    for p in parts:
+        if (h := re.match(r"#{1,6}\s+\**\s*(.*)", p)):
+            if re.match(r"#{1,2}\s", p):
+                at = h.group(1)
+            study_parts.append(p)
+        elif re.match(r"(?:\d[\d.]*\s+)?(?:abstract|.{0,14}methods?|results?)\b", at, re.I):
+            study_parts.append(p)
     n_headings = sum(p.startswith("#") for p in parts)
     for i, para in enumerate(parts):
         heading = re.match(r"(#{1,6})\s+\**\s*(.*)", para)
@@ -225,7 +241,9 @@ def ai_disclosure_blocks(text: str) -> list[tuple[str, str]]:
         # A use with another purpose counts outside the study's own part, unless the study itself runs that tool.
         other_use = used and not (re.search(re.escape(tool.group(0)), study, re.I) if tool else AI_TRIGGER.search(study)) \
             and not own_part
-        writing_use = AI_WRITING_USE.search(para) and (
+        grammar = own_part and GRAMMAR_ONLY.search(para) and not any(
+            p is not para and not AI_LABEL.match(re.sub(r"^#+\s*", "", p)) and (AI_TRIGGER.search(p) or TOOL_NAME.search(p)) for p in study_parts)
+        writing_use = grammar or AI_WRITING_USE.search(para) and (
             not in_study or THIS_PAPER.search(para)
             # "### Use of generative AI" in the Methods, over a paragraph on language or readability
             or (any(AI_LABEL.match(t) for t in titles) and re.search(r"\b(?:language|grammar|spelling|writing|english)\b", para, re.I))

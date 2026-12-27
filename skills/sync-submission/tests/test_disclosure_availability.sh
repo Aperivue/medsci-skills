@@ -206,6 +206,18 @@ for j in jama JAMA_Network_Open "JAMA Surgery"; do
 done
 ck "dated use, jama -> clean" 0 "$(run --manuscript "$TMP/dated.md" --journal jama --strict)"
 
+# Help with grammar told in the Methods, where most sentences about a model are about the study.
+grammar() {  # Methods text, Results text
+  { printf '# Stroke after surgery\n\n## Methods\n\nWe reviewed 200 patients.\n\n%s\n\n## Results\n\n%s\n\n' "$1" "$2"; cat "$TMP/no_ai_no_code.md"; } > "$TMP/grammar.md"
+  run --manuscript "$TMP/grammar.md" --journal radiology
+}
+ck "Methods: ChatGPT was used to improve grammar -> owes tokens" 1 "$(grammar "ChatGPT was used to improve grammar." "Ten patients died.")"
+ck "...named as such" "hard:ai_disclosure_tokens" "$(rules)"
+ck "Methods: we used ChatGPT only for grammar and spelling" 1 "$(grammar "We used ChatGPT only for grammar and spelling correction." "Ten patients died.")"
+ck "Methods: the same with version and authors -> clean" 0 "$(grammar "ChatGPT (GPT-5, OpenAI) was used to improve grammar, and the authors reviewed the text." "Ten patients died.")"
+ck "Methods: grammar of the leaflets is the study" 0 "$(grammar "ChatGPT was used to improve grammar of the leaflets." "Ten patients died.")"
+ck "Methods: a study of the tool" 0 "$(grammar "ChatGPT was used to improve readability." "ChatGPT lowered the reading grade by two.")"
+
 echo "----"
 echo "test_disclosure_availability: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

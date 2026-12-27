@@ -418,6 +418,10 @@ _OTHER_DATA_RE = re.compile(rf"\b(?:external(?:ly)?|independent|separate|second|
                             rf"(?:(?!\d)[\w-]+\s+){{0,2}}?{_DATA}\b|\b(?:for|in|at)\s+(?:the\s+)?external\s+(?:validation|testing|test)\b", re.I)
 _IN_DATA_RE = re.compile(rf"(?:^|[.;,]\s+|\b(?:and|while|whereas)\s+)(?:in|from|at|within|for)\s+(?:the\s+|an?\s+|our\s+)?((?:(?!\d)[\w-]+\s+){{1,4}}?{_DATA})\s*,", re.I)
 _SAME_DATA_RE = re.compile(r"\b(?:final|entire|whole|overall|total|study|analy\w+|present|current|intention|full|complete|eligible|main|primary|same|this|remaining|resulting|patient)\b", re.I)
+# "At Hospital B, 450 patients comprised the final cohort", "At Johns Hopkins, 450 ...": a place that the sentence opens with,
+# told by its label or its name. "At Month 6," and "At Baseline," are times.
+_AT_PLACE_RE = re.compile(r"(?:^|[.;]\s+|\b(?:and|while|whereas)\s+)(?:(?:[Ii]n|[Ff]rom|[Aa]t)\s+(?:the\s+)?((?:[Hh]ospital|[Cc]ent(?:er|re)|[Ss]ite|[Ii]nstitution|[Cc]linic|[Cc]ohort|[Dd]ata\s?(?:set|base)|[Rr]egistry)\s+(?:[A-Z]|\d{1,2}|[IVX]+))"
+                          r"|[Aa]t\s+(?:the\s+)?((?!(?:Baseline|Month|Week|Day|Year|Visit|Time|Step|Stage|Phase|Enrol\w*|Admission|Discharge|Follow|Screening|Random\w*|Table|Fig\w*)\b)[A-Z][\w\u2019'-]+(?:\s+[A-Z][\w\u2019'-]+){0,4}))\s*,")
 _LIST_REACH = 3000  # characters; a flow longer than this is not one statement
 _LIST_MAX_NUMBERS = 200  # a paragraph with more numbers is pasted data, not a sentence
 # "163 251 patients": several journals group thousands with a space.
@@ -521,6 +525,9 @@ def _other_dataset(story: str, last: str, final: str, after: str) -> bool:
     source = re.match(rf"\s*(?:(?:{_PEOPLE}|{_OTHER_UNITS})\s+)?(?=(?:in|from|of|at|for)\s)(?:[\w-]+\s+){{1,3}}?(?={_OTHER_DATA_RE.pattern})", after, re.I)
     named += [_OTHER_DATA_RE.search(after, source.end()).group(0)] if source else []
     named = [x for x in named if x.split()[0].lower() not in known_kinds]
+    # A label is one letter or number, so it is looked up with its noun: "hospitalb", not "b".
+    if any(plain(m.group(1) or m.group(2)) not in known for m in _AT_PLACE_RE.finditer(last)):
+        return True
     # "MIMIC-IV", then "the MIMIC-IV database": the name decides, not the noun after it.
     names = [[w for w in x.split() if re.search(r"[A-Z]", w) and not re.fullmatch(_DATA, w, re.I)] or [x] for x in named]
     return any(plain(w) not in known for words in names for w in words)

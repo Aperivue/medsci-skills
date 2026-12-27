@@ -280,7 +280,7 @@ def same_form(token: str, authors: list[str]) -> str:
 
 def match_rank(token: str, forms: list[list[str]]) -> float:
     """How well initials fit one author: 0 not at all, 0.5 with the second family name left out ("A.G." for Ana Garcia
-    Lopez), 1 with the names in family-first order or a middle name left out, 2 with every name in order."""
+    Lopez, "M.J.G." for Maria Jose Garcia Lopez), 1 with the names in family-first order or a middle name left out, 2 with every name in order."""
     parts = [p.lower() for p in token_parts(token)]
     fits = lambda p, w: w.lower().startswith(p)
     best = 0.0
@@ -297,7 +297,7 @@ def match_rank(token: str, forms: list[list[str]]) -> float:
             rest = iter(form[:-1])
             if all(any(fits(p, w) for w in rest) for p in parts[:-1]):
                 best = 1
-        if len(parts) == 2 and len(form) == 3 and re.search(r"(?:ez|iz|oz|[ao]s?)$", form[-1]) and all(map(fits, parts, form)):
+        if len(parts) in (2, 3) and len(form) == len(parts) + 1 and re.search(r"(?:ez|iz|oz|[ao]s?)$", form[-1]) and all(map(fits, parts, form)):
             best = max(best, 0.5)
     return best
 
