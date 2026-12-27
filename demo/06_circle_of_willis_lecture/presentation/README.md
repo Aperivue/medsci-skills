@@ -6,7 +6,7 @@ Imaging layouts for the MRA, CTA and DSA slides. It has 22 slides: an opening ca
 parts with a section divider each, two quizzes with the answer appearing on a click, a summary table, a
 take-home slide and the references.
 
-Slide text is English; speaker notes are Korean prose. The anatomy statements and figure descriptions follow
+Slide text and speaker notes are in English. The anatomy statements and figure descriptions follow
 the text and captions of the cited articles. Every figure is cropped from an open-access article; credits and
 licences are in `assets/SOURCES.md`.
 

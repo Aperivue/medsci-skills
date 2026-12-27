@@ -8,8 +8,8 @@
     },
     {
       "path": "README_FIRST.md",
-      "size": 1644,
-      "sha256": "bda54b6a2223da46edc964f51b8aa4334d41c5479378231f123972b11a3e18ab"
+      "size": 1524,
+      "sha256": "d4e2a52f590619bac833cc4bd20a1c2ad4a902d32a4e3b602b4441afca732b8f"
     },
     {
       "path": "THIRD-PARTY-NOTICES.md",
@@ -1018,8 +1018,8 @@
     },
     {
       "path": "skills/define-variables/SKILL.md",
-      "size": 10071,
-      "sha256": "dd4da6674d15495a33889b2eb9a00216a0b772481be3a90e505add5b98c9c4c4"
+      "size": 10075,
+      "sha256": "08de762c075dc4133b0ff351d8ca0bce9f75f496e0de53de67dbf5d46be592d4"
     },
     {
       "path": "skills/define-variables/references/common_definitions.md",
@@ -2013,8 +2013,8 @@
     },
     {
       "path": "skills/grant-builder/SKILL.md",
-      "size": 6017,
-      "sha256": "3709849233a88faabaab0c7dc898c59b2ed14043d5df9ac5d06a64bf732d4162"
+      "size": 6032,
+      "sha256": "c1a1815cb67df105c722f71ca2a2ee5292a77c90333e326b562fd85198b7e4f8"
     },
     {
       "path": "skills/grant-builder/skill.yml",
@@ -4798,8 +4798,8 @@
     },
     {
       "path": "skills/present-paper/references/ai_slide_tells.md",
-      "size": 12641,
-      "sha256": "53b28d1266457af1e4f15cc830b93d205579caa085fbd4cc91d8f19f56450622"
+      "size": 12507,
+      "sha256": "48d5083463a8af6139f7b503ad7a20c88cfee1885870772bf33f1ae002adcce0"
     },
     {
       "path": "skills/present-paper/references/critic_rubrics/slide.md",
@@ -4823,8 +4823,8 @@
     },
     {
       "path": "skills/present-paper/references/presentation_archetypes.md",
-      "size": 12797,
-      "sha256": "9271070dc8ec57eca571d8b94920522f304696be4bf44ca67f5f76ea77298dd5"
+      "size": 12789,
+      "sha256": "56e14dfc31da99544838ddd39e5c36f358754d94cf7b8bab2b49a22ffee5c0c2"
     },
     {
       "path": "skills/present-paper/references/presentation_design_guidelines.md",
@@ -4868,8 +4868,8 @@
     },
     {
       "path": "skills/present-paper/references/slide_visual_styles/nature_lancet.md",
-      "size": 10035,
-      "sha256": "9fb98e1634caf23c683a238475e767dc354421e051381202289d4de108cf4394"
+      "size": 10065,
+      "sha256": "633f9b35eb45bc1588235a977a7f67abd339fed49e20f486dd733325d0f50306"
     },
     {
       "path": "skills/present-paper/references/spoken_notes_and_bilingual.md",
@@ -4928,8 +4928,8 @@
     },
     {
       "path": "skills/present-paper/scripts/check_slide_tells.py",
-      "size": 46524,
-      "sha256": "47a25cf1c921497208a03046e6e7f9fe0847011c5a64197ba87788f2854dc0f5"
+      "size": 46532,
+      "sha256": "3054e0ee65dee4dd2172c66713ad59ea7515a93bf931f16bf3159f88a774b162"
     },
     {
       "path": "skills/present-paper/scripts/check_slide_tells_challenge/make_fixtures.py",
@@ -4993,13 +4993,13 @@
     },
     {
       "path": "skills/present-paper/templates/build_pptx_nature_lancet.py",
-      "size": 32362,
-      "sha256": "4a056d9c3726b69e5a7320c8df0fdc043cf5a3e8831fb7aed1706ba26b7e8f2c"
+      "size": 32398,
+      "sha256": "a2abf8fee8cfd6ff9b8c0c95cf012709f9f7f9135a57f7c856009f8c40870e00"
     },
     {
       "path": "skills/present-paper/templates/slide_template/README.md",
-      "size": 24119,
-      "sha256": "59bf4d1e7d3b796a02f6fc80d416523d9eb17162248b09dba2bf06614341ef54"
+      "size": 24037,
+      "sha256": "3e5676543325071fc3a26946721204657396ab3360fb2c3911f806a9b164f580"
     },
     {
       "path": "skills/present-paper/templates/slide_template/build_handout_template.py",
@@ -5113,13 +5113,13 @@
     },
     {
       "path": "skills/render-pdf-doc/references/known_pitfalls.md",
-      "size": 2638,
-      "sha256": "539e25fb7788361df9ddb43d7f4273ce10d088105f687f3a773e8c16cc40a23a"
+      "size": 2684,
+      "sha256": "62530cfea1ba75e5213ab45d6045687743cf5556cffe5a5dcf8e5f38c56acbd0"
     },
     {
       "path": "skills/render-pdf-doc/references/pandoc_korean_cheatsheet.md",
-      "size": 2339,
-      "sha256": "aa8c15e92b4276ead60c6274205d14e001d380fd0b7fcab6a1d454b4a968c75e"
+      "size": 2266,
+      "sha256": "2ebd6363b17d018c31ab18ab1ffbbcff702d3e9a491aeaea94341f39d07de9e1"
     },
     {
       "path": "skills/render-pdf-doc/scripts/check_deps.sh",

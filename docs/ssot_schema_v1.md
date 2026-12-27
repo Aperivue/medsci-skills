@@ -60,7 +60,7 @@ reference_manager:
 ```
 
 **required_for semantics (D-2, F4)**:
-- `project_owner`: only project lead (유진) must have Zotero+BetterBibTeX. Collaborators work from the committed `refs.bib` snapshot.
+- `project_owner`: only the project lead must have Zotero+BetterBibTeX. Collaborators work from the committed `refs.bib` snapshot.
 - `all_contributors`: every contributor mirrors the Zotero collection. Rare; used for multi-institution SR/MA with shared screening.
 - `none`: `refs.bib` is hand-maintained (discouraged; fallback only for legacy projects).
 

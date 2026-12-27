@@ -1,13 +1,13 @@
 # Pandoc Korean PDF Cheatsheet
 
-> Locale: Korean. This reference intentionally contains Korean examples — it documents how to render Korean academic PDFs (a locale feature of `/render-pdf-doc`). See `docs/locale_inventory.md`.
+> How to render Korean academic PDFs (a locale feature of `/render-pdf-doc`).
 
-## 검증된 frontmatter 패턴
+## Tested frontmatter pattern
 
 ```yaml
 ---
-title: "문서 제목"
-author: "작성자"
+title: "Document title"
+author: "Author"
 date: "2026-05-01"
 mainfont: "Apple SD Gothic Neo"     # macOS / Linux: "Noto Serif CJK KR"
 CJKmainfont: "Apple SD Gothic Neo"  # macOS / Linux: "Noto Sans CJK KR"
@@ -18,7 +18,7 @@ colorlinks: true
 ---
 ```
 
-## 명령어 (raw pandoc)
+## Command (raw pandoc)
 
 ```bash
 pandoc input.md \
@@ -26,52 +26,52 @@ pandoc input.md \
   -o output.pdf
 ```
 
-OS-detect 자동화는 `scripts/render_pdf.sh` 참고.
+For automatic OS detection, see `scripts/render_pdf.sh`.
 
-## 표 폭 자동 추론
+## Inferring column widths automatically
 
 ```bash
-# 1) 분리행 dash 비율을 content-proportional로 교체
+# 1) make the dash counts of the separator row proportional to the content
 python3 scripts/infer_colwidths.py input.md --out input.cw.md
 
-# 2) 렌더
+# 2) render
 pandoc input.cw.md --pdf-engine=xelatex -o output.pdf
 ```
 
-또는 wrapper 한 번에:
+Or in one step with the wrapper:
 ```bash
 bash scripts/render_pdf.sh -i input.md -o output.pdf --infer-colwidths
 ```
 
-## Per-document 폰트 커스터마이즈
+## Per-document fonts
 
-frontmatter > `--font` CLI > OS default (낮은 우선순위).
+frontmatter > `--font` CLI > OS default (lowest priority).
 
 ```bash
 bash scripts/render_pdf.sh -i input.md --font "Nanum Myeongjo" --cjk-font "Nanum Myeongjo"
 ```
 
-## 폰트 후보 (한글 학술용)
+## Candidate fonts (Korean academic documents)
 
-| 폰트 | 비고 |
+| Font | Notes |
 |------|------|
-| Apple SD Gothic Neo | macOS 기본, sans, 가장 깔끔 |
-| Noto Sans CJK KR | Linux 기본 |
-| Noto Serif CJK KR | 본문 serif |
-| Nanum Myeongjo | 명조계 (전통적) |
-| Nanum Gothic | 고딕계 sans |
-| Pretendard | 모던 sans, 별도 설치 |
+| Apple SD Gothic Neo | macOS default, sans, the cleanest |
+| Noto Sans CJK KR | Linux default |
+| Noto Serif CJK KR | body text, serif |
+| Nanum Myeongjo | Myeongjo serif (traditional) |
+| Nanum Gothic | Gothic sans |
+| Pretendard | modern sans, installed separately |
 
-## 추가 옵션
+## More options
 
-- `--toc` — 목차 생성 (긴 proposal에 유용)
-- `--number-sections` — 자동 섹션 번호
+- `--toc` — table of contents (useful for a long proposal)
+- `--number-sections` — automatic section numbers
 - `-V documentclass=article` (default) / `report` / `book`
 - `-V papersize=a4` — A4 (default: letter)
 
-## 참고 링크
+## Links
 
 - [Pandoc User Guide](https://pandoc.org/MANUAL.html)
 - [Pandoc with Chinese (CJK applies)](https://github.com/jgm/pandoc/wiki/Pandoc-with-Chinese)
-- [Quarto tbl-colwidths](https://quarto.org/docs/authoring/tables.html#column-widths) (HTML 신뢰; PDF regression 주의)
+- [Quarto tbl-colwidths](https://quarto.org/docs/authoring/tables.html#column-widths) (reliable for HTML; beware the PDF regression)
 - [Issue 7509 — CJKmainfont smart quotes](https://github.com/jgm/pandoc/issues/7509)

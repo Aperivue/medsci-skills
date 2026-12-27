@@ -18,11 +18,18 @@
   points to the three-country mapping table instead of the two-country one.
 - **`/manage-project intake`** keeps the four intake phases, the confirmation before any file is created and the folder
   layout. Its `PROJECT.md` and `STATUS.md` templates are the ones `/manage-project` already had.
+- **Less Korean in an English repository.** The speaker notes of the six demo talks, the classroom prompts and
+  emails, the `/render-pdf-doc` PDF references and the critiques quoted in the `/present-paper` references are now in
+  English; translated quotes are marked. The slides are unchanged. Under `skills/`, Korean stays only where a feature
+  needs it (patient-data patterns, survey variable labels, trigger phrases, detector patterns, the opt-in `_ko`
+  templates). `README.ko.md` stays too.
 
 ### Removed
 
 - The eight v6 alias folders, as announced in [MIGRATION-v6.md](MIGRATION-v6.md). The installer removes them from an
   existing install and first backs up any that you changed.
+- The Korean copy of the slide guide (the English `docs/slide_guide_en.md` stays) and three internal records in Korean:
+  the July 2026 improvement audit, the phase 1C scope note and the map of maintainer rules to skills.
 
 ### Fixed
 

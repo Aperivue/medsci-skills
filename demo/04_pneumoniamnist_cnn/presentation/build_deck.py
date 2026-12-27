@@ -5,7 +5,7 @@
     python3 build_deck.py --band OUT      # the same slides with the section band, written to OUT
 
 Every number on a slide is read from results/ and qc/ at build time; none is typed in.
-Slide text is English; speaker notes are Korean prose.
+Slide text and speaker notes are in English.
 
 Emphasis, one meaning for the whole deck:  [[words]]   = the point of the slide (what to read);
                                            [[2|words]] = what it is set against.
@@ -77,11 +77,12 @@ SLIDES = [
      {0: "A reproducibility-gated CNN pipeline, end to end on a public benchmark",
       1: "Presenter", 14: "Department\nInstitution, City, Country",
       13: "MedSci Skills · Demo 4 · tooling demonstration"},
-     dict(notes="10분입니다. 이 발표의 주장은 모델 성능이 아닙니다. PneumoniaMNIST는 쉬운 벤치마크이고 결과는 설계상 "
-                "평범합니다. 주장은 파이프라인 쪽입니다. 누출 안전성, 시드 평균, 보정, 해석가능성 엄밀성을 사람의 "
-                "성실함이 아니라 게이트로 강제할 수 있다는 것입니다.")),
+     dict(notes="This is a ten-minute talk. Its claim is not model performance. PneumoniaMNIST is an easy benchmark, and "
+                "the results are ordinary by design. The claim is about the pipeline: leakage safety, averaging over "
+                "seeds, calibration and rigour in interpretability can be enforced by gates and need not rest on someone "
+                "being careful.")),
     ("Disclosure", None, {0: "Disclosures", 1: "None", 13: "None"},
-     dict(notes="이해관계와 연구비는 없습니다.")),
+     dict(notes="We have no conflicts of interest and no funding to declare.")),
     ("Result · Table", "Gates",
      {0: "Two gates passed before any model was trained",
       13: "PneumoniaMNIST has no patient grouping, so the split is [[image-level]].",
@@ -90,18 +91,20 @@ SLIDES = [
                  ["Split leakage", "Train, validation and test sets share no sample", "Passed"],
                  ["Training hygiene", "Seeded RNGs; eval() at inference", "Passed"]],
           widths=GATE_W,
-          notes="학습 전에 두 게이트가 돌았습니다. 첫째는 분할 누출 검사로, 집합 연산으로 학습·검증·시험 표본이 겹치지 "
-                "않음을 증명합니다. 둘째는 코드를 읽는 린터로, 시드가 안 걸린 난수 생성이나 추론 시 eval 모드 누락을 "
-                "잡습니다. 둘 다 통과했습니다. 다만 이 벤치마크는 환자 단위 묶음이 없어서 표본 단위로만 증명됩니다. "
-                "그 한계를 슬라이드에 남겨 둡니다.")),
+          notes="Two gates ran before training. The first checks for split leakage: it proves by set arithmetic that the "
+                "training, validation and test samples do not overlap. The second is a linter that reads the code and "
+                "catches unseeded random number generation or a missing eval mode at inference. Both passed. But this "
+                "benchmark has no patient grouping, so the proof holds only at the image level. That limit stays on the "
+                "slide.")),
     ("Result · Figure", "Results",
      {0: f"Test AUROC was {auroc['mean']:.3f} ± {auroc['sd']:.3f} over {WORDS.get(n_seeds, n_seeds)} seeds",
       14: f"Ensemble AUROC {f3(ens['auroc'])} (95% CI {f3(auc_lo)} to {f3(auc_hi)}), bootstrap {ens['bootstrap_n']:,}. "
           f"n = {n_test}, prevalence {f3(prevalence)}."},
      dict(picture=FIG / "fig2_roc.png", align="ctr",
-          notes="세 시드 평균과 앙상블을 함께 보고합니다. MPS 백엔드가 완전한 결정론이 아니어서 단일 실행 숫자는 의미가 "
-                "약합니다. 그림은 앙상블의 ROC 곡선이고, 구간은 시험 세트를 부트스트랩으로 다시 뽑아 얻었습니다. "
-                "유병률이 0.625라 불균형이 있어서 AUPRC도 함께 봅니다.")),
+          notes="We report the mean over three seeds together with the ensemble. The MPS backend is not fully "
+                "deterministic, so a number from a single run means little. The figure is the ROC curve of the ensemble, "
+                "and the interval comes from bootstrap resampling of the test set. Prevalence is 0.625, so the classes "
+                "are imbalanced and we look at AUPRC as well.")),
     ("Result · Table", "Results",
      {0: "AUROC held across seeds; accuracy at 0.5 did not",
       13: f"AUROC spans [[{f3(lo_auc)} to {f3(hi_auc)}]]; accuracy spans [[2|{f3(lo_acc)} to {f3(hi_acc)}]].",
@@ -109,40 +112,41 @@ SLIDES = [
      dict(table=[["Seed", "AUROC", "AUPRC", "Accuracy"]]
           + [[str(s["seed"]), f3(s["auroc"]), f3(s["auprc"]), f3(s["accuracy"])] for s in seeds],
           widths=SEED_W,
-          notes="시드별 결과입니다. 판별력인 AUROC는 세 시드에서 거의 같습니다. 반면 임계값 0.5의 정확도는 시드마다 "
-                "꽤 달라서, 임계값에 의존하는 숫자는 한 번의 실행으로 믿기 어렵습니다. 그래서 평균과 표준편차를 "
-                "함께 보고합니다.")),
+          notes="These are the results by seed. AUROC, the measure of discrimination, is almost the same across the three "
+                "seeds. Accuracy at the 0.5 threshold varies quite a bit from seed to seed, so a number that depends on a "
+                "threshold is hard to trust from one run. That is why we report the mean and standard deviation together.")),
     ("Result · Figure", "Results",
      {0: "High AUROC, yet the probabilities were over-confident",
       14: f"Expected calibration error {f3(ece)}, Brier {f3(brier)}. Temperature scaling was not applied."},
      dict(picture=FIG / "fig3_calibration.png", align="ctr",
-          notes="가장 값어치 있는 출력이 모델을 더 나빠 보이게 만든 것이었습니다. 판별력은 좋은데 확률이 과신입니다. "
-                "그림에서 곡선이 대각선 아래에 있습니다. 의사결정에 쓰려면 보정이 먼저 필요하고, 여기서는 하지 않았다고 "
-                "분명히 밝힙니다.")),
+          notes="The most valuable output was the one that made the model look worse. Discrimination is good, but the "
+                "probabilities are over-confident. In the figure the curve lies below the diagonal. Using this for "
+                "decisions would need calibration first, and we state plainly that it was not done here.")),
     ("Result · Figure", "Results",
      {0: f"Grad-CAM passed both sanity checks (r = {r2(sd['mean_pearson_trained_vs_random_model'])}, "
          f"{r2(sd['mean_pearson_trained_vs_permuted_label_model'])})",
       14: f"{CREDIT}."},
      dict(picture=FIG / "fig4_gradcam.png", align="ctr",
-          notes="살리언시가 학습된 가중치와 라벨에 실제로 의존하는지 두 가지 무작위화 검사로 확인했습니다. 무작위 모델이나 "
-                "라벨을 섞어 학습한 모델의 지도와 상관이 거의 없었습니다. 그림 위쪽은 영상, 아래쪽은 겹친 지도입니다. "
-                "다만 통과가 곧 모델이 옳다는 증거는 아닙니다.")),
+          notes="We used two randomisation checks to see whether the saliency really depends on the learned weights and "
+                "on the labels. The maps had almost no correlation with those of a random model or of a model trained on "
+                "shuffled labels. The top row of the figure is the images and the bottom row the overlaid maps. Passing "
+                "these checks is still not evidence that the model is right.")),
     ("Limitations", "Limits",
      {0: "Why this is a demonstration, not a validation",
       13: "No external set", 16: "One small public benchmark; nothing here shows the result travels",
       14: "Image-level split", 17: "The gate proves disjoint images, not disjoint patients",
       15: "Attribution only", 18: f"No lesion masks, so no localisation metric; maps are not proof"},
-     dict(notes="한계 세 가지입니다. 외부 자료가 없다는 것, 분할이 표본 단위라는 것, 그리고 병변 마스크가 없어서 "
-                "국소화 지표를 계산할 수 없고 Grad-CAM은 귀속일 뿐 증거가 아니라는 것입니다. 외부 검증이 가장 큰 "
-                "빈칸입니다.")),
+     dict(notes="There are three limitations. There is no external dataset; the split is at the image level; and there "
+                "are no lesion masks, so no localisation metric can be computed and Grad-CAM is attribution, not proof. "
+                "External validation is the largest gap.")),
     ("Take-home", "Summary",
      {0: "What to take from this",
       1: ["Two gates passed before any training",
           "[[AUROC]] held; [[2|calibration]] did not",
           "Grad-CAM is attribution, not proof"]},
-     dict(notes="정리합니다. 게이트는 학습 전에 두 개가 통과했습니다. 판별력은 유지됐지만 보정은 그렇지 않았고, "
-                "Grad-CAM은 귀속일 뿐 증거가 아닙니다. 이 슬라이드의 숫자는 모두 결과 파일에서 읽어 온 것이라 "
-                "결과가 바뀌면 덱도 같이 바뀝니다.")),
+     dict(notes="To close: two gates passed before training. Discrimination held but calibration did not, and Grad-CAM is "
+                "attribution, not proof. Every number on these slides is read from the results files, so when a result "
+                "changes, the deck changes with it.")),
 ]
 
 

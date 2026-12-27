@@ -64,9 +64,7 @@ Buckets:
 | `skills/extend-cohort-study/references/harmonization_3country.csv` | A | KNHANES authoritative Korean variable labels. |
 | `skills/extend-cohort-study/tests/fixtures/main_alcohol_rows/harmonization_3country.csv` | A | Test fixture: rows copied from the reference CSV, keeping its KNHANES Korean variable labels. |
 | `skills/extend-cohort-study/tests/fixtures/main_alcohol_rows/harmonization_knhanes_nhanes.csv` | A | Test fixture: rows copied from the reference CSV, keeping its KNHANES Korean variable labels. |
-| `skills/define-variables/SKILL.md` | A/D | KNHANES-style dictionary sheet/row example (`5-1.복부초음파 r12`) + bilingual trigger. |
-| `skills/render-pdf-doc/references/pandoc_korean_cheatsheet.md` | A | Korean-PDF rendering reference (the skill renders Korean academic PDFs). +label in PR3. |
-| `skills/render-pdf-doc/references/known_pitfalls.md` | A | Korean-PDF rendering failure-mode demonstrations. +label in PR3. |
+| `skills/define-variables/SKILL.md` | D | Korean only in `triggers:`. |
 | `skills/render-pdf-doc/tests/test_font_faces.py` | A | Synthetic Hangul glyphs distinguish CJK coverage from Greek coverage across font collection faces. |
 
 ## KEEP — Korean-domain mode (Bucket A2)
@@ -157,18 +155,15 @@ English defaults, each with a `_ko` sibling below).
 The critiques that motivated `check_slide_tells.py` were written in Korean, and the scaffolding
 phrases the detector matches **are Korean strings** — "요약하자면", "핵심은 ~라는 점이다", "이는 세
 가지 층위에서 살펴볼 수 있다". A Korean deck built from an English brief still comes out with these
-in it, so the pattern bank has to carry them. Translating the quoted critique into English would
-also destroy it: the point of quoting a reviewer verbatim is that it is what they said.
+in it, so the pattern bank has to carry them. The quoted critiques themselves are given in
+English and marked as translations.
 
 | Path | Bucket | Why retained |
 |---|---|---|
 | `skills/present-paper/scripts/check_slide_tells.py` | A | Korean scaffolding-phrase patterns are the detector's subject matter — they must match Korean slide text. |
 | `skills/present-paper/scripts/check_slide_tells_challenge/make_fixtures.py` | A | The positive fixture plants Korean scaffolding phrases; the detector must find them. |
-| `skills/present-paper/references/ai_slide_tells.md` | A | Quotes the source critiques verbatim (reviewers, an investor, a practitioner). Paraphrasing a verbatim quote is not a translation, it is a fabrication. |
+| `skills/present-paper/references/ai_slide_tells.md` | A | The table of scaffolding phrases names the Korean strings the detector matches. The quoted critiques are in English, marked as translations. |
 | `skills/present-paper/references/critic_rubrics/slide.md` | A | Names the Korean scaffolding phrases a reviewer must look for. |
-| `skills/present-paper/templates/build_pptx_nature_lancet.py` | A | One Korean quote in a comment, explaining why the eyebrow/footer default was removed. |
-| `skills/present-paper/tests/test_builder_no_chrome.py` | A | Same quote, explaining what the test is defending against. |
-| `skills/present-paper/references/presentation_archetypes.md` | A | One verbatim quote from an investor explaining why they tell founders never to use AI for an IR deck — the sentence is the evidence for the archetype's warning, and paraphrasing a quote is not translation. |
 | `skills/present-paper/scripts/check_font_portability.py` | A | The blocklist matches typeface names as a deck writes them, and a Windows Korean face is written `맑은 고딕` in the OOXML as often as `Malgun Gothic`. Translating the key would stop it matching. |
 | `skills/present-paper/scripts/check_font_portability_challenge/make_fixtures.py` | A | The fixture that proves an inherited default fires needs real Korean on the slides — with Latin text the theme's East-Asian fallback is inert and the test would assert nothing. |
 | `skills/present-paper/references/spoken_notes_and_bilingual.md` | A | The failure modes it documents are language-specific and cannot be shown in English. A parallel list that drops its predicate (`맞춰 달라, 만들어 달라`) is grammatical in Korean and unspeakable aloud; the repeated-opener check needs a real opener (`…하고 가겠습니다`); the bilingual-label example (`Reading room / 판독실`) is the defect itself. All headings, rules, and prose are English — the Korean is the specimen. |
