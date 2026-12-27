@@ -43,9 +43,11 @@ Every skill ships a `skill.yml` beside `SKILL.md`. A missing or malformed contra
 ```yaml
 schema_version: 2
 name: skill-name
-layer: C                 # A script, B structured patch, C text, D decision only
+# layer: A script, B structured patch, C text, D decision only
+layer: C
 owner_domain: domain_from_capabilities_yml
-maturity: experimental   # official / experimental / community
+# maturity: official / experimental / community
+maturity: experimental
 when_to_use:
   - situation_this_skill_is_for
 when_NOT_to_use:

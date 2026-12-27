@@ -49,7 +49,8 @@ it simply does not gate.)
    - `CITATION.cff` — `version` + `date-released`.
    - `package.json` — `version` (npm).
    - `README.md`, `README.ko.md`, `README.zh-CN.md` — point the pinned `blob/vX.Y.Z` links and the
-     `npx medsci-skills@X.Y.Z` example at the new version.
+     `npx medsci-skills@X.Y.Z` example at the new version, and pin any
+     `blob/main` link that stood in for a file the previous tag lacked.
 3. **Regenerate the distribution manifest + catalogs:**
    - `python3 scripts/gen_distribution_manifest.py` — refreshes `distribution_manifest.json`
      (version, from `CITATION.cff`) + the `distribution_files.json` inventory. Run
