@@ -92,11 +92,20 @@ def _selects_with_penalty(text: str) -> "re.Match | None":
 REVIEW_TITLE = re.compile(r"(?<!\bfor\s)(?<!\bfor\sa\s)(?<!\bin\s)(?<!\bof\s)\b(?:systematic|scoping|umbrella|narrative)\s+(?:literature\s+)?review\b|\bmeta-?analys[ei]s\b", re.IGNORECASE)
 
 
+# A review that also develops a model: "Development of a prognostic model and systematic review", "in our cohort".
+OWN_MODEL_TITLE = re.compile(
+    r"\b(?:develop\w*|deriv\w*|validat\w*|cohort|trial)\b[^:]*\b(?:and|with|plus)\s+(?:an?\s+)?(?:updated\s+)?(?:systematic|scoping|umbrella|narrative|meta-?analys)", re.IGNORECASE)
+OWN_MODEL = re.compile(
+    r"\b(?:in|from|on|using)\s+our\s+(?:own\s+)?(?:cohort|patients|data(?:set)?|institution|hospital)\b"
+    r"|\bwe\s+(?:also\s+|then\s+)?(?:developed|trained|derived|built|fitted|enrolled|recruited)\b(?![^.\n]{0,60}\b(?:search|strateg|form|protocol|criteri))", re.IGNORECASE)
+
+
 def own_text(text: str) -> str:
     """What this study did: no Introduction, tables or references; empty for a review of other studies."""
     lines, out, skip = text.splitlines(), [], 0
     title = next((x for x in lines if x.startswith("# ")), "")
-    if REVIEW_TITLE.search(title) and not re.search(r"\bstudy\s+(?:and|with)\b|\bautomat\w*", title, re.IGNORECASE):
+    if (REVIEW_TITLE.search(title) and not re.search(r"\bstudy\s+(?:and|with)\b|\bautomat\w*", title, re.IGNORECASE)
+            and not OWN_MODEL_TITLE.search(title) and not OWN_MODEL.search(text)):
         return ""
     for line in lines:
         h = re.match(r"(#{1,6})\s+\**\s*(.*)", line)

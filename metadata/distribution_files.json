@@ -5803,8 +5803,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_cv_leakage.py",
-      "size": 10031,
-      "sha256": "76ea32b839c2926180c5b6ceb9fa4d57d9e82fdf13eb3a127e9e2ba107e2c1e8"
+      "size": 10745,
+      "sha256": "7eb3fd849c6edf30c3ca20ae3fd93e56627dd27f2eb5e4bf3a957cc8d9c3f80e"
     },
     {
       "path": "skills/self-review/scripts/check_dta_denominators.py",

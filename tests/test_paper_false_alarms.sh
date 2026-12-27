@@ -847,6 +847,11 @@ STILL_REPORTED = [
     (CV, "CV_SELECTION_LEAKAGE", paper("Feature selection was performed only on the training data before fitting. We evaluated accuracy using 5-fold cross-validation on the training data.")),
     (SELF + "check_dta_denominators.py", "DTA_DENOMINATOR_MISMATCH",
      DTA + "Overall sensitivity was 90% (27/30) and specificity was 90% (63/70). Sensitivity was 80% (8/10) for small and sensitivity was 80% (12/15) for large nodules.\n"),
+    # A review that also develops a model of its own.
+    (CV, "CV_SELECTION_LEAKAGE", paper("In our cohort, feature selection was performed on all patients before model fitting. Model accuracy was evaluated using 5-fold cross-validation.")
+     .replace("# Title", "# Development of a prognostic model and systematic review", 1)),
+    (CV, "CV_SELECTION_LEAKAGE", paper("We trained a model after feature selection on all patients. Model accuracy was evaluated using 5-fold cross-validation.")
+     .replace("# Title", "# Sepsis prediction: a systematic review and a new model", 1)),
     # Only the fitting stayed inside the folds.
     (CV, "CV_SELECTION_LEAKAGE", paper("Feature selection was performed on all patients. LASSO models were fitted only on the training folds. We used 5-fold cross-validation.")),
     # LASSO chooses the covariates of another model.
