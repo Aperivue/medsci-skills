@@ -67,6 +67,9 @@ SECTION_XREF = re.compile(
     r"appendix|appendices|supplement(?:ary|al)?|table|figure)\s+§",
     re.IGNORECASE)
 
+# "45 CFR §46" is a section of a law.
+LAW_BEFORE = re.compile(r"\b(?:CFR|C\.F\.R\.|USC|U\.S\.C\.|Act|Code|Law)(?:\s+of\s+\d{4})?,?\s*\(?$")
+
 INBODY_AI_DISCLOSURE = re.compile(
     r"generative ai was not used|artificial intelligence disclosure|"
     r"during the preparation of (?:this|the) (?:manuscript|work|study)[^.]{0,120}?"
@@ -133,7 +136,7 @@ def check(text: str, em_dash_max: int, placement: str | None = None) -> list[dic
 
     # SECTION_SYMBOL (Major) — only § used as a section cross-reference, not the
     # dagger-family author/affiliation footnote markers.
-    xrefs = list(SECTION_XREF.finditer(text))
+    xrefs = [m for m in SECTION_XREF.finditer(text) if not LAW_BEFORE.search(text[max(0, m.start() - 30):m.start()])]
     if xrefs:
         n = len(xrefs)
         first = xrefs[0].start()

@@ -16,6 +16,10 @@ Verdict:
                                 CV", "inside the training fold") is present. The
                                 headline CV metric is likely optimistic.
 
+Read for this study only: the Introduction, tables, the reference list and a systematic review of other
+people's models are left out. LASSO and elastic net do not count where the sentence names
+them as a model that predicts or is compared with others, unless it also selects with them; "log odds" counts where it ranks features or words.
+
 Conservative by construction: fires only when BOTH a selection token AND a CV token
 appear AND no nesting-disclosure token is anywhere in the document. A single
 "within each training fold" / "nested cross-validation" sentence suppresses it.
@@ -37,24 +41,25 @@ from pathlib import Path
 # A data-driven selection / construction step that must be nested inside CV.
 SELECTION = re.compile(
     r"\bfeature\s+selection\b|\bselected\s+(?:the\s+)?(?:top\s+)?\d+\s+(?:features|variables|predictors)"
-    r"|\blog[-\s]?odds\b|\bvocabulary\s+(?:construction|was\s+built|building)\b|\bbuilt\s+(?:a\s+)?vocabulary"
+    r"|\blog[-\s]?odds\b(?=[^.\n]{0,120}\b(?:select|filter|rank|features?|vocabulary|words?|terms|tokens?|n-?grams?)\w*)"
+    r"|\b(?:select|filter|rank)\w*\b[^.\n]{0,80}\blog[-\s]?odds\b|\bvocabulary\s+(?:construction|was\s+built|building)\b|\bbuilt\s+(?:a\s+)?vocabulary"
     r"|\bfeature\s+ranking\b|\bunivariate\s+(?:filter|screening|selection)\b|\btop[-\s]?k\s+features"
     r"|\bmutual[-\s]information\s+(?:selection|ranking)\b|\bchi[-\s]?square(?:d)?\s+selection"
     r"|\b(?:selected|chose|retained|kept)\s+(?:the\s+)?(?:most\s+)?(?:informative|discriminative|predictive)\s+features"
     r"|\bthreshold(?:ed|ing)?\b[^.\n]{0,40}\b(?:on|over|across|using)\s+the\s+(?:entire|full|whole|complete)\s+(?:data|dataset|cohort|corpus)"
-    r"|\b(?:LASSO|elastic[-\s]net|recursive\s+feature\s+elimination|RFE|Boruta)\b",
+    r"|\b(?:recursive\s+feature\s+elimination|RFE|Boruta)\b",
     re.IGNORECASE)
 
 # A cross-validation evaluation.
 CV = re.compile(
-    r"\bcross[-\s]?validat(?:ion|ed)\b|\b\d+[-\s]?fold\b|\bk[-\s]?fold\b"
+    r"\bcross[-\s]?validat(?:ion|ed)\b|(?<![\d.])\b\d+[-\s]?fold\b(?!\s+(?:\w+ly\s+)?(?:higher|lower|greater|larger|smaller|more|less|fewer|increas|decreas|reduc|chang|ris[ek]|excess|elevat|differen|coverage|dilution|enrich))|\bk[-\s]?fold\b"
     r"|\bleave[-\s]one[-\s]out\b|\bLOOCV\b|\bstratified\s+(?:\d+[-\s]?)?fold",
     re.IGNORECASE)
 
 # Disclosure that the selection is correctly nested inside the CV training folds.
 NESTING = re.compile(
-    r"\bnested\s+(?:cross[-\s]?validat|CV)\b"
-    r"|\bwithin\s+each\s+(?:training\s+)?fold\b|\binside\s+(?:the\s+)?training\s+(?:fold|partition|split)"
+    r"\bnested,?\s+(?:(?:repeated|stratified|patient-level|(?:\d+|k|two|three|four|five|ten)[-\s]?fold|\d+\s?[x\u00d7]\s?\d+|leave-one-out)\s+){0,3}(?:cross[-\s]?validat\w*|CV\b)"
+    r"|\bwithin\s+each\s+(?:(?:training|outer|inner|cross[-\s]?validation|CV)\s+){0,3}fold\b|\binside\s+(?:the\s+)?training\s+(?:fold|partition|split)"
     r"|\bper[-\s]?fold\b|\bfold[-\s]specific\b|\bfor\s+each\s+(?:training\s+)?fold\b"
     r"|\bon\s+the\s+training\s+(?:fold|partition|split|set)\s+only\b"
     r"|\brefit(?:ted)?\s+within\b|\brepeated\s+(?:in|within|inside)\s+each\s+fold"
@@ -62,8 +67,42 @@ NESTING = re.compile(
     re.IGNORECASE)
 
 
+INTRODUCTION = re.compile(r"(?:\d+\.?\s+)?(?:introduction|background|objectives?|importance|references|bibliography)(?:\s+(?:and|&)\s+\w+)?[\s*:]*$", re.IGNORECASE)
+PENALISED = re.compile(r"\b(?:LASSO|elastic[-\s]net|least\s+absolute\s+shrinkage)\b", re.IGNORECASE)
+SELECTS = re.compile(r"\b(?:select|screen|retain|filter|identif|reduc|shr[iu]nk(?!age\s+and)|kept|keep|cho[os]|leaving|yield|non-?zero|signature)\w*(?!\s+operator)", re.IGNORECASE)
+AS_A_MODEL = re.compile(
+    r"\b(?:ridge|random\s+forests?|gradient[-\s]boost\w*|(?:Extreme|Light|Cat)\s*(?:gradient|GBM|boost)|XGBoost|support\s+vector|SVM|neural\s+networks?|"
+    r"k-?nearest|naive\s+Bayes|decision\s+trees?|outperform\w*)\b|"
+    r"\bmodels?\s+(?:\w+\s+){0,2}(?:using|with|by)\s+(?:elastic[-\s]net|LASSO)\b", re.IGNORECASE)
+
+
+def _selects_with_penalty(text: str) -> "re.Match | None":
+    """The first LASSO or elastic net that is not only a prediction model: "we compared LASSO, ridge and XGBoost"."""
+    for m in PENALISED.finditer(text):
+        a = max(text.rfind("\n", 0, m.start()), text.rfind(". ", 0, m.start())) + 1
+        ends = [e for e in (text.find("\n", m.end()), text.find(". ", m.end())) if e >= 0]
+        sentence = text[a:min(ends, default=len(text))]
+        if not AS_A_MODEL.search(sentence) or (
+                SELECTS.search(sentence) and re.search(r"\b(?:features?|variables?|predictors?|covariates?|parameters?|factors?|characteristics|coefficients?|items?|\w*markers?|genes?|proteins?)\b", sentence, re.IGNORECASE)):
+            return m
+    return None
+
+
+def own_text(text: str) -> str:
+    """What this study did: no Introduction, tables or references."""
+    lines, out, skip = text.splitlines(), [], 0
+    for line in lines:
+        h = re.match(r"(#{1,6})\s+\**\s*(.*)", line)
+        if h and not (skip and len(h.group(1)) > skip):
+            skip = len(h.group(1)) if INTRODUCTION.match(h.group(2)) else 0
+        if not skip and not line.lstrip().startswith("|"):
+            out.append(line)
+    return "\n".join(out)
+
+
 def check(text: str) -> list[dict]:
-    sel = SELECTION.search(text)
+    text = own_text(text)
+    sel = SELECTION.search(text) or _selects_with_penalty(text)
     cv = CV.search(text)
     if not (sel and cv):
         return []

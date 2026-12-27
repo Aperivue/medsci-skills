@@ -157,12 +157,48 @@ def _iter_tables(text: str):
         yield header, group_cols, p_col, rows
 
 
+EVERYONE_HEADER_RE = re.compile(r"\b(?:total|overall|all|entire|whole|both|combined|pooled)\b", re.I)
+
+
+def _group_name(head: str) -> str:
+    """"Drug A (n = 50)" without its n."""
+    return HEADER_N_RE.sub("", head).strip(" ()[],;")
+
+
+def _adds_up(rows, everyone: int, columns: list[int]) -> bool:
+    """In at least half of the count rows the column holds the sum of the others. A "Combined therapy"
+    arm as large as the two single-drug arms together does not."""
+    found = []
+    for cells, _ in rows:
+        counts = {j: COUNT_CELL_RE.match(cells[j]) for j in columns if j < len(cells)}
+        if len(counts) == len(columns) and all(counts.values()):
+            n = {j: int(m.group(1).replace(",", "")) for j, m in counts.items()}
+            found.append(abs(2 * n[everyone] - sum(n.values())) <= max(1, 0.05 * n[everyone]))
+    return bool(found) and 2 * sum(found) >= len(found)
+
+
 def audit(text: str, source: str) -> Report:
     rep = Report(source=source)
     for header, group_cols, p_col, rows in _iter_tables(text):
         if len(group_cols) < 2 or p_col is None:
             continue
-        g1, g2 = group_cols[0], group_cols[1]
+        # The groups of the first P stand before it ("Before A | Before B | P | After A | After B | P").
+        compared = [j for j in group_cols if j < p_col] or group_cols
+        size = {j: int(HEADER_N_RE.search(header[j]).group(1).replace(",", "")) for j in compared}
+        everyone = [j for j in compared if EVERYONE_HEADER_RE.search(header[j])
+                    and abs(2 * size[j] - sum(size.values())) <= 0.05 * size[j] and _adds_up(rows, j, compared)]
+        named = [j for j in compared if re.search(rf"\b{re.escape(_group_name(header[j]))}\b", header[p_col])] if re.search(r"\bvs\b", header[p_col]) else []
+        if len(compared) > 2 and len(named) == 2:
+            compared = named  # "P value (A vs B)"
+        elif len(compared) > 2 and len(everyone) == 1:
+            compared = [j for j in compared if j != everyone[0]]
+        # "Derivation (n = 1566)" over "Total, No." and "No. (%)": one group in two columns.
+        spanned = len(compared) == 2 and header[compared[0]] == header[compared[1]] and any(
+            cells[compared[0]] != cells[compared[1]] and not re.match(r"\s*\d", cells[compared[0]])
+            for cells, _ in rows[:3] if max(compared) < len(cells))
+        if len(compared) != 2 or spanned:
+            continue  # three or more groups: the P is of all of them; or one group under a header of two columns
+        g1, g2 = compared
         n1 = int(HEADER_N_RE.search(header[g1]).group(1).replace(",", ""))
         n2 = int(HEADER_N_RE.search(header[g2]).group(1).replace(",", ""))
 
