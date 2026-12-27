@@ -46,8 +46,102 @@ UNLISTED = (SYNC + "check_credit_integrity.py", "AUTHOR_UNLISTED")
 INITIALS = (SYNC + "check_credit_integrity.py", "INITIALS_UNRESOLVED")
 AI_USE = (SYNC + "check_disclosure_availability.py", "ai_disclosure_tokens")
 
+CV = SELF + "check_cv_leakage.py"
+SURVIVAL = ("## Abstract\n\n### Results\n\nThere was no significant difference in overall survival (hazard ratio, 0.98 [95% CI, 0.87 to 1.10]).\n\n"
+            "### Conclusions\n\n")
+REFS = "## References\n\n" + "\n".join(f"{i}. Someone. A title. J Test. 2020." for i in range(1, 5))
+DTA = "# Title\n\n## Methods\n\n" + table("| Item | Patients |", "| --- | --- |", "| Benign | 60 |", "| Malignant | 45 |") + "\n\n## Results\n\n"
+
 # (name, detector, verdict, correct text, text with a real error)
 CASES = [
+    # The alert types most often wrong in the second measurement of December 2026.
+    ("a count behind a percentage", *ORDER,
+     paper("We enrolled adults [1,2].", "Fever was common (60.5% [712]) and cough less so (8.6% [2]). It agrees [3,4].", REFS),
+     paper("We enrolled adults [1,2].", "Fever was common, 60.5% [4]. It agrees [3].", REFS)),
+    ("the size of an image patch", *ORDER,
+     paper("We enrolled adults [1,2] and cut [160, 160, 160] patches.", "It agrees [3,4]."),
+     paper("We enrolled adults [1,2] and cut patches [16, 17, 18].", "It agrees [3,4].")),
+    ("a count in a table cell", SELF + "check_citation_order.py", "REFERENCE_COUNT_MISMATCH",
+     paper("We enrolled adults [1,2].", table("| Item | All |", "| --- | --- |", "| Score, mean (SD) [No.] | 4.9 (1.2) [704] |")
+           + "\n\nIt agrees [3,4].", REFS),
+     paper("We enrolled adults [1,2].", "It agrees [3,4,704].", REFS)),
+    ("a range after mean and SD", SELF + "check_citation_order.py", "REFERENCE_COUNT_MISMATCH",
+     paper("We enrolled adults [1,2].", table("| Set | Age |", "| --- | --- |", "| A | 60.2 \u00b1 15.6 [36\u2013100] |")
+           + "\n\nIt agrees [3,4].", REFS),
+     paper("We enrolled adults [1,2].", "It agrees [3,4,36-100].", REFS)),
+    ("a section of a law", SELF + "check_citation_order.py", "DANGLING_SECTION_XREF",
+     paper("The registry holds Section 251 approval. The Safety and Innovation Act Section 907 applies."),
+     paper("The registry holds the approval named in Section 3. The Act applies.")),
+    ("a law cited with a section sign", SELF + "check_classical_style.py", "SECTION_SYMBOL",
+     paper("The study was exempt under 45 CFR \u00a746."), paper("The model is given in \u00a74.")),
+    ("a family name of two words", *UNLISTED,
+     byline("Paul Rossi, Maria Rivas Santos, Dana Van Dyck", "P. Rossi: study design. M. Rivas Santos: analysis. D. Van Dyck: data."),
+     byline("Paul Rossi, Maria Rivas Santos, Dana Van Dyck", "P. Rossi: study design. M. Rivas Santos: analysis.")),
+    ("a nursing degree after the name", *INITIALS,
+     byline("Paul Rossi, Derek Pine NP, Beth Oliver DNP", "P.R. designed the study. D.P. and B.O. collected data."),
+     byline("Paul Rossi, Derek Pine NP, Beth Oliver DNP", "P.R. designed the study. D.P. and B.Q. collected data.")),
+    ("a double name with a space or a missing point", *INITIALS,
+     byline("Paul Rossi, Julia Tell-Sommer, Tony West-Cole", "P.R. and J. T.-S. designed the study. T.W.-C. wrote it. T.W-C. holds a patent."),
+     byline("Paul Rossi, Julia Tell-Sommer, Tony West-Cole", "P.R. and J. T.-S. designed the study. T.W.-C. wrote it. T.V-C. holds a patent.")),
+    ("numbers that tell two authors apart", *INITIALS,
+     byline("Paul Rossi, Shu Zhang, Shan Zhang", "P.R. and S. Z.1 designed the study. S. Z.2 wrote it."),
+     byline("Paul Rossi, Shu Zhang, Shan Zhang", "P.R. and S. Z.1 designed the study. S. Z. wrote it.")),
+    ("a pair of initials without points", *UNLISTED,
+     byline("Paul Rossi, Christina C. Dahl, Anja Olsen", "P.R. designed the study. CCD and AO contributed with expertise."),
+     byline("Paul Rossi, Christina C. Dahl, Anja Olsen", "P.R. designed the study. CCD and MRI contributed with expertise.")),
+    ("an elastic net that only predicts", CV, "CV_SELECTION_LEAKAGE",
+     paper("We compared elastic net, ridge and random forest by 5-fold cross-validation."),
+     paper("We selected proteins with elastic net and tested the model by 5-fold cross-validation.")),
+    ("feature selection by others", CV, "CV_SELECTION_LEAKAGE",
+     paper("We used 5-fold cross-validation.", rest="## Introduction\n\nEarlier work needed manual feature selection."),
+     paper("We used 5-fold cross-validation after feature selection.")),
+    ("a fold change", CV, "CV_SELECTION_LEAKAGE",
+     paper("We used LASSO to select proteins.", "Levels were 3-fold higher and fell 5.4 fold."),
+     paper("We used LASSO to select proteins.", "Accuracy in 3-fold testing was higher.")),
+    ("nesting named with its folds", CV, "CV_SELECTION_LEAKAGE",
+     paper("We used feature selection in a nested 5-fold cross-validation framework."),
+     paper("We used feature selection in a repeated 5-fold cross-validation framework. Means for imputation of each feature came exclusively from the training set.")),
+    ("a study without funding", SYNC + "check_disclosure_availability.py", "funding_present",
+     paper(rest="## Acknowledgements\n\nThis research received no specific grant from any funding agency."),
+     paper(rest="## Acknowledgements\n\nThis research received no specific help from any agency.")),
+    ("a funder that is thanked", SYNC + "check_disclosure_availability.py", "funding_present",
+     paper(rest="## Acknowledgements\n\nWe thank the Region for their financial support of this work."),
+     paper(rest="## Acknowledgements\n\nWe thank the Region for their technical support of this work.")),
+    ("a code statement that needs no link", SYNC + "check_disclosure_availability.py", "code_availability_resolvable",
+     paper(rest="## Code availability\n\nNot applicable."),
+     paper(rest="## Code availability\n\nThe code is available on request.")),
+    ("a closed code with its reason", SYNC + "check_disclosure_availability.py", "code_availability_resolvable",
+     paper(rest="## Code availability\n\nThe code used in this study is proprietary and cannot be shared due to a contract."),
+     paper(rest="## Code availability\n\nThe code used in this study will be shared.")),
+    ("a volume that starts with Total", SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Total volume | Cases (%) |", "| --- | --- |", "| Total volume < 2 mL | 47 (43.5%) |", "| 2 to 50 mL | 33 (30.6%) |", "| > 50 mL | 28 (25.9%) |"),
+     table("| Volume | Cases (%) |", "| --- | --- |", "| Total | 108 |", "| 2 to 50 mL | 33 (30.6%) |", "| > 50 mL | 28 (29.5%) |")),
+    ("rows divided over the columns", SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Home | Cases (n = 300) | Controls (n = 500) |", "| --- | --- | --- |", "| Urban | 100 (25.0%) | 300 (75.0%) |", "| Rural | 150 (37.5%) | 250 (62.5%) |"),
+     table("| Home | Cases (n = 300) | Controls (n = 500) |", "| --- | --- | --- |", "| Urban | 100 (25.0%) | 300 (60.0%) |", "| Rural | 200 (66.7%) | 200 (40.0%) |")),
+    ("rows about a part of the column", SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Item | All (n = 45) |", "| --- | --- |", "| Female | 36 (80.0%) |", "| Current smoking in females | Current smoking in females |", "| No | 27 (75.0%) |", "| Yes | 9 (25.0%) |"),
+     table("| Item | All (n = 45) |", "| --- | --- |", "| Female | 36 (80.0%) |", "| Current smoking in females | Current smoking in females |", "| No | 27 (75.0%) |", "| Yes | 9 (35.0%) |")),
+    ("group sizes in the first body row", SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| (a) All lobes |  |  |", "| --- | --- | --- |", "| Score | 0 (n = 875) | 1 (n = 1103) |", "| Cancer | 24 (2.74%) | 35 (3.17%) |", "| Nodule | 840 (96.0%) | 1059 (96.0%) |"),
+     table("| (a) All lobes |  |  |", "| --- | --- | --- |", "| Score | 0 (n = 875) | 1 (n = 1103) |", "| Cancer | 24 (2.74%) | 35 (3.17%) |", "| Nodule | 840 (96.0%) | 1059 (90.0%) |")),
+    ("a null with its GRADE certainty", *NULL,
+     paper("Evidence was rated with GRADE.", rest="## Conclusion\n\nFluid therapy showed no evidence of benefit, with moderate certainty."),
+     paper("Evidence was rated with GRADE.", rest="## Conclusion\n\nFluid therapy showed no evidence of benefit, with moderate cost.")),
+    ("two trends", *NULL,
+     paper(rest="## Conclusion\n\nMore training coincided with fewer delays but not with fewer deaths."),
+     paper(rest="## Conclusion\n\nMore training was associated with fewer delays but not with fewer deaths.")),
+    ("a P value over three groups", SELF + "check_reported_p_from_counts.py", "P_NOT_REPRODUCIBLE",
+     table("| Item | A (N = 290) | B (N = 215) | C (N = 160) | P value |", "| --- | --- | --- | --- | --- |",
+           "| Block | 30 (10.3) | 18 (8.4) | 60 (37.5) | <0.001 |", "| Male | 145 (50) | 108 (50) | 80 (50) | 0.99 |"),
+     table("| Item | A (N = 290) | B (N = 215) | P value |", "| --- | --- | --- | --- |",
+           "| Block | 30 (10.3) | 18 (8.4) | <0.001 |", "| Male | 145 (50) | 108 (50) | 0.99 |")),
+    ("one accuracy table over three tasks", SELF + "check_dta_denominators.py", "DTA_DENOMINATOR_MISMATCH",
+     DTA + table("| Metric | Type | Stage | Grade |", "| --- | --- | --- | --- |", "| Sensitivity (%) | 91 (93/102) | 69 (18/26) | 81 (17/21) |"),
+     DTA + "Sensitivity was 91% (93/102).\n"),
+    ("a table with a Total row for each set", SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | Count |", "| --- | --- |", "| Set A | |", "| Male | 54 |", "| Female | 46 |", "| Total | 100 |", "| Set B | |", "| Male | 30 |", "| Female | 20 |", "| Total | 50 |"),
+     table("| Group | Count |", "| --- | --- |", "| Set A | |", "| Male | 54 |", "| Female | 46 |", "| Total | 120 |", "| Set B | |", "| Male | 30 |", "| Female | 20 |", "| Total | 50 |")),
     # The five alert types most often wrong in the December 2026 measurement.
     ("a null of a cited study", *NULL,
      paper(rest="## Discussion\n\nAn earlier trial showed no difference in survival [12]."),
@@ -414,6 +508,58 @@ CASES = [
 
 # More real errors of the same kinds, each lost at some point while the fixes were written.
 STILL_REPORTED = [
+    (CV, "CV_SELECTION_LEAKAGE", paper("Radiomic features were submitted to LASSO regression in all 240 patients. We used 5-fold cross-validation.")),
+    (CV, "CV_SELECTION_LEAKAGE", paper("Feature selection was performed on the 300 patients and SMOTE was applied only to the training folds. We used 5-fold cross-validation.")),
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Item | A (n = 80) | B (n = 60) |", "| --- | --- | --- |", "| Male | 50 (58.1%) | 36 (41.9%) |", "| Female | 30 (55.6%) | 24 (44.4%) |", "| Diabetes | 20 (25.0%) | 15 (25.0%) |")),
+    (SELF + "check_dta_denominators.py", "DTA_DENOMINATOR_MISMATCH",
+     DTA + "Per patient, sensitivity was 91% (36/40) and specificity was 90% (54/60). Per vessel, sensitivity was 88% (92/104). Per segment, sensitivity was 80% (160/200).\n"),
+    (*NULL, paper(abstract="## Abstract\n\nThere was no significant difference in mortality among patients with diabetes (HR, 0.98; 95% CI, 0.90 to 1.07). "
+                           "Overall mortality was 5% vs 6% (P = .4). Aspirin did not affect mortality.\n\n")),
+    (*NULL, paper(abstract="## Abstract\n\nThere was no difference in mortality at 30 days (RR, 0.98; 95% CI, 0.90 to 1.07). Later more died (P = .4). "
+                           "Aspirin did not affect mortality at 1 year.\n\n")),
+    (*NULL, paper(rest="## Conclusion\n\nAspirin reduced pain (high-certainty evidence). Aspirin had no effect on mortality.")),
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | n |", "| --- | --- |", "| Total | 110 |", "| Total center A | 70 |", "| Male | 40 |", "| Female | 30 |", "| Total center B | 30 |", "| Male | 20 |", "| Female | 10 |")),
+    (SELF + "check_citation_order.py", "REFERENCE_COUNT_MISMATCH",
+     paper("We enrolled adults [1,2].", "It agrees [3,4]. Doe et al reported a sensitivity of 89% [112], higher than ours.", REFS)),
+    (SYNC + "check_disclosure_availability.py", "funding_present", paper("This study received no funding from the manufacturer of the contrast agent.")),
+    (SYNC + "check_disclosure_availability.py", "code_availability_resolvable", paper(rest="## Code availability\n\nThe code cannot be shared for now.")),
+    (SYNC + "check_disclosure_availability.py", "code_availability_resolvable",
+     paper(rest="## Code availability\n\nNo new code was developed for statistics. The training code will be released later.")),
+    (SELF + "check_reported_p_from_counts.py", "P_NOT_REPRODUCIBLE",
+     table("| Item | Patients (n = 50) | Patients (n = 50) | P value |", "| --- | --- | --- | --- |", "| Diabetes | 10 (20%) | 40 (80%) | 0.60 |", "| Smoker | 20 (40%) | 21 (42%) | 0.84 |")),
+    (SELF + "check_reported_p_from_counts.py", "P_NOT_REPRODUCIBLE",
+     table("| Item | A (n = 50) | B (n = 50) | C (n = 50) | P value (A vs B) |", "| --- | --- | --- | --- | --- |", "| Diabetes | 10 (20%) | 40 (80%) | 9 (18%) | 0.60 |", "| Smoker | 20 (40%) | 21 (42%) | 20 (40%) | 0.84 |")),
+    # Real errors that a first version of the fixes above hid.
+    (CV, "CV_SELECTION_LEAKAGE", "# Background parenchymal enhancement on MRI predicts response\n\n## Methods\n\nFeatures were chosen "
+     "by recursive feature elimination in all patients. We used 10-fold cross-validation.\n"),
+    (CV, "CV_SELECTION_LEAKAGE", paper("LASSO regression was fitted to 1218 radiomic features, and the 12 with nonzero coefficients entered the "
+                                       "model. We used 10-fold cross-validation.")),
+    (CV, "CV_SELECTION_LEAKAGE", paper("Feature selection was done on all patients. We compared nested models using 10-fold cross-validation.")),
+    (CV, "CV_SELECTION_LEAKAGE", paper("Feature selection used the full cohort, and scaling was fitted only on the training data. We used 5-fold cross-validation.")),
+    (SELF + "check_dta_denominators.py", "DTA_DENOMINATOR_MISMATCH",
+     DTA + "Overall sensitivity was 88% (42/48). Sensitivity was 78% (14/18) for small and sensitivity was 93% (25/27) for large nodules.\n"),
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | Count |", "| --- | --- |", "| Male | 54 |", "| Female | 46 |", "| Total included | 100 |", "| Excluded | 20 |", "| Total screened | 130 |")),
+    (SELF + "check_reported_p_from_counts.py", "P_NOT_REPRODUCIBLE",
+     table("| Item | A (N = 290) | B (N = 215) | Entire cohort (N = 505) | P value |", "| --- | --- | --- | --- | --- |",
+           "| Block | 30 (10.3) | 18 (8.4) | 48 (9.5) | <0.001 |", "| Male | 145 (50) | 108 (50) | 253 (50.1) | 0.99 |")),
+    (*NULL, paper(abstract=SURVIVAL + "Aspirin did not improve overall survival or quality of life.\n\n")),
+    (*NULL, paper(abstract=SURVIVAL + "Aspirin did not improve overall survival among women with diabetes.\n\n")),
+    (*NULL, paper(abstract="## Abstract\n\n### Results\n\nDrug A had no effect on pain (mean difference, 0.1 [95% CI, -0.2 to 0.3]).\n\n"
+                           "### Conclusions\n\nDrug B had no effect on pain.\n\n")),
+    (*NULL, paper(abstract="## Abstract\n\n### Conclusions\n\nThe model did not improve sensitivity. Readers had high certainty in their ratings.\n\n")),
+    (SELF + "check_citation_order.py", "DANGLING_SECTION_XREF", paper("The results in Section 3.2 support the use of the model.")),
+    (*ORDER, paper("We enrolled adults [1,2].", "It agrees [3]. A prior model reached 92% [45]. See [4].", REFS)),
+    (*UNLISTED, byline("Paul Rossi, Chen Tao, Min Ryu", "P.R. designed the study and reviewed the CT and MR images.")),
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
+     conclusion("Plaque was a prognostic marker of stroke.").replace(
+         "## Conclusion", "## Results\n\nThe mean HR was 72.5 beats per minute. A cohort with a median follow-up of 8 years agrees (HR, 1.80; 95% CI, 1.2-2.1) [12].\n\n## Conclusion")),
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Item | Patients, n (%) |", "| --- | --- |", "| Total (age \u2265 65 years) | 200 |", "| Diabetes | 50 (25.0%) |", "| Smoking | 30 (25.0%) |")),
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Item | Cases (n = 300) | Controls (n = 500) |", "| --- | --- | --- |", "| Diabetes | 60 (37.5%) | 100 (62.5%) |", "| Male | 150 (50.0%) | 200 (40.0%) |")),
     *[(SELF + "check_claim_artifact.py", "PRIMARY_REASSIGNED", paper(sentence)) for sentence in (
         "The primary outcome changed from 30-day mortality to 90-day mortality.",
         "The primary efficacy endpoint of the trial changed from overall survival to response.",
@@ -680,10 +826,94 @@ STILL_REPORTED = [
     # Two percentages swapped in a partition that adds up to 100.
     (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
      table("| Characteristic | Value |", "|---|---|", "| Stage I | 40 (40%) |", "| Stage II | 35 (25%) |", "| Stage III | 25 (35%) |")),
+    # Participants add up through the subtotals, events do not.
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | n | Events |", "| --- | --- | --- |", "| Stage I | 40 | 4 |", "| Stage II | 30 | 3 |", "| Total early stage | 70 | 7 |",
+           "| Stage III | 20 | 2 |", "| Stage IV | 10 | 1 |", "| Total | 100 | 20 |")),
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | n | Events |", "| --- | --- | --- |", "| Total | 100 | 20 |", "| Total, site A | 60 | 6 |", "| Men | 30 | 3 |", "| Women | 30 | 3 |",
+           "| Total, site B | 40 | 4 |", "| Men | 20 | 2 |", "| Women | 20 | 2 |")),
+    # Features chosen on the training data, then cross-validated on the same data: the held-out folds took part in the choice.
+    (CV, "CV_SELECTION_LEAKAGE", paper("Feature selection was performed only on the training data before fitting. We evaluated accuracy using 5-fold cross-validation on the training data.")),
+    (SELF + "check_dta_denominators.py", "DTA_DENOMINATOR_MISMATCH",
+     DTA + "Overall sensitivity was 90% (27/30) and specificity was 90% (63/70). Sensitivity was 80% (8/10) for small and sensitivity was 80% (12/15) for large nodules.\n"),
+    # "in years" is a unit, not a part of the patients.
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Characteristic, n (%) | All (n = 100) |", "| --- | --- |", "| Age in years | |", "| Under 50 | 30 (60%) |", "| 50 or older | 20 (40%) |")),
+    # A split after the grand total: the same people, other events.
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | n | Events |", "| --- | --- | --- |", "| Stage I | 40 | 4 |", "| Stage II | 30 | 3 |", "| Total early stage | 70 | 7 |", "| Stage III | 20 | 2 |",
+           "| Stage IV | 10 | 1 |", "| Total | 100 | 10 |", "| Male | 55 | 11 |", "| Female | 45 | 9 |")),
+    (CV, "CV_SELECTION_LEAKAGE", paper("Feature selection was not restricted to the training folds. We evaluated accuracy using 5-fold cross-validation.")),
+    # The interval is of the women only.
+    (*NULL, paper(abstract="## Abstract\n\nAspirin had no effect on pain in women (mean difference, 0.1 [95% CI, -0.2 to 0.3]). Aspirin had no effect on pain.\n\n")),
+    # A stratum after the grand total.
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | n |", "| --- | --- |", "| Stage I | 40 |", "| Stage II | 30 |", "| Total early stage | 70 |", "| Stage III | 20 |", "| Stage IV | 10 |", "| Total | 100 |", "| Unstaged | 15 |")),
+    # The interval is another trial's.
+    (*NULL, paper(abstract="## Abstract\n\nAspirin had no effect on pain in a previous trial (mean difference, 0.1 [95% CI, -0.2 to 0.3]). "
+                           "We randomized 80 patients to aspirin or placebo. Aspirin had no effect on pain.\n\n")),
+    # The table says its percentages are of the column.
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Residence, n (column %) | Cases (n = 100) | Controls (n = 200) |", "| --- | --- | --- |", "| Urban | 30 (60.0%) | 20 (40.0%) |", "| Rural | 70 (70.0%) | 30 (30.0%) |")),
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("Table 1. Residence. Values are n (column %).", "", "| Residence | Cases (n = 100) | Controls (n = 200) |", "| --- | --- | --- |", "| Urban | 30 (60.0%) | 20 (40.0%) |", "| Rural | 70 (70.0%) | 30 (30.0%) |")),
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
+     conclusion("Carotid plaque was a prognostic marker of stroke.").replace(
+         "## Conclusion", "## Results\n\nOver 15 years of follow-up, carotid plaque predicted cancer mortality (HR = 1.80, 95% CI 1.20-2.10).\n\n## Conclusion")),
+    # One hazard ratio has the exposure, another the outcome.
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
+     conclusion("Plaque was a prognostic marker of stroke.").replace(
+         "## Conclusion", "## Results\n\nOver 15 years of follow-up, plaque predicted cancer mortality (HR = 1.80, 95% CI 1.20-2.10). Smoking predicted stroke (HR = 1.50, 95% CI 1.10-1.90).\n\n## Conclusion")),
+    # A review that also develops a model of its own.
+    (CV, "CV_SELECTION_LEAKAGE", paper("In our cohort, feature selection was performed on all patients before model fitting. Model accuracy was evaluated using 5-fold cross-validation.")
+     .replace("# Title", "# Development of a prognostic model and systematic review", 1)),
+    (CV, "CV_SELECTION_LEAKAGE", paper("We trained a model after feature selection on all patients. Model accuracy was evaluated using 5-fold cross-validation.")
+     .replace("# Title", "# Sepsis prediction: a systematic review and a new model", 1)),
+    # Only the fitting stayed inside the folds.
+    (CV, "CV_SELECTION_LEAKAGE", paper("Feature selection was performed on all patients. LASSO models were fitted only on the training folds. We used 5-fold cross-validation.")),
+    # LASSO chooses the covariates of another model.
+    (CV, "CV_SELECTION_LEAKAGE", paper("LASSO selected 12 covariates from the full cohort before fitting random forest. We evaluated accuracy using 5-fold cross-validation.")),
+    # The rating is of the other result.
+    (*NULL, paper("We rated evidence with GRADE.", rest="## Conclusion\n\nAspirin reduced pain with moderate certainty and had no effect on mortality.")),
+    # The hazard ratio is about something else than the claim.
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
+     conclusion("Plaque was a prognostic marker of stroke.").replace(
+         "## Conclusion", "## Results\n\nOver 15 years of follow-up, smoking predicted cancer mortality (HR = 1.80, 95% CI 1.20-2.10).\n\n## Conclusion")),
+    # The interval belongs to another outcome.
+    (*NULL, paper(abstract="## Abstract\n\nAspirin did not improve pain (mean difference, 0.1 [95% CI, -0.2 to 0.3]) and survival was better. "
+                           "Aspirin did not improve survival.\n\n")),
+    (*NULL, paper(abstract="## Abstract\n\nAspirin did not improve pain and improved survival (HR, 0.8 [95% CI, 0.7 to 0.9]). "
+                           "Aspirin did not improve survival.\n\n")),
+    # The interval belongs to another treatment.
+    (SELF + "check_null_calibration.py", "CONFIRM_NULL_NO_MDE",
+     "# Pain trial\n\n## Abstract\n\n### Results\n\nThere was no significant difference in pain between aspirin and placebo (mean difference, 0.1 [95% CI, -0.2 to 0.3]).\n\n"
+     "### Conclusions\n\nIbuprofen had no effect on pain.\n\n## Methods\n\nAdults were randomized.\n"),
 ]
 
 # More correct texts, each flagged at some point while the fixes were written.
 STILL_SILENT = [
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | n |", "| --- | --- |", "| Stage I | 40 |", "| Stage II | 30 |", "| Total early stage | 70 |", "| Stage III | 20 |", "| Stage IV | 10 |", "| Total | 100 |", "| Male | 55 |", "| Female | 45 |")),
+    (*NULL, paper("We rated evidence with GRADE.", rest="## Conclusion\n\nThere was moderate-certainty evidence that aspirin reduced pain and had no effect on mortality.")),
+    (SELF + "check_reported_p_from_counts.py", "P_NOT_REPRODUCIBLE",
+     table("| Item | Combined therapy (n = 100) | Drug A (n = 50) | Drug B (n = 50) | P value |", "| --- | --- | --- | --- | --- |",
+           "| Response | 80 (80%) | 10 (20%) | 12 (24%) | <0.001 |", "| Smoker | 41 (41%) | 21 (42%) | 20 (40%) | 0.97 |", "| Male | 55 (55%) | 25 (50%) | 25 (50%) | >0.99 |")),
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | n | Events |", "| --- | --- | --- |", "| Stage I | 40 | 4 |", "| Stage II | 30 | 3 |", "| Total early stage | 70 | 7 |",
+           "| Stage III | 20 | 2 |", "| Stage IV | 10 | 1 |", "| Total | 100 | 10 |")),
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | n |", "| --- | --- |", "| Stage I | 40 |", "| Stage II | 30 |", "| Total early stage | 70 |", "| Stage III | 20 |", "| Stage IV | 10 |", "| Total | 100 |")),
+    (SELF + "check_reported_p_from_counts.py", "P_NOT_REPRODUCIBLE",
+     table("| Item | Combined therapy (n = 50) | Drug A (n = 50) | Drug B (n = 50) | P value |", "| --- | --- | --- | --- | --- |",
+           "| Response | 40 (80%) | 10 (20%) | 12 (24%) | <0.001 |", "| Smoker | 20 (40%) | 21 (42%) | 20 (40%) | 0.97 |")),
+    (SELF + "check_citation_order.py", "DANGLING_SECTION_XREF", paper("Details are in the online supplement (Section 2) and Supplementary Information 4, Section 1.")),
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | Count |", "| --- | --- |", "| Site A | |", "| Total | 100 |", "| Male | 54 |", "| Female | 46 |", "| Site B | |", "| Total | 50 |", "| Male | 30 |", "| Female | 20 |")),
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | Count |", "| --- | --- |", "| Male | 54 |", "| Female | 46 |", "| Total A | 100 |", "| Male | 30 |", "| Female | 20 |", "| Total B | 50 |", "| Overall | 150 |")),
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Type | Count |", "| --- | --- |", "| AML | 50 |", "| ALL | 20 |", "| CML | 30 |", "| Total | 100 |")),
     (SELF + "check_claim_artifact.py", "PRIMARY_REASSIGNED",
      paper(results="The primary outcome changed from 5.1% to 4.2% and changed after treatment.")),
     (SELF + "check_artifact_coverage.py", "PROMISED_ABSENT",
