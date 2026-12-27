@@ -245,7 +245,8 @@ def _rests_on(followed: str, stated: str, claim: re.Match) -> bool:
     a = max(stated.rfind(". ", 0, claim.start()), stated.rfind("\n", 0, claim.start())) + 1
     ends = [e for e in (stated.find(". ", claim.end()), stated.find("\n", claim.end())) if e >= 0]
     words = _content(stated[a:min(ends, default=len(stated))])
-    return bool(followed) and bool(words) and len(words & _content(followed)) >= min(2, len(words))
+    # One sentence must hold both: "plaque predicted cancer death" and "smoking predicted stroke" do not add up.
+    return bool(words) and any(len(words & _content(x)) >= min(2, len(words)) for x in followed.split("\n") if x)
 
 
 def _own_longitudinal(text: str) -> str:

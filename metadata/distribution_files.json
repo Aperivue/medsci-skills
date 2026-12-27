@@ -6308,8 +6308,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_scope_coherence.py",
-      "size": 35516,
-      "sha256": "41eb505ee09fde001da5fc7aeb1acd140ed44acb91cb47f49f15e42ad2cc1f21"
+      "size": 35643,
+      "sha256": "e2753e0b6945029b809a0a3b72824c3fde6523450037841a9442ca9a6b06aa42"
     },
     {
       "path": "skills/self-review/scripts/check_supplement_hygiene.py",
@@ -6318,8 +6318,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages.py",
-      "size": 27611,
-      "sha256": "b7a72513dee7137244fa39135f84001c0e50531cae99dec8573890fe8e21c0d5"
+      "size": 28150,
+      "sha256": "fe57663379dd873e40de508dc43b3fc31e4aba2657a37db180849e902c0914af"
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages_challenge/expected/bad.txt",

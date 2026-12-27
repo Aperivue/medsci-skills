@@ -847,6 +847,15 @@ STILL_REPORTED = [
     (CV, "CV_SELECTION_LEAKAGE", paper("Feature selection was performed only on the training data before fitting. We evaluated accuracy using 5-fold cross-validation on the training data.")),
     (SELF + "check_dta_denominators.py", "DTA_DENOMINATOR_MISMATCH",
      DTA + "Overall sensitivity was 90% (27/30) and specificity was 90% (63/70). Sensitivity was 80% (8/10) for small and sensitivity was 80% (12/15) for large nodules.\n"),
+    # The table says its percentages are of the column.
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Residence, n (column %) | Cases (n = 100) | Controls (n = 200) |", "| --- | --- | --- |", "| Urban | 30 (60.0%) | 20 (40.0%) |", "| Rural | 70 (70.0%) | 30 (30.0%) |")),
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("Table 1. Residence. Values are n (column %).", "", "| Residence | Cases (n = 100) | Controls (n = 200) |", "| --- | --- | --- |", "| Urban | 30 (60.0%) | 20 (40.0%) |", "| Rural | 70 (70.0%) | 30 (30.0%) |")),
+    # One hazard ratio has the exposure, another the outcome.
+    (SELF + "check_scope_coherence.py", "CROSS_SECTIONAL_PROGNOSTIC",
+     conclusion("Plaque was a prognostic marker of stroke.").replace(
+         "## Conclusion", "## Results\n\nOver 15 years of follow-up, plaque predicted cancer mortality (HR = 1.80, 95% CI 1.20-2.10). Smoking predicted stroke (HR = 1.50, 95% CI 1.10-1.90).\n\n## Conclusion")),
     # A review that also develops a model of its own.
     (CV, "CV_SELECTION_LEAKAGE", paper("In our cohort, feature selection was performed on all patients before model fitting. Model accuracy was evaluated using 5-fold cross-validation.")
      .replace("# Title", "# Development of a prognostic model and systematic review", 1)),

@@ -259,6 +259,7 @@ def _section_sums(rows: list[list[str]], col: int, checked: set[int], tol: float
     return out
 
 
+COLUMN_PCT_RE = re.compile(r"\b(?:column|col\.?)[\s-]*(?:%|percent)|(?:%|\bpercentages?|\bpercent)\s+(?:(?:is|are|were)\s+)?(?:of|by|within|per|in)\s+(?:the\s+|each\s+)?columns?\b", re.I)
 # "Current menstruation in females": the rows below are about a part of the column's people.
 SUBGROUP_SECTION_RE = re.compile(r"\b(?:in|among)\s+(?:the\s+)?(?!(?:past|last|previous|prior|hospital|general|total|both|each|all)\b)[a-z-]{4,}\s*$", re.I)
 
@@ -327,6 +328,7 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
     """tol=None: per-cell tolerance from the printed precision; a number: fixed pp."""
     fit_tol = DEFAULT_TOL if tol is None else tol
     rep = Report(source=source)
+    lines = text.splitlines()
     for header, rows, lineno in _parse_tables(text):
         ncols = len(header)
         data_rows = [r for r in rows if r and not TOTAL_LABEL_RE.match(r[0])]
@@ -337,7 +339,10 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
         in_columns = any(_fits(r[c], _to_int(m.group(1))) for r in data_rows if id(r) not in shares
                          for c in range(1, min(ncols, len(r)))
                          if _cell_count_pct(r[c]) and (m := HEADER_N_RE.search(header[c]) or _second_header(rows, c)))
-        if len(shares) < 2 or in_columns:
+        # "Values are n (column %)" in the header, in a label or in the caption settles it.
+        around = lines[max(0, lineno - 4):lineno] + lines[lineno + len(rows):lineno + len(rows) + 5]
+        said = " ".join(header + [r[0] for r in rows if r] + [x for x in around if "|" not in x])
+        if len(shares) < 2 or in_columns or COLUMN_PCT_RE.search(said):
             shares = set()
 
         for col in range(1, ncols):  # col 0 is the row label
