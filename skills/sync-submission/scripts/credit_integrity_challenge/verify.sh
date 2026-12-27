@@ -175,6 +175,10 @@ initials_case "Maria Jose Garcia Lopez, Alan Doe" "M.J.T. designed the study. A.
 has   "M.J.T. is still nobody"                   "$OUT" "CREDIT_INITIALS_UNRESOLVED"
 initials_case "Mary Jane Grace Turner, Alan Doe" "M.J.G. designed the study. A.D. wrote the draft."
 has   "M.J.G. for Mary Jane Grace Turner"        "$OUT" "CREDIT_INITIALS_UNRESOLVED"
+initials_case "Mary Jane Grace Tanaka, Alan Doe" "M.J.G. designed the study. A.D. wrote the draft."
+has   "M.J.G. for Mary Jane Grace Tanaka"        "$OUT" "CREDIT_INITIALS_UNRESOLVED"
+initials_case "Nguyen Thi Mai Hoa, Alan Doe" "N.T.M. designed the study. A.D. wrote the draft."
+has   "N.T.M. for Nguyen Thi Mai Hoa"            "$OUT" "CREDIT_INITIALS_UNRESOLVED"
 initials_case "Maria Jose Garcia Lopez, Mark John Green" "M.J.G. designed the study. M.J.G.L. wrote the draft."
 hasnt "the author who fits better keeps M.J.G."  "$OUT" "CREDIT_"
 

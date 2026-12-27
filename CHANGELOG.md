@@ -14,11 +14,11 @@
     final count of another dataset is no longer compared with the main exclusions.
 - **Three more alerts read real wording correctly.**
   - `/self-review` participant counts (`CASCADE_SUM`): "At Hospital B, 450 patients comprised the final cohort" is no
-    longer compared with the exclusions of the main cohort.
+    longer compared with the exclusions of the main cohort, unless they came from Hospital B too.
   - `/sync-submission` contributions (`CREDIT_INITIALS_UNRESOLVED`): `M.J.G.` for Maria Jose Garcia Lopez, with the
     second family name left out, matches its author.
   - `/sync-submission` AI disclosure (`ai_disclosure_tokens`): "ChatGPT was used to improve grammar" in the Methods is
-    read as a disclosure when the study itself does not use the tool, so a missing version or author check is
+    read as a disclosure when nothing else in the paper is about such a tool, so a missing version or author check is
     reported again.
 
 ## [6.9.1] - 2026-12-27

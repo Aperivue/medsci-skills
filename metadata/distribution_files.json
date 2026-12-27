@@ -5823,8 +5823,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_cohort_arithmetic.py",
-      "size": 74227,
-      "sha256": "d06b36d936ba41574dde7f47c4e34f9c6c4f8561c3698dc6c13444297d111963"
+      "size": 74670,
+      "sha256": "62955240c2e26aa032ac47fbf715825b63845ede71a5901b1aca8baa6e3f2e4d"
     },
     {
       "path": "skills/self-review/scripts/check_confounding_completeness.py",
@@ -6868,8 +6868,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_credit_integrity.py",
-      "size": 33356,
-      "sha256": "a7ac314b7b728ee7ae96b8ba4e097b6c06fc41e2c83556a0c35f90778784d126"
+      "size": 34126,
+      "sha256": "f6ca765f264cdb193aa485db8c7284fb3cd862eb5765ce59ce59e9c9403f6619"
     },
     {
       "path": "skills/sync-submission/scripts/check_cross_artifact_stale.py",
@@ -6878,8 +6878,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_disclosure_availability.py",
-      "size": 25376,
-      "sha256": "a463396d8ede05d4eeb32cd24910123d15584947c7852397a9de1f1463f2b62b"
+      "size": 26803,
+      "sha256": "e95e4779aba38be5dc8557e860ccd389542d03f7e08c9e70eae184eb4bb7cb3e"
     },
     {
       "path": "skills/sync-submission/scripts/check_marked_manuscript.py",
@@ -6948,8 +6948,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/credit_integrity_challenge/verify.sh",
-      "size": 10165,
-      "sha256": "683255cb6d5982f499657f8331c67cd23d476167f495f0098f110bbcb7120412"
+      "size": 10531,
+      "sha256": "e988d5cf6e33694a8e30a767856baea5d908d446f5fc40522043571a4800966b"
     },
     {
       "path": "skills/sync-submission/scripts/cross_document_n_check.py",
