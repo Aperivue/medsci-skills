@@ -222,6 +222,8 @@ ck "Methods: a study of AI on leaflets" 0 "$(grammar "We collected 50 leaflets. 
 ck "Methods: a dictionary corrected the spelling, not the model" 0 "$(grammar "Reports were labeled with Llama 3. A dictionary was used to correct spelling." "The model reached an F1 score of 0.91.")"
 ck "Methods: a tool that scores essays" 0 "$(grammar "GPT-4o was used to evaluate student essays for grammar, clarity, and wording." "Ten essays failed.")"
 ck "Methods: another use in the same sentence" 0 "$(grammar "We used ChatGPT to generate discharge instructions and to improve readability." "Ten patients died.")"
+ck "Methods: the review is of study material" 0 "$(grammar "ChatGPT was used to improve readability. We reviewed the ChatGPT-generated leaflets for accuracy." "Ten patients died.")"
+ck "Methods: the review is of the paper" 1 "$(grammar "ChatGPT was used to improve grammar. The authors reviewed and edited the ChatGPT-generated text and take full responsibility for the content." "Ten patients died.")"
 ck "Methods: a survey about the tool" 0 "$(grammar "Students were asked whether they had used ChatGPT to improve grammar." "Ten had.")"
 grammar "ChatGPT was used to improve grammar." "Ten patients died." >/dev/null
 printf '\n## Acknowledgments\nThe authors used GPT-4o (OpenAI) for language editing and reviewed all output.\n' >> "$TMP/grammar.md"

@@ -252,6 +252,13 @@ def ai_disclosure_blocks(text: str) -> list[tuple[str, str]]:
     return out or grammar_help(parts)
 
 
+# What the authors review when they answer for the paper: "the output", "the ChatGPT-edited text", "all content".
+REVIEWS_THE_PAPER = re.compile(
+    r"\b(?:review|check|verif|edit|revis|approv|responsib)\w*(?:\s+(?:and|or|carefully|critically|\w+ed|the|all|its|any|this|full|for|of|final|resulting|entire|"
+    r"[\w.-]+-(?:generated|edited|assisted|suggested|revised|polished)|ChatGPT|AI))*"
+    r"\s+(?:outputs?|texts?|contents?|suggestions?|edits?|changes|corrections?|manuscript|paper|article|work|publication|draft|wording|language)\b", re.I)
+
+
 def grammar_help(parts: list[str]) -> list[tuple[str, str]]:
     """The one sentence of a paper without any other disclosure that says a tool helped with its grammar."""
     body = []
@@ -265,8 +272,9 @@ def grammar_help(parts: list[str]) -> list[tuple[str, str]]:
         if not m:
             continue
         rest = "\n".join([flat[:m.start()], flat[m.end():]] + [p for j, p in enumerate(body) if j != i and not AI_LABEL.match(re.sub(r"^#+\s*", "", p))])
-        # "The authors reviewed the output of ChatGPT" belongs to the disclosure.
-        rest = " ".join(x for x in re.split(r"(?<=[.!?])\s+|\n", rest) if not TAKES_RESPONSIBILITY.search(x))
+        # "The authors reviewed the output of ChatGPT" belongs to the disclosure, a review of study material does not.
+        rest = " ".join(x for x in re.split(r"(?<=[.!?])\s+|\n", rest)
+                        if not TAKES_RESPONSIBILITY.search(x) or not REVIEWS_THE_PAPER.search(x))
         if AI_TRIGGER.search(rest) or TOOL_NAME.search(rest) or TEXT_AI.search(rest) or (
                 ANY_AI.search(rest) and READS_WELL.search(rest + m.group(0))):
             continue

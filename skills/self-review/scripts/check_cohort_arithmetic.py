@@ -511,6 +511,9 @@ def _story(para: str, start: int, end: int) -> str:
     return ("" if several else before + " ") + para[at:end]
 
 
+_ALL_OF_THEM_RE = re.compile(rf"\s*(?:all|these|the)\s+(?:(?:of|the|these|remaining|included|enrolled|eligible|study)\s+){{0,3}}(?:{_PEOPLE})\b", re.I)
+
+
 def _other_dataset(story: str, last: str, final: str, after: str, earlier: str = "") -> bool:
     """Whether the final count belongs to other people than the start. `story` runs up to the first exclusion's reason, `last`
     from there to the wording of the final count, `final` is that wording and `after` the rest of its sentence.
@@ -533,7 +536,9 @@ def _other_dataset(story: str, last: str, final: str, after: str, earlier: str =
         here = re.compile(r"\b" + r"\s+".join(map(re.escape, place.group(1).split())) + r"\b", re.I)
         # Named further up, it is the start's own place only when it is the one place there.
         alone = here.search(earlier) and all(here.fullmatch(m.group(0)) for m in _ANY_LABEL_RE.finditer(earlier))
-        if not here.search(story) and not alone:
+        # "All patients were enrolled at Hospital B" between the two counts says it as well.
+        said = any(here.search(x) and _ALL_OF_THEM_RE.match(x) for x in re.split(r"(?<=\.)\s+", last[:place.start()]))
+        if not here.search(story) and not alone and not said:
             return True
     # "MIMIC-IV", then "the MIMIC-IV database": the name decides, not the noun after it.
     names = [[w for w in x.split() if re.search(r"[A-Z]", w) and not re.fullmatch(_DATA, w, re.I)] or [x] for x in named]

@@ -5823,8 +5823,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_cohort_arithmetic.py",
-      "size": 74670,
-      "sha256": "62955240c2e26aa032ac47fbf715825b63845ede71a5901b1aca8baa6e3f2e4d"
+      "size": 75049,
+      "sha256": "9e27d3fd1c42ddcd81ba3d4c2f5dcc04d5885d74fed55888d237ce34bfe08f1b"
     },
     {
       "path": "skills/self-review/scripts/check_confounding_completeness.py",
@@ -6878,8 +6878,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_disclosure_availability.py",
-      "size": 26803,
-      "sha256": "e95e4779aba38be5dc8557e860ccd389542d03f7e08c9e70eae184eb4bb7cb3e"
+      "size": 27450,
+      "sha256": "b339a08f0fc123a1bf4d9b4d1b3669e14a9844917af0e89f750dac814d3fae63"
     },
     {
       "path": "skills/sync-submission/scripts/check_marked_manuscript.py",
