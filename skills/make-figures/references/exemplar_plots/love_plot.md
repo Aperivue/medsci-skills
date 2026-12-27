@@ -27,7 +27,9 @@ show; not an image to copy. Pairs `peer-review` `references/domain-probes/observ
 - **Estimand and method in the caption**: matching (ratio, caliper on the logit of the propensity
   score, with or without replacement) or weighting (IPTW for ATE, ATT weights, overlap weights),
   with the target estimand named. For weighting, the SMDs after adjustment use **weighted** means
-  and variances.
+  over the same unadjusted SD; weighted variances belong in the variance ratio. Software differs
+  here (the R package cobalt keeps the unadjusted SD, tableone uses the weighted SD), which is one
+  more reason for the caption to name the denominator.
 - **Sample sizes in the caption**: N per group before adjustment, N per group after matching (and
   the number of unmatched units dropped), or the effective sample size per group after weighting.
 - **Row order that helps the reader**: sorted by the unadjusted SMD (largest at top) or grouped by
@@ -58,4 +60,5 @@ show; not an image to copy. Pairs `peer-review` `references/domain-probes/observ
 - The **SMD denominator and the estimand**, and the **after-adjustment N or effective sample
   size** — without them a reader cannot tell whether the balance was achieved on the target
   population or on a small, unrepresentative remainder. Score with `critic_rubrics/data_plot.md`;
-  compare the sample-size-in-caption discipline in `forest_plot.md` and `km_curve.md`.
+  compare the sample-size-in-caption discipline in `forest_plot.md` and `km_curve.md`. The analysis
+  side of the balance check is in `analyze-stats` `references/analysis_guides/propensity_score.md`.
