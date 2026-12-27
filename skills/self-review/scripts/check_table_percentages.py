@@ -261,7 +261,10 @@ def _section_sums(rows: list[list[str]], col: int, checked: set[int], tol: float
 
 COLUMN_PCT_RE = re.compile(r"\b(?:column|col\.?)[\s-]*(?:%|percent)|(?:%|\bpercentages?|\bpercent)\s+(?:(?:is|are|were)\s+)?(?:of|by|within|per|in)\s+(?:the\s+|each\s+)?columns?\b", re.I)
 # "Current menstruation in females": the rows below are about a part of the column's people.
-SUBGROUP_SECTION_RE = re.compile(r"\b(?:in|among)\s+(?:the\s+)?(?!(?:past|last|previous|prior|hospital|general|total|both|each|all)\b)[a-z-]{4,}\s*$", re.I)
+SUBGROUP_SECTION_RE = re.compile(
+    r"\b(?:in|among)\s+(?:the\s+)?(?!(?:all|both|each|total)\b)(?:[a-z-]+\s+)?(?:fe)?(?:males?|men|women|girls|boys|children|adolescents|adults|infants|neonates|newborns|"
+    r"mothers|fathers|parents|(?:non-?|ex-?)?smokers|(?:non-?)?drinkers|users|carriers|survivors|responders|diabetics|workers|"
+    r"patients|participants|subjects|individuals|persons|people|respondents)\s*$", re.I)
 
 
 def _subgroup_rows(rows: list[list[str]], col: int, denom: int) -> set[int]:
@@ -342,7 +345,8 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
         # "Values are n (column %)" in the header, in a label or in the caption settles it.
         around = lines[max(0, lineno - 4):lineno] + lines[lineno + len(rows):lineno + len(rows) + 5]
         said = " ".join(header + [r[0] for r in rows if r] + [x for x in around if "|" not in x])
-        if len(shares) < 2 or in_columns or COLUMN_PCT_RE.search(said):
+        by_column = bool(COLUMN_PCT_RE.search(said))
+        if len(shares) < 2 or in_columns or by_column:
             shares = set()
 
         for col in range(1, ncols):  # col 0 is the row label
@@ -401,7 +405,7 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
             if denom is None:
                 denom, src, inferred = sum(p[2] for p in parsed), "column count-sum", True
 
-            part = _subgroup_rows(data_rows, col, denom)
+            part = set() if by_column else _subgroup_rows(data_rows, col, denom)
             if part:
                 by_count_row |= {r[0] + "|" + r[col] for r in data_rows if id(r) in part}
 

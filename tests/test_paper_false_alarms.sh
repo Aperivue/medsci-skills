@@ -842,6 +842,9 @@ STILL_REPORTED = [
     (CV, "CV_SELECTION_LEAKAGE", paper("Feature selection was performed only on the training data before fitting. We evaluated accuracy using 5-fold cross-validation on the training data.")),
     (SELF + "check_dta_denominators.py", "DTA_DENOMINATOR_MISMATCH",
      DTA + "Overall sensitivity was 90% (27/30) and specificity was 90% (63/70). Sensitivity was 80% (8/10) for small and sensitivity was 80% (12/15) for large nodules.\n"),
+    # "in years" is a unit, not a part of the patients.
+    (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
+     table("| Characteristic, n (%) | All (n = 100) |", "| --- | --- |", "| Age in years | |", "| Under 50 | 30 (60%) |", "| 50 or older | 20 (40%) |")),
     # A stratum after the grand total.
     (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
      table("| Group | n |", "| --- | --- |", "| Stage I | 40 |", "| Stage II | 30 |", "| Total early stage | 70 |", "| Stage III | 20 |", "| Stage IV | 10 |", "| Total | 100 |", "| Unstaged | 15 |")),
