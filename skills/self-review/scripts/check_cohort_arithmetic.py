@@ -851,6 +851,16 @@ def _partition_from_rows(label_of, n_of, ev_of, rows, source: str) -> list[dict]
                            f"non-disjoint strata or a missing/extra row"),
                 "where": source,
             })
+        # Rows after the last total ("Total 100, Unstaged 15") belong to it, unless they split a total once more.
+        after, last = strata(rows[cuts[-1]:]), n_of(rows[totals[-1]])
+        if after and not claims and not any(agree(count(after), n_of(rows[i])) for i in totals):
+            claims.append({
+                "verdict": "PARTITION_OVERLAP",
+                "severity": "Major",
+                "detail": (f"rows after the last total add {int(count(after)):,} to its {int(last):,} — "
+                           f"non-disjoint strata or a missing/extra row"),
+                "where": source,
+            })
         return claims
     body, total_row = [], None
     for r in rows:

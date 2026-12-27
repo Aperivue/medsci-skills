@@ -199,7 +199,7 @@ def _abstract_gives_interval(sentence: str, start: int, end: int, results: list[
     outcome = r"(?:^|(?<=[,;(])|\b(?:in|the|of|for|on|and|overall|with))\s*" if len(words) == 1 else r"\b"
     for s in results:
         m = RESTATED_NULL.search(s)
-        if (any(w.lower() not in s.lower() for w in when) or PART_OF_PATIENTS.search(s)
+        if (any(w.lower() not in s.lower() for w in when) or PART_OF_PATIENTS.search(s) or OTHER_STUDY.search(s)
                 or labels - {w.lower() for w in re.findall(r"\b[A-Z]\b", s)}):
             continue
         # "Drug A had no effect on pain (...)" does not answer for "Drug B had no effect on pain".

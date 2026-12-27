@@ -5793,8 +5793,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_cohort_arithmetic.py",
-      "size": 79729,
-      "sha256": "39c48eac7eb167653efd28f1518f6fdccc20f6d43090b54e427671b5ff4fbfd1"
+      "size": 80354,
+      "sha256": "581c8ddbddc575cd31b0cf0f1a1affd4a18a1bd92b421e0b63d538c68998f948"
     },
     {
       "path": "skills/self-review/scripts/check_confounding_completeness.py",
@@ -6093,8 +6093,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_null_calibration.py",
-      "size": 28071,
-      "sha256": "361ebc6b0ea9e9b9167fb1fc8bc0dd570687b125204b2638b53504756102a60f"
+      "size": 28096,
+      "sha256": "1201599fb2c6e388d22395c3c93dc489295c02860df5e9ac9df9eb18873f172b"
     },
     {
       "path": "skills/self-review/scripts/check_paired_difference_estimator.py",

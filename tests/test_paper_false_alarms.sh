@@ -842,6 +842,12 @@ STILL_REPORTED = [
     (CV, "CV_SELECTION_LEAKAGE", paper("Feature selection was performed only on the training data before fitting. We evaluated accuracy using 5-fold cross-validation on the training data.")),
     (SELF + "check_dta_denominators.py", "DTA_DENOMINATOR_MISMATCH",
      DTA + "Overall sensitivity was 90% (27/30) and specificity was 90% (63/70). Sensitivity was 80% (8/10) for small and sensitivity was 80% (12/15) for large nodules.\n"),
+    # A stratum after the grand total.
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | n |", "| --- | --- |", "| Stage I | 40 |", "| Stage II | 30 |", "| Total early stage | 70 |", "| Stage III | 20 |", "| Stage IV | 10 |", "| Total | 100 |", "| Unstaged | 15 |")),
+    # The interval is another trial's.
+    (*NULL, paper(abstract="## Abstract\n\nAspirin had no effect on pain in a previous trial (mean difference, 0.1 [95% CI, -0.2 to 0.3]). "
+                           "We randomized 80 patients to aspirin or placebo. Aspirin had no effect on pain.\n\n")),
     # The table says its percentages are of the column.
     (SELF + "check_table_percentages.py", "PERCENT_MISMATCH",
      table("| Residence, n (column %) | Cases (n = 100) | Controls (n = 200) |", "| --- | --- | --- |", "| Urban | 30 (60.0%) | 20 (40.0%) |", "| Rural | 70 (70.0%) | 30 (30.0%) |")),
@@ -882,6 +888,8 @@ STILL_REPORTED = [
 
 # More correct texts, each flagged at some point while the fixes were written.
 STILL_SILENT = [
+    (SELF + "check_cohort_arithmetic.py", "PARTITION_OVERLAP",
+     table("| Group | n |", "| --- | --- |", "| Stage I | 40 |", "| Stage II | 30 |", "| Total early stage | 70 |", "| Stage III | 20 |", "| Stage IV | 10 |", "| Total | 100 |", "| Male | 55 |", "| Female | 45 |")),
     (*NULL, paper("We rated evidence with GRADE.", rest="## Conclusion\n\nThere was moderate-certainty evidence that aspirin reduced pain and had no effect on mortality.")),
     (SELF + "check_reported_p_from_counts.py", "P_NOT_REPRODUCIBLE",
      table("| Item | Combined therapy (n = 100) | Drug A (n = 50) | Drug B (n = 50) | P value |", "| --- | --- | --- | --- | --- |",
