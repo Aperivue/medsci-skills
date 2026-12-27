@@ -10,8 +10,10 @@ cohort goes next*. Synthetic — describes what each element must show, not an i
   **fixed time points** (index, 6, 12, 24 months: time-anchored). Name which in the axis titles and
   the caption; the two answer different questions and must not share one figure.
 - **Strata = mutually exclusive states at each axis**, including the states that end a path:
-  **treatment-free**, **died** and **lost to follow-up / censored at data cut-off**. With these
-  shown, every axis adds up to the index cohort, so the reader can see where patients went.
+  **treatment-free**, **died**, **lost to follow-up** and **still on the current line at data
+  cut-off**. With these shown, every axis adds up to the index cohort, so the reader can see where
+  patients went. Keep the last two apart on a line-of-therapy axis: one is missing information,
+  the other is ongoing treatment, and they mean different things to a reader.
 - **Ribbon width proportional to the number of patients**, on one scale across the whole figure.
   Print **n (and %) on each stratum** and the **axis total** under each axis.
 - **Percentages with a named denominator.** State whether a percentage is of the **index cohort**
@@ -45,7 +47,7 @@ cohort goes next*. Synthetic — describes what each element must show, not an i
   patients when the data agreement forbids it.
 
 ## Common omission
-- The **absorbing states (died, censored / lost to follow-up) and the per-axis denominators** —
-  without them an alluvial plot cannot be checked against the cohort, and attrition reads as a
+- The **end states (died, lost to follow-up, still on treatment at data cut-off) and the per-axis
+  denominators** — without them an alluvial plot cannot be checked against the cohort, and attrition reads as a
   treatment choice. Cross-reference `critic_rubrics/data_plot.md` §C, `swimmer_plot.md`,
   `cumulative_incidence.md`, and the RECORD extension of STROBE for routinely collected data.
