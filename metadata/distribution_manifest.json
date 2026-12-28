@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "6.9.1",
+  "version": "7.0.0",
   "owned_skills": [
     "academic-aio",
     "add-journal",

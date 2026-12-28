@@ -129,6 +129,13 @@ STATEMENT_SENTENCES = {
         r"\b(?:this|the|our)\s+(?:present\s+)?(?:study|work|research|trial|project)\s+(?:was|is|has\s+been)\s+"
         r"(?:(?:\w+\s+){0,2}(?:funded|sponsored|financed)\s+by\b|(?:\w+\s+){0,2}supported\s+by\b[^.\n]{0,160}?"
         r"\b(?:grants?|funds?|funding|foundation|institutes?|council|award|ministry|fellowship)\b|not\s+funded\b(?!\s+by\s+(?:the\s+)?(?:industry|commercial)))|"
+        # "This research received no specific grant", "No funding was granted for this study"
+        r"\b(?:this|the|our)\s+(?:present\s+)?(?:study|work|research|trial|project)\s+(?:has\s+)?(?:received|had)\s+no\s+(?:(?:specific|external|dedicated)\s+){0,2}"
+        r"(?:grants?|fund(?:s|ing)|financial\s+support)\b(?!\s+from\s+(?:(?:the|any)\s+)?(?:manufacturers?|industry|commercial|compan\w+|sponsors?|vendors?)\b)|"
+        r"\bno\s+(?:(?:specific|external|dedicated)\s+){0,2}(?:funding|grants?|financial\s+support)\s+(?:was|were)\s+(?:granted|received|obtained|provided|available)\s+"
+        r"(?:for|to\s+support)\s+(?:this|the|our)\s+(?:present\s+)?(?:study|work|research|trial|project)\b|"
+        # "We thank the Region for their financial support of this work"
+        r"\bthank\b[^.\n]{0,160}?\bfor\s+(?:the|their|its)\s+financial\s+support\s+(?:of|for)\s+(?:this|the|our)\s+(?:present\s+)?(?:study|work|research|trial|project)\b|"
         # "Funded by the ...", as a line of its own.
         r"(?m:(?:\A|(?<=\n\n))\W*(?:funded|(?:financially\s+)?supported)\s+by\b)[^.\n]{0,200}?"
         r"\b(?:grants?|funds?|foundation(?!\s+models?)|institutes?|council|award|ministry|fellowship|program(?:me)?)\b|"
@@ -152,6 +159,14 @@ def find_statement(text: str, key: str) -> str | None:
             if STATEMENT_SENTENCES[key].search(para):
                 return para.strip()
     return blk
+
+
+# A code statement that needs no link: there is no code, or the authors say why it stays closed.
+NO_CODE_TO_LINK = re.compile(
+    r"^\W*(?:not\s+applicable|n/?a|none)\W*$|"
+    r"\bno\s+(?:(?:new|custom|original|specific|computer|bespoke)\s+)*code\s+(?:was|were|has\s+been)\s+(?:\w+\s+or\s+)?(?:generated|used|developed|written|created|produced)\b|"
+    r"\bcode\b[^.\n]{0,80}\b(?:is|are)\s+proprietary\b|"
+    r"\bcode\b[^.\n]{0,80}\bcannot\s+be\s+(?:\w+\s+)?(?:shared|released|disclosed)\s+(?:due\s+to|because|owing\s+to|for\s+(?:\w+\s+)?reasons)\b", re.I | re.M)
 
 
 def _err(msg: str) -> int:
@@ -375,7 +390,7 @@ def check(text: str, policy: dict, ai_study: bool, require: set[str], strict: bo
         if code_required:
             findings.append({"rule": "code_availability_present", "severity": "hard",
                              "detail": "no Code Availability statement found for an AI/ML study"})
-    elif not RESOLVABLE.search(code_blk):
+    elif not RESOLVABLE.search(code_blk) and (code_required or not NO_CODE_TO_LINK.search(code_blk) or re.search(r"\b(?:up)?on\s+(?:\w+\s+)?request\b|\bfrom\s+the\s+(?:\w+\s+)?authors?\b|\bwill\s+be\b|\bcode\s+was\s+used\b(?<!no code was used)(?<!no custom code was used)", code_blk, re.I)):
         findings.append({"rule": "code_availability_resolvable", "severity": "soft",
                          "detail": "Code Availability statement has no resolvable URL/DOI (github/zenodo/doi.org)"})
 

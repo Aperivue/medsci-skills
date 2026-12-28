@@ -31,6 +31,7 @@ import json
 import re
 import sys
 from dataclasses import dataclass, field, asdict
+from itertools import combinations
 
 SEP_RE = re.compile(r"^\s*\|?[\s:|-]*-[\s:|-]*\|?\s*$")
 NEG_LABEL_RE = re.compile(r"\b(p?N\s*0|node[- ]negative|disease[- ](?:free|negative)|absent|benign|non-?malignant)\b", re.I)
@@ -219,12 +220,28 @@ def _stage_rowsum(text: str) -> str | None:
     return f"correctly {parts[0]} + over {parts[1]} + under {parts[2]} = {s} ≠ n={tot}"
 
 
+def _sensitivity_row_denominators(text: str) -> set[int]:
+    """The denominators printed along one "Sensitivity" row of a table: "| Sensitivity | 93/102 | 18/26 | 17/21 |"."""
+    rows = [line for line in text.splitlines() if re.match(r"\s*\|\s*\W*sensitivit", line, re.I)]
+    return max(({int(d) for d in re.findall(r"\b\d+\s*/\s*(\d+)\b", line)} for line in rows), key=len, default=set())
+
+
 def audit(text: str, source: str) -> Report:
     rep = Report(source=source)
     refs = _reference_counts(text)
     sens = SENS_RE.search(text)
     spec = SPEC_RE.search(text)
 
+    # Three or more denominators of sensitivity: several tasks or subgroups, each with its own positives.
+    # When some of them add up to the reference count they are parts of it, and the overall one is still compared; so is one
+    # close to it (cases left out, or read by several readers), or one whose specificity has the reference's negatives.
+    denoms = {int(m.group(2)) for m in SENS_RE.finditer(text)} | _sensitivity_row_denominators(text)
+    # "Overall sensitivity 27/30" is about everyone, however many subgroups follow.
+    overall = sens and re.search(r"\boverall\b[^.;|\n]*$", text[:sens.start()] + sens.group(0).split(sens.group(2))[0], re.I)
+    if len(denoms) >= 3 and not overall:
+        sums = {sum(c) for k in (2, 3) for c in combinations(sorted(denoms)[:20], k)}
+        refs = [r for r in refs if r[1] in sums or (spec and int(spec.group(2)) == r[0])
+                or any(0.8 * r[1] <= d <= 1.25 * r[1] for d in denoms)]
     if refs and (sens or spec):
         sens_denom = int(sens.group(2)) if sens else None
         spec_denom = int(spec.group(2)) if spec else None
