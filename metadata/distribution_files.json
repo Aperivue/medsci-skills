@@ -2438,13 +2438,18 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/README.md",
-      "size": 13340,
-      "sha256": "6f4491e8edea930c1ee60ed9bba47e22894ca91bde4aa0c959e890918054c4e1"
+      "size": 13854,
+      "sha256": "e27136956e379f75527ffc2be6b109b2aff74c14d8039266af398417997ad7b4"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/ai_assistance_effect.md",
       "size": 3599,
       "sha256": "f702558aacdb479caf91ec1daa0fd2830d10c470e5bc2d9e54bfe2e2ac3ce7f0"
+    },
+    {
+      "path": "skills/make-figures/references/exemplar_plots/alluvial_treatment_sequence.md",
+      "size": 4129,
+      "sha256": "a7ca1178ad7e27d09337ee7d3cbf615c6e62c08d70ceab15b78704aae63c546d"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/bland_altman.md",
