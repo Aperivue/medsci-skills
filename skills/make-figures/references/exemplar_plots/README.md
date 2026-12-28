@@ -112,6 +112,10 @@ the figure types that do not yet have a generator.
   segments with the projected counterfactual, level and slope change with CIs, autocorrelation and
   seasonality handling in the caption, a control series where one exists; no single line or
   before-after means, no data-chosen break point, co-interventions named.
+- `love_plot.md` — covariate balance after propensity-score matching or weighting: one row per
+  covariate, absolute SMD before and after adjustment with a pre-stated threshold, the SMD denominator
+  held fixed, estimand and method named, after-adjustment N or effective sample size; no balance
+  p-values, no claim that balance rules out unmeasured confounding. Pairs review probe O1.
 - `clinical_timeline.md` — CARE case-report timeline: relative time axis, symptoms/tests/treatment/
   outcome lanes, index presentation marker, final follow-up endpoint, de-identification discipline,
   and annotated imaging-panel pairing when imaging is the teaching point. Pairs `write-paper`
