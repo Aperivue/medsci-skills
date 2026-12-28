@@ -40,6 +40,8 @@ models, authored from scratch**, not extracted from any published review.
   outdated, or answering a different question, so the reported gain is uninterpretable.
 - `immortal_time_bias.md` — future treatment defines exposure while follow-up starts earlier,
   crediting users with pre-treatment survival time and distorting a protective-effect claim.
+- `outcome_assessment_unblinded.md` — a subjective trial primary outcome scored by people who
+  knew the allocation when blinded assessment was feasible.
 
 ## Curator guidelines (for adding more)
 
