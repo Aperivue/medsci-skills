@@ -2438,8 +2438,8 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/README.md",
-      "size": 13854,
-      "sha256": "e27136956e379f75527ffc2be6b109b2aff74c14d8039266af398417997ad7b4"
+      "size": 14242,
+      "sha256": "ffad202f0156c2c6d704557a12f1776124c0f0ac28b592ef279132c12b57a6ef"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/ai_assistance_effect.md",
@@ -2510,6 +2510,11 @@
       "path": "skills/make-figures/references/exemplar_plots/km_curve.md",
       "size": 2951,
       "sha256": "711b9bda2cb29f7debf45185c0445bf29d50c59a38f552a9f78affc6fbf71065"
+    },
+    {
+      "path": "skills/make-figures/references/exemplar_plots/love_plot.md",
+      "size": 5061,
+      "sha256": "57335a336fe8fa0d2e0afa006a9097a9e4417572298af5cd1b3e4a1e471ff9f6"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/manhattan_plot.md",

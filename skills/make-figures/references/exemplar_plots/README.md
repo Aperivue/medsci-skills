@@ -107,6 +107,10 @@ the figure types that do not yet have a generator.
   explaining sparse-tail uncertainty; overall-association and non-linearity tests, adjustment set,
   and survey-design caveat in the caption. No extrapolation or data-mined threshold claims.
   Pairs `analyze-stats` `analysis_guides/survey_weighted.md` and review probe O12.
+- `love_plot.md` — covariate balance after propensity-score matching or weighting: one row per
+  covariate, absolute SMD before and after adjustment with a pre-stated threshold, the SMD denominator
+  held fixed, estimand and method named, after-adjustment N or effective sample size; no balance
+  p-values, no claim that balance rules out unmeasured confounding. Pairs review probe O1.
 - `clinical_timeline.md` — CARE case-report timeline: relative time axis, symptoms/tests/treatment/
   outcome lanes, index presentation marker, final follow-up endpoint, de-identification discipline,
   and annotated imaging-panel pairing when imaging is the teaching point. Pairs `write-paper`
