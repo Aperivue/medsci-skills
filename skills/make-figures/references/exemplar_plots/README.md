@@ -151,6 +151,11 @@ the figure types that do not yet have a generator.
   caption**, **every explained instance plotted** so spread rather than a mean is visible, and the
   **explainer, background + n stated**; never causal, and with correlated predictors the credit split
   is explainer-dependent, so the ranking is model-conditional. Fills the `data_plot.md` §G gap.
+- `alluvial_treatment_sequence.md` — alluvial (Sankey) plot of treatment sequencing: axes = lines of
+  therapy *or* fixed time points (stated, never mixed), mutually exclusive strata with **died /
+  censored / treatment-free kept as states** so each axis sums to the index cohort, ribbon width on one
+  scale with n and % per stratum, the **line-of-therapy algorithm** and follow-up in the caption; never
+  a treatment-effect claim and never a timing view. Pairs `swimmer_plot.md` and `cumulative_incidence.md`.
 
 ## Curator guidelines (for adding more)
 
