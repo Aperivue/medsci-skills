@@ -456,6 +456,11 @@ _START_AFTER_RE = re.compile(
 _SEARCH_TO_RE = re.compile(rf"\bsearch\w*\b(?P<gap>[^.;]{{0,140}}?)\b(?:to|through|until|till|(?<!published\s)(?:on|in))\s+(?:the\s+)?(?P<full>{_ANY_DATE})"
                            # "in January 2020 through September 2024": the end of the range, not its start.
                            rf"(?!\s*(?:to|through|until|till|and|[-\u2013\u2014])\s*(?:the\s+)?(?:{_ANY_DATE}))", re.I)
+# "The search strategy was developed in January 2024", "the search began in ...": not when the search was completed.
+_SEARCH_PREP_RE = re.compile(
+    r"\b(?:(?:was|were|been)\s+(?:\w+\s+){0,2}(?:developed|designed|planned|piloted|drafted|constructed|created|formulated|devised|prepared|refined|"
+    r"(?:peer[- ])?reviewed|validated|tested|approved|finali[sz]ed|built|started|initiated)|began|begun|started|commenced|ongoing)\b"
+    r"(?!.*\b(?:run|ran|perform\w*|conduct\w*|execut\w*|carried|complet\w*|appl(?:y|ied)|search(?:ed|es)?|updat\w*|from|inception|up)\b)", re.I | re.S)
 _REGISTER = r"(?:regist(?:ered|ration)|preregist(?:ered|ration)|lodged|published\s+(?:on|at|in)\s+(?:the\s+)?(?:OSF|Open\s+Science))"
 _CLAIM_RE = re.compile(
     rf"\bprospectiv(?:e|ely)\s+(?:\w+\s+){{0,2}}{_REGISTER}|\b{_REGISTER}\s+(?:\w+\s+)?prospectively|"
@@ -554,7 +559,7 @@ def check_registration_start(manuscript: str) -> list[dict]:
     if events:
         return []
     ends = [w for x in sents for m in _SEARCH_TO_RE.finditer(x)
-            if not re.search(r"\b(?:registered|registration|updat|re-?run)", x, re.I) and (w := _when(m))]
+            if not _SEARCH_PREP_RE.search(m.group("gap")) and not re.search(r"\b(?:registered|registration|updat|re-?run)", x, re.I) and (w := _when(m))]
     if ends and all(w[0][1] < reg[0] for w in ends):
         end_s = max(ends)[1]
         return [{

@@ -5828,8 +5828,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_claim_artifact.py",
-      "size": 48168,
-      "sha256": "0628088b9337f716ec2837bd5c806ffaf7519b55fdab40743a45997f0cd9ae53"
+      "size": 48798,
+      "sha256": "77d4bf70cf474f36ce01377f388eecfb66596c809a7784fe66b8cc8b1011a865"
     },
     {
       "path": "skills/self-review/scripts/check_classical_style.py",
@@ -6043,8 +6043,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_figure_citation.py",
-      "size": 20873,
-      "sha256": "ae8608e7992225d02b45584697c4afad0fa861e52ae832fb92ca801c0d9a0b40"
+      "size": 21048,
+      "sha256": "bc364a46780a9ea98b5c65fa34a9cab02680cf2089d2d204538b07d2a4d3e43a"
     },
     {
       "path": "skills/self-review/scripts/check_figure_citation_challenge/fixture/panel_regression.md",

@@ -132,6 +132,8 @@ cases = [  # text, the verdicts besides FIGURE_NOT_EMBEDDED
     ("See Figures 1 and 2 and Table 1. We referred patients (Figure 9)." + CAP, ["FIGURE_CALLOUT_NO_CAPTION"]),
     ("See Figures 1 and 2 and Table 1. Online surveys were sent (Figure 9)." + CAP, ["FIGURE_CALLOUT_NO_CAPTION"]),
     ("See Figures 1 and 2, Table 1 and online Figure 9." + CAP, []),
+    ("See Figs. 1-4 and Table 1." + CAP, ["FIGURE_CALLOUT_NO_CAPTION"] * 2),
+    ("See Figures 1 and 2, Table 1 and Figure 3-1." + CAP, []),
     ("See Figures 1 and 2, Table 1 and Web Appendix Figure 9." + CAP, []),
     ("See Figures 1 and 2 and Table 1." + CAP + "\n**Figure 3** shows the workflow of the study.\n", []),
 ]
@@ -162,6 +164,9 @@ ck "all caption and callout cases" 0 "$?"
 printf 'See Figure 1.\n\nFigure 1 Study flow\n' > "$WORK/unread.md"
 python3 "$D" --manuscript "$WORK/unread.md" --strict > "$WORK/unread.out" 2>&1
 ck "callouts but no caption read: exit 2" 2 "$?"
+printf 'See Figs. 1-3.\n' > "$WORK/range.md"
+python3 "$D" --manuscript "$WORK/range.md" --strict > /dev/null 2>&1
+ck "a hyphenated range and no caption: exit 2" 2 "$?"
 ck "  and it does not say OK" 0 "$(grep -c '^OK' "$WORK/unread.out")"
 
 echo "==== the documented exit contract is real: Major IS reachable ===="
