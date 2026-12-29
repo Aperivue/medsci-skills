@@ -258,8 +258,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/multiverse.md",
-      "size": 10846,
-      "sha256": "ea75db95ece5de455057685c073e175bd7f1dfcf6e17f1dd549cca087622d5bf"
+      "size": 11155,
+      "sha256": "4a423acd8f32df3185051176fc0a76eb8bad0404819a7f0654068f09eefa45a5"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/network_meta_analysis.md",
@@ -448,8 +448,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/multiverse_analysis.py",
-      "size": 48431,
-      "sha256": "cdabdf126e717be09b6859613d2e74dc0622141c110a243c900648a41d40795d"
+      "size": 48780,
+      "sha256": "f24ab2b6eb51e575b4ceb2b367a8e85150520a2ca44d2ea54387a72597053082"
     },
     {
       "path": "skills/analyze-stats/references/templates/propensity_score.py",

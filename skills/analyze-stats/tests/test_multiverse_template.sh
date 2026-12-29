@@ -83,6 +83,14 @@ for i in range(300):
 check(np.mean(null) > 0.90, f"10 clusters, no effect: 95% CI covers in {np.mean(null):.0%}")
 check(any("only 10 clusters" in str(w.message) for w in caught), "few clusters give a warning")
 
+capped = []
+for _ in range(500):
+    x = boot.normal(size=400); treat = boot.binomial(1, 1 / (1 + np.exp(-1.3 * x)))
+    s = pd.DataFrame({"x": x, "t": treat, "y": boot.binomial(1, 1 / (1 + np.exp(1.2 - 0.6 * x)))})
+    r = rd(s, ["x"], "weight", "all", truncate=95)
+    capped.append((r["estimate"], se(r)))
+ratio = np.mean([c[1] for c in capped]) / np.std([c[0] for c in capped])
+check(0.9 < ratio < 1.1, f"capped weights: SE agrees with the spread over new samples (ratio {ratio:.2f})")
 few = d.assign(y=np.where(d.t == 1, 0, d.y))
 check(all(raises(lambda: rd(few, ["z"], method, "all"), "nobody in the treated group") for method in ("standardise", "weight")),
       "no event in one group is an error: the interval would leave that group out")
