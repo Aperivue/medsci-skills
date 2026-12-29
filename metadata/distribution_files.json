@@ -198,8 +198,8 @@
     },
     {
       "path": "skills/analyze-stats/SKILL.md",
-      "size": 32051,
-      "sha256": "d27877dfb609f888ea16bd067e8df87dfd2d1f2f0982a70014c91e3ce10e5163"
+      "size": 32294,
+      "sha256": "9996cb35b29dbec8b19f0b18e9487d95b0d8b2a7d7341ce9e48f44b292b318a8"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/agreement_reliability.md",
@@ -208,8 +208,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/analysis_plan.md",
-      "size": 13951,
-      "sha256": "bacb02b6607a3a103fcaa661980851983d620d9ca84c8eedc4d043cdb4684eb5"
+      "size": 14169,
+      "sha256": "b2445c4fd71e61d0de34f61fa7e81270b454ff4d3bd47ff4a05e8b2b95abf803"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/burden_decomposition_forecasting.md",
@@ -255,6 +255,11 @@
       "path": "skills/analyze-stats/references/analysis_guides/multiplicity.md",
       "size": 5932,
       "sha256": "84765a5c20cdc96e3a846ad6928f98111e55bcfbe21a48edf0806ed99999663e"
+    },
+    {
+      "path": "skills/analyze-stats/references/analysis_guides/multiverse.md",
+      "size": 11155,
+      "sha256": "4a423acd8f32df3185051176fc0a76eb8bad0404819a7f0654068f09eefa45a5"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/network_meta_analysis.md",
@@ -440,6 +445,11 @@
       "path": "skills/analyze-stats/references/templates/mrmc_analysis.R",
       "size": 23058,
       "sha256": "fed5742317f8bb01ee9305ff2ef497d88c85e3e49a632b47ee17e6f3d175c31d"
+    },
+    {
+      "path": "skills/analyze-stats/references/templates/multiverse_analysis.py",
+      "size": 48780,
+      "sha256": "f24ab2b6eb51e575b4ceb2b367a8e85150520a2ca44d2ea54387a72597053082"
     },
     {
       "path": "skills/analyze-stats/references/templates/propensity_score.py",

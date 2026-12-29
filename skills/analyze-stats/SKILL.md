@@ -2,7 +2,7 @@
 name: analyze-stats
 description: Use when data needs statistical analysis. Runs reproducible Python/R code for Table 1, diagnostic accuracy, agreement, regression, survival, propensity score, survey-weighted and repeated-measures models, with publication tables. Sample size is /calc-sample-size; pooling studies is /meta-analysis.
 metadata:
-  triggers: "statistics, statistical analysis, analyze data, run stats, table 1, demographics table, ROC curve, reader study, MRMC, agreement analysis, ICC, kappa, survival analysis, Kaplan-Meier, group comparison, logistic regression, linear regression, regression, propensity score, PSM, IPTW, SIPTW, overlap weighting, repeated measures, mixed model, GEE, longitudinal, survey weighted, KNHANES, NHANES, NHIS cohort, complex survey, wOR, weighted odds ratio, claims-based, ICD-10"
+  triggers: "statistics, statistical analysis, analyze data, run stats, table 1, demographics table, ROC curve, reader study, MRMC, agreement analysis, ICC, kappa, survival analysis, Kaplan-Meier, group comparison, logistic regression, linear regression, regression, propensity score, PSM, IPTW, SIPTW, overlap weighting, repeated measures, mixed model, GEE, longitudinal, survey weighted, KNHANES, NHANES, NHIS cohort, complex survey, wOR, weighted odds ratio, claims-based, ICD-10, multiverse analysis, specification curve, vibration of effects"
 ---
 
 # Statistical Analysis Skill
@@ -392,6 +392,7 @@ Before generating code for any row, read the files listed for it (paths relative
 | Health economic evaluation (CEA, CUA, budget impact) | `references/analysis_guides/health_economic_evaluation.md` | — |
 | Survey/Likert (ordinal rating scales) | the Survey/Likert section below | `references/templates/likert_summary.py` |
 | Survival, competing risks, interval-censored events | `references/analysis_guides/survival.md`, `references/table-standards/table-types/survival_results.md` | `references/templates/survival_analysis.py` (`--cluster <id>` for nested units) |
+| Several defensible ways to analyse one question (multiverse, specification curve) | `references/analysis_guides/multiverse.md` | `references/templates/multiverse_analysis.py` |
 | Group comparison, correlation | `references/analysis_guides/test_selection.md` | — |
 | Logistic or linear regression | `references/analysis_guides/regression.md` | `references/templates/regression.py` (`regression_type = "logistic"` or `"linear"`) |
 | Propensity score (PSM, IPTW, SIPTW, overlap weighting) | `references/analysis_guides/propensity_score.md` | `references/templates/propensity_score.py` |

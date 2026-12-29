@@ -104,6 +104,8 @@ answers no doubt is left out; a doubt no analysis can answer goes to the Limitat
   whether P is below .05.
 - Two to five well-chosen analyses usually cover the real doubts. Report all that were planned, including those that
   disagree; those go in the main text.
+- If three or more choices were close to arbitrary and the doubt is about their combinations, `multiverse.md` says when
+  running all of them is worth it. It comes on top of the primary analysis and never replaces it.
 
 **Subgroups.** Plan one only where there is a reason to expect a different effect, or where a decision differs by
 subgroup. State the expected direction, test the interaction, and report every subgroup examined. A subgroup found

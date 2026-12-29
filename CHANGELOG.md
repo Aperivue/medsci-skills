@@ -4,6 +4,11 @@
 
 ### Added
 
+- **`/analyze-stats` multiverse analysis:** when several analytic choices were close to arbitrary, a new guide and template
+  run every defensible combination and show how far the estimate moves and which choice moves it. The list of analyses is
+  saved before any result, choices that change the question are reported separately, failed analyses stay in the
+  count, and the primary analysis stays primary. Worked examples with synthetic data: a contrast and kidney-injury
+  cohort, and an AI score against nodule diameter.
 - **Two journal profiles:** PLOS Digital Health (#842) and PLOS ONE (#844), each for `/find-journal` and
   `/write-paper`.
 - **Three figure models in `/make-figures`:** the Love plot for covariate balance (#843), the alluvial (Sankey) plot
