@@ -15,6 +15,7 @@ outputs:
   - "result tables"
   - "analysis figures"
   - "ANALYSIS_PLAN.md (approved plan, dated, with its status)"
+  - "ANALYSIS_LOG.md (one row per analysis run, kept or not)"
   - "_analysis_outputs.md (bound execution record for prespecified binary predictions)"
 side_effects:
   - writes_project_artifacts
