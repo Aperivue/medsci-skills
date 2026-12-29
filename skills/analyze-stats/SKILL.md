@@ -108,7 +108,8 @@ question to the primary analysis, and gives the plan format to show the user.
 
 Present the plan, with its status (pre-specified in a dated document, decided before results, decided
 after, or timing unknown), and **wait for user approval** before executing. Save the approved plan as
-the guide's section 4 directs, never inside a run's output directory.
+the guide's section 4 directs, never inside a run's output directory. From the first analysis that uses
+the outcome, add a row to `ANALYSIS_LOG.md` for each analysis run, kept or not (the guide's section 5).
 
 ### Phase 3: Execute
 
