@@ -31,8 +31,9 @@ from xml.etree import ElementTree as ET
 # `<>` belong to legacy SICI DOIs (10.1002/(SICI)...17:8<857::AID-SIM777>3.0.CO;2-E), whose
 # check character after `;2-` can also be `#`. Without them a text reference's DOI was cut
 # short, and a cut DOI is not registered anywhere, which the doi.org check below would
-# report as FABRICATED.
-DOI_RE = re.compile(r"\b10\.\d{4,9}/[-._;()/:<>A-Z0-9]+(?:(?<=;2-)#|\b)", re.I)
+# report as FABRICATED. For the same reason the match may end in `)`, as older ASCE DOIs do
+# (10.1061/(ASCE)0733-9399(1983)109:6(1460)); clean_doi() drops one that closes the sentence.
+DOI_RE = re.compile(r"\b10\.\d{4,9}/[-._;()/:<>A-Z0-9]+(?:(?<=;2-)#|(?<=\))|\b)", re.I)
 WELL_FORMED_DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$")
 PMID_RE = re.compile(r"\bPMID\s*:?\s*(\d{5,9})\b", re.I)
 YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
@@ -133,7 +134,19 @@ def is_corporate_author_field(author_field: str) -> bool:
 
 
 def clean_doi(doi: str) -> str:
-    return doi.rstrip(".,;)].").lower()
+    """Lower-case a DOI and drop the sentence punctuation after it.
+
+    A closing bracket is dropped only when nothing inside the DOI opens it: "(doi:10.1234/abc)"
+    loses it, "10.1061/(ASCE)0733-9399(1983)109:6(1460)" keeps it. Cutting that one gives a DOI
+    no registry holds, and a real reference would be reported as FABRICATED.
+    """
+    while doi:
+        last = doi[-1]
+        opener = {")": "(", "]": "["}.get(last)
+        if last not in ".,;" and not (opener and doi.count(last) > doi.count(opener)):
+            break
+        doi = doi[:-1]
+    return doi.lower()
 
 
 def normalize_doi_for_dup(doi: str, keep_trailing_slash: bool = False) -> str:
