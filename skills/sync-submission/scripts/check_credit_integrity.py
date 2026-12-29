@@ -634,6 +634,12 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
             marks = [m.group(1) for m in re.finditer(rf"(?<![\w.-]){re.escape(ini)}(?![A-Za-z-])(\d?)(?!\d)", body_plain)]
             if len(who) > 1 and set(marks) == {str(k + 1) for k in range(len(who))}:
                 numbered.add(ini)
+        # "MS (Maximilian Schmidt)": the name printed beside the initials says whose they are, and not Maria Silva's.
+        for ini in used_initials:
+            beside = " | ".join(re.findall(rf"(?<![\w.-]){re.escape(ini)}\s*\(([^()\n]+)\)", body_plain))
+            if named := [n for n in names if n in beside]:
+                owners[ini] = named
+                numbered.add(ini)
         listed = by_full | {n for who in owners.values() for n in who}
         # "JK: design" and "C.S., D.N., and JK edited": initials without points, standing in a list.
         for m in re.finditer(r"(?:^|(?<=[\s(,;:/]))([A-Z]{2,4})(?=\s*(?:[,;:)/.]|\band\b|&|$|\n))|"
@@ -657,9 +663,7 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
         unlisted = [] if everyone_credited(body_plain) else [n for n in names if n not in listed]
         for ini in used_initials:
             who = owners[ini]
-            # "MS (Maximilian Schmidt)": the name is printed beside the initials.
-            beside = re.search(rf"(?<![\w.-]){re.escape(ini)}\s*\(([^()\n]+)\)", body_plain)
-            if len(who) == 1 or ini in numbered or beside and any(" ".join(n.split()) in beside.group(1) for n in names):
+            if len(who) == 1 or ini in numbered:
                 continue
             # "D.L.C." for Dana Cole: the byline and this section give the name differently.
             parts = [p.lower() for p in token_parts(ini)]

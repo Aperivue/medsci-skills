@@ -231,6 +231,11 @@ initials_case "Jane Roe, Alan Doe, Maria Silva" "JR and AD designed the study. M
 hasnt "a company is not a contributor" "$OUT" "CREDIT_"
 printf '# T\n\nJane Roe, Alan Doe\n\n## Contributors\n\nThe ABC Study Group: P. Black.\n\n## Author contributions\n\nJ.R. and A.D. designed. B.Q. wrote.\n' > "$TMP/two.md"
 has   "Author contributions goes before a list of Contributors" "$(python3 "$DET" --manuscript "$TMP/two.md" 2>&1)" '"B.Q." in the contributions'
+initials_case "Maria Silva, Maximilian Schmidt, Alan Doe" "M.S. (Maximilian Schmidt): Conceptualization. A.D.: Investigation."
+has   "a name beside M.S. credits only him"      "$OUT" "Maria Silva (M.S.) is in the byline"
+hasnt "  and M.S. is settled"                    "$OUT" "CREDIT_INITIALS_UNRESOLVED"
+initials_case "Maria Silva, Maximilian Schmidt" "M.S. (Maximilian Schmidt): design. M.S. (Maria Silva): draft."
+hasnt "M.S. with each of the two names"          "$OUT" "CREDIT_"
 initials_case "Ji-Hoon Kim, Jihoon Kim" "J-HK: Conceptualization. JHK: Investigation."
 hasnt "a hyphen tells J-HK from JHK"             "$OUT" "CREDIT_"
 initials_case "Sook-hyun Roe, Alan Doe" "S-hR: design. AD: draft."
