@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`/analyze-stats` multiverse analysis:** when several analytic choices were close to arbitrary, a new guide and template
+  run every defensible combination and show how far the estimate moves and which choice moves it. The list of analyses is
+  saved before any result, choices that change the question are reported separately, failed analyses stay in the
+  count, and the primary analysis stays primary. Worked examples with synthetic data: a contrast and kidney-injury
+  cohort, and an AI score against nodule diameter.
+
 ### Fixed
 
 - **`/analyze-stats` propensity score template:** the SMD after matching or weighting is now divided by the pooled SD
