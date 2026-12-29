@@ -69,7 +69,7 @@ optimistic (Sun, Shook & Kay 1996, doi:10.1016/0895-4356(96)00025-X; Heinze, Wal
 | Age (per 10 yr) | 1.45 (1.12-1.88) | 0.005 | 1.32 (1.01-1.73) | 0.042 |
 
 ### Reporting Template
-"Multivariable logistic regression was used to estimate the association of [exposure] with [outcome], adjusted for [covariates], which were prespecified from [a directed acyclic graph / prior literature]. The apparent C-statistic was [X.XXX] (95% CI [X.XXX-X.XXX]); after bootstrap optimism correction ([B] resamples) it was [X.XXX], with a calibration slope of [X.XX]. [Exposure] was associated with [outcome] (adjusted OR [X.XX], 95% CI [X.XX-X.XX]; P = [exact])."
+"Multivariable logistic regression was used to estimate the association of [exposure] with [outcome], adjusted for [covariates], which were prespecified from [a directed acyclic graph / prior literature]. The apparent C-statistic was [X.XXX] (95% CI [X.XXX-X.XXX]); after bootstrap optimism correction ([B] resamples, or [used] of [B] when some refits failed) it was [X.XXX], with a calibration slope of [X.XX]. [Exposure] was associated with [outcome] (adjusted OR [X.XX], 95% CI [X.XX-X.XX]; P = [exact])."
 
 Fill every bracket from the script output. Words such as "good discrimination" or "adequate
 calibration" are a judgement the numbers must support; do not write them by default.

@@ -198,13 +198,13 @@
     },
     {
       "path": "skills/analyze-stats/SKILL.md",
-      "size": 31569,
-      "sha256": "c80dddef881485a4d21df491c022f4ebd0273ab1f2d979043cc285f5f0cc35af"
+      "size": 31913,
+      "sha256": "b764e974ca4f2c605fd92d9bff895fe8be771aadec4ea659ca00a56d42d3825e"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/agreement_reliability.md",
-      "size": 9505,
-      "sha256": "ad41b9d32e1f229aca74bc3605aa5e82885d4dc24b8df2e0cbe684db0219e1f4"
+      "size": 9569,
+      "sha256": "6db3536e5dc7b9ff568f1671c5e2cba38fd7a899e10efc10991225fab6a54c89"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/analysis_plan.md",
@@ -218,13 +218,13 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/calibration.md",
-      "size": 8997,
-      "sha256": "3fa7e262299d4e5de96dd062cef488519e8ceee4452b07c4052f36bf9fafe13b"
+      "size": 9185,
+      "sha256": "0b9ef651002324a35ca18db76267ba505ee5c804fed9c2afe49b7a671f5223ca"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/diagnostic_accuracy.md",
-      "size": 15136,
-      "sha256": "69e4be494666a9771043285696229541982a6fb7fa0468230335160310c5257a"
+      "size": 15304,
+      "sha256": "e09510c4a9f0da370302f39e4b0bfb1feeb0595d3cf404160929a37ece60a6e8"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/health_economic_evaluation.md",
@@ -278,8 +278,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/regression.md",
-      "size": 7211,
-      "sha256": "a012022e193919b128fc6cfc2631c7855ba7e6c8b98ec0244e468254919932b4"
+      "size": 7253,
+      "sha256": "56495c136b9ec5991891f612e9b3219e9e0983345327b60b008392fa5aa43b81"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/repeated_measures.md",
@@ -363,8 +363,8 @@
     },
     {
       "path": "skills/analyze-stats/references/table-standards/table-types/incremental_value.md",
-      "size": 8288,
-      "sha256": "8cd2c321a7e902e730ad77f30e45be95e489bd9344171e176c558009f8bec153"
+      "size": 8329,
+      "sha256": "b69621950645ea1d1e2325d4a4f76353ad10e5694d38e27f3f9cdfaf8ad33aa0"
     },
     {
       "path": "skills/analyze-stats/references/table-standards/table-types/meta_analysis.md",
@@ -373,8 +373,8 @@
     },
     {
       "path": "skills/analyze-stats/references/table-standards/table-types/model_comparison.md",
-      "size": 2235,
-      "sha256": "6aa53fe05c6956909e79eaebda712a47522eddde98b455730ab4079623e86f70"
+      "size": 2278,
+      "sha256": "b0f765509df68939e1a10a85c2dd92699c10ed1199c61ba9c5039625724b5b77"
     },
     {
       "path": "skills/analyze-stats/references/table-standards/table-types/reader_study.md",
@@ -403,8 +403,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/agreement_analysis.py",
-      "size": 20713,
-      "sha256": "3f79b216aa8d4fd8333b9b89a205249e6037a318eb83434df0dd8832c0d594fe"
+      "size": 23291,
+      "sha256": "a2c6a4bc611b93d9c283c523fce2e35e61d2c95bd88f7f59d5c899cbf4c410bc"
     },
     {
       "path": "skills/analyze-stats/references/templates/dca_plot.R",
@@ -413,8 +413,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/diagnostic_accuracy.py",
-      "size": 25637,
-      "sha256": "f460570f7191b87a6634ee9185459ab56f47925a6c5ac3eeebd027885166decf"
+      "size": 26847,
+      "sha256": "9bb3dc5b6bac0a44412383bcc1d77bc267e47fe3d009a3cfc326d5ca5909d235"
     },
     {
       "path": "skills/analyze-stats/references/templates/dta_meta_analysis.R",
@@ -448,8 +448,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/regression.py",
-      "size": 19687,
-      "sha256": "2e57719d010b516dd0943538612d59760477e0cc05cab9cf2b8725665697a6a3"
+      "size": 23090,
+      "sha256": "7045211d35298ff841ba474a0d1a117fb8aad12b80d4b70e96e1357f79d69645"
     },
     {
       "path": "skills/analyze-stats/references/templates/repeated_measures.py",

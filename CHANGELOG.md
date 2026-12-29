@@ -9,6 +9,18 @@
   so a change in spread could move the SMD. The weighted-SD version is also in published use, so earlier results are not
   wrong, but `SMD_after` changes if you run the template again, and a covariate near 0.10 can cross the threshold in
   either direction. The effect estimates do not change. Name the denominator in the caption.
+- **`/analyze-stats` bootstrap intervals now say how many resamples failed.** The agreement, logistic regression and
+  patient-level diagnostic accuracy templates dropped failed resamples without a word, and the regression text cited the
+  number requested. They now give "used of requested" in the output and in the text whenever any failed, with a warning.
+  Resamples fail when they miss a rare category or the few events, so the interval from the rest can mislead. With fewer
+  than half usable, the agreement interval and the optimism correction are "not estimable" (our convention; we found no
+  published cut-off). When nothing fails, the numbers do not change.
+- **`/analyze-stats` regression template:** the interval of the apparent C-statistic was `nan` with current scikit-learn
+  when one resample held a single outcome class. Refits that did not converge are now counted too; they stay in the
+  correction.
+- **`/analyze-stats` agreement template:** when all raters use one category, kappa is undefined. Fleiss' kappa was
+  reported as 1.000, and both kappas as "almost perfect". An ICC on identical ratings is undefined too, and was reported as
+  a number made of rounding noise or as "excellent".
 - **`/make-figures` Love plot exemplar:** it said the R package cobalt always keeps the unadjusted SD. For overlap
   weights its default is a weighted SD.
 

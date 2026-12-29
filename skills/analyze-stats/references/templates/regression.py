@@ -127,12 +127,38 @@ def calculate_vif(X):
     return vif_data
 
 
+def resample_note(used: int, requested: int, alpha: float = 0.05, what: str = "") -> str:
+    """Print how many bootstrap resamples gave a value; return a note for the table and the
+    text, empty when all did.
+
+    Resamples do not fail at random: they fail when they miss the rare category or the few
+    events, so an interval from the rest can mislead. The mark appears above alpha / 2 because
+    a percentile limit has only that share of the resamples beyond it: with more missing, the
+    limit could lie anywhere. That cut-off follows from the arithmetic; it is not a published rule.
+    """
+    print(f"  Bootstrap{what}: {used} of {requested} resamples usable.")
+    if used == requested:
+        return ""
+    if (requested - used) / requested > alpha / 2:
+        print(f"  ⚠ {100 * (requested - used) / requested:.1f}% of the resamples gave no value. They "
+              "are unlikely to be a random subset (rare category, few events), so the interval may "
+              "mislead. Find out why they failed, and report the number with the interval.")
+    return f"{used} of {requested} bootstrap resamples usable"
+
+
 def optimism_corrected_logistic(X, y, n_boot, seed=42):
     """Bootstrap optimism correction (Harrell 1996; Steyerberg 2001) for the
     C-statistic and the calibration slope of a logistic model.
 
     Each bootstrap sample refits the model; optimism = performance of the refit on
     its own bootstrap sample minus its performance on the original data.
+
+    Returns (optimism in C, optimism in slope, refits used, refits used that did not
+    converge). A refit fails when its sample misses a predictor level (the
+    reference level included) or one outcome class: the model cannot be estimated there.
+    A refit that did not converge (separation) is kept: it shows how unstable the model is,
+    and leaving it out would understate the optimism. Both means are NaN when fewer than
+    half of the refits are usable (our convention, not a published rule).
     """
     rng = np.random.default_rng(seed)
     y = np.asarray(y); Xv = np.asarray(X, dtype=float); n = len(y)
@@ -140,20 +166,33 @@ def optimism_corrected_logistic(X, y, n_boot, seed=42):
     def slope(y_, lp_):
         return sm.GLM(y_, sm.add_constant(lp_), family=sm.families.Binomial()).fit().params[1]
 
-    opt_c, opt_s = [], []
+    scaled = Xv / np.abs(Xv).max(axis=0)
+    full_rank = np.linalg.matrix_rank(scaled)
+
+    opt_c, opt_s, unconverged = [], [], 0
     for _ in range(n_boot):
         idx = rng.integers(0, n, n)
         yb = y[idx]
         if yb.min() == yb.max():
             continue
+        # A sample without the reference level is collinear, but Logit may still "fit" it
+        if np.linalg.matrix_rank(scaled[idx]) < full_rank:
+            continue
         try:
             fit = sm.Logit(yb, Xv[idx]).fit(disp=0)
+            lp_boot, lp_orig = Xv[idx] @ fit.params, Xv @ fit.params
+            d_c = roc_auc_score(yb, lp_boot) - roc_auc_score(y, lp_orig)
+            d_s = slope(yb, lp_boot) - slope(y, lp_orig)
         except Exception:
             continue
-        lp_boot, lp_orig = Xv[idx] @ fit.params, Xv @ fit.params
-        opt_c.append(roc_auc_score(yb, lp_boot) - roc_auc_score(y, lp_orig))
-        opt_s.append(slope(yb, lp_boot) - slope(y, lp_orig))
-    return float(np.mean(opt_c)), float(np.mean(opt_s)), len(opt_c)
+        if not (np.isfinite(d_c) and np.isfinite(d_s)):
+            continue
+        opt_c.append(d_c)
+        opt_s.append(d_s)
+        unconverged += not fit.mle_retvals["converged"]
+    if len(opt_c) < max(1, n_boot / 2):
+        return np.nan, np.nan, len(opt_c), unconverged
+    return float(np.mean(opt_c)), float(np.mean(opt_s)), len(opt_c), unconverged
 
 
 def logistic_or_table(model, var_names):
@@ -363,24 +402,34 @@ def run_logistic(df, config):
     for i in range(n_boot):
         rng = np.random.RandomState(i)
         idx = rng.choice(len(y), len(y), replace=True)
-        try:
+        if y.iloc[idx].nunique() == 2:    # the C-statistic needs both outcome classes
             c_boots.append(roc_auc_score(y.iloc[idx], y_pred.iloc[idx]))
-        except ValueError:
-            continue
     c_ci = np.percentile(c_boots, [2.5, 97.5])
+    c_note = resample_note(len(c_boots), n_boot, what=" for the C-statistic CI")
     print(f"\nApparent C-statistic (AUC) = {c_stat:.3f} (95% CI: {c_ci[0]:.3f}-{c_ci[1]:.3f}; "
           "development data, not optimism-corrected)")
 
     b_opt = config.get("n_bootstrap_optimism", 0)
     c_corr = slope_corr = None
     if b_opt:
-        opt_c, opt_s, b_used = optimism_corrected_logistic(X, y, b_opt)
-        c_corr = c_stat - opt_c
-        slope_corr = 1.0 - opt_s  # apparent slope of an ML logistic fit is 1 by construction
-        print(f"Optimism-corrected C-statistic = {c_corr:.3f} "
-              f"(bootstrap, {b_used} refits; optimism {opt_c:.3f})")
-        print(f"Optimism-corrected calibration slope = {slope_corr:.3f} "
-              f"(apparent slope is 1.00 by construction)")
+        opt_c, opt_s, b_used, b_unconverged = optimism_corrected_logistic(X, y, b_opt)
+        if b_used < b_opt:
+            print(f"⚠ {b_opt - b_used} of {b_opt} bootstrap refits failed (a sample without one "
+                  "predictor level or one outcome class). They are not a random subset: check "
+                  "for rare levels, and report the number.")
+        if b_unconverged:
+            print(f"⚠ {b_unconverged} of the {b_used} refits used did not converge (separation). "
+                  "They are kept in the correction; consider fewer predictors or a penalised model.")
+        if np.isnan(opt_c):
+            print("Optimism correction: not estimable, because fewer than half of the refits "
+                  "were usable.")
+        else:
+            c_corr = c_stat - opt_c
+            slope_corr = 1.0 - opt_s  # apparent slope of an ML logistic fit is 1 by construction
+            print(f"Optimism-corrected C-statistic = {c_corr:.3f} "
+                  f"(bootstrap, {b_used} refits; optimism {opt_c:.3f})")
+            print(f"Optimism-corrected calibration slope = {slope_corr:.3f} "
+                  f"(apparent slope is 1.00 by construction)")
     print("Calibration: report the corrected slope, calibration-in-the-large and a "
           "flexible calibration curve (analysis_guides/calibration.md). "
           "Hosmer-Lemeshow is not reported (TRIPOD E&E; Van Calster 2016).")
@@ -403,9 +452,14 @@ def run_logistic(df, config):
     # Results text: numbers only; the reader judges adequacy from them
     print(f"\n--- Manuscript Text ---")
     text = (f"The apparent C-statistic of the logistic regression model was {c_stat:.3f} "
-            f"(95% CI, {c_ci[0]:.3f}-{c_ci[1]:.3f})")
-    if c_corr is not None:
-        text += (f"; after bootstrap optimism correction ({b_opt} resamples) the "
+            f"(95% CI, {c_ci[0]:.3f}-{c_ci[1]:.3f}{'; ' + c_note if c_note else ''})")
+    if b_opt:
+        refits = f"{b_opt} resamples" if b_used == b_opt else (
+            f"{b_used} of {b_opt} resamples usable; the model could not be refitted in the others")
+        if b_unconverged:
+            refits += f"; {b_unconverged} refits did not converge"
+        text += (f"; bootstrap optimism correction was not estimable ({refits})" if c_corr is None else
+                 f"; after bootstrap optimism correction ({refits}) the "
                  f"C-statistic was {c_corr:.3f} and the calibration slope {slope_corr:.3f}")
     print(text + ".")
 

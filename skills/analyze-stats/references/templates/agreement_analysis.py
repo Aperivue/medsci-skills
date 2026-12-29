@@ -73,6 +73,8 @@ def describe_values(df: pd.DataFrame, cols: list) -> str:
 
 def interpret_kappa(kappa: float) -> str:
     """Interpret kappa using Landis & Koch (1977) guidelines."""
+    if np.isnan(kappa):
+        return ""    # undefined (only one category was used): no band
     if kappa < 0:
         return "poor"
     if kappa < 0.20:
@@ -90,6 +92,8 @@ def interpret_icc(icc: float) -> str:
     """Interpret ICC using Koo & Li (2016) bands, the set used in
     table-types/agreement.md: <0.50 poor, 0.50-0.75 moderate, 0.75-0.90 good,
     >0.90 excellent. Judge the band from the CI, not the point estimate alone."""
+    if np.isnan(icc):
+        return ""    # undefined (no variance in the ratings): no band
     if icc < 0.50:
         return "poor"
     if icc < 0.75:
@@ -157,7 +161,7 @@ def fleiss_kappa(rating_matrix: np.ndarray) -> float:
     P_e = (p_j**2).sum()
 
     if P_e == 1:
-        return 1.0
+        return np.nan    # only one category was used: 0/0, undefined, as for Cohen's kappa
     return (P_bar - P_e) / (1 - P_e)
 
 
@@ -182,6 +186,11 @@ def compute_icc(df: pd.DataFrame, cols: list,
     ss_rows = n_raters * np.sum((row_means - grand_mean) ** 2)
     ss_cols = n_subjects * np.sum((col_means - grand_mean) ** 2)
     ss_error = ss_total - ss_rows - ss_cols
+    # Identical ratings leave rounding noise instead of 0, and noise / noise looks like an ICC.
+    # Set it to 0, so that an ICC with no variance behind it is 0/0 = NaN (undefined).
+    noise = 1e-12 * ss_total + ratings.size * (1e-12 * np.abs(ratings).max()) ** 2
+    ss_total, ss_rows, ss_cols, ss_error = (
+        np.float64(0) if abs(ss) <= noise else ss for ss in (ss_total, ss_rows, ss_cols, ss_error))
 
     ms_rows = ss_rows / (n_subjects - 1)
     ms_cols = ss_cols / (n_raters - 1) if n_raters > 1 else 0
@@ -204,16 +213,41 @@ def compute_icc(df: pd.DataFrame, cols: list,
     return icc
 
 
-def ci_text(lo: float, hi: float) -> str:
-    return "not estimable" if np.isnan(lo) or np.isnan(hi) else f"({lo:.3f}-{hi:.3f})"
+def ci_text(lo: float, hi: float, note: str = "") -> str:
+    ci = "not estimable" if np.isnan(lo) or np.isnan(hi) else f"({lo:.3f}-{hi:.3f})"
+    return f"{ci}; {note}" if note else ci
+
+
+def resample_note(used: int, requested: int, alpha: float = 0.05, what: str = "") -> str:
+    """Print how many bootstrap resamples gave a value; return a note for the table and the
+    text, empty when all did.
+
+    Resamples do not fail at random: they fail when they miss the rare category or the few
+    events, so an interval from the rest can mislead. The mark appears above alpha / 2 because
+    a percentile limit has only that share of the resamples beyond it: with more missing, the
+    limit could lie anywhere. That cut-off follows from the arithmetic; it is not a published rule.
+    """
+    print(f"  Bootstrap{what}: {used} of {requested} resamples usable.")
+    if used == requested:
+        return ""
+    if (requested - used) / requested > alpha / 2:
+        print(f"  ⚠ {100 * (requested - used) / requested:.1f}% of the resamples gave no value. They "
+              "are unlikely to be a random subset (rare category, few events), so the interval may "
+              "mislead. Find out why they failed, and report the number with the interval.")
+    return f"{used} of {requested} bootstrap resamples usable"
 
 
 def bootstrap_ci(data: pd.DataFrame, cols: list, metric_func,
                  n_bootstrap: int = 1000, alpha: float = 0.05,
                  **kwargs) -> tuple:
-    """Bootstrap confidence interval for any agreement metric."""
+    """Bootstrap confidence interval for any agreement metric: (low, high, note).
+
+    `note` is empty when every resample gave a value; otherwise it says how many did, and
+    belongs beside the interval. With fewer than half usable (our convention, not a published
+    rule) no interval is given."""
     n = len(data)
     boot_values = []
+    errors = {}
 
     for _ in range(n_bootstrap):
         idx = np.random.choice(n, size=n, replace=True)
@@ -222,11 +256,15 @@ def bootstrap_ci(data: pd.DataFrame, cols: list, metric_func,
             val = metric_func(boot_data, cols, **kwargs)
             if np.isfinite(val):
                 boot_values.append(val)
-        except Exception:
-            continue
+        except Exception as e:
+            errors[f"{type(e).__name__}: {e}"] = errors.get(f"{type(e).__name__}: {e}", 0) + 1
 
-    if len(boot_values) < 10:
-        return (np.nan, np.nan)
+    note = resample_note(len(boot_values), n_bootstrap, alpha)
+    for message, count in errors.items():
+        print(f"    {count} resample(s) stopped with {message}")
+    if len(boot_values) < max(10, n_bootstrap / 2):
+        print("  ⚠ Too few usable resamples for a CI; reported as not estimable.")
+        return (np.nan, np.nan, note)
 
     boot_values = np.array(boot_values)
     if np.ptp(boot_values) < 1e-9:
@@ -234,10 +272,10 @@ def bootstrap_ci(data: pd.DataFrame, cols: list, metric_func,
         # width would claim certainty the sample does not give.
         print("  ⚠ Every bootstrap resample gives the same value, so the bootstrap cannot give "
               "a CI; reported as not estimable.")
-        return (np.nan, np.nan)
+        return (np.nan, np.nan, note)
     ci_lo = np.percentile(boot_values, 100 * alpha / 2)
     ci_hi = np.percentile(boot_values, 100 * (1 - alpha / 2))
-    return (ci_lo, ci_hi)
+    return (ci_lo, ci_hi, note)
 
 
 def bland_altman_plot(r1: np.ndarray, r2: np.ndarray,
@@ -329,13 +367,13 @@ def analyze_categorical(df: pd.DataFrame, cols: list, output_dir: str) -> list:
         r1_clean, r2_clean = r1[mask], r2[mask]
 
         kappa = cohens_kappa(r1_clean, r2_clean)
-        ci_lo, ci_hi = bootstrap_ci(df, cols, _kappa_for_bootstrap_2raters,
-                                     n_bootstrap=BOOTSTRAP_N, alpha=ALPHA)
+        ci_lo, ci_hi, note = bootstrap_ci(df, cols, _kappa_for_bootstrap_2raters,
+                                           n_bootstrap=BOOTSTRAP_N, alpha=ALPHA)
 
         results.append({
             "Metric": "Cohen's kappa",
             "Value": f"{kappa:.3f}",
-            "95% CI": ci_text(ci_lo, ci_hi),
+            "95% CI": ci_text(ci_lo, ci_hi, note),
             "Interpretation": interpret_kappa(kappa),
             "n_items": int(mask.sum()),
             "n_raters": 2,
@@ -358,13 +396,13 @@ def analyze_categorical(df: pd.DataFrame, cols: list, output_dir: str) -> list:
                   "rating excluded (complete cases).")
         categories = sorted(set(pd.concat([complete[c] for c in cols]).unique()), key=str)
         fk = fleiss_kappa(rating_counts(complete, cols, categories))
-        ci_lo, ci_hi = bootstrap_ci(complete, cols, _fleiss_for_bootstrap,
-                                    n_bootstrap=BOOTSTRAP_N, alpha=ALPHA,
-                                    categories=tuple(categories))
+        ci_lo, ci_hi, note = bootstrap_ci(complete, cols, _fleiss_for_bootstrap,
+                                          n_bootstrap=BOOTSTRAP_N, alpha=ALPHA,
+                                          categories=tuple(categories))
         results.append({
             "Metric": "Fleiss' kappa",
             "Value": f"{fk:.3f}",
-            "95% CI": ci_text(ci_lo, ci_hi),
+            "95% CI": ci_text(ci_lo, ci_hi, note),
             "Interpretation": interpret_kappa(fk),
             "n_items": len(complete),
             "n_raters": n_raters,
@@ -385,13 +423,13 @@ def analyze_continuous(df: pd.DataFrame, cols: list, output_dir: str) -> list:
               "consistency": "ICC(C,1) two-way, consistency, single rater"}
     for type_ in ["agreement", "consistency"]:
         icc = compute_icc(complete, cols, model="two-way", type_=type_)
-        ci_lo, ci_hi = bootstrap_ci(complete, cols, _icc_for_bootstrap,
-                                     n_bootstrap=BOOTSTRAP_N, alpha=ALPHA,
-                                     model="two-way", type_=type_)
+        ci_lo, ci_hi, note = bootstrap_ci(complete, cols, _icc_for_bootstrap,
+                                           n_bootstrap=BOOTSTRAP_N, alpha=ALPHA,
+                                           model="two-way", type_=type_)
         results.append({
             "Metric": labels[type_],
             "Value": f"{icc:.3f}",
-            "95% CI": ci_text(ci_lo, ci_hi),
+            "95% CI": ci_text(ci_lo, ci_hi, note),
             "Interpretation": interpret_icc(icc),
             "Quality": type_,
             "n_items": len(complete),
@@ -440,13 +478,13 @@ def analyze_ordinal(df: pd.DataFrame, cols: list, output_dir: str) -> list:
 
         for weight in ["linear", "quadratic"]:
             wk = cohens_weighted_kappa(r1_clean, r2_clean, weights=weight, levels=levels)
-            ci_lo, ci_hi = bootstrap_ci(df, cols, _wkappa_for_bootstrap,
-                                        n_bootstrap=BOOTSTRAP_N, alpha=ALPHA,
-                                        weights=weight, levels=levels)
+            ci_lo, ci_hi, note = bootstrap_ci(df, cols, _wkappa_for_bootstrap,
+                                              n_bootstrap=BOOTSTRAP_N, alpha=ALPHA,
+                                              weights=weight, levels=levels)
             results.append({
                 "Metric": f"Weighted kappa ({weight})",
                 "Value": f"{wk:.3f}",
-                "95% CI": ci_text(ci_lo, ci_hi),
+                "95% CI": ci_text(ci_lo, ci_hi, note),
                 "Interpretation": interpret_kappa(wk),
                 "n_items": int(mask.sum()),
                 "n_raters": 2,

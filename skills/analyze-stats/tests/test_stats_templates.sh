@@ -52,7 +52,7 @@ present dca_plot.R 'net_intervention_avoided' "ST-20 dca: interventions avoided 
 
 echo "--- runtime (python) ---"
 SKIPPED=0
-PY_RUNTIME_CHECKS=39
+PY_RUNTIME_CHECKS=45
 if python3 -c "import numpy, pandas, scipy, sklearn, matplotlib, statsmodels" 2>/dev/null; then
   WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
   OUT="$(python3 - "$T" "$WORK" <<'PY' 2>&1
@@ -210,6 +210,49 @@ same3 = quiet(ag.analyze_ordinal, pd.DataFrame(dict(a=k1, b=k1)), ["a", "b"], WO
 check(refused and all(x["95% CI"] == "" or x["95% CI"].startswith("not estimable") for x in same2 + same3),
       "TB-1 agreement: text scale needs its order declared; perfect agreement has no zero-width CI")
 
+# --- failed bootstrap resamples are counted and reported (FB-1) ---
+def spoken(fn, *a, **k):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        value = fn(*a, **k)
+    return value, buf.getvalue()
+# 2 of 60 items outside the common category: a resample without them has no kappa (about 13%)
+rare = pd.DataFrame(dict(a=["n"] * 58 + ["y", "y"], b=["n"] * 58 + ["y", "n"]))
+(two, said) = spoken(ag.analyze_categorical, rare, ["a", "b"], WORK)
+three = quiet(ag.analyze_categorical, rare.assign(c=rare["a"]), ["a", "b", "c"], WORK)
+counts = [__import__("re").search(r"\); (\d+) of 200 bootstrap resamples usable$", x[0]["95% CI"]) for x in (two, three)]
+check(all(c and 150 < int(c[1]) < 195 for c in counts) and "⚠" in said and "95% CI: (" in
+      spoken(ag.print_results_text, two, "categorical")[1] and res[0]["95% CI"].endswith(")"),
+      "FB-1 agreement: failed resamples are counted beside the CI, and only when some failed")
+calls = iter(range(200))
+def mostly_fails(d, c):
+    if next(calls) % 5: raise ZeroDivisionError("no variance")
+    return float(np.random.rand())
+(lo, hi, note), said = spoken(ag.bootstrap_ci, rare, ["a", "b"], mostly_fails, n_bootstrap=200)
+none = quiet(ag.analyze_categorical, pd.DataFrame(dict(a=["n"] * 9, b=["n"] * 9)), ["a", "b"], WORK)[0]
+check(np.isnan(lo) and np.isnan(hi) and note.startswith("40 of 200") and "160 resample(s) stopped with ZeroDivisionError" in said
+      and none["Interpretation"] == "" and "0 of 200" in none["95% CI"],
+      "FB-1 agreement: no CI from a minority of the resamples; one category only is undefined, not 'almost perfect'")
+flat = pd.DataFrame(dict(a=[2.3] * 29 + [4.1], b=[2.3] * 29 + [3.7]))    # 2.3: a mean with rounding noise
+icc = quiet(ag.analyze_continuous, flat, ["a", "b"], WORK); same = quiet(ag.analyze_continuous, flat[:20], ["a", "b"], WORK)
+check(all("of 200 bootstrap resamples usable" in x["95% CI"] and "(-" not in x["95% CI"] for x in icc[:2])
+      and all(x["Value"] == "nan" and x["Interpretation"] == "" for x in same[:2]),
+      "FB-1 agreement: an ICC without variance is undefined, not rounding noise")
+r = np.random.RandomState(5); g = np.array(["r"] * 2 + ["a"] * 30 + ["b"] * 28)
+gx = pd.DataFrame({"const": 1.0, "x": r.normal(60, 9, 60), "a": g == "a", "b": g == "b", "r": g == "r"}).astype(float)
+gy = r.randint(0, 2, 60)
+one_ref, other = (reg.optimism_corrected_logistic(gx[["const", "x", *lv]], gy, 60) for lv in (("a", "b"), ("r", "b")))
+check(one_ref[2] == other[2] < 60 and close(one_ref[0], other[0], 1e-3),
+      "FB-1 regression: a resample without the reference level fails too, whichever level is the reference")
+# 3 events in 60 patients, and a level held by one patient: C resamples without an event, singular refits
+r = np.random.RandomState(1)
+few = pd.DataFrame(dict(event=[1, 1, 1] + [0] * 57, age=r.normal(60, 9, 60), site=["b"] + ["a"] * 59))
+cfg = dict(reg.CONFIG, output_dir=WORK, predictors=["age", "site"], categorical_vars=["site"], n_bootstrap_optimism=60)
+said = spoken(reg.run_logistic, few, cfg)[1].split("--- Manuscript Text ---")
+m = __import__("re").search(r"; (\d+) of 1000 bootstrap resamples usable\).*\((\d+) of 60 resamples usable; .*did not converge", said[1])
+check(m and 920 < int(m[1]) < 980 and 25 < int(m[2]) < 50 and "nan" not in said[1] and f"{60 - int(m[2])} of 60 bootstrap refits failed" in said[0],
+      "FB-1 regression: the text gives the usable resamples and refits, not the number requested")
+
 # --- diagnostic_accuracy.py (ST-13, ST-14) ---
 dx_src = open(f"{T}/diagnostic_accuracy.py").read()
 r = np.random.RandomState(8); rows = []
@@ -231,6 +274,21 @@ wil = dx.compute_metrics(yt, yp)["Sensitivity"]
 boot = dx.cluster_bootstrap_ci(yt, yp, None, dd["patient_id"].values, n_boot=500)["Sensitivity"]
 check(boot[1] - boot[0] > wil[2] - wil[1],
       "ST-14 diagnostic: patient-level bootstrap CI wider than the row-level Wilson CI")
+
+# 3 of 60 patients positive: about 5% of the resamples have no positive, so no sensitivity or AUC
+yt3 = np.r_[1, 1, 1, np.zeros(57)].astype(int); yp3 = np.r_[1, 0, 1, np.tile([0, 0, 1], 19)]
+lost, flat3 = {}, []
+dx.cluster_bootstrap_ci(yt3, yp3, np.sin(np.arange(60)), np.arange(60), n_boot=1000, fallbacks=flat3, unusable=lost)
+fine = {}
+dx.cluster_bootstrap_ci(yt, yp, None, dd["patient_id"].values, n_boot=200, unusable=fine)
+few_pos = pd.DataFrame(dict(patient_id=np.arange(60), ground_truth=yt3, model_pred=yp3))
+few_pos.to_csv(f"{WORK}/fb.csv", index=False)
+open(f"{WORK}/fb.py", "w").write(dx_src.replace('INPUT_FILE = "data.csv"', f'INPUT_FILE = "{WORK}/fb.csv"')
+    .replace('OUTPUT_DIR = "."', f'OUTPUT_DIR = "{WORK}"').replace("CLUSTER_COL = None", 'CLUSTER_COL = "patient_id"'))
+said = subprocess.run([sys.executable, f"{WORK}/fb.py"], capture_output=True, text=True).stdout
+check(20 < lost["Sensitivity"] < 90 and lost["AUC"] == lost["Sensitivity"] and "Specificity" not in lost and fine == {}
+      and "resamples usable: Sensitivity 1" in said.split("Results Text")[1] and "⚠ Some bootstrap" in said,
+      "FB-1 diagnostic: resamples without a positive patient are counted per metric and reported")
 
 # Newcombe 2006 method 5; reference values from the CRAN package auRoc
 nc = [dx.newcombe_auc_ci(*q) for q in [(1, 10, 12), (1, 30, 70), (0.9, 20, 40)]]
