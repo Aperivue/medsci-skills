@@ -421,6 +421,8 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
         by_column = bool(COLUMN_PCT_RE.search(said))
         if len(shares) < 2 or in_columns or by_column:
             shares = set()
+        # These were compared with the sum of their own row.
+        rep.n_checked += sum(1 for r in data_rows if id(r) in shares for x in r[1:] if _cell_count_pct(x))
 
         for col in range(1, ncols):  # col 0 is the row label
             # gather count/pct cells in this column
@@ -483,6 +485,7 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
                 by_count_row |= {r[0] + "|" + r[col] for r in data_rows if id(r) in part}
 
             if _is_row_percentage(col, data_rows):
+                rep.n_checked += len(parsed)
                 continue  # each row is a proportion of its own total, and they all reconcile
 
             if not denom:

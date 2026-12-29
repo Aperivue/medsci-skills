@@ -6363,8 +6363,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages.py",
-      "size": 34697,
-      "sha256": "a3db3ae2e8344fad9a5e9a50d2b07715838e6b019897b7284d0d9fa405f9658c"
+      "size": 34910,
+      "sha256": "1160d5a84629b7aee596966fedaaaf7aed81965d64f80e42bcd55f2ddacc2915"
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages_challenge/expected/bad.txt",
@@ -6883,8 +6883,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_credit_integrity.py",
-      "size": 48009,
-      "sha256": "3d6c0374ed7d68b27fea450efa88f410ae20f3d45d39bcc1d984c3a6481fba2c"
+      "size": 48129,
+      "sha256": "b97e99772a43631bc9c0a058b6ea0a2983a9f8c3e7ccef0bb46d71128ac31d40"
     },
     {
       "path": "skills/sync-submission/scripts/check_cross_artifact_stale.py",
@@ -6963,8 +6963,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/credit_integrity_challenge/verify.sh",
-      "size": 16087,
-      "sha256": "84976c69d8c8fb4db14ffe1acb4913fac420e1b71562c19742dcb7db7495c9d2"
+      "size": 16373,
+      "sha256": "23258c70f168595469e9537a7bc9cbaf0fc885fc562216746e03306d6492c11b"
     },
     {
       "path": "skills/sync-submission/scripts/cross_document_n_check.py",

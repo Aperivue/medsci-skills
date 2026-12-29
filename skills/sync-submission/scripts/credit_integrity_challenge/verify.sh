@@ -231,6 +231,10 @@ initials_case "Jane Roe, Alan Doe, Maria Silva" "JR and AD designed the study. M
 hasnt "a company is not a contributor" "$OUT" "CREDIT_"
 printf '# T\n\nJane Roe, Alan Doe\n\n## Contributors\n\nThe ABC Study Group: P. Black.\n\n## Author contributions\n\nJ.R. and A.D. designed. B.Q. wrote.\n' > "$TMP/two.md"
 has   "Author contributions goes before a list of Contributors" "$(python3 "$DET" --manuscript "$TMP/two.md" 2>&1)" '"B.Q." in the contributions'
+initials_case "Ji-Hoon Kim, Jihoon Kim" "J-HK: Conceptualization. JHK: Investigation."
+hasnt "a hyphen tells J-HK from JHK"             "$OUT" "CREDIT_"
+initials_case "Sook-hyun Roe, Alan Doe" "S-hR: design. AD: draft."
+hasnt "S-hR for Sook-hyun Roe"                   "$OUT" "CREDIT_"
 echo "== names written out =="
 initials_case "Dan Roe, Alan Doe" "Daniel Roe: design. Alan Doe: draft."
 hasnt "Daniel for Dan" "$OUT" "CREDIT_"

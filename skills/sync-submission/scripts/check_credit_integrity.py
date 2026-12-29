@@ -311,10 +311,11 @@ _ROLE_VERB = (r"(?:\w+ly\s+|also\s+|further\s+)?(?:(?!need|includ|follow|bas)[a-
 
 def dotted_form(token: str, forms: dict[str, list[list[str]]]) -> tuple[float, str]:
     """"EvdG" as "E.v.d.G.": the reading of undotted initials that fits an author best, and how well."""
-    pieces = [p for p in re.split(r"-|(?=[A-Z])", token) if p]
+    pieces = re.findall(r"-?[A-Z][a-z]*|-[a-z]+", token)   # "J-HK" keeps its hyphen, which may tell it from "JHK"
     readings = [[]]
     for p in pieces:
-        ways = [[p]] + ([[p[0], *p[1:]]] if len(p) > 1 else []) + ([[p[0], p[1:]]] if len(p) > 2 else [])
+        h, p = ("-", p[1:]) if p[0] == "-" else ("", p)
+        ways = [[h + p]] + ([[h + p[0], *p[1:]]] if len(p) > 1 else []) + ([[h + p[0], p[1:]]] if len(p) > 2 else [])
         readings = [r + w for r in readings for w in ways][:200]
     plain = ".".join(pieces) + "."
     scored = [(max((match_rank(".".join(r) + ".", f) for f in forms.values()), default=0), ".".join(r) + ".") for r in readings]

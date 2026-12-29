@@ -149,6 +149,7 @@ cases += [(t, 1, 1) for t in (
     '(27/261; 13.0%)',
     '(27/261, 13.0%, p = 0.1)',
 )]
+cases += [("| Group | Total | Responders |\n|---|---|---|\n| A | 100 | 40 (40%) |\n| B | 200 | 50 (25%) |\n", 0, 2)]
 wrong_only = [  # what stands in the brackets, the Lancet's decimal point, ranges, and words that no longer hide an error
     ('We enrolled 120 of 150 patients (52% women; median age 61 years).', 0),
     ('120 of the 150 randomised patients (52% women) completed follow-up', 0),
