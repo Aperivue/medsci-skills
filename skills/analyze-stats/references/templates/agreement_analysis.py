@@ -175,23 +175,21 @@ def compute_icc(df: pd.DataFrame, cols: list,
     Returns: ICC value
     """
     ratings = df[cols].values.astype(float)
-    ratings = ratings - ratings.flat[0]    # an ICC ignores a common offset; identical ratings become exact zeros
     n_subjects, n_raters = ratings.shape
 
-    grand_mean = ratings.mean()
-
-    ss_total = np.sum((ratings - grand_mean) ** 2)
-    row_means = ratings.mean(axis=1)
-    col_means = ratings.mean(axis=0)
-
+    # Subjects and residual do not depend on a rater's own offset, so take each rater's first
+    # rating off before squaring. Ratings without variance then give exact zeros, and an ICC
+    # with nothing behind it is 0/0 = NaN (undefined) instead of rounding noise / noise.
+    within = ratings - ratings[0]
+    row_means = within.mean(axis=1)
+    col_means = within.mean(axis=0)
+    grand_mean = within.mean()
     ss_rows = n_raters * np.sum((row_means - grand_mean) ** 2)
-    ss_cols = n_subjects * np.sum((col_means - grand_mean) ** 2)
-    ss_error = ss_total - ss_rows - ss_cols
-    # A component without variance can be left as rounding noise, and noise / noise looks like an
-    # ICC. Set it to 0, so that an ICC with no variance behind it is 0/0 = NaN (undefined).
-    noise = 1e-12 * ss_total
-    ss_total, ss_rows, ss_cols, ss_error = (
-        np.float64(0) if abs(ss) <= noise else ss for ss in (ss_total, ss_rows, ss_cols, ss_error))
+    ss_error = np.sum((within - row_means[:, None] - col_means + grand_mean) ** 2)
+
+    rater_means = col_means + (ratings[0] - ratings[0, 0])    # the raters' offsets back in
+    ss_cols = n_subjects * np.sum((rater_means - rater_means.mean()) ** 2)
+    ss_total = ss_rows + ss_cols + ss_error
 
     ms_rows = ss_rows / (n_subjects - 1)
     ms_cols = ss_cols / (n_raters - 1) if n_raters > 1 else 0
