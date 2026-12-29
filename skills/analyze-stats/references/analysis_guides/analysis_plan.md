@@ -144,3 +144,50 @@ Looked at before the plan was fixed: [for example the separation check, and any 
   folder. Never save it inside a `run_analysis.py` output directory: the run refuses an existing directory, and the
   audit reports an extra file as drift.
 - The date on the file does not make a plan pre-specified. Only a Status fixed before the results does.
+
+---
+
+## 5. Keep a record of the analyses that were run
+
+The plan says what was intended and the output files show what was kept. Neither shows what was tried and set aside. A
+reviewer may ask "what else did you try?", and the answer cannot be rebuilt from memory.
+
+Start `ANALYSIS_LOG.md` beside `ANALYSIS_PLAN.md` when the first analysis that uses the outcome is run. Add one row for
+each analysis as it is run, whether or not its result was kept:
+
+```markdown
+| Date | Script (version) | Outcome | Analysis: model, covariates, cutoff | Sample (n, events) | Planned? | Status | Why |
+|---|---|---|---|---|---|---|---|
+| 2026-03-02 | cox.R (a1b2c3d) | Death, 2 y | Cox, age + sex + stage | All eligible (412, 96) | primary | kept | as planned |
+| 2026-03-02 | cox.R (a1b2c3d) | Death, 2 y | Same, plus smoking | Smoking known (371, 88) | no | set aside | smoking missing in 10% |
+| 2026-03-03 | cox.R (d4e5f6a) | Death, 2 y | Cox, stage as a trend | All eligible (412, 96) | no | failed | did not converge |
+```
+
+- **What gets a row**: any run that changed the outcome, the sample, the exposure or its cutoff, the covariates, the
+  model or the handling of missing data, and that produced or tried to produce a result. Rerunning the same analysis
+  after fixing a typing or path error does not. Fixing an error that changed the numbers does.
+- **Many runs of one kind** (bootstrap resamples, tuning, a planned grid of specifications) take one row that gives the
+  number of runs and where their results are.
+- `Planned?` is `primary`, `secondary`, `sensitivity`, `subgroup` or `no`, checked against the saved plan. An analysis
+  counts as planned only if the plan or amendment that contains it was fixed before results were seen (section 4).
+  Otherwise add that to the entry, for example `primary (plan after results)` or `primary (timing unknown)`.
+- `Status` is `kept`, `set aside`, `failed`, or `undecided` when the choice has not been made yet. `Why` is the real
+  reason. "Not significant" is an honest entry and tells the reader that the choice followed the result.
+- Do not edit or delete earlier rows. To correct a mistake or change a status, add a new dated row that names the earlier
+  one and gives the reason. The latest row counts.
+- **If the log starts late**, say so on its first line with the date, and list earlier analyses only as far as saved
+  scripts or output show them. Do not fill it in from memory.
+- Leave patient identifiers and small counts out if the log will leave the project.
+
+Before writing the Results, read the log against the plan:
+
+- Every planned analysis is reported, or its absence is explained.
+- No row is still `undecided`.
+- A result kept from a row marked `no` is called exploratory or post hoc in the paper. For a row marked `plan after
+  results` or `timing unknown`, the paper says so and does not call the analysis pre-specified.
+- If several unplanned versions of one analysis were run before one was kept, say how many and why that one was chosen, and
+  give the others in the supplement when they change the size or direction of the result.
+- A planned analysis is not moved to the supplement because it disagrees: it stays in the main text (section 3). If the
+  primary analysis was changed after results were seen, the original is reported beside it (section 4).
+
+The log shows only what was entered. It does not prove that nothing else was run, so do not cite it as proof.

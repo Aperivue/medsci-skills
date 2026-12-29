@@ -9,6 +9,12 @@
   saved before any result, choices that change the question are reported separately, failed analyses stay in the
   count, and the primary analysis stays primary. Worked examples with synthetic data: a contrast and kidney-injury
   cohort, and an AI score against nodule diameter.
+- **`/define-variables`** covers variables that a language model extracted from reports or images: what to record about
+  the run, and how to check a sample against readers. The operationalization table has a new value source, `LLM-coded`.
+- **`/search-lit`** (Build on Prior Work) asks how many independent data sources stand behind a finding, so that five
+  papers on one public dataset are not counted as five confirmations, and asks for one search for opposite results.
+- **`/analyze-stats`** keeps `ANALYSIS_LOG.md`, one row for each analysis run, kept or not, and compares it with the plan
+  before the Results are written.
 
 ### Fixed
 

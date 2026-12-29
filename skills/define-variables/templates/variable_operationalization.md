@@ -18,8 +18,8 @@
 Roles: `exposure` / `outcome` / `covariate` / `eligibility`
 
 Value source: `registry` / `study read (form version)` / `abstracted (document type)` /
-`derived (input rows)`. Rows whose value is not a database field cite their reading form,
-document type or input rows in `Value source`. Study-read rows: see `/define-variables`, Failure
+`LLM-coded (model version, source document)` / `derived (input rows)`. Rows whose value is not a
+database field cite their reading form, document type, model or input rows in `Value source`. Study-read rows: see `/define-variables`, Failure
 Mode 5, "Registry value taken for a study value".
 
 **Analysis unit**: {{patient / exam / visit / episode}}. For a timing-dependent variable, name the
@@ -42,6 +42,15 @@ For each row flagged `Ad-hoc: yes`, document:
 - **Chosen rule**: precise cutoff / logic
 - **Sensitivity plan**: alternative cutoff to test in sensitivity analysis
 - **Reviewer-facing justification**: 1-2 sentences that will appear in Methods
+
+## LLM-coded variables
+
+Only if a row has `Value source = LLM-coded`; otherwise delete this section. What each item needs is in
+`/define-variables`, `references/llm_coded_variables.md`.
+
+| Variable | Model ID, access | Run dates | Input | Prompt file | Settings, runs per record | Raw output kept at | Post-processing | Sent / coded / not stated / failed / changed by hand | Check: sample, readers, sensitivity and specificity, or agreement for a numeric value (95% CI) |
+|---|---|---|---|---|---|---|---|---|---|
+| {{var}} | {{exact ID, API / chat / local}} | {{first to last}} | {{report sections}} | {{path}} | {{temperature; n}} | {{path}} | {{rule; refusals, unreadable}} | {{n / n / n / n / n}} | {{result, or "not checked"}} |
 
 ## Mapping gaps
 
@@ -70,4 +79,5 @@ Variables defined in the protocol but NOT directly available in the DB:
 - [ ] Tier 1 lookups documented (guideline year, cutoff quoted)
 - [ ] Tier 2 `/search-lit` queries logged (query string + papers retained)
 - [ ] Tier 3 `/verify-refs` passed (0 unverified citations)
+- [ ] LLM-coded rows, if any: run recorded, and a sample checked by readers who had not seen the model's answer
 - [ ] No silent ad-hoc — every deviation flagged and justified
