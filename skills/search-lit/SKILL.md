@@ -323,7 +323,8 @@ reason. For a study whose results are known, do steps 1-3 only and keep its orig
 
 1. Search (Phases 1-2, with no date limit for the evidence behind current practice, plus Phase 2.5 from the closest studies).
 2. Choose 3-7 key studies by the job each does in the argument, not by citation count.
-3. Read them in full text (Phase 5) and record what each established, what it left open, and why.
+3. Read them in full text (Phase 5) and record what each established, what it left open, and why. Count papers that
+   share the same patients as one source of evidence.
 4. Write two or three follow-up questions that keep what makes the result comparable and change what kept the
    question open. Compare them on what the answer changes, whichever way it comes out. Run the Crowding Check below on each.
 5. **Gate:** the user chooses the question. Save `references/prior_work_brief.md` for `/design-study` and

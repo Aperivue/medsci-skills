@@ -44,9 +44,9 @@ each kind; a kind that does not exist is itself a finding.
 Read the full text, including the Discussion and the supplement. An abstract cannot show that something was not
 done. If only the abstract was available, mark every "open" entry that rests on it `[UNVERIFIED - abstract only]`.
 
-| Study (DOI/PMID) | Read | Established (result, population) | Left open | Why it is still open |
-|---|---|---|---|---|
-| | full text / abstract | with its number and CI | | |
+| Study (DOI/PMID) | Read | Data source, sites, enrolment dates (overlap group) | Established (result, population) | Left open | Why it is still open |
+|---|---|---|---|---|---|
+| | full text / abstract | | with its number and CI | | |
 
 "Why it is still open" decides what the next study has to do differently:
 
@@ -63,6 +63,24 @@ done. If only the abstract was available, mark every "open" entry that rests on 
 
 "Different population" is a reason only if there is cause to expect a different answer there, or a decision that
 waits for local evidence. State that cause.
+
+**Count sources of evidence, not papers.** Several papers can describe the same patients: one public dataset
+(such as MIMIC-CXR), one cycle of a national survey, or one registry or hospital over overlapping years. Papers in
+agreement that share their patients are not separate confirmations.
+
+- For each key study, note the data source, sites and enrolment period from the Methods. Put studies that share patients
+  in one group. The same dataset, registry or site over overlapping dates is likely overlap; the same authors alone is only
+  a reason to look. If the papers do not settle it, write "overlap unclear".
+- Different cycles of a repeated cross-sectional survey (NHANES, KNHANES) have different participants. Count them
+  separately, and note that they share a design and measurements.
+- A systematic review and the studies it pools are not separate sources.
+- In the brief, give both numbers: "five papers, from two independent sources". When overlap is unclear, give the range.
+- Different analyses of one dataset can still answer different questions. Keep them, but do not count them as
+  replication. A model trained and tested on the same public dataset in several papers has not been externally validated
+  by any of them.
+- Papers that agree may also share a method or a reference standard with the same bias. If so, say that too.
+- For the finding your question rests on most, search once for null or opposite results and failed replications, and
+  record the query. If none was found, write that with the query and the date; it does not mean that none exists.
 
 **Say only what the search showed.** Record the databases, the date and the query. Write "we found no study that
 ..., searching [databases] to [date]", not "no study has". The Phase 6 check on the closest studies' Discussions
@@ -120,7 +138,8 @@ Chosen question: [one sentence] (chosen by the user / by default, not by the use
 ## Key studies
 [table from section 2, with the reason each was chosen]
 ## What is established
-[2-4 sentences, each with its citation]
+[2-4 sentences, each with its citation; for a finding with several papers, how many independent data sources; null or
+opposite results, or the query that found none]
 ## What is open, and why
 [1-3 sentences; unverified points marked]
 ## What this study keeps and changes

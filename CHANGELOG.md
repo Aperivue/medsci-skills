@@ -10,6 +10,12 @@
   for treatment sequences (#845) and the interrupted time series plot (#846).
 - **A review example in `/peer-review`** for an open-label trial whose subjective outcome is scored by an unblinded
   clinician (#841). All six are by @pinjun99.
+- **`/define-variables`** covers variables that a language model extracted from reports or images: what to record about
+  the run, and how to check a sample against readers. The operationalization table has a new value source, `LLM-coded`.
+- **`/search-lit`** (Build on Prior Work) asks how many independent data sources stand behind a finding, so that five
+  papers on one public dataset are not counted as five confirmations, and asks for one search for opposite results.
+- **`/analyze-stats`** keeps `ANALYSIS_LOG.md`, one row for each analysis run, kept or not, and compares it with the plan
+  before the Results are written.
 
 ### Changed
 

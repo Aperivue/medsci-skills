@@ -35,6 +35,7 @@
 **References** (`skills/define-variables/references/`):
 
 - `common_definitions.md`
+- `llm_coded_variables.md`
 
 **Templates** (`skills/define-variables/templates/`):
 
