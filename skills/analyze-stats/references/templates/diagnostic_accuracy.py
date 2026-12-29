@@ -229,14 +229,18 @@ def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray,
 
 def cluster_bootstrap_ci(y_true: np.ndarray, y_pred: np.ndarray, y_score, groups,
                          n_boot: int = 2000, seed: int = 42, alpha: float = 0.05,
-                         fallbacks: list = None) -> dict:
+                         fallbacks: list = None, unusable: dict = None) -> dict:
     """Percentile CIs for every metric, resampling clusters (patients) with all
     their rows (Genders et al. 2012, doi:10.1148/radiol.12120509).
 
     When every resample gives the same value (always so for a metric of exactly 0 or 1)
     the percentile interval has no width. The interval then comes from the number of
     PATIENTS behind the metric (Wilson; Newcombe for the AUC), as if each gave one row:
-    conservative. The names of those metrics are appended to `fallbacks`."""
+    conservative. The names of those metrics are appended to `fallbacks`.
+
+    A resample without the patients a metric needs (no positives for sensitivity, no positive
+    calls for PPV) gives no value for it. `unusable` receives {metric: number of such
+    resamples} for the metrics whose interval is the percentile one."""
     from sklearn.metrics import roc_auc_score
 
     rng = np.random.default_rng(seed)
@@ -278,6 +282,9 @@ def cluster_bootstrap_ci(y_true: np.ndarray, y_pred: np.ndarray, y_score, groups
                                     len(np.unique(groups[neg])), alpha)
     if fallbacks is not None:
         fallbacks.extend(flat)
+    if unusable is not None:
+        unusable.update({k: n_boot - len(v) for k, v in draws.items()
+                         if k not in flat and v and len(v) < n_boot})
     return ci
 
 
@@ -520,8 +527,9 @@ if __name__ == "__main__":
         pred_dict[name] = y_pred
         metrics = compute_metrics(y_true, y_pred, y_score)
         if groups is not None:
-            flat = []
-            boot = cluster_bootstrap_ci(y_true, y_pred, y_score, groups, N_BOOTSTRAP, fallbacks=flat)
+            flat, unusable = [], {}
+            boot = cluster_bootstrap_ci(y_true, y_pred, y_score, groups, N_BOOTSTRAP,
+                                        fallbacks=flat, unusable=unusable)
             for k, (lo, hi) in boot.items():
                 metrics[k] = (metrics[k][0], lo, hi)
             notes[name]["CI_method"] = f"cluster bootstrap over {CLUSTER_COL}"
@@ -529,6 +537,15 @@ if __name__ == "__main__":
                 notes[name]["CI_method"] += (f"; for {', '.join(flat)}, where every resample gives "
                                              "the same value, Wilson (AUC: Newcombe method 5) on "
                                              "the number of patients")
+            if unusable:
+                notes[name]["CI_method"] += "; resamples usable: " + ", ".join(
+                    f"{k} {N_BOOTSTRAP - lost} of {N_BOOTSTRAP}" for k, lost in unusable.items())
+                print("⚠ Some bootstrap resamples gave no value, because they held none of the few "
+                      "patients the metric needs: "
+                      + ", ".join(f"{k} {lost} of {N_BOOTSTRAP}" for k, lost in unusable.items())
+                      + ". They are not a random subset, so these intervals may mislead; where more "
+                      f"than {100 * 0.05 / 2:g}% are missing, a limit could lie anywhere. Report the "
+                      "numbers.")
         elif y_score is not None and delong_auc_variance(y_true, y_score) < 1e-15:
             notes[name]["CI_method"] = ("Wilson; AUC by Newcombe method 5, because the DeLong "
                                         "interval has no width here")

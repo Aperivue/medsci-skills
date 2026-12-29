@@ -92,7 +92,7 @@ for _ in range(1000):
     b = pd.concat([by_subj[s].assign(lesion_id=by_subj[s]["lesion_id"].astype(str) + f"#{k}")
                    for k, s in enumerate(draw)])        # a subject drawn twice = new targets
     boots.append(icc_agreement(icc_table(b, "lesion_id")))
-lo, hi = np.percentile(boots, [2.5, 97.5])
+lo, hi = np.percentile(boots, [2.5, 97.5])            # NaN if any resample has no ICC: count, do not hide
 print(f"ICC(A,1), lesion targets = {point:.3f} (95% CI {lo:.3f}-{hi:.3f}, bootstrap over subjects)")
 ```
 

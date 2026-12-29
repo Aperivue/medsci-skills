@@ -33,7 +33,8 @@ Wilson score interval (one row per patient).
   doi:10.1373/clinchem.2007.096032) — and two models compared at their own data-optimised
   cut-offs are not compared at a common operating point. Prespecify it, or derive it on
   training / cross-validation data and label a test-set Youden cut-off as exploratory
-- **Bootstrap CIs**: State number of iterations if used (e.g., "1000 bootstrap replicates")
+- **Bootstrap CIs**: State number of iterations if used (e.g., "1000 bootstrap replicates"), and how many
+  were usable if some failed
 - **Multiple test sets**: Separate sections or sub-tables for internal vs external validation
 - **Calibration**: Include Brier score or calibration slope if relevant
 

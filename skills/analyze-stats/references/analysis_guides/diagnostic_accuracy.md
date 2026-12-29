@@ -125,6 +125,8 @@ def auc_ci_bootstrap(y, s, n_boot=2000, seed=42, groups=None):
         i = np.concatenate([units[k] for k in rng.integers(0, len(units), len(units))])
         if len(np.unique(y[i])) == 2:
             boots.append(roc_auc_score(y[i], s[i]))
+    if len(boots) < n_boot:                          # one-class resamples have no AUC: report it
+        print(f"{len(boots)} of {n_boot} bootstrap resamples usable")
     return tuple(np.percentile(boots, [2.5, 97.5]))
 ```
 
