@@ -27,7 +27,7 @@ Claude Code, Codex, Cursor, GitHub Copilot에서 일하는 의사와 의생명·
 
 ## 의학 논문 원고에서 찾아내는 오류
 
-**실제 초안에서.** 미국 공개 건강조사 자료로 [NHANES 예제](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/demo/03_nhanes_obesity)를 만들 때, 이 도구가 쓴 첫 초안에 "predicts incident"라는 표현이 들어갔습니다. 단면연구로는 앞으로 누구에게 병이 생길지 알 수 없습니다. `/self-review`가 이를 찾아냈고(`CROSS_SECTIONAL_PROGNOSTIC`, Major), 초안은 연관성을 말하는 표현으로 고쳤습니다. 같은 점검에서 교란변수에 관한 잘못된 경고도 나와 무시했습니다. 모두 [점검 기록](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/demo/03_nhanes_obesity/qc/self_review.md)(영문)에 남아 있습니다.
+**실제 초안에서.** 미국 공개 건강조사 자료로 [NHANES 예제](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/demo/03_nhanes_obesity)를 만들 때, 이 도구가 쓴 첫 초안에 "predicts incident"라는 표현이 들어갔습니다. 단면연구로는 앞으로 누구에게 병이 생길지 알 수 없습니다. `/self-review`가 이를 찾아냈고(`CROSS_SECTIONAL_PROGNOSTIC`), 초안은 연관성을 말하는 표현으로 고쳤습니다. 같은 점검에서 교란변수에 관한 잘못된 경고도 나와 무시했습니다. 모두 [점검 기록](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/demo/03_nhanes_obesity/qc/self_review.md)(영문)에 남아 있습니다.
 
 **오류를 심은 예시에서.** 일부러 오류를 넣은 가상의 원고 문장과 참고문헌에 두 가지 점검을 실행한 예입니다. 결과는 v7.0.0 스크립트의 실제 출력을 줄여 옮긴 것입니다.
 

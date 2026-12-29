@@ -618,8 +618,8 @@
     },
     {
       "path": "skills/check-reporting/SKILL.md",
-      "size": 34065,
-      "sha256": "99e3d4b06b9151786eab753c3ed839836cea10d0c11bd6fc2941469ba79b9413"
+      "size": 34330,
+      "sha256": "23a5fcb6f285c5461c853f42d1ab4ad679256e072bc06768839c86e440bd6cfa"
     },
     {
       "path": "skills/check-reporting/references/LICENSES.md",
@@ -878,13 +878,13 @@
     },
     {
       "path": "skills/check-reporting/references/checklists/TRIPOD_LLM.md",
-      "size": 12180,
-      "sha256": "118af3d1c27de2c672159ccb3a085104ee38f3cdcd0433dfe9b271836f9443a9"
+      "size": 12138,
+      "sha256": "2cf1d799a4163560b4926ddb5e28d55ff0b998339eb011e05b5e1615c24832d9"
     },
     {
       "path": "skills/check-reporting/references/critical_item_floor.md",
-      "size": 5323,
-      "sha256": "2c8aaf303bda8c5295ea13d3a41f3318ccbe65e053d23dcadc06f7fa5148e8fb"
+      "size": 5329,
+      "sha256": "5dbaa783dcbf519b986c8b0e92b637a6a3bdff0609680cb4ccee5314da0ffc17"
     },
     {
       "path": "skills/check-reporting/references/genai_image_study_object_decision_aid.md",
@@ -918,8 +918,8 @@
     },
     {
       "path": "skills/check-reporting/scripts/check_framework_naming.py",
-      "size": 8596,
-      "sha256": "7f3117b773c318b7e403b37293ed79c290deb108cf4a38974d8ed226961bc598"
+      "size": 9275,
+      "sha256": "1ea699434047ec5755cd0c0fab7a410269defaaaf393870e654db4a2c2be1601"
     },
     {
       "path": "skills/check-reporting/scripts/check_prisma_figure.py",
@@ -3493,8 +3493,8 @@
     },
     {
       "path": "skills/model-assessment/references/validation_design.md",
-      "size": 22257,
-      "sha256": "70cd687e7f4ae306c0979d7fef5ff72e55ab8676f117a4efc4a8a78fe7fa4687"
+      "size": 22299,
+      "sha256": "67988959c98c454ec67507da539996abcbf9635d338a657d9888bd80b851328b"
     },
     {
       "path": "skills/model-assessment/scripts/check_explainability_report.py",
@@ -4203,8 +4203,8 @@
     },
     {
       "path": "skills/peer-review/references/reviewer_calibration/compliance_floor.md",
-      "size": 6307,
-      "sha256": "3a9b61c146f747d75f29c9453b45799d731cf2bd2063f440d73f39f8154aef33"
+      "size": 6426,
+      "sha256": "5d1b4b8d40883d93c1ce46d3c3dc2bf79b3dba9eeeb05b6a0d6099eed634caa6"
     },
     {
       "path": "skills/peer-review/references/reviewer_calibration/recommendation_calibration.md",
@@ -5448,8 +5448,8 @@
     },
     {
       "path": "skills/self-review/SKILL.md",
-      "size": 51149,
-      "sha256": "c271c8a8b16dce317003cfd211f86996d160e26547a9558a6af68d5a5cee3fb7"
+      "size": 51676,
+      "sha256": "61bfd855a7bec5ec209b6fc602c3162b3c0b09a504be49e38821bf1ace8d5035"
     },
     {
       "path": "skills/self-review/references/domain-probes/ai_overclaiming.md",
@@ -5603,8 +5603,8 @@
     },
     {
       "path": "skills/self-review/references/exemplar_findings/scope_overreach_cross_sectional.md",
-      "size": 1929,
-      "sha256": "cd96cbfea8fac53e5ec7c8d7c8a63bbab2634da32696c1b0e414edf7658a0c65"
+      "size": 2051,
+      "sha256": "cf09c0ced1f171bcee2a63cfe3ded1da395bd7f875d2619ba538b7f0186b36b9"
     },
     {
       "path": "skills/self-review/references/exemplar_findings/unadjusted_confounder.md",
@@ -5663,8 +5663,8 @@
     },
     {
       "path": "skills/self-review/references/phases/phase2_systematic_check.md",
-      "size": 28429,
-      "sha256": "62f783ebace745b12cab087d110f2259f55eed85ebac62ceeec0dd0f99b40d27"
+      "size": 28771,
+      "sha256": "81e7cca7dfd42cca5d078bf62940c93aab714abf27fb41bfd5b7fc85296e0cf8"
     },
     {
       "path": "skills/self-review/references/phases/phase3c_json_output.md",
@@ -5823,8 +5823,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_cohort_arithmetic.py",
-      "size": 80449,
-      "sha256": "4be0a6a53f630a34b099d9ccda4de90376a568c25b3fd38c7066e221ca6e0be2"
+      "size": 82640,
+      "sha256": "c5f294f6b836fd3f241e8d4c90aa40f71006cc69df9f189b3d1132b1f1d5af49"
     },
     {
       "path": "skills/self-review/scripts/check_confounding_completeness.py",
@@ -5833,8 +5833,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_cv_leakage.py",
-      "size": 9298,
-      "sha256": "a796730b19075093027305b7dc377ae88260fe4a61e28d60e1a2ffe20f1b7441"
+      "size": 9862,
+      "sha256": "d683347ec20b9784757fe745f4011c0351a310170799bbf995417301a8e35b20"
     },
     {
       "path": "skills/self-review/scripts/check_dta_denominators.py",
@@ -6338,8 +6338,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_scope_coherence.py",
-      "size": 32633,
-      "sha256": "2d305d017919cc28899b5b4400984bad54250a4bfe6688e7fd3aa904ee545b73"
+      "size": 33566,
+      "sha256": "f1340c7136f7d4b2500907036f7c7c64568d2b2b8fd6fc1692d7a8bc41044106"
     },
     {
       "path": "skills/self-review/scripts/check_supplement_hygiene.py",
@@ -7238,8 +7238,8 @@
     },
     {
       "path": "skills/write-paper/references/exemplar_methods/diagnostic_accuracy_stard.md",
-      "size": 2739,
-      "sha256": "f403613a0f3625c5c7dab8fa16a21635007821ede2b58d265440db51b55165a6"
+      "size": 2732,
+      "sha256": "189c41aec8e055e3af7e168d6ed4443c4932405744695163949855cda0041a64"
     },
     {
       "path": "skills/write-paper/references/exemplar_methods/meta_analysis_prisma.md",

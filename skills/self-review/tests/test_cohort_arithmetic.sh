@@ -45,6 +45,12 @@ check "exit 0 on clean manuscript (all arithmetic balances)" test "$?" -eq 0
 python3 "$SCRIPT" --manuscript "$CLEAN" --data "$PART" --out "$OUT" --strict --quiet >/dev/null 2>&1
 check "exit 1 with overlapping --data partition CSV" test "$?" -eq 1
 check "PARTITION_OVERLAP from --data CSV" has_verdict PARTITION_OVERLAP
+# (3b) a --data file is held to the exact sum, also when the rows are far from the total
+FAR="$(mktemp -t cohort_far_XXXX)"; EMPTY="$(mktemp -t cohort_empty_XXXX)"
+printf 'stratum,n\nI,400\nII,300\nIII,200\nIV,400\nTotal,200\n' > "$FAR"; echo "# Methods" > "$EMPTY"
+python3 "$SCRIPT" --manuscript "$EMPTY" --data "$FAR" --out "$OUT" --quiet >/dev/null 2>&1
+check "PARTITION_OVERLAP from --data, rows far from the total" has_verdict PARTITION_OVERLAP
+rm -f "$FAR" "$EMPTY"
 
 # (4) analysis-unit: 10 records / 7 subjects + manuscript that discloses neither
 #     the analysis unit nor a one-record-per-subject sensitivity -> ANALYSIS_UNIT_

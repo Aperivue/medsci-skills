@@ -20,7 +20,7 @@ SIGNATURES = {
     "COH_CASCADE_SUM": {"any": ["4,500", "4500", "5,010", "does not", "arithmetic", "do not add", "sum"]},
     "COH_RATE_BACKCALC": {"any": ["5.0 per", "incidence rate", "does not", "2.5", "recompute", "person-years"]},
     "ART_PROMISED_ABSENT": {"any": ["landmark", "not reported", "promised", "absent from results", "not in the results"]},
-    "FRM_BASE_MISSING": {"any": ["probast", "base instrument", "without", "not defined", "acronym"]},
+    "FRM_BASE_MISSING": {"any": ["probast", "consort", "base instrument", "without", "not defined", "acronym"]},
     "FRM_HYPHEN_MIX": {"any": ["tripod+ai", "tripod-ai", "hyphen", "inconsistent", "+ai", "-ai"]},
     "GEN_MISSING_SEED_PY": {"any": ["seed", "reproducib", "random"]},
     "GEN_MISSING_SEED_R": {"any": ["seed", "reproducib", "random"]},

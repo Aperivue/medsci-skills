@@ -112,12 +112,15 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/check_analysis_definitions.py" \
   --manuscript manuscript.md --json > qc/analysis_definitions.json
 ```
 
-Verdict mapping: `CROSS_SECTIONAL_PROGNOSTIC`, `SURROGATE_CARE_DIRECTIVE`, `SECTION_SYMBOL`,
+Verdict mapping: `SECTION_SYMBOL`,
 `INBODY_AI_DISCLOSURE`, and any reviewer-team hit (exit 1) are Anticipated **Major** Comments.
 `MODEL_OUTCOME_UNDEFINED` (a Cox / Fine–Gray / logistic model with no outcome recognised),
 `MODEL_NOT_IN_METHODS`, and `REFERENCE_STANDARD_UNDEFINED` (discrimination or calibration with
 nothing to score against) are **prompts to confirm**: read the Methods, and raise a Major comment
-only if the outcome, the model or the reference standard really is missing there. `CROSS_SECTIONAL_YIELD_LANGUAGE`, `ELIGIBILITY_PROSE`,
+only if the outcome, the model or the reference standard really is missing there.
+`CROSS_SECTIONAL_PROGNOSTIC` and `SURROGATE_CARE_DIRECTIVE` are prompts to confirm too: raise a Major
+comment only if this study has no follow-up, or really advises care from a surrogate marker, and
+drop the line otherwise. `CROSS_SECTIONAL_YIELD_LANGUAGE`, `ELIGIBILITY_PROSE`,
 `DECIMAL_INCONSISTENCY`, `EM_DASH_OVERUSE`, `PERSPECTIVE_HEADING_NOT_ASSERTION`,
 `PERSPECTIVE_ABSTRACT_NO_AUTHORIAL_MOVE`, and `TIER_LABEL_UNDEFINED` are **Minor**. The
 per-verdict rationale and resolution paths are in the Phase 2 reference file.
@@ -197,8 +200,11 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/check_cv_leakage.py" \
   --manuscript manuscript.md --out qc/cv_leakage.json
 ```
 
-`CV_SELECTION_LEAKAGE` (Major) fires when a selection token co-occurs with cross-validation and no
-fold-nesting is disclosed ("within each fold" / "nested CV" suppresses it). Patient-vs-image split
+`CV_SELECTION_LEAKAGE` (Minor, a prompt to confirm) fires when a selection token co-occurs with
+cross-validation and no fold-nesting is disclosed ("within each fold" / "nested CV" suppresses it).
+Read the Methods: raise a Major comment if the reported performance comes from those folds and the
+selection saw all the data; drop the line if it comes from a held-out or external set that the
+selection never saw, or if cross-validation only tuned a penalty. Patient-vs-image split
 leakage is a different check (`model-assessment/check_split_leakage.py`).
 
 ### Phase 2.5: Numerical Cross-Verification (Internal)
@@ -224,7 +230,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/check_cohort_arithmetic.py" \
   --out qc/cohort_arithmetic.json --strict
 ```
 
-`RATE_BACKCALC` / `CASCADE_SUM` / `PARTITION_OVERLAP` are Anticipated Major Comments (category A).
+`RATE_BACKCALC` / `CASCADE_SUM` / `PARTITION_OVERLAP` are Anticipated Major Comments (category A); a table of 4+ rows with a sum far from its total is skipped, so read it by eye.
 On health-screening / EMR / registry data pass `--id-col` (or let it auto-detect a subject-ID
 column) so it also checks the analysis unit: `records > unique subjects` with neither the unit nor a
 one-record-per-subject sensitivity stated emits `ANALYSIS_UNIT_UNDISCLOSED` (Major — non-independent

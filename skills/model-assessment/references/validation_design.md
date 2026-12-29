@@ -226,8 +226,8 @@ Reloaded); Part A only checks that the chosen metric is task- and prevalence-cor
 
 ## 6. Reporting-guideline fit
 
-Map the study to its standard via `/check-reporting`, and **name both the base instrument and the
-AI extension**, citing each at its actual maturity (published guideline vs protocol-stage), never
+Map the study to its standard via `/check-reporting`, and **name the instrument you used** (with
+CONSORT-AI or SPIRIT-AI, also the base CONSORT or SPIRIT), citing each at its actual maturity (published guideline vs protocol-stage), never
 beyond it. The four standards below are cross-checked against the repository's `check-reporting`
 verified checklists.
 

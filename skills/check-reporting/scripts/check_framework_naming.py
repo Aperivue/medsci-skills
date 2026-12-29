@@ -2,9 +2,8 @@
 """Reporting-framework naming discipline audit (check-reporting Step 4e).
 
 A base reporting tool and its AI/extension are distinct instruments with separate
-citations. Manuscripts routinely (a) invoke an extension (PROBAST+AI, STARD-AI,
-CONSORT-AI, PRISMA-DTA) without ever naming or citing the base instrument it
-extends, (b) mix hyphenation for the same family within one document (PROBAST+AI
+citations. Manuscripts routinely (a) invoke an extension that is used together with its
+base (CONSORT-AI, SPIRIT-AI, QUADAS-C) without ever naming or citing that base, (b) mix hyphenation for the same family within one document (PROBAST+AI
 13x next to PROBAST-AI 2x), (c) coin item labels like "12-AI", or (d) wave at
 "recent guidance" instead of naming the framework. Each is a reviewer red flag and
 each is a deterministic grep.
@@ -13,8 +12,9 @@ INPUTS
   --manuscript  manuscript markdown/text (required).
 
 CHECKS
-  BASE_MISSING       (Major) an extension is used but its base instrument name never
-                     appears standalone in the document.
+  BASE_MISSING       (Minor) an extension that adds items to a base instrument is named, but
+                     the base never appears standalone. Not raised for an extension that is
+                     complete by itself (PRISMA-DTA, STARD-AI, TRIPOD+AI, TRIPOD-LLM, PROBAST+AI).
   HYPHEN_MIX         (Minor) both "<FAMILY>+AI" and "<FAMILY>-AI" occur — inconsistent.
   CITE_MISSING       (Minor) the sentence first invoking an extension carries no
                      citation marker.
@@ -25,10 +25,10 @@ CHECKS
 OUTPUT
   A reconciliation table (stdout) and, with --out, a JSON artifact:
     {manuscript, claims[{verdict, severity, detail, where}], summary}
-  Exit 1 (with --strict) when any Major-severity claim exists.
+  Every verdict is Minor, so --strict exits 0.
 
-Stdlib-only (json / re / argparse / pathlib). Exit codes: 0 clean (or report-only),
-1 Major claim(s) found (with --strict), 2 input/usage error.
+Stdlib-only (json / re / argparse / pathlib). Exit codes: 0 report (also with
+--strict), 2 input/usage error.
 """
 
 from __future__ import annotations
@@ -40,19 +40,25 @@ import sys
 from pathlib import Path
 
 # Extension regex -> base instrument name. The base must appear standalone (not as a
-# prefix of the extension) somewhere in the document.
+# prefix of the extension) somewhere in the document. None: the extension is complete by itself.
 EXT_TO_BASE = [
-    (r"PROBAST\s*\+\s*AI", "PROBAST"),
-    (r"PROBAST-AI", "PROBAST"),
+    # PROBAST+AI (2025) updates PROBAST-2019 and "may replace the original PROBAST tool".
+    (r"PROBAST\s*\+\s*AI", None),
+    (r"PROBAST-AI", None),
     # TRIPOD+AI (2024) replaces TRIPOD 2015, so there is no base instrument left to name.
     (r"TRIPOD\s*\+\s*AI", None),
     (r"TRIPOD-AI", None),
-    (r"TRIPOD-LLM", "TRIPOD"),
-    (r"STARD-AI", "STARD"),
-    (r"STARD\s*\+\s*AI", "STARD"),
+    # TRIPOD-LLM (2025) is a comprehensive checklist of its own.
+    (r"TRIPOD-LLM", None),
+    # STARD-AI (2025) lists all 40 items, including those unchanged from STARD 2015.
+    (r"STARD-AI", None),
+    (r"STARD\s*\+\s*AI", None),
+    # These two add items that are reported "in addition to the core" CONSORT and SPIRIT items.
     (r"CONSORT-AI", "CONSORT"),
     (r"SPIRIT-AI", "SPIRIT"),
-    (r"PRISMA-DTA", "PRISMA"),
+    # PRISMA-DTA (2018) is a "stand-alone extension" with its own 27 items.
+    (r"PRISMA-DTA", None),
+    # "QUADAS-C should be used together with QUADAS-2".
     (r"QUADAS-C", "QUADAS"),
 ]
 
@@ -96,9 +102,10 @@ def check(text: str) -> list[dict]:
             flagged_base.add(base)
             claims.append({
                 "verdict": "BASE_MISSING",
-                "severity": "Major",
-                "detail": (f"the extension '{m.group(0)}' is used but the base instrument "
-                           f"'{base}' is never named standalone (name and cite both)"),
+                "severity": "Minor",
+                "detail": (f"'{m.group(0)}' adds to '{base}', which is never named by itself. If this "
+                           f"study applied '{m.group(0)}', name and cite both; if it only mentions it, "
+                           f"ignore this"),
                 "where": m.group(0),
             })
         # citation near first use
@@ -184,7 +191,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Reporting-framework naming audit (Step 4e).")
     ap.add_argument("--manuscript", required=True, help="manuscript markdown/text")
     ap.add_argument("--out", help="write JSON artifact to this path")
-    ap.add_argument("--strict", action="store_true", help="exit 1 if any Major claim exists")
+    ap.add_argument("--strict", action="store_true", help="exit 1 if any Major claim exists (no verdict is Major now)")
     ap.add_argument("--quiet", action="store_true", help="suppress stdout table")
     args = ap.parse_args()
 
