@@ -236,6 +236,8 @@ cases = [
     ('The review was prospectively registered in PROSPERO on 5 August 2024. The search began in January 2024.', 0),
     ('The review was prospectively registered in PROSPERO on 5 August 2024. The search strategy, developed by a librarian, was run in January 2024.', 1),
     ('The review was prospectively registered in PROSPERO on 5 August 2024. We searched PubMed for reviews of validated and tested models to January 2024.', 1),
+    (REG + 'Patients were included if they were diagnosed in January 2020.', 0),
+    (REG + 'Patients were included if they were aged 18 or older. Patients were included from January 2020.', 1),
     (REG + 'From March 2022 to May 2023, participants were recruited.', 1),
     (REG + 'Between March 2022 and May 2023, we enrolled 100 patients.', 1),
     (REG + 'Between July 2022 and May 2023, we enrolled 100 patients.', 0),

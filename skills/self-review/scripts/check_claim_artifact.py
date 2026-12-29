@@ -538,6 +538,7 @@ def check_registration_start(manuscript: str) -> list[dict]:
         if re.search(r"\b(?:databases?|records|registry\s+data|retrospective\w*|pilot(?:ed|ing|-tested|\s+(?:phase|stud(?:y|ies)|survey|test\w*))|previous\w*|prior|earlier|parent|original|historical\w*|biobank|included\s+(?:trials|studies)|(?:trials|studies)\s+(?:recruited|enrol\w+)|et\s+al)\b", x, re.I) is None:
             events += [(w, "recruitment or data collection began") for rx in (_START_RE, _START_AFTER_RE) for m in rx.finditer(x)
                        if not re.search(r"\b(?:approv|accord|complian|declar|ethic|consent|after|before|prior|follow(?:ing|ed\b)|establish|develop|design|"
+                                        r"if\b|unless|provided|whose|diagnos|born|criteri|eligib|"   # "included if they were diagnosed in January 2020"
                                         r"revis|guideline|forms?\b|protocol|had\s+been|publish|version|test)|\bregist|\b(?:stop|end|clos|complet|finish|terminat|halt)\w*", m["gap"], re.I) and (w := _when(m))]
     # "Recruited from May" and "a second survey in June": the earliest start decides, unless one of
     # the printed starts still lies after the registration.

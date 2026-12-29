@@ -134,6 +134,10 @@ cases = [  # text, the verdicts besides FIGURE_NOT_EMBEDDED
     ("See Figures 1 and 2, Table 1 and online Figure 9." + CAP, []),
     ("See Figs. 1-4 and Table 1." + CAP, ["FIGURE_CALLOUT_NO_CAPTION"] * 2),
     ("See Figures 1 and 2, Table 1 and Figure 3-1." + CAP, []),
+    ("As shown in Figure 1, 2 died. See Table 1." + CAP, ["FIGURE_ORPHAN"]),
+    ("See Figure 1, 2 and Table 1." + CAP, []),
+    ("See Figure 1 and 2 (Table 1)." + CAP, []),
+    ("See Table 1 (Figure 1, 2)." + CAP, []),
     ("See Figures 1 and 2, Table 1 and Web Appendix Figure 9." + CAP, []),
     ("See Figures 1 and 2 and Table 1." + CAP + "\n**Figure 3** shows the workflow of the study.\n", []),
 ]
