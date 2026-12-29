@@ -14,8 +14,10 @@ code or prose, no variable was coded by it: follow the journal's AI policy.
 ## 1. Before coding all records
 
 - **Permission.** Do not send identifiable reports or images to an outside service unless the ethics approval and the
-  data agreement allow it. Otherwise use a model that runs inside the institution. `/deidentify` can help, but
-  de-identified data may still be covered by the agreement.
+  data agreement allow it. Otherwise use a model that runs inside the institution. `/deidentify` does not make
+  reports or images safe to send: it handles table columns, does not find names inside report text, and does not process
+  images. Use a de-identification method validated for that material, and check whether the agreement still covers the
+  de-identified data.
 - **Definition first.** Write the rule the model must apply as you would for a human abstractor: what counts as yes,
   as no, and as "not stated". Keep "not stated" as its own value; silence in a report is not a "no" unless the
   definition says so.
@@ -51,7 +53,8 @@ parts separately with a check of each. Raw responses can repeat patient details,
   "no" or "not stated" and those that failed. For an eligibility flag, that means the records before exclusion, not the
   final cohort. Checking only the model-positive records cannot show what it missed.
 - **If the finding is rare**, a simple random sample holds too few positives. Sample more of the model-positive records,
-  then weight by the sampling fractions before calculating sensitivity, specificity or prevalence. Each miss found among
+  then weight each checked record by the inverse of its sampling fraction (records in its group / records checked in it)
+  before calculating sensitivity, specificity or prevalence. Each miss found among
   the lightly sampled model-negative records then carries a large weight, so sample enough of them to find misses.
 - **How many.** Choose the number from the interval you can accept for sensitivity and for specificity, not from a fixed
   percentage of records. The formula in `/calc-sample-size` and a plain Wilson interval assume a simple random sample of

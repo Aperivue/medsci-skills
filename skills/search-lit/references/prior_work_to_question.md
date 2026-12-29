@@ -44,9 +44,9 @@ each kind; a kind that does not exist is itself a finding.
 Read the full text, including the Discussion and the supplement. An abstract cannot show that something was not
 done. If only the abstract was available, mark every "open" entry that rests on it `[UNVERIFIED - abstract only]`.
 
-| Study (DOI/PMID) | Read | Established (result, population) | Left open | Why it is still open |
-|---|---|---|---|---|
-| | full text / abstract | with its number and CI | | |
+| Study (DOI/PMID) | Read | Data source, sites, enrolment dates (overlap group) | Established (result, population) | Left open | Why it is still open |
+|---|---|---|---|---|---|
+| | full text / abstract | | with its number and CI | | |
 
 "Why it is still open" decides what the next study has to do differently:
 
@@ -65,8 +65,8 @@ done. If only the abstract was available, mark every "open" entry that rests on 
 waits for local evidence. State that cause.
 
 **Count sources of evidence, not papers.** Several papers can describe the same patients: one public dataset
-(such as MIMIC-CXR), one cycle of a national survey, or one registry or hospital over overlapping years. Papers in agreement that share
-their patients are not separate confirmations.
+(such as MIMIC-CXR), one cycle of a national survey, or one registry or hospital over overlapping years. Papers in
+agreement that share their patients are not separate confirmations.
 
 - For each key study, note the data source, sites and enrolment period from the Methods. Put studies that share patients
   in one group. The same dataset, registry or site over overlapping dates is likely overlap; the same authors alone is only

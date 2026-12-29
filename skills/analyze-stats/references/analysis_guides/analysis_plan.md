@@ -183,7 +183,9 @@ Before writing the Results, read the log against the plan:
 - No row is still `undecided`.
 - A result kept from a row marked `no` is called exploratory or post hoc in the paper. For a row marked `plan after
   results` or `timing unknown`, the paper says so and does not call the analysis pre-specified.
-- If several versions of one analysis were run before one was kept, say how many and why that one was chosen, and give the
-  others in the supplement when they change the size or direction of the result.
+- If several unplanned versions of one analysis were run before one was kept, say how many and why that one was chosen, and
+  give the others in the supplement when they change the size or direction of the result.
+- A planned analysis is not moved to the supplement because it disagrees: it stays in the main text (section 3). If the
+  primary analysis was changed after results were seen, the original is reported beside it (section 4).
 
 The log shows only what was entered. It does not prove that nothing else was run, so do not cite it as proof.
