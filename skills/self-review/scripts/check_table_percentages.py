@@ -357,6 +357,9 @@ CHANGE_RE = re.compile(r"\b(?:reduc\w+|increas\w+|decreas\w+|improv\w+|chang\w+|
 # "grade 3/4 (12%)", "PI-RADS 4/5", "ECOG 0/1": a pair of labels. A small one may stand later in the sentence.
 LABEL_RE = re.compile(r"(?:\bHPV|\btypes?|\bgrades?|\bstages?|\bscores?|\bclass(?:es)?|\bphases?|RADS|\bDeauville|\bASA|\bECOG|\bCKD|\bPS|\bGleason|"
                       r"\bNYHA|\blevels?|\bcategor(?:y|ies)|\bexons?|\bcodons?)\b(?=[^.]*$)", re.I)
+# "HPV types 6/11", "exons 18/21": the word right before the pair names two types, however far apart the numbers are.
+PAIR_LABEL_RE = re.compile(r"\b(?:(?:sero|geno|sub)?types?|exons?|codons?)\s*$", re.I)
+HPV_TYPES = {6, 11, 16, 18, 26, 31, 33, 35, 39, 40, 42, 43, 44, 45, 51, 52, 53, 54, 56, 58, 59, 61, 66, 68, 70, 72, 73, 81, 82}
 BOUND_RE = re.compile(r"(?:\b(?:over|(?:more|less|fewer|greater|higher|lower)\s+than|under|at\s+(?:least|most)|up\s+to|exceed\w*|below|above)|[<>\u2264\u2265]|\d\s*%?\s*(?:to|and|or|[-\u2010-\u2013]))\s*$", re.I)
 WEIGHTED_DOC_RE = re.compile(r"\bweighted\s+(?:\w+\s+){0,2}(?:percent\w*|%|proportions?|prevalence|frequenc\w+)|\b(?:percentages?|proportions?|prevalence)\s+(?:\w+\s+){0,2}weighted\b", re.I)
 REFERENCES_RE = re.compile(r"^#{1,6}\s*\*{0,2}\s*(?:\d+\.?\s*)?(?:References|Bibliography)\b[^\n]*$", re.I | re.M)
@@ -378,6 +381,9 @@ def _check_fractions(text: str, rep: Report, tol: float | None) -> None:
             # "HPV 16/18: 0.3%" is a virus type, "grade 3/4 (12%)" a toxicity grade.
             start = max(text.rfind("\n", 0, m.start()), text.rfind(". ", 0, m.start()), text.rfind("|", 0, m.start())) + 1
             if (d <= 5 or n >= d - 2) and LABEL_RE.search(text[start:m.start("n")] if d <= 5 else text[max(0, m.start("n") - 14):m.start("n")]):
+                continue
+            near = text[max(0, m.start("n") - 14):m.start("n")]
+            if PAIR_LABEL_RE.search(near) or re.search(r"\bHPV[\s-]*$", near) and {n, d} <= HPV_TYPES:
                 continue
             # "<20% (27/261)" is a bound, not the value.
             before = text[max(0, m.start("pct") - 16):m.start("pct")]

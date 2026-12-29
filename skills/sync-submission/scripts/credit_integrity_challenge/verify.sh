@@ -236,6 +236,8 @@ has   "a name beside M.S. credits only him"      "$OUT" "Maria Silva (M.S.) is i
 hasnt "  and M.S. is settled"                    "$OUT" "CREDIT_INITIALS_UNRESOLVED"
 initials_case "Maria Silva, Maximilian Schmidt" "M.S. (Maximilian Schmidt): design. M.S. (Maria Silva): draft."
 hasnt "M.S. with each of the two names"          "$OUT" "CREDIT_"
+initials_case "Mustafa Seyyar, Mustafa Şahbazlar" "M.S. (Mustafa Seyyar): design. M.Ş.: draft."
+hasnt "M.Ş. beside a named M.S."                 "$OUT" "CREDIT_"
 initials_case "Ji-Hoon Kim, Jihoon Kim" "J-HK: Conceptualization. JHK: Investigation."
 hasnt "a hyphen tells J-HK from JHK"             "$OUT" "CREDIT_"
 initials_case "Sook-hyun Roe, Alan Doe" "S-hR: design. AD: draft."

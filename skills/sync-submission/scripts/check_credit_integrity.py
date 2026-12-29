@@ -638,6 +638,11 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
         for ini in used_initials:
             beside = " | ".join(re.findall(rf"(?<![\w.-]){re.escape(ini)}\s*\(([^()\n]+)\)", body_plain))
             if named := [n for n in names if n in beside]:
+                # "M.Ş.: Investigation" is Mustafa Şahbazlar, whose initials read "M.S." once the accents are gone.
+                own = {n: initials_of(unicodedata.normalize("NFC", shown.get(n, n))) for n in owners[ini]}
+                text = unicodedata.normalize("NFC", body)
+                named += [n for n, i in own.items() if n not in named and i != without_accents(i)
+                          and re.search(rf"(?<![\w.-])(?:{re.escape(i)}|{re.escape(i.replace('.', ''))}(?!\w))", text)]
                 owners[ini] = named
                 numbered.add(ini)
         listed = by_full | {n for who in owners.values() for n in who}

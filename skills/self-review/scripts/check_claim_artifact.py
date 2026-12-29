@@ -453,7 +453,9 @@ _START_RE = re.compile(
 # "Between March 2022 and May 2023, we enrolled 100 patients."
 _START_AFTER_RE = re.compile(
     rf"(?:^|[,;(]\s*|\band\s+)(?:from|between|since)\s+(?:the\s+)?{_WHEN}(?P<gap>[^.;]{{0,80}}?)\b(?:recruited|enrol(?:l)?ed|randomi[sz]ed|collected)\b", re.I)
-_SEARCH_TO_RE = re.compile(rf"\bsearch\w*\b(?P<gap>[^.;]{{0,140}}?)\b(?:to|through|until|till|on|in)\s+(?:the\s+)?(?P<full>{_ANY_DATE})", re.I)
+_SEARCH_TO_RE = re.compile(rf"\bsearch\w*\b(?P<gap>[^.;]{{0,140}}?)\b(?:to|through|until|till|(?<!published\s)(?:on|in))\s+(?:the\s+)?(?P<full>{_ANY_DATE})"
+                           # "in January 2020 through September 2024": the end of the range, not its start.
+                           rf"(?!\s*(?:to|through|until|till|and|[-\u2013\u2014])\s*(?:the\s+)?(?:{_ANY_DATE}))", re.I)
 _REGISTER = r"(?:regist(?:ered|ration)|preregist(?:ered|ration)|lodged|published\s+(?:on|at|in)\s+(?:the\s+)?(?:OSF|Open\s+Science))"
 _CLAIM_RE = re.compile(
     rf"\bprospectiv(?:e|ely)\s+(?:\w+\s+){{0,2}}{_REGISTER}|\b{_REGISTER}\s+(?:\w+\s+)?prospectively|"
