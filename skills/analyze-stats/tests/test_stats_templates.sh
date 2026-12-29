@@ -52,7 +52,7 @@ present dca_plot.R 'net_intervention_avoided' "ST-20 dca: interventions avoided 
 
 echo "--- runtime (python) ---"
 SKIPPED=0
-PY_RUNTIME_CHECKS=38
+PY_RUNTIME_CHECKS=39
 if python3 -c "import numpy, pandas, scipy, sklearn, matplotlib, statsmodels" 2>/dev/null; then
   WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
   OUT="$(python3 - "$T" "$WORK" <<'PY' 2>&1
@@ -170,6 +170,19 @@ est, lo, hi, _ = quiet(ps.weighted_outcome_analysis, d, "treatment", "outcome", 
                        w)["mean difference"]
 check(close(est, 1.201293, 1e-5) and close((hi - lo) / (2 * 1.959964), 0.250183, 1e-5),
       "ST-9 PS: IPTW SE equals glm + sandwich::vcovHC(type = 'HC0')")
+# Balance: one denominator, the pooled SD of the unadjusted sample, before and after. R: cobalt 5.1.0
+#   col_w_smd(X, treatment, weights, s.d.denom = "pooled", bin.vars = c(FALSE, TRUE, FALSE))
+# with a weighted / matched-sample SD the 1:2 matched age SMD would be 0.003010, not 0.002888
+Xd = pd.concat([d[["treatment"]], X], axis=1)
+m = quiet(ps.ps_matching, Xd, p, "treatment", 0.2, 2)
+iptw = ps.balance_table(Xd, "treatment", list(X), ["sex=M"], weights=quiet(ps.iptw_weights, p, d["treatment"].values))
+psm = ps.balance_table(Xd, "treatment", list(X), ["sex=M"], weights=m["match_weight"].values, adjusted_df=m)
+check(list(X) == ["age", "sex=M", "comorbidity_score"]
+      and np.allclose(iptw["SMD_before"], [0.486505, 0.210126, 0.455999], atol=1e-6)
+      and np.allclose(psm["SMD_before"], iptw["SMD_before"], atol=1e-12)
+      and np.allclose(iptw["SMD_after"], [0.006720, 0.013653, 0.025330], atol=1e-6)
+      and np.allclose(psm["SMD_after"], [0.002888, 0.0, 0.067627], atol=1e-6),
+      "PS: SMD before and after (IPTW, 1:2 matching) equals cobalt with the unadjusted pooled SD")
 
 # --- agreement_analysis.py (ST-23) ---
 ag = load("agreement_analysis"); ag.BOOTSTRAP_N = 200
