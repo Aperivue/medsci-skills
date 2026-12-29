@@ -403,8 +403,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/agreement_analysis.py",
-      "size": 23291,
-      "sha256": "a2c6a4bc611b93d9c283c523fce2e35e61d2c95bd88f7f59d5c899cbf4c410bc"
+      "size": 23372,
+      "sha256": "6c7471c50b07a6d7bcccd50f57f0aa82cb4d61323ac58646a4c5dfea489a7799"
     },
     {
       "path": "skills/analyze-stats/references/templates/dca_plot.R",

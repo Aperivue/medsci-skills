@@ -236,7 +236,9 @@ check(np.isnan(lo) and np.isnan(hi) and note.startswith("40 of 200") and "160 re
 flat = pd.DataFrame(dict(a=[2.3] * 29 + [4.1], b=[2.3] * 29 + [3.7]))    # 2.3: a mean with rounding noise
 icc = quiet(ag.analyze_continuous, flat, ["a", "b"], WORK); same = quiet(ag.analyze_continuous, flat[:20], ["a", "b"], WORK)
 check(all("of 200 bootstrap resamples usable" in x["95% CI"] and "(-" not in x["95% CI"] for x in icc[:2])
-      and all(x["Value"] == "nan" and x["Interpretation"] == "" for x in same[:2]),
+      and all(x["Value"] == "nan" and x["Interpretation"] == "" for x in same[:2])
+      and np.isnan(ag.compute_icc(pd.DataFrame(dict(a=[2.3] * 20, b=[2.5] * 20)), ["a", "b"], type_="consistency"))
+      and close(ag.compute_icc(pd.DataFrame(dict(a=[0, 1, 2], b=[0, 2, 1])) + 10**13, ["a", "b"]), 0.6, 1e-9),
       "FB-1 agreement: an ICC without variance is undefined, not rounding noise")
 r = np.random.RandomState(5); g = np.array(["r"] * 2 + ["a"] * 30 + ["b"] * 28)
 gx = pd.DataFrame({"const": 1.0, "x": r.normal(60, 9, 60), "a": g == "a", "b": g == "b", "r": g == "r"}).astype(float)

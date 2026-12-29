@@ -174,7 +174,8 @@ def compute_icc(df: pd.DataFrame, cols: list,
         type_: "consistency" or "agreement" (only for two-way)
     Returns: ICC value
     """
-    ratings = df[cols].values
+    ratings = df[cols].values.astype(float)
+    ratings = ratings - ratings.flat[0]    # an ICC ignores a common offset; identical ratings become exact zeros
     n_subjects, n_raters = ratings.shape
 
     grand_mean = ratings.mean()
@@ -186,9 +187,9 @@ def compute_icc(df: pd.DataFrame, cols: list,
     ss_rows = n_raters * np.sum((row_means - grand_mean) ** 2)
     ss_cols = n_subjects * np.sum((col_means - grand_mean) ** 2)
     ss_error = ss_total - ss_rows - ss_cols
-    # Identical ratings leave rounding noise instead of 0, and noise / noise looks like an ICC.
-    # Set it to 0, so that an ICC with no variance behind it is 0/0 = NaN (undefined).
-    noise = 1e-12 * ss_total + ratings.size * (1e-12 * np.abs(ratings).max()) ** 2
+    # A component without variance can be left as rounding noise, and noise / noise looks like an
+    # ICC. Set it to 0, so that an ICC with no variance behind it is 0/0 = NaN (undefined).
+    noise = 1e-12 * ss_total
     ss_total, ss_rows, ss_cols, ss_error = (
         np.float64(0) if abs(ss) <= noise else ss for ss in (ss_total, ss_rows, ss_cols, ss_error))
 
