@@ -159,7 +159,7 @@ is ambiguous, ask the user to confirm before selecting a guideline.
 - When the user names no guideline and the study involves AI/ML, apply the AI version of the guideline. CONSORT-AI and SPIRIT-AI are scored alongside their base guideline; TRIPOD+AI, STARD-AI and TRIPOD-LLM replace theirs (below).
   - **Exception — TRIPOD**: TRIPOD+AI 2024 (Collins et al., BMJ 2024) is a complete rewrite, not an addendum to TRIPOD 2015 (Moons et al., Ann Intern Med 2015). TRIPOD+AI covers prediction models developed or evaluated with regression or machine-learning methods (`references/checklists/TRIPOD_AI.md`), so use it for either; score TRIPOD 2015 when it is the named instrument (for example, the form a journal asks for). Do NOT apply both simultaneously.
 - **STARD-AI** (Sounderajah et al., Nat Med 2025) extends STARD 2015 with 14 new and 4 modified items (40 total) and incorporates all STARD 2015 items. For AI diagnostic accuracy studies use STARD-AI only — do NOT apply STARD 2015 and STARD-AI simultaneously.
-- **TRIPOD-LLM** (Gallifant et al., Nat Med 2025) is the reporting guideline for studies that develop, fine-tune, prompt, or evaluate a large language model for a clinical/biomedical task. It extends the TRIPOD family (TRIPOD 2015 → TRIPOD+AI 2024 → TRIPOD-LLM 2025); name the base instrument and the extension and cite each. It is modular — task-specific items (Annotation, Prompting, Summarization, Instruction-tuning) are N/A when that component is absent. Use TRIPOD-LLM for LLM studies in place of TRIPOD+AI; add CLAIM 2024 when the model interprets medical images, and pair with MI-CLEAR-LLM when LLM accuracy is an evaluated outcome. The vendored checklist is an educational summary (own-words paraphrase of item intent); complete the official instrument for a submission checklist.
+- **TRIPOD-LLM** (Gallifant et al., Nat Med 2025) is the reporting guideline for studies that develop, fine-tune, prompt, or evaluate a large language model for a clinical/biomedical task. It extends the TRIPOD family (TRIPOD 2015 → TRIPOD+AI 2024 → TRIPOD-LLM 2025); it is complete by itself, so name and cite TRIPOD-LLM. It is modular — task-specific items (Annotation, Prompting, Summarization, Instruction-tuning) are N/A when that component is absent. Use TRIPOD-LLM for LLM studies in place of TRIPOD+AI; add CLAIM 2024 when the model interprets medical images, and pair with MI-CLEAR-LLM when LLM accuracy is an evaluated outcome. The vendored checklist is an educational summary (own-words paraphrase of item intent); complete the official instrument for a submission checklist.
 - **MI-CLEAR-LLM** is a supplementary checklist (8 item categories in the 2025 update; the 2024 original had 6), not a standalone reporting guideline. Always pair it with the study's primary guideline: TRIPOD-LLM for an LLM study, with STARD-AI added for AI diagnostic accuracy and CLAIM 2024 added when the model interprets medical images. Apply it whenever the study evaluates LLM accuracy as an outcome — do NOT apply it merely because the manuscript was written with LLM assistance. Its scope is **LLM accuracy** studies (including VLMs interpreting images); it does **not** apply at study level when a generative model *produces* the images under study (see "Generative-AI images as the study object" below).
 - **FLAIR** (Framework for LLM Assessment in Radiology; Kottlors J et al., *Radiology* 2026;318(2):e250913, doi:10.1148/radiol.250913) and **REFINE** (reporting checklist for foundation and large language models in medical research; Mese I et al., *Diagn Interv Radiol* 2026, epub ahead of print, doi:10.4274/dir.2026.263812; official checklist at https://refinechecklist.github.io/refine/checklist.html) have no vendored checklist here; if the user or journal names one, point to the published source rather than scoring it from memory.
 - **Generative-AI images as the study object** (a generative model synthesizes images and the study evaluates their realism, controllability, real-vs-synthetic distinguishability, or model-vs-model quality) has **no single dominant checklist**. Assemble: CLAIM 2024 (imaging-AI umbrella; model-development items N/A when commercial models are used as-is) + FUTURE-AI traceability + MI-CLEAR-LLM **transparency items only** (prompt/model/version/params/runs — for generation provenance, not study-level compliance) on the generator side; STARD-AI (for real-vs-synthetic detection) + GRRAS (reader reliability) + MRMC reporting on the evaluation side. Map applicable items and cite base + extension; never claim wholesale compliance. Full decision aid: `${CLAUDE_SKILL_DIR}/references/genai_image_study_object_decision_aid.md`.
@@ -346,7 +346,8 @@ drift check did not run, so compare the prose stage counts to `stage_counts` by 
 (PROBAST+AI, STARD-AI, TRIPOD+AI, TRIPOD-LLM, CONSORT-AI, SPIRIT-AI, PRISMA-DTA, QUADAS-C).
 A base reporting tool and its extension are distinct instruments with separate citations, and
 Step 1 does not police how the framework is *named* in prose. The recurring failures: invoking an
-extension without ever naming or citing the base instrument it extends; mixing `+AI` and `-AI`
+extension that is used together with its base (CONSORT-AI, SPIRIT-AI, QUADAS-C) without ever naming or
+citing that base; mixing `+AI` and `-AI`
 hyphenation for one family within a single document; coining item labels like "12-AI"; and waving
 at "recent guidance" instead of naming the framework.
 
@@ -355,9 +356,10 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/check_framework_naming.py" \
   --manuscript manuscript.md --out qc/framework_naming.json --strict
 ```
 
-**Verdicts:** `BASE_MISSING` (extension used, base instrument never named standalone; not raised for
-TRIPOD+AI, which replaces TRIPOD 2015) is a
-Major and logs `[FRAMEWORK-NAMING]` in Part C with `fixable_by_ai: true` (insert the base
+**Verdicts:** `BASE_MISSING` (CONSORT-AI, SPIRIT-AI or QUADAS-C named, base instrument never named
+standalone) is a Minor. Those three add items to a base that is used with them; PRISMA-DTA, STARD-AI,
+TRIPOD+AI, TRIPOD-LLM and PROBAST+AI are complete by themselves and are not raised. If the study only
+mentions the extension, drop the line. If it applied the extension, it logs `[FRAMEWORK-NAMING]` in Part C with `fixable_by_ai: true` (insert the base
 name + its citation). `HYPHEN_MIX`, `CITE_MISSING`, `SELF_COINED_LABEL`, and `VAGUE_GUIDANCE`
 are Minor (`fixable_by_ai: true`). Part D JSON includes a `framework_naming` object mirroring
 the script's `claims[]`.

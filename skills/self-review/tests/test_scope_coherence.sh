@@ -30,15 +30,23 @@ assert any(c['verdict']=='$1' for c in d['claims']), '$1 not found'
 
 [[ -f "$SCRIPT" ]] || { echo "ENV-ERR: script missing" >&2; exit 2; }
 
-# (1) cross-sectional + prognostic conclusion -> CROSS_SECTIONAL_PROGNOSTIC, exit 1
+# (1) cross-sectional + prognostic conclusion -> CROSS_SECTIONAL_PROGNOSTIC, Minor, exit 0
 python3 "$SCRIPT" --manuscript "$BAD" --out "$OUT" --strict --quiet >/dev/null 2>&1
-check "exit 1 (cross-sectional prognostic)" test "$?" -eq 1
+check "exit 0 (cross-sectional prognostic is Minor)" test "$?" -eq 0
 check "CROSS_SECTIONAL_PROGNOSTIC detected" has_verdict CROSS_SECTIONAL_PROGNOSTIC
 
-# (2) binary surrogate + care directive -> SURROGATE_CARE_DIRECTIVE, exit 1
+# (2) binary surrogate + care directive -> SURROGATE_CARE_DIRECTIVE, Minor, exit 0
 python3 "$SCRIPT" --manuscript "$SURR" --out "$OUT" --strict --quiet >/dev/null 2>&1
-check "exit 1 (surrogate care directive)" test "$?" -eq 1
+check "exit 0 (surrogate care directive is Minor)" test "$?" -eq 0
 check "SURROGATE_CARE_DIRECTIVE detected" has_verdict SURROGATE_CARE_DIRECTIVE
+# (2b) the same words in unrelated sentences say nothing about care from a surrogate
+APART="$(mktemp -t scope_apart_XXXX)"
+printf '# Discussion\n\nThe presence of brain metastases was a baseline variable. Misclassification may lead to early discontinuation of systemic treatment.\n' > "$APART"
+python3 "$SCRIPT" --manuscript "$APART" --out "$OUT" --quiet >/dev/null 2>&1
+check "no SURROGATE_CARE_DIRECTIVE across unrelated sentences" python3 -c "
+import json
+assert not json.load(open('$OUT'))['claims']"
+rm -f "$APART"
 
 # (3) longitudinal cohort + association conclusion -> exit 0
 python3 "$SCRIPT" --manuscript "$CLEAN" --strict --quiet >/dev/null 2>&1

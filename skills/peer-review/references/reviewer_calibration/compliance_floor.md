@@ -31,8 +31,9 @@ specific missing item, anchored to where it should appear.
 | **STROBE** (observational) | Eligibility criteria and selection; outcome/exposure definitions; **how missing data were handled**; participant flow (cascade reconciles) |
 | **PRISMA / PRISMA-DTA** (systematic review) | Full search strategy (≥1 database verbatim); flow diagram that reconciles; per-study risk-of-bias; pre-registration/protocol reference |
 
-Extensions name the base instrument too (e.g., STARD **and** STARD-AI) — a manuscript that
-cites only the extension and skips the base items is itself an item to flag.
+Extensions that add items to a base name the base too (e.g., CONSORT **and** CONSORT-AI) — a
+manuscript that cites only the extension and skips the base items is itself an item to flag.
+STARD-AI, PRISMA-DTA, TRIPOD+AI and TRIPOD-LLM are complete by themselves and need no base citation.
 
 ## AI / radiomics methodological-quality & risk-of-bias instruments
 
