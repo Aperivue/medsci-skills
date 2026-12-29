@@ -273,8 +273,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/propensity_score.md",
-      "size": 7489,
-      "sha256": "9f81b8136f4fa6302a55257cc18231f57a2c36861ff8f8b2242c694587713fbb"
+      "size": 8058,
+      "sha256": "2c8f51c0bfdd3d40b827c515ea1ea5aa070d907060e7a5372233ae333328a553"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/regression.md",
@@ -443,8 +443,8 @@
     },
     {
       "path": "skills/analyze-stats/references/templates/propensity_score.py",
-      "size": 21115,
-      "sha256": "8bfa84ad36d8bea661dc3e30024b152cadac14b7a10e2d0ff870960cc4d5ecae"
+      "size": 21135,
+      "sha256": "1c3ed25c913e919996d2ae3fd3a7c9ff1ca5bc7c7c7e6781ab550a563ffa438e"
     },
     {
       "path": "skills/analyze-stats/references/templates/regression.py",
@@ -2523,8 +2523,8 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/love_plot.md",
-      "size": 5061,
-      "sha256": "57335a336fe8fa0d2e0afa006a9097a9e4417572298af5cd1b3e4a1e471ff9f6"
+      "size": 5161,
+      "sha256": "cab8ec65cd822cfd2c5870ed1ecb21d146899e47beb8d8ea9f96274e59d9f0ba"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/manhattan_plot.md",

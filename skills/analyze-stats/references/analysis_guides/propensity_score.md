@@ -78,7 +78,7 @@ Comparing PSM and IPTW results directly is inappropriate — they estimate diffe
 ### Step 3: Assess Balance
 - **SMD < 0.10** for all covariates (Austin, 2009)
 - SMD < 0.25 is acceptable but suboptimal
-- Use SMD, NOT p-values (SMD is sample-size independent)
+- Use SMD, NOT p-values (SMD is sample-size independent). Divide by the **same unadjusted SD** before and after adjustment, so a change in the SMD is a change in the means (Stuart 2010, doi:10.1214/09-STS313). `propensity_score.py` uses the pooled SD of the unadjusted sample (`cobalt` with `s.d.denom = "pooled"`). Software differs (`cobalt` keeps one denominator before and after, by default the unadjusted pooled SD for ATE, the treated-group SD for ATT and a weighted SD for overlap weights; `tableone` and Austin & Stuart 2015, doi:10.1002/sim.6607, use the weighted SD), so name the denominator in the Love plot caption
 - **Love plot**: pre/post-matching SMD comparison (mandatory figure)
 - Variance ratios: should be within 0.5-2.0
 - PS distribution overlap: histogram comparing treated vs control

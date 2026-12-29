@@ -102,27 +102,28 @@ def estimate_ps(X, treatment):
     return np.asarray(fit.fittedvalues)
 
 
-def calculate_smd(x1, x0, is_binary=False):
-    """Calculate standardized mean difference."""
+def unadjusted_sd(x1, x0, is_binary=False):
+    """SMD denominator: root mean of the two group variances (p(1-p) for a 0/1 indicator)."""
     if is_binary:
         p1, p0 = x1.mean(), x0.mean()
-        denom = np.sqrt((p1 * (1 - p1) + p0 * (1 - p0)) / 2)
-        if denom == 0:
-            return 0.0
-        return (p1 - p0) / denom
-    else:
-        denom = np.sqrt((x1.var() + x0.var()) / 2)
-        if denom == 0:
-            return 0.0
-        return (x1.mean() - x0.mean()) / denom
+        return np.sqrt((p1 * (1 - p1) + p0 * (1 - p0)) / 2)
+    return np.sqrt((x1.var() + x0.var()) / 2)
 
 
-def balance_table(df, treatment_col, covariates, categorical_covs, weights=None):
+def balance_table(df, treatment_col, covariates, categorical_covs, weights=None,
+                  adjusted_df=None):
     """Generate balance table with SMD before/after adjustment.
 
     `covariates` are design-matrix columns; `categorical_covs` lists the ones
-    that are 0/1 indicators."""
+    that are 0/1 indicators. `df` is the full unadjusted sample. `weights` belong
+    to the rows of `adjusted_df` (the matched sample), or of `df` when that is None.
+
+    Both SMDs are divided by the SD of the unadjusted sample, so a change in the
+    SMD is a change in the means, not in the spread (Stuart 2010,
+    doi:10.1214/09-STS313). Same values as R cobalt with s.d.denom = "pooled"."""
     treated = (df[treatment_col] == 1).values
+    adj = df if adjusted_df is None else adjusted_df
+    adj_treated = (adj[treatment_col] == 1).values
     results = []
 
     for var in covariates:
@@ -130,24 +131,8 @@ def balance_table(df, treatment_col, covariates, categorical_covs, weights=None)
         x1 = df.loc[treated, var]
         x0 = df.loc[~treated, var]
 
-        if weights is not None:
-            w1 = weights[treated]
-            w0 = weights[~treated]
-            # Weighted means
-            wm1 = np.average(x1, weights=w1)
-            wm0 = np.average(x0, weights=w0)
-            # Weighted SMD (approximate)
-            if is_cat:
-                denom = np.sqrt((wm1 * (1 - wm1) + wm0 * (1 - wm0)) / 2)
-            else:
-                wv1 = np.average((x1 - wm1) ** 2, weights=w1)
-                wv0 = np.average((x0 - wm0) ** 2, weights=w0)
-                denom = np.sqrt((wv1 + wv0) / 2)
-            smd_adj = (wm1 - wm0) / denom if denom > 0 else 0.0
-        else:
-            smd_adj = None
-
-        smd_raw = calculate_smd(x1, x0, is_binary=is_cat)
+        denom = unadjusted_sd(x1, x0, is_binary=is_cat)
+        smd_raw = (x1.mean() - x0.mean()) / denom if denom > 0 else 0.0
 
         row = {
             "Variable": var,
@@ -157,8 +142,10 @@ def balance_table(df, treatment_col, covariates, categorical_covs, weights=None)
             "Control_sd": x0.std(),
             "SMD_before": abs(smd_raw),
         }
-        if smd_adj is not None:
-            row["SMD_after"] = abs(smd_adj)
+        if weights is not None:
+            wm1 = np.average(adj.loc[adj_treated, var], weights=weights[adj_treated])
+            wm0 = np.average(adj.loc[~adj_treated, var], weights=weights[~adj_treated])
+            row["SMD_after"] = abs((wm1 - wm0) / denom) if denom > 0 else 0.0
         results.append(row)
 
     return pd.DataFrame(results)
@@ -465,10 +452,9 @@ def main():
             ratio=config["matching_ratio"]
         )
         # Balance after matching (match weights: 1/m per control in a 1:m set)
-        bal_after = balance_table(df_matched, treatment_col, covariates, binary_cols,
-                                  weights=df_matched["match_weight"].values)
-        bal_combined = bal_before.copy()
-        bal_combined["SMD_after"] = bal_after["SMD_after"].values
+        bal_combined = balance_table(df, treatment_col, covariates, binary_cols,
+                                     weights=df_matched["match_weight"].values,
+                                     adjusted_df=df_matched)
 
     elif config["ps_method"] == "iptw":
         print(f"\n--- Step 2: IPTW ---")
@@ -499,6 +485,7 @@ def main():
 
     # Step 3: Balance assessment
     print(f"\n--- Step 3: Post-adjustment Balance ---")
+    print("SMD denominator, before and after: pooled SD of the unadjusted sample")
     print(bal_combined[["Variable", "SMD_before", "SMD_after"]].to_string(index=False))
     n_imbalanced_after = (bal_combined["SMD_after"] > config["smd_threshold"]).sum()
     print(f"Variables with SMD > {config['smd_threshold']} after adjustment: "

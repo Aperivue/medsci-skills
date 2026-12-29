@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **`/analyze-stats` propensity score template:** the SMD after matching or weighting is now divided by the pooled SD
+  of the unadjusted sample, the same denominator as before adjustment. It used the SD of the matched or weighted sample,
+  so a change in spread could move the SMD. The weighted-SD version is also in published use, so earlier results are not
+  wrong, but `SMD_after` changes if you run the template again, and a covariate near 0.10 can cross the threshold in
+  either direction. The effect estimates do not change. Name the denominator in the caption.
+- **`/make-figures` Love plot exemplar:** it said the R package cobalt always keeps the unadjusted SD. For overlap
+  weights its default is a weighted SD.
+
 ## [7.0.0] - 2026-12-27
 
 **What you will notice**

@@ -28,7 +28,8 @@ show; not an image to copy. Pairs `peer-review` `references/domain-probes/observ
   score, with or without replacement) or weighting (IPTW for ATE, ATT weights, overlap weights),
   with the target estimand named. For weighting, the SMDs after adjustment use **weighted** means
   over the same unadjusted SD; weighted variances belong in the variance ratio. Software differs
-  here (the R package cobalt keeps the unadjusted SD, tableone uses the weighted SD), which is one
+  here (the R package cobalt keeps the unadjusted SD for ATE and ATT but by default uses a weighted
+  SD, the same before and after, for overlap weights; tableone uses the weighted SD), which is one
   more reason for the caption to name the denominator.
 - **Sample sizes in the caption**: N per group before adjustment, N per group after matching (and
   the number of unmatched units dropped), or the effective sample size per group after weighting.
