@@ -423,12 +423,18 @@ ALL_AUTHORS_RE = re.compile(
 OTHER_AUTHORS_RE = re.compile(
     r"(?<!\bnot\s)\ball\s+(?:the\s+)?(?:other|remaining)\s+(?:co-?)?authors\b[^.;]{0,60}?\b(?:contribut\w+|participat\w+|"
     r"(?:provid|perform|ma[dk]e|gave)\w*\s+(?:\w+\s+){0,2}(?:revis\w+|input|feedback|comments)|critical\w*\s+(?:\w+\s+)?(?:revis|review)\w*|"
-    r"interpret\w+|collected|analy[sz]ed)\b", re.I)
+    r"interpret\w+|collected|analy[sz]ed)\b[^.;]*", re.I)
+_APPROVAL_RE = re.compile(r"\b(?:approv|agree|accountab|responsib|read(?:ing)?\b|submi)\w*", re.I)
+_OTHER_WORK_RE = re.compile(rf"\b(?:{_ROLE}|revis\w+|review\w*|edit\w+|writing|draft\w*|input|feedback|comments|recruit\w*|enrol\w*|discuss\w*|"
+                            r"stud(?:y|ies)|work|research|project|patients?|data|supervis\w+|resources|materials)\b", re.I)
 
 
 def everyone_credited(body: str) -> bool:
-    if OTHER_AUTHORS_RE.search(body):
-        return True
+    for m in OTHER_AUTHORS_RE.finditer(body):
+        # "contributed to final approval of the manuscript" says no more than every author does anyway.
+        approval = _APPROVAL_RE.search(m.group(0))
+        if not approval or _OTHER_WORK_RE.search(re.sub(r"\bapprov\w*\s+(?:of\s+)?(?:the\s+)?[^,]*?(?=,|\band\b|$)", "", m.group(0), flags=re.I)):
+            return True
     for m in ALL_AUTHORS_RE.finditer(body):
         # "contributed to revision after interpretation of the data by J.R." credits no one else with the interpretation.
         said = re.split(r"\b(?:after|following|before|once|and\s+(?:take|had|have|agree|approve|read|gave|give|are|accept)\w*)\b", m.group(0))[0]

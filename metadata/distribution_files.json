@@ -6883,8 +6883,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_credit_integrity.py",
-      "size": 48769,
-      "sha256": "121d8d0c5c273ec32cf66eb17d7202d8e750d292adf7196483d020634780f702"
+      "size": 49457,
+      "sha256": "6a870675b0fe190bcf8fb670e9177ee1a346ef33b2f3e83df24b8538044fd61a"
     },
     {
       "path": "skills/sync-submission/scripts/check_cross_artifact_stale.py",
@@ -6963,8 +6963,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/credit_integrity_challenge/verify.sh",
-      "size": 17022,
-      "sha256": "6563ad6fd6b80119128ec2d4fd6a120abc292bf1f65a4eaa49ee51432a33a19f"
+      "size": 17719,
+      "sha256": "eed01d0a6733a0fe8a6721ceeda236a4a9512a4fc8038d9ded36119410d639ac"
     },
     {
       "path": "skills/sync-submission/scripts/cross_document_n_check.py",
