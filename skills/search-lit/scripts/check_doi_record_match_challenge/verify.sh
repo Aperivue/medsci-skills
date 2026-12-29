@@ -134,6 +134,34 @@ for r in U-002 U-003 U-004; do
   fi
 done
 
+# A DOI can end in ")", as older ASCE DOIs do. Cut there it does not resolve, so a right DOI was
+# reported as DOI_UNRESOLVED. A bracket the DOI does not open is still the spreadsheet's own.
+#
+#   B-001 the DOI ends in its own ")"            SILENT
+#   B-002 the same DOI in brackets, full stop    SILENT
+#   B-003 an ordinary DOI in brackets            SILENT
+mkdir -p "$WORK/brackets"
+python3 - "$WORK" <<'PY'
+import json, sys, urllib.parse
+from pathlib import Path
+work = Path(sys.argv[1])
+own, plain = "10.1000/(SYN)0000-0001(1983)109:6(1460)", "10.1000/article.009"
+title = "A synthetic title for a DOI that ends in a closing bracket"
+for doi in (own, plain):
+    (work / "brackets" / (urllib.parse.quote(doi, safe="") + ".json")).write_text(
+        json.dumps({"message": {"DOI": doi, "type": "journal-article", "title": [title]}}), encoding="utf-8")
+rows = [("B-001", own), ("B-002", f"(https://doi.org/{own})."), ("B-003", f"(doi:{plain})")]
+(work / "brackets.tsv").write_text(
+    "record_id\ttitle\tdoi\n" + "".join(f"{r}\t{title}\t{d}\n" for r, d in rows), encoding="utf-8")
+PY
+br="$(python3 "$DET" --table "$WORK/brackets.tsv" --cache "$WORK/brackets" --json "$WORK/br.json" || true)"
+if grep -q '"rows_with_doi": 3' "$WORK/br.json" && ! grep -qE "\(B-00[123]\)" <<<"$br"; then
+  pass "a DOI's own closing bracket is kept and a surrounding one is dropped"
+else
+  bad "a DOI next to or ending in a closing bracket was not read whole"
+  echo "$br"
+fi
+
 [ "$fail" -eq 0 ] || exit 1
 echo "----"
 echo "DOI-record-match challenge: all checks passed"
