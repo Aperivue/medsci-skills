@@ -286,7 +286,7 @@ another denominator. Check such P values against the stated test by hand, or dec
 `check_table_percentages.py` reads one denominator per column. A miss within 0.5 pp on a footnoted row
 (`Current smoker^a | 23 (15.4%)`, n = 150, 149 known) is a Minor `PERCENT_PRECISION_NOTE`: confirm it against
 the footnote. Any other miss is a `PERCENT_MISMATCH`. `PERCENT_DENOM_UNKNOWN` (INFO) names cells that were
-**not checked**: recompute them by hand from the group size before calling the table verified.
+**not checked**: recompute them by hand. `NOT ASSESSED` (exit 2 under `--strict`) means that nothing was: not a pass.
 
 ### Phase 2.5a: Numerical Source-Fidelity Audit (External)
 
@@ -397,6 +397,8 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/check_figure_citation.py" \
 ```
 
 `FIGURE_ORPHAN` / `TABLE_ORPHAN` (Minor): a float with a legend but no in-text citation.
+`FIGURE_CALLOUT_NO_CAPTION` / `TABLE_CALLOUT_NO_CAPTION` (Minor): the text cites a number that has no caption. `NOT
+ASSESSED` (exit 2 under `--strict`): the text cites floats but no caption was read. It is not a pass.
 
 **DOCX stage (only when a rendered DOCX exists** — circulation drafts, post-build checks):
 
@@ -495,6 +497,7 @@ python3 "${CLAUDE_SKILL_DIR}/../analyze-stats/scripts/rating_monotonicity.py" \
 | `SUPP_INTERNAL_LABEL`, `SUPP_PLACEHOLDER`, `SUPP_BUILD_MARKER`, `SUPP_RESPONSE_FRAMING`, `SUPP_PLANNING_RESIDUE`, `SUPP_XREF_UNRESOLVED` | **Major** — a slip in a supplement is as fatal at a technical check as one in the body |
 | `CITATION_ORDER` | **Major**; `CITATION_GAP` **Minor** |
 | `CONFIRM_NULL_NO_MDE` | **Major** |
+| `REGISTRATION_CHRONOLOGY` | **Major** — registration is called prospective but is dated after recruitment, data collection or the search |
 | `ESTIMAND_DRIFT`, `PRIMARY_DISCLOSURE_NOTE` | **Advisory Minor — never a blocker.** The provenance match is fuzzy (token overlap); confirm against the actual registration first. `PRIMARY_DISCLOSURE_NOTE` flags an honest disclosure the guidance recommends — do not penalise it. |
 
 With `--evalues` (schema `references/evalues_schema.md`), each declared E-value is recomputed from

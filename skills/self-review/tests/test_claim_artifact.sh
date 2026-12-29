@@ -188,5 +188,59 @@ check "same outcome worded as fields -> OK (no drift alleged)" est same.yaml OK
 check "protocol without a primary statement -> FLAG_NO_PREREG_PRIMARY" est none.md FLAG_NO_PREREG_PRIMARY
 rm -rf "$PRED"
 
+# Prospective registration against the start of recruitment, or the end of the search.
+python3 - "$SCRIPT" <<'PY'
+import importlib.util, os, sys
+sys.path.insert(0, os.path.dirname(sys.argv[1]))
+spec = importlib.util.spec_from_file_location("d", sys.argv[1]); d = importlib.util.module_from_spec(spec); sys.modules["d"] = d; spec.loader.exec_module(d)
+REG = "The trial was prospectively registered at ClinicalTrials.gov on 14 June 2022. "
+cases = [
+    (REG + "Participants were recruited between March 2022 and May 2023.", 1),
+    (REG + "Participants were recruited between July 2022 and May 2023.", 0),
+    (REG + "Participants were recruited from June 2022 to May 2023.", 0),
+    (REG + "Recruitment stopped on 3 March 2022.", 0),
+    (REG + "A pilot study was conducted in March 2021.", 0),
+    (REG + "Records were taken from a database; patients were enrolled from March 2010.", 0),
+    (REG.replace("prospectively", "retrospectively") + "Participants were recruited between March 2022 and May 2023.", 0),
+    (REG.replace("prospectively ", "") + "Participants were recruited between March 2022 and May 2023.", 0),
+    ("The protocol was prospectively registered in PROSPERO on 5 August 2024. We searched MEDLINE from inception to January 2024.", 1),
+    ("The protocol was prospectively registered in PROSPERO on 5 August 2024. We searched MEDLINE from inception to September 2024.", 0),
+    ("The protocol was prospectively registered in PROSPERO on 5 August 2024.\n\n| Roe 2021 | databases were searched in September 2019 |", 0),
+    ('This secondary analysis was prospectively registered on the Open Science Framework on 14 June 2022. The parent trial recruited patients between March 2018 and May 2020.', 0),
+    ('The trial was prospectively registered at ClinicalTrials.gov (NCT05412345) on 14 June 2022. Historical controls were enrolled from January 2017 to December 2019.', 0),
+    ('The trial was prospectively registered at ClinicalTrials.gov (NCT05412345) on 14 June 2022. The UK Biobank recruited participants aged 40-69 years between March 2006 and October 2010.', 0),
+    ('The trial was prospectively registered at ClinicalTrials.gov (NCT05412345) on 14 June 2022. The original study was conducted from March 2018 to May 2020.', 0),
+    ('The trial was prospectively registered at ClinicalTrials.gov (NCT05412345) on 14 June 2022. Participants were recruited from people who had been vaccinated in March 2021.', 0),
+    ('Consecutive patients with stroke were prospectively registered in the hospital registry. Patients were enrolled between March 2015 and May 2017. The study protocol was registered with UMIN-CTR on 14 June 2019.', 0),
+    ('The trial was registered prospectively (ChiCTR2200061234; June 14, 2022). Patients were enrolled from March 2022 to May 2023.', 1),
+    ('The trial was prospectively registered at ClinicalTrials.gov (NCT05412345) on 14 June 2022. Patients were consecutively included from March 2022.', 1),
+    ("It was prospectively registered in PROSPERO. We searched MEDLINE to 31 January 2024. We searched the web by registration "
+     "identifier (e.g. an NCT number) or acronym between July 19 and August 5, 2024.", 0),
+    ('The trial was not prospectively registered; it was registered on 14 June 2022. Participants were recruited from March 2022.', 0),
+    ('Because the trial was registered on 14 June 2022, after recruitment began in March 2022, it could not be prospectively registered.', 0),
+    ('We checked whether trials were prospectively registered. This analysis was registered on 5 August 2024. Data collection took place from May 2023.', 0),
+    (REG + 'The study was conducted in accordance with the Declaration of Helsinki, as revised in October 2013.', 0),
+    (REG + 'Recruitment was approved by the ethics committee on 3 March 2022.', 0),
+    (REG + 'Patients were recruited after ethics approval on 3 March 2022.', 0),
+    (REG + 'Participants were recruited from a cohort established in March 2015.', 0),
+    (REG + 'Data collection forms were developed in March 2021.', 0),
+    (REG + 'Smith et al. recruited patients in March 2018.', 0),
+    (REG + 'Our prior trial recruited patients from March 2018 to May 2019.', 0),
+    ('The review was prospectively registered on 5 August 2024. The included trials recruited patients from March 2010 to May 2015. We searched MEDLINE to September 2024.', 0),
+    ('The trial was prospectively registered with ClinicalTrials.gov, NCT012 (accessed 3 May 2023). Patients were enrolled from 10 March 2021.', 0),
+    ('The trial was prospectively registered (NCT012) and ethics approval was granted on 3 May 2021. Patients were enrolled from 10 March 2021.', 0),
+    (REG + 'From March 2022 to May 2023, participants were recruited.', 1),
+    (REG + 'Between March 2022 and May 2023, we enrolled 100 patients.', 1),
+    (REG + 'Between July 2022 and May 2023, we enrolled 100 patients.', 0),
+]
+bad = 0
+for text, want in cases:
+    got = len(d.check_registration_start(text))
+    if got != want:
+        bad += 1; print("  FAIL ", repr(text[-90:]), "expected", want, "got", got)
+raise SystemExit(bad)
+PY
+check "registration date against recruitment and search dates" test "$?" -eq 0
+
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"

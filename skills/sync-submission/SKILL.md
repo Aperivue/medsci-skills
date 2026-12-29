@@ -237,15 +237,15 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/check_credit_integrity.py" \
 | Verdict | Severity | Fires when |
 |---|---|---|
 | `CREDIT_TERM_INVALID` | major | A term outside the official fourteen in a section that says CRediT — "Statistical analysis", "Manuscript writing", "Study design" read as CRediT and are not. The message names the intended term. |
-| `CREDIT_INITIALS_UNRESOLVED` | major | Initials matching no author, or two that nothing tells apart — the residue a byline edit leaves. Syllable initials (`M.H.W.` for Minghao Wang), a middle name left out and `A.Be.` beside `A.B.` are read as the author. |
+| `CREDIT_INITIALS_UNRESOLVED` | major | Initials matching no author, or two that nothing tells apart — the residue a byline edit leaves. Syllable initials (`M.H.W.` for Minghao Wang), a middle name left out, `A.Be.` beside `A.B.` and initials without points (`MHW`) are read as the author. |
 | `CREDIT_AUTHOR_UNLISTED` | major | A byline author with no contribution attributed (under ICMJE, an authorship question or a dropped clause). "All authors interpreted the results" credits everyone; "all authors approved the manuscript" does not. |
 | `CREDIT_UNCORROBORATED` | **prompt** | A term whose footprint is absent — Visualization on a paper with no figures, Software with no Code Availability statement, or (only with `--contribution-record`) a contributor absent from the record. |
 
 **Never gate author order or equal-contribution designation** — they are negotiated, and
 negotiation is legitimate. Answer a corroboration prompt with an attestation; do not fail the
 build on an off-repo contribution. With fewer than two resolvable byline names the
-author/initials cross-check is **skipped and says so**; with no contributions section the script
-exits 2 and asserts nothing.
+author/initials cross-check is **skipped and says so**. With no contributions section, or one whose
+contributors could not be compared with the byline (`NOT ASSESSED`), the script exits 2: not a pass.
 
 ## Phase 4 — Cover-letter free-text drift
 

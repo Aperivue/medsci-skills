@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""check_table_percentages.py — recompute every ``n (p%)`` table cell against its
-own column denominator and flag a printed percentage that does not match the count.
+"""check_table_percentages.py — recompute every ``n (p%)`` table cell and every
+``n/N (p%)`` in the text, and flag a printed percentage that does not match the count.
 
 The cheapest, highest-precision arithmetic check a reviewer can run: a
 characteristics table printing ``79 (63%)`` and ``53 (37%)`` under a denominator of
@@ -20,6 +20,13 @@ row's count; or the column's own counts summing (a partition), if that sum expla
 half of the cells; or a section's counts, if the sum explains all of its rows but one. Cells with
 no recoverable denominator are not checked, and ``PERCENT_DENOM_UNKNOWN`` says so (informational only).
 
+Fractions: ``27/261 (13.0%)``, ``13.0% (27/261)`` and ``27 of 261 patients (13.0%)`` carry their own
+denominator. A difference of up to one unit in the last printed place is let through (authors often
+truncate). Weighted, pooled, adjusted or model-based percentages are not n/N: they are left out, all of them when the
+manuscript calls its percentages weighted, and the report counts them.
+
+When no percentage could be checked at all, the verdict is ``NOT_ASSESSED``, not ``OK``.
+
 Tolerance: by default a printed percentage must equal the recomputed one rounded to the
 printed precision, i.e. differ by at most half a unit in its last printed place (0.5 pp
 for ``15%``, 0.05 pp for ``15.0%``). A cell that misses only that printed-precision rule
@@ -34,7 +41,8 @@ Usage:
   python3 check_table_percentages.py --manuscript paper.md
   python3 check_table_percentages.py --manuscript paper.md --strict --quiet
   python3 check_table_percentages.py --manuscript paper.md --tol 0.5 --json
-Exit: 0 clean; with --strict, 1 on any PERCENT_MISMATCH; 2 on input/usage error.
+Exit: 0 clean; with --strict, 1 on any PERCENT_MISMATCH, 2 when nothing could be checked;
+2 on input/usage error.
 """
 from __future__ import annotations
 
@@ -87,6 +95,8 @@ class Finding:
 class Report:
     source: str
     findings: list[Finding] = field(default_factory=list)
+    n_checked: int = 0   # percentages compared with a denominator
+    n_skipped: int = 0   # fractions left out as weighted, pooled, adjusted or a change
 
     @property
     def n_mismatch(self) -> int:
@@ -94,7 +104,7 @@ class Report:
 
     @property
     def verdict(self) -> str:
-        return "MISMATCH FOUND" if self.n_mismatch else "OK"
+        return "MISMATCH FOUND" if self.n_mismatch else "OK" if self.n_checked else "NOT_ASSESSED"
 
 
 def _split_row(line: str) -> list[str]:
@@ -327,6 +337,69 @@ def _printed_tol(raw: str) -> float:
     return 0.5 * 10 ** (-decimals) + _ROUND_EPS
 
 
+# What closes "(13.0%": "(52% women" says something else. "10\u00b73%" is the Lancet's decimal point.
+_END = r"(?=\s*(?:[)\]|,;\[(]|$))"
+_PCT = r"(?<![\d.,\u00b7\-\u2013])(?P<pct>\d{1,3}(?:[.\u00b7]\d+)?)\s*%(?!\s*(?:CI\b|confidence|credible|CrI\b|UI\b|PI\b|[-\u2013]\s*\d|(?:versus|vs?\.?|and|or|compared|to|/|,)\s*\d))"
+_FRAC = rf"(?<![\w./,\-\u2010-\u2013])(?P<n>{_INT})\s*/\s*(?P<d>{_INT})(?![\d/]|\.\d)"
+_OF = rf"(?<![\d./,\-\u2010-\u2013])(?P<n>{_INT})\s+(?:out\s+)?of\s+(?:the\s+|all\s+|these\s+|our\s+)?(?P<d>{_INT})(?![\d/]|\.\d)"
+FRACTION_RES = [re.compile(x, re.M) for x in (
+    rf"{_FRAC}\*{{0,2}}(?:\s+[a-z][a-z-]*){{0,3}}\s*[(\[]\s*{_PCT}{_END}",  # 27/261 (13.0%)   27/261 patients (13.0%)
+    rf"{_FRAC}\s*[,;:=]\s*{_PCT}{_END}",  # (27/261, 13.0%), not "27/261; 50% were men"
+    rf"{_OF}(?:\s+[a-z][a-z-]*){{0,3}}\s*[(\[]\s*{_PCT}{_END}",  # 27 of 261 patients (13.0%)
+    rf"{_PCT}\s*[(\[]\s*(?:n\s*=\s*)?{_FRAC}(?:\s+[a-z][a-z-]*){{0,3}}\s*[)\],;]",  # 13.0% (27/261)
+    rf"{_PCT}\s*[(\[]\s*(?:n\s*=\s*)?{_OF}\s*[)\],;]",    # 13.0% (27 of 261)
+)]
+# Such a percentage is not n/N.
+NOT_CRUDE_RE = re.compile(r"\b(?:weighted|pooled|adjusted|standardi[sz]ed|imputed|cumulative|Kaplan|predicted|modell?ed|person-\w+|per\s+\d[\d,]*|"
+                          r"bootstrap\w*|kappa|random[- ]effects)\b|I\s?[2\u00b2]\b", re.I)
+# "a reduction of 13.0% (27/261)": only just before it.
+CHANGE_RE = re.compile(r"\b(?:reduc\w+|increas\w+|decreas\w+|improv\w+|chang\w+|estimate[sd]?)\b[^.;,()|]{0,30}$", re.I)
+# "grade 3/4 (12%)", "PI-RADS 4/5", "ECOG 0/1": a pair of labels. A small one may stand later in the sentence.
+LABEL_RE = re.compile(r"(?:\bHPV|\btypes?|\bgrades?|\bstages?|\bscores?|\bclass(?:es)?|\bphases?|RADS|\bDeauville|\bASA|\bECOG|\bCKD|\bPS|\bGleason|"
+                      r"\bNYHA|\blevels?|\bcategor(?:y|ies)|\bexons?|\bcodons?)\b(?=[^.]*$)", re.I)
+BOUND_RE = re.compile(r"(?:\b(?:over|(?:more|less|fewer|greater|higher|lower)\s+than|under|at\s+(?:least|most)|up\s+to|exceed\w*|below|above)|[<>\u2264\u2265]|\d\s*%?\s*(?:to|and|or|[-\u2010-\u2013]))\s*$", re.I)
+WEIGHTED_DOC_RE = re.compile(r"\bweighted\s+(?:\w+\s+){0,2}(?:percent\w*|%|proportions?|prevalence|frequenc\w+)|\b(?:percentages?|proportions?|prevalence)\s+(?:\w+\s+){0,2}weighted\b", re.I)
+REFERENCES_RE = re.compile(r"^#{1,6}\s*\*{0,2}\s*(?:\d+\.?\s*)?(?:References|Bibliography)\b[^\n]*$", re.I | re.M)
+
+
+def _check_fractions(text: str, rep: Report, tol: float | None) -> None:
+    """A fraction with its percentage beside it, anywhere in the text: "(27/261, 13.0%)"."""
+    all_weighted = bool(WEIGHTED_DOC_RE.search(text))
+    refs = REFERENCES_RE.search(text)
+    nxt = re.search(r"^#{1,6}\s", text[refs.end():], re.M) if refs else None
+    skip = (refs.start(), refs.end() + nxt.start() if nxt else len(text)) if refs else (0, 0)
+    seen: set[int] = set()
+    for rx in FRACTION_RES:
+        for m in rx.finditer(text):
+            n, d, raw = _to_int(m["n"]), _to_int(m["d"]), m["pct"].replace("\u00b7", ".")
+            if m.start("n") in seen or skip[0] <= m.start() < skip[1] or not 0 < d or n > d or "\n" in m.group(0):
+                continue
+            seen.add(m.start("n"))
+            # "HPV 16/18: 0.3%" is a virus type, "grade 3/4 (12%)" a toxicity grade.
+            start = max(text.rfind("\n", 0, m.start()), text.rfind(". ", 0, m.start()), text.rfind("|", 0, m.start())) + 1
+            if (d <= 5 or n >= d - 2) and LABEL_RE.search(text[start:m.start("n")] if d <= 5 else text[max(0, m.start("n") - 14):m.start("n")]):
+                continue
+            # "<20% (27/261)" is a bound, not the value.
+            before = text[max(0, m.start("pct") - 16):m.start("pct")]
+            if BOUND_RE.search(before):
+                continue
+            ends = [e for e in (text.find(x, m.end()) for x in ("\n", ". ", "|")) if e != -1]
+            if all_weighted or NOT_CRUDE_RE.search(text[start:min(ends, default=len(text))]) or CHANGE_RE.search(text[start:m.start()]):
+                rep.n_skipped += 1
+                continue
+            rep.n_checked += 1
+            unit = 10 ** -(len(raw.split(".", 1)[1]) if "." in raw else 0)
+            true, allow = 100.0 * n / d, (unit if tol is None else tol) + _ROUND_EPS
+            # "approximately 70% (53/80)" is rounded on purpose.
+            if re.search(r"(?:\b(?:approximately|about|around|nearly|almost|roughly)|[~\u2248])\s*$", before, re.I):
+                allow = max(allow, 5.0)
+            if abs(true - float(raw)) <= allow:
+                continue
+            rep.findings.append(Finding(
+                "PERCENT_MISMATCH", "MAJOR", text.count("\n", 0, m.start()) + 1, m.group(0).strip(),
+                f"printed {raw}% but {n}/{d} = {true:.{2 if unit < 0.1 else 1}f}%: one of the three numbers is wrong"))
+
+
 def audit(text: str, source: str, tol: float | None = None) -> Report:
     """tol=None: per-cell tolerance from the printed precision; a number: fixed pp."""
     fit_tol = DEFAULT_TOL if tol is None else tol
@@ -426,11 +499,13 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
                 says_pct = PLAIN_N_PCT_RE.search(head) or PCT_LABEL_RE.search(label + header[0])
                 return bool(has_pct and not hp and (not says_pct or MEAN_RE.search(f"{label} {header[0]} {head}")))
 
+            n_compared = 0
             for label, raw, count, pct, hp in parsed:
                 if is_mean(label, hp):
                     continue
                 if count > denom:
                     continue  # not a proportion of this denominator
+                n_compared += 1
                 recomputed = 100.0 * count / denom
                 diff = abs(recomputed - pct)
                 cell_tol = _printed_tol(raw) if tol is None else tol
@@ -482,6 +557,7 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
                             f"printed {_pct_text(r[col])}% but {count}/{sums[id(r)]} (sum of its section, which "
                             f"the section's other rows fit) = {recomputed:.{1 if diff >= 0.05 else 2}f}%"
                             + ("; confirm against the row's footnote" if note else "")))
+                rep.n_checked += len(checked) - len(unchecked)
                 if unchecked:
                     rep.findings.append(Finding(
                         "PERCENT_DENOM_UNKNOWN", "INFO", lineno, f"column {col}",
@@ -491,19 +567,25 @@ def audit(text: str, source: str, tol: float | None = None) -> Report:
                         f"explains them — declare N in the column header (n = N) or a Total row to check"))
             else:
                 rep.findings.extend(column_findings)
+                rep.n_checked += n_compared
+    _check_fractions(text, rep, tol)
     return rep
 
 
 def format_report(rep: Report, color: bool) -> str:
     tag = {"OK": "\033[92m", "MISMATCH FOUND": "\033[91m"}.get(rep.verdict, "") if color else ""
     end = "\033[0m" if color else ""
-    lines = [f"{tag}== {rep.verdict} =={end}  {rep.source}",
+    lines = [f"{tag}== {rep.verdict.replace('_', ' ')} =={end}  {rep.source}",
              f"mismatches={rep.n_mismatch} findings={len(rep.findings)}"]
     unchecked = sum(1 for f in rep.findings if f.kind == "PERCENT_DENOM_UNKNOWN")
     if unchecked:
         lines.append(f"{unchecked} column(s) not fully checked: no denominator found (see INFO below).")
+    if rep.n_skipped:
+        lines.append(f"{rep.n_skipped} fraction(s) with a percentage not checked: the text speaks of weighted, pooled, adjusted or "
+                     "changed values there. Recompute them by hand.")
     if not rep.findings:
-        lines.append("every n (%) cell that was checked reconciles with its denominator.")
+        lines.append("every n (%) cell that was checked reconciles with its denominator." if rep.n_checked else
+                     "no percentage was compared with a count and its denominator.")
         return "\n".join(lines)
     for f in sorted(rep.findings, key=lambda x: (x.kind != "PERCENT_MISMATCH", x.table_line, x.cell)):
         lines.append(f"[{f.severity:<5}] {f.kind:<22} L{f.table_line}  {f.detail}")
@@ -518,7 +600,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tol", type=float, default=None,
                     help="fixed flag threshold in percentage points (default: half a unit in "
                          "the last printed place of each cell, e.g. 0.5 for '15%%', 0.05 for '15.0%%')")
-    ap.add_argument("--strict", action="store_true", help="exit 1 if any PERCENT_MISMATCH")
+    ap.add_argument("--strict", action="store_true", help="exit 1 if any PERCENT_MISMATCH, 2 if no percentage could be checked")
     ap.add_argument("--quiet", action="store_true", help="suppress the report; exit code only")
     ap.add_argument("--json", action="store_true", help="emit JSON instead of a text report")
     ap.add_argument("--out", help="write the JSON artifact to this path")
@@ -532,7 +614,7 @@ def main(argv: list[str] | None = None) -> int:
 
     rep = audit(text, source=args.manuscript, tol=args.tol)
     payload = {"source": rep.source, "verdict": rep.verdict,
-               "n_mismatch": rep.n_mismatch, "findings": [asdict(f) for f in rep.findings]}
+               "n_mismatch": rep.n_mismatch, "n_checked": rep.n_checked, "n_skipped": rep.n_skipped, "findings": [asdict(f) for f in rep.findings]}
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
             json.dump({"detector": "check_table_percentages", **payload}, fh, ensure_ascii=False, indent=2)
@@ -541,6 +623,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"detector": "check_table_percentages", **payload}, ensure_ascii=False, indent=2) if args.json
               else format_report(rep, color=sys.stdout.isatty()))
 
+    if args.strict and rep.verdict == "NOT_ASSESSED":
+        return 2
     return 1 if (args.strict and rep.n_mismatch) else 0
 
 

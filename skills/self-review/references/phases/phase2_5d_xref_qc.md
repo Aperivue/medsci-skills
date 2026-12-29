@@ -18,6 +18,9 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/check_figure_citation.py" \
 `FIGURE_ORPHAN` / `TABLE_ORPHAN` (Minor) catch a newly-added float that has a legend
 but no in-text citation — the early, no-build counterpart to `check_xref`'s `UNCITED`
 verdict, which catches the same class on the rendered DOCX (below).
+`FIGURE_CALLOUT_NO_CAPTION` / `TABLE_CALLOUT_NO_CAPTION` (Minor) catch the reverse: the text
+cites "Table 5" and the captions stop at Table 4. Correct the number, or confirm that the float
+is in a separate file. Callouts to a supplement or to another paper are left out.
 
 Reference-list integrity (Phase 2.5c) does **not** cover Table/Figure
 cross-references. This is a separate failure mode where in-text citations

@@ -16,7 +16,8 @@ highest-value, deterministic instances:
   3. REGISTRATION CHRONOLOGY — a "prospectively registered" claim is checked
      against the manuscript's own dates: when the registration date postdates search
      completion, the claim depends on when screening and extraction began, which the
-     manuscript should state (or reframe the claim). Manuscript-internal
+     manuscript should state (or reframe the claim). When it postdates the start of
+     recruitment or data collection, the claim contradicts the dates. Manuscript-internal
      (needs no external prereg artifact); include supplement text in --manuscript
      to catch an overclaim that survives only in the supplement.
 
@@ -433,6 +434,140 @@ def check_registration_chronology(manuscript: str) -> list[dict]:
     return claims
 
 
+# The same claim against the start of recruitment, or against a search end printed without its day.
+# Dates are read as ranges, because "July 2024" and "06/10/2025" do not name one day, and a claim is
+# made only when no reading puts the registration first.
+_MON = rf"(?:{_MONTHS}|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.?"
+_ORD = r"\d{1,2}(?:st|nd|rd|th)?"
+_ANY_DATE = (rf"\d{{4}}-\d{{2}}-\d{{2}}|\d{{1,2}}[/.]\d{{1,2}}[/.]\d{{4}}|{_ORD}\s+(?:of\s+)?{_MON},?\s+\d{{4}}|"
+             rf"{_MON}\s+{_ORD},?\s+\d{{4}}|{_MON},?\s+(?:of\s+)?\d{{4}}")
+# The first date of a range, with the month or year that only the second date prints.
+_HEAD_DATE = rf"(?P<head>{_ORD}\s+{_MON}|{_MON}\s+{_ORD}|{_MON}|{_ORD})\s*(?:to|and|until|through|[-\u2013\u2014])\s*(?P<tail>{_ANY_DATE})"
+_WHEN = rf"(?:(?P<full>{_ANY_DATE})|{_HEAD_DATE})"
+_START_RE = re.compile(
+    r"\b(?:recruit(?:ed|ment|ing)|enrol(?:l?ed|l?ment|l?ing)|data\s+collection|data\s+were\s+(?:\w+\s+)?collected|"
+    r"(?:first|participants?|patients?)\s+(?:\w+\s+){0,2}(?:randomi[sz]ed|randomi[sz]ation)|"
+    r"(?:trial|study|survey|experiment)\s+(?:was\s+)?(?:conducted|carried\s+out|began|started|opened|ran|run|took\s+place)|"
+    r"(?:patients|participants)\s+(?:were\s+)?(?:\w+ly\s+)?included)\b"
+    rf"(?P<gap>[^.;]{{0,90}}?)\b(?:between|from|on|in|since|began|started|opened|commenced)\s+(?:the\s+)?{_WHEN}", re.I)
+# "Between March 2022 and May 2023, we enrolled 100 patients."
+_START_AFTER_RE = re.compile(
+    rf"(?:^|[,;(]\s*|\band\s+)(?:from|between|since)\s+(?:the\s+)?{_WHEN}(?P<gap>[^.;]{{0,80}}?)\b(?:recruited|enrol(?:l)?ed|randomi[sz]ed|collected)\b", re.I)
+_SEARCH_TO_RE = re.compile(rf"\bsearch\w*\b(?P<gap>[^.;]{{0,140}}?)\b(?:to|through|until|till|on|in)\s+(?:the\s+)?(?P<full>{_ANY_DATE})", re.I)
+_REGISTER = r"(?:regist(?:ered|ration)|preregist(?:ered|ration)|lodged|published\s+(?:on|at|in)\s+(?:the\s+)?(?:OSF|Open\s+Science))"
+_CLAIM_RE = re.compile(
+    rf"\bprospectiv(?:e|ely)\s+(?:\w+\s+){{0,2}}{_REGISTER}|\b{_REGISTER}\s+(?:\w+\s+)?prospectively|"
+    rf"\b{_REGISTER}\b(?:[^.;]|\.(?=\w)){{0,160}}?\b(?:before|prior\s+to)\s+(?:the\s+)?(?:\w+\s+){{0,3}}?"
+    r"(?:recruit\w*|enrol\w*|data\s+(?:collection|extraction)|search\w*|start|commenc\w*|randomi[sz]\w*|participants?|patients?)", re.I)
+_REG_WHEN_RE = re.compile(rf"\b{_REGISTER}\b(?P<gap>(?:[^;]|;(?=[^;()]{{0,30}}\))){{0,160}}?)(?<![\w/])(?P<full>{_ANY_DATE})", re.I)
+_REG_WHEN_BEFORE_RE = re.compile(rf"\b(?:on|in)\s+(?P<full>{_ANY_DATE}),?\s+(?:[^.;]{{0,60}}?)\b(?:was|were)\s+(?:\w+\s+)?registered\b", re.I)
+_MON3 = {m[:3]: n for m, n in _MONTH_NUM.items()}
+
+
+def _date_range(s: str) -> tuple[tuple[int, int, int], tuple[int, int, int]] | None:
+    """The first and the last day that a printed date can mean."""
+    s = s.strip()
+    if m := re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", s):
+        d = (int(m[1]), int(m[2]), int(m[3]))
+        return d, d
+    if m := re.fullmatch(r"(\d{1,2})[/.](\d{1,2})[/.](\d{4})", s):
+        a, b, y = int(m[1]), int(m[2]), int(m[3])
+        days = sorted((y, mo, d) for d, mo in ((a, b), (b, a)) if 1 <= mo <= 12 and 1 <= d <= 31)
+        return (days[0], days[-1]) if days else None
+    mon, year = re.search(r"[A-Za-z]{3,}", re.sub(r"\d+(?:st|nd|rd|th)|\bof\b", " ", s)), re.search(r"\b(?:19|20)\d{2}\b", s)
+    if not mon or not year or mon.group(0)[:3].lower() not in _MON3:
+        return None
+    y, mo = int(year.group(0)), _MON3[mon.group(0)[:3].lower()]
+    day = re.search(r"\b(\d{1,2})(?:st|nd|rd|th)?\b", s[:year.start()])
+    return ((y, mo, int(day[1])),) * 2 if day else ((y, mo, 1), (y, mo, 31))
+
+
+def _when(m: "re.Match") -> tuple[tuple, str] | None:
+    """The date a match starts at, and as printed."""
+    g = m.groupdict()
+    if g.get("full"):
+        r = _date_range(g["full"])
+        return (r, g["full"]) if r else None
+    head, tail = g["head"], g["tail"]
+    year, mon = re.search(r"(?:19|20)\d{2}", tail), re.search(r"[A-Za-z]{3,}", re.sub(r"\d+(?:st|nd|rd|th)", " ", tail))
+    if not year or not (mon or re.search(r"[A-Za-z]{3,}", head)):
+        return None
+    named = re.search(r"[A-Za-z]{3,}", re.sub(r"\d+(?:st|nd|rd|th)", " ", head))
+    printed = f"{head} {year.group(0)}" if named else f"{head} {mon.group(0)} {year.group(0)}"
+    r, end = _date_range(printed), _date_range(tail)
+    if r and end and r[0] > end[1]:  # "November to February 2024" starts the year before
+        printed = printed.replace(year.group(0), str(int(year.group(0)) - 1))
+        r = _date_range(printed)
+    return (r, printed) if r else None
+
+
+def _sentences(text: str) -> list[str]:
+    return [x for x in re.split(r"(?<=[.!?])\s+(?=[A-Z(\[])|\n+", text) if x.strip()]
+
+
+def check_registration_start(manuscript: str) -> list[dict]:
+    """Prospective registration claimed, but registered after recruitment began or after the search."""
+    body = re.split(r"(?m)^#{1,6}\s*\**\s*(?:References|Bibliography)\b", manuscript)[0]
+    if re.search(r"\bretrospectively\s+(?:\w+\s+)?registered\b", body, re.I):
+        return []
+    # A table row describes an included study, not this one.
+    sents = _sentences(re.sub(r"(?m)^[ \t]*\|.*$", "", body))
+    # "was not prospectively registered" is the disclosure asked for, and "whether trials were ..." is about others.
+    # "Patients were prospectively registered in the hospital registry" is not the study's registration, and a secondary
+    # analysis is registered after the recruitment of its parent study by nature.
+    if any(re.search(r"\b(?:not|never|nor|n't)\b(?:\s+\w+){0,2}\s+prospectively\s+(?:\w+\s+)?(?:pre-?)?regist", x, re.I) for x in sents) or not any(
+            _CLAIM_RE.search(x) and not re.search(r"\bwhether\b|\b(?:secondary|post[- ]hoc|ancillary)\s+(?:analys|stud)|"
+                                              r"\b(?:patients|participants|cases|subjects|individuals|women|men|children|data)\b[^.;]*\b(?:were|was|been)\s+(?:\w+\s+)?prospectively\s+regist|"
+                                              r"\b(?:trials|studies)\s+(?:that\s+)?(?:were|are|had|have)\b", x, re.I) for x in sents):
+        return []
+    # Several registration dates (a version, an amendment): the earliest counts.
+    regs = [w for x in sents for rx in (_REG_WHEN_RE, _REG_WHEN_BEFORE_RE) for m in rx.finditer(x)
+            if not re.search(r"\b(?:amend|updat|search|recruit|enrol|collect|conduct|between|acronym|identifier\s*\(e\.g|access|approv|ethic|complet|nurse|train|grant|last|patient|particip)\w*", m.groupdict().get("gap") or "", re.I) and (w := _when(m))]
+    if not regs:
+        return []
+    reg, reg_s = min(regs)
+    events = []
+    for x in sents:
+        if re.search(r"\b(?:databases?|records|registry\s+data|retrospective\w*|pilot(?:ed|ing|-tested|\s+(?:phase|stud(?:y|ies)|survey|test\w*))|previous\w*|prior|earlier|parent|original|historical\w*|biobank|included\s+(?:trials|studies)|(?:trials|studies)\s+(?:recruited|enrol\w+)|et\s+al)\b", x, re.I) is None:
+            events += [(w, "recruitment or data collection began") for rx in (_START_RE, _START_AFTER_RE) for m in rx.finditer(x)
+                       if not re.search(r"\b(?:approv|accord|complian|declar|ethic|consent|after|before|prior|follow(?:ing|ed\b)|establish|develop|design|"
+                                        r"revis|guideline|forms?\b|protocol|had\s+been|publish|version|test)|\bregist|\b(?:stop|end|clos|complet|finish|terminat|halt)\w*", m["gap"], re.I) and (w := _when(m))]
+    # "Recruited from May" and "a second survey in June": the earliest start decides, unless one of
+    # the printed starts still lies after the registration.
+    # In a review, recruitment dates are those of the included studies.
+    if (re.search(r"\b(?:systematic|scoping|umbrella)\s+review\b", body[:1500], re.I) or len(re.findall(
+            r"\b(?:trials|studies)\s+(?:were\s+)?(?:included|eligible)\b|\b(?:included|eligible)\s+(?:trials|studies)\b", body, re.I)) > 1) and any(_SEARCH_TO_RE.search(x) for x in sents):
+        events = []
+    if events and all(w[0][1] < reg[0] for w, _ in events):
+        (_, start_s), what = min(events)
+        return [{
+            "claim_id": "registration-start",
+            "type": "registration",
+            "prose_value": f"registered {reg_s}",
+            "artifact_source": f"{what} {start_s} (manuscript)",
+            "verdict": "REGISTRATION_CHRONOLOGY",
+            "detail": (f"the registration is called prospective, but it is dated {reg_s} and {what} "
+                       f"{start_s}; correct the date, or say that the study was registered after it had started"),
+        }]
+    if events:
+        return []
+    ends = [w for x in sents for m in _SEARCH_TO_RE.finditer(x)
+            if not re.search(r"\b(?:registered|registration|updat|re-?run)", x, re.I) and (w := _when(m))]
+    if ends and all(w[0][1] < reg[0] for w in ends):
+        end_s = max(ends)[1]
+        return [{
+            "claim_id": "registration-start",
+            "type": "registration",
+            "prose_value": f"registered {reg_s}",
+            "artifact_source": f"search completed {end_s} (manuscript)",
+            "verdict": "REGISTRATION_CHRONOLOGY",
+            "detail": (f"a prospective-registration claim, but registration ({reg_s}) postdates search completion "
+                       f"({end_s}), so the claim depends on when screening and extraction began; state that order "
+                       f"(only steps after registration are prospective) or reframe as \"registered with\""),
+        }]
+    return []
+
+
 # --- Declared E-values (--evalues evalues.json) -----------------------------
 # {"entries": [{"id", "measure", "estimate", "ci_low", "ci_high", "evalue_point",
 #   "evalue_ci"?, "location"?}], "notes"?}. Schema: references/evalues_schema.md.
@@ -712,7 +847,8 @@ def main() -> int:
     # read as a body self-admission and given PRIMARY_REASSIGNED — a Major that fires
     # harder the more openly a project records its own history, which is exactly the
     # Major most likely to get waved through.
-    manuscript = _unwrap(strip_frontmatter(mp.read_text(encoding="utf-8")))
+    raw = strip_frontmatter(mp.read_text(encoding="utf-8"))
+    manuscript = _unwrap(raw)
     prereg = None
     prereg_raw = None
     if args.prereg:
@@ -725,7 +861,9 @@ def main() -> int:
 
     claims = (check_estimand(manuscript, prereg, prereg_raw) + check_evalue(manuscript)
               + check_code_labels(manuscript, args.scripts)
-              + check_registration_chronology(manuscript))
+              + (check_registration_chronology(manuscript)
+                 # Paragraphs stay apart here, so that a date in a heading or a table is not read into a sentence.
+                 or check_registration_start(re.sub(r"(?<!\n)\n(?![\n#|])", " ", raw))))
     if evalues is not None:
         claims += check_declared_evalues(manuscript, evalues)
     n_major = sum(1 for c in claims if c["verdict"] in MAJOR)
