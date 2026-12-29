@@ -47,17 +47,25 @@ parts separately with a check of each. Raw responses can repeat patient details,
 - **Who.** At least one qualified reader applies the same written definition to the source record without seeing the
   model's answer. For a variable in the primary analysis, plan two independent readers, with a rule for disagreements,
   and report their agreement. If one reader checked, say so.
-- **Which records.** Draw them at random from the records in the analysis. If the finding is rare, a simple random
-  sample holds too few positives, so sample more of the model-positive records; then weight by the sampling fractions
-  before calculating sensitivity, specificity or prevalence. Checking only the model-positive records cannot show what
-  it missed.
-- **How many.** Choose the number from the interval you can accept for sensitivity and for specificity
-  (`/calc-sample-size`), not from a fixed percentage of records.
-- **What to report.** The 2 x 2 table (or full cross-table) against the readers, with sensitivity, specificity and
-  their 95% CIs. Overall agreement alone can look high when the finding is rare and most cases were missed.
+- **Which records.** Draw them at random from all records the model was given for this variable, including those coded
+  "no" or "not stated" and those that failed. For an eligibility flag, that means the records before exclusion, not the
+  final cohort. Checking only the model-positive records cannot show what it missed.
+- **If the finding is rare**, a simple random sample holds too few positives. Sample more of the model-positive records,
+  then weight by the sampling fractions before calculating sensitivity, specificity or prevalence. Each miss found among
+  the lightly sampled model-negative records then carries a large weight, so sample enough of them to find misses.
+- **How many.** Choose the number from the interval you can accept for sensitivity and for specificity, not from a fixed
+  percentage of records. The formula in `/calc-sample-size` and a plain Wilson interval assume a simple random sample of
+  independent records. With unequal sampling or several records per patient, use an interval that takes the weights and
+  the patients into account, and plan the size for that method, with a biostatistician if needed.
+- **What to report.** For a yes/no variable, the 2 x 2 table against the readers, with sensitivity, specificity and their
+  95% CIs; with unequal sampling, both the raw counts and the weighted estimates. Say how "not stated" and failed records
+  were counted. For several categories, the full cross-table and the figures for each category. For a numeric value
+  such as lesion size, the differences from the readers (bias and limits of agreement) and the share within a stated
+  tolerance. Overall agreement alone can look high when the finding is rare and most cases were missed.
 - **Where it errs.** Compare the errors between the groups the study compares, and across sites, report styles and
-  periods. Errors that differ between groups can push the association in either direction. Errors that are the same in
-  both groups often pull it toward no difference, but not always.
+  periods. Errors that differ between groups can push the association in either direction. For a yes/no
+  exposure or outcome, errors that are the same in both groups often pull it toward no difference, but not always. Error
+  in a confounder leaves part of the confounding in place, so the bias can go either way.
 - **What the check covers.** The readers used the same record as the model. The check shows whether the record was coded
   correctly, not whether the record is true or complete (Failure Mode 7 in `SKILL.md`).
 
@@ -66,7 +74,7 @@ variable, or drop it. Correcting only the errors found in the sample leaves the 
 
 ## 4. Carry it into the analysis and the paper
 
-- Give `/analyze-stats` the sensitivity and specificity with their intervals. When the variable is in the primary
+- Give `/analyze-stats` the result of the check with its intervals. When the variable is in the primary
   analysis, plan a sensitivity analysis that asks how far this much error could move the result.
 - In Methods, state the model and version, the dates, the definition, the check sample and its result. Put the full
   prompt in the supplement. In Limitations, state the direction of the error if the check shows it.

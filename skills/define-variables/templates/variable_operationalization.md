@@ -48,7 +48,7 @@ For each row flagged `Ad-hoc: yes`, document:
 Only if a row has `Value source = LLM-coded`; otherwise delete this section. What each item needs is in
 `/define-variables`, `references/llm_coded_variables.md`.
 
-| Variable | Model ID, access | Run dates | Input | Prompt file | Settings, runs per record | Raw output kept at | Post-processing | Sent / coded / not stated / failed / changed by hand | Check: sample, readers, sensitivity and specificity (95% CI) |
+| Variable | Model ID, access | Run dates | Input | Prompt file | Settings, runs per record | Raw output kept at | Post-processing | Sent / coded / not stated / failed / changed by hand | Check: sample, readers, sensitivity and specificity, or agreement for a numeric value (95% CI) |
 |---|---|---|---|---|---|---|---|---|---|
 | {{var}} | {{exact ID, API / chat / local}} | {{first to last}} | {{report sections}} | {{path}} | {{temperature; n}} | {{path}} | {{rule; refusals, unreadable}} | {{n / n / n / n / n}} | {{result, or "not checked"}} |
 

@@ -208,8 +208,8 @@
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/analysis_plan.md",
-      "size": 13195,
-      "sha256": "0819984b0c819865ce6ddcae384dd7fb0f56fd21dc6204ee51f77e63f00be3b4"
+      "size": 13717,
+      "sha256": "2a5d2d500da65588c79e513e799fabe71156dcfbd97eb8411e3a62529f21e331"
     },
     {
       "path": "skills/analyze-stats/references/analysis_guides/burden_decomposition_forecasting.md",
@@ -1028,8 +1028,8 @@
     },
     {
       "path": "skills/define-variables/references/llm_coded_variables.md",
-      "size": 5175,
-      "sha256": "77d2190fcbea9c914b11923ad998f4d2e7fd84fbd5c67a9d86140976b78053a0"
+      "size": 6261,
+      "sha256": "19c1a7ba713fa7bb1d4064870c2f87dffa1406c5143a2437a7de61917d8732c8"
     },
     {
       "path": "skills/define-variables/skill.yml",
@@ -1038,8 +1038,8 @@
     },
     {
       "path": "skills/define-variables/templates/variable_operationalization.md",
-      "size": 4940,
-      "sha256": "e8f26dcfa1c979e76cc376d68e33b456aa9493a64f7c5f35ab8ec4bb57228430"
+      "size": 4974,
+      "sha256": "5dcbf730f59f058a6f49e9fe9e0966f257594c52466607c9ee65a85808dc63aa"
     },
     {
       "path": "skills/deidentify/SKILL.md",
@@ -5318,8 +5318,8 @@
     },
     {
       "path": "skills/search-lit/SKILL.md",
-      "size": 20950,
-      "sha256": "13837c8e0485d0d7aa43c5455382f487f5ac3798f493adde461428a895866c46"
+      "size": 20939,
+      "sha256": "a02f7b20de2faff3146ac66b92d472b56a473a0ea7ba0815101e02bdd8de2d87"
     },
     {
       "path": "skills/search-lit/references/embase_browser.md",
@@ -5333,8 +5333,8 @@
     },
     {
       "path": "skills/search-lit/references/prior_work_to_question.md",
-      "size": 10280,
-      "sha256": "c8314d42900765c6ab3f3bcc8c819220af2030ebac72a66a44e3d744df226879"
+      "size": 10553,
+      "sha256": "ef31ba5aa3fb866802d3d0b4880e736c427f2a76a5f3687e26846b844269706d"
     },
     {
       "path": "skills/search-lit/references/pubmed_eutils.sh",

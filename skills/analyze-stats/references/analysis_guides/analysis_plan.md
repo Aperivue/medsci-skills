@@ -166,10 +166,13 @@ each analysis as it is run, whether or not its result was kept:
   after fixing a typing or path error does not. Fixing an error that changed the numbers does.
 - **Many runs of one kind** (bootstrap resamples, tuning, a planned grid of specifications) take one row that gives the
   number of runs and where their results are.
-- `Planned?` is `primary`, `secondary`, `sensitivity`, `subgroup` or `no`, checked against the saved plan. `Status` is
-  `kept`, `set aside` or `failed`. `Why` is the real reason. "Not significant" is an honest entry and tells the reader
-  that the choice followed the result.
-- Do not edit or delete earlier rows. Correct a mistake with a new row that names the old one.
+- `Planned?` is `primary`, `secondary`, `sensitivity`, `subgroup` or `no`, checked against the saved plan. An analysis
+  counts as planned only if the plan or amendment that contains it was fixed before results were seen (section 4).
+  Otherwise add that to the entry, for example `primary (plan after results)` or `primary (timing unknown)`.
+- `Status` is `kept`, `set aside`, `failed`, or `undecided` when the choice has not been made yet. `Why` is the real
+  reason. "Not significant" is an honest entry and tells the reader that the choice followed the result.
+- Do not edit or delete earlier rows. To correct a mistake or change a status, add a new dated row that names the earlier
+  one and gives the reason. The latest row counts.
 - **If the log starts late**, say so on its first line with the date, and list earlier analyses only as far as saved
   scripts or output show them. Do not fill it in from memory.
 - Leave patient identifiers and small counts out if the log will leave the project.
@@ -177,7 +180,9 @@ each analysis as it is run, whether or not its result was kept:
 Before writing the Results, read the log against the plan:
 
 - Every planned analysis is reported, or its absence is explained.
-- A result kept from a row marked `no` is called exploratory or post hoc in the paper.
+- No row is still `undecided`.
+- A result kept from a row marked `no` is called exploratory or post hoc in the paper. For a row marked `plan after
+  results` or `timing unknown`, the paper says so and does not call the analysis pre-specified.
 - If several versions of one analysis were run before one was kept, say how many and why that one was chosen, and give the
   others in the supplement when they change the size or direction of the result.
 

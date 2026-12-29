@@ -65,12 +65,15 @@ done. If only the abstract was available, mark every "open" entry that rests on 
 waits for local evidence. State that cause.
 
 **Count sources of evidence, not papers.** Several papers can describe the same patients: one public dataset
-(MIMIC-CXR, a national survey), one registry, or one hospital over overlapping years. Papers in agreement that share
+(such as MIMIC-CXR), one cycle of a national survey, or one registry or hospital over overlapping years. Papers in agreement that share
 their patients are not separate confirmations.
 
 - For each key study, note the data source, sites and enrolment period from the Methods. Put studies that share patients
-  in one group. The same dataset or the same site with overlapping dates is likely overlap; the same authors alone is only
+  in one group. The same dataset, registry or site over overlapping dates is likely overlap; the same authors alone is only
   a reason to look. If the papers do not settle it, write "overlap unclear".
+- Different cycles of a repeated cross-sectional survey (NHANES, KNHANES) have different participants. Count them
+  separately, and note that they share a design and measurements.
+- A systematic review and the studies it pools are not separate sources.
 - In the brief, give both numbers: "five papers, from two independent sources". When overlap is unclear, give the range.
 - Different analyses of one dataset can still answer different questions. Keep them, but do not count them as
   replication. A model trained and tested on the same public dataset in several papers has not been externally validated
