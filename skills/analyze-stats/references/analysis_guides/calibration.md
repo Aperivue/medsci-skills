@@ -109,6 +109,8 @@ smooth = lambda yy, pp: lowess(yy, pp, frac=2 / 3, it=0, xvals=grid)
 rng = np.random.default_rng(42)
 boot = [smooth(y[i], phat[i]) for i in (rng.integers(0, len(y), len(y)) for _ in range(1000))]
 low, high = np.nanpercentile(boot, [2.5, 97.5], axis=0)
+lost = np.isnan(boot).any(axis=1).sum()                 # nanpercentile skips these silently
+if lost: print(f"{lost} of {len(boot)} resamples gave no curve at some grid point: report it")
 # /make-figures render_core_figures.py, "calibration" input:
 #   "flexible": {"pred": grid, "obs": smooth(y, phat), "ci_low": low, "ci_high": high}  (as lists)
 #   "predicted": phat                                                                   (as a list)

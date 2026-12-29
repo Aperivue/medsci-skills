@@ -117,10 +117,10 @@ def inject_promised_absent(p: Path, args: dict) -> Outcome:
 
 def inject_base_missing(p: Path, args: dict) -> Outcome:
     txt = p.read_text(encoding="utf-8")
-    if re.search(r"\bPROBAST\b", txt, re.I):
-        return Outcome("SKIPPED", "PROBAST already named (base present)")
-    safe_write(p, txt + "\n\nRisk of bias was assessed using PROBAST-AI.\n")
-    return Outcome("INJECTED", after_excerpt="used PROBAST-AI without naming base PROBAST")
+    if re.search(r"\bCONSORT\b", txt, re.I):
+        return Outcome("SKIPPED", "CONSORT already named (base present)")
+    safe_write(p, txt + "\n\nThe trial was reported according to CONSORT-AI.\n")
+    return Outcome("INJECTED", after_excerpt="used CONSORT-AI without naming base CONSORT")
 
 
 def inject_hyphen_mix(p: Path, args: dict) -> Outcome:

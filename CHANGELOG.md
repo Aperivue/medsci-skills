@@ -9,12 +9,34 @@
   saved before any result, choices that change the question are reported separately, failed analyses stay in the
   count, and the primary analysis stays primary. Worked examples with synthetic data: a contrast and kidney-injury
   cohort, and an AI score against nodule diameter.
+- **Two journal profiles:** PLOS Digital Health (#842) and PLOS ONE (#844), each for `/find-journal` and
+  `/write-paper`.
+- **Three figure models in `/make-figures`:** the Love plot for covariate balance (#843), the alluvial (Sankey) plot
+  for treatment sequences (#845) and the interrupted time series plot (#846).
+- **A review example in `/peer-review`** for an open-label trial whose subjective outcome is scored by an unblinded
+  clinician (#841). All six are by @pinjun99.
 - **`/define-variables`** covers variables that a language model extracted from reports or images: what to record about
   the run, and how to check a sample against readers. The operationalization table has a new value source, `LLM-coded`.
 - **`/search-lit`** (Build on Prior Work) asks how many independent data sources stand behind a finding, so that five
   papers on one public dataset are not counted as five confirmations, and asks for one search for opposite results.
 - **`/analyze-stats`** keeps `ANALYSIS_LOG.md`, one row for each analysis run, kept or not, and compares it with the plan
   before the Results are written.
+
+### Changed
+
+- **Five manuscript alerts that were almost never right.** Over three tests on published papers, two AI judges agreed
+  that 1 of 78 was right. None is removed, because each stands for an error that matters when it is real.
+  - `/self-review`, prognosis from a cross-sectional study (`CROSS_SECTIONAL_PROGNOSTIC`), care advice from a surrogate
+    marker (`SURROGATE_CARE_DIRECTIVE`) and feature selection outside cross-validation (`CV_SELECTION_LEAKAGE`) are now
+    Minor. The message says what to check and when to ignore it. The surrogate alert also needs the marker and the care
+    decision in one sentence. `--strict` no longer fails on these three, so a clean exit does not clear them.
+  - `/self-review`, groups that do not add up to the total (`PARTITION_OVERLAP`), stays Major. In a manuscript, a
+    table of four or more rows whose sum is below half or above one and a half times the total is no longer raised: it
+    is usually a list of characteristics, not a split. A missing zero ("98" for 980) still is. A very large real
+    mismatch in such a table can stay silent; a `--data` file is still held to the exact sum.
+  - `/check-reporting`, an extension named without its base guideline (`BASE_MISSING`), is now Minor and only for
+    CONSORT-AI, SPIRIT-AI and QUADAS-C, whose items are used together with the base. PRISMA-DTA, STARD-AI, TRIPOD-LLM
+    and PROBAST+AI are complete by themselves, and the guidance in five reference files now says the same.
 
 ### Fixed
 
@@ -23,6 +45,18 @@
   so a change in spread could move the SMD. The weighted-SD version is also in published use, so earlier results are not
   wrong, but `SMD_after` changes if you run the template again, and a covariate near 0.10 can cross the threshold in
   either direction. The effect estimates do not change. Name the denominator in the caption.
+- **`/analyze-stats` bootstrap intervals now say how many resamples failed.** The agreement, logistic regression and
+  patient-level diagnostic accuracy templates dropped failed resamples without a word, and the regression text cited the
+  number requested. They now give "used of requested" in the output and in the text whenever any failed, with a warning.
+  Resamples fail when they miss a rare category or the few events, so the interval from the rest can mislead. With fewer
+  than half usable, the agreement interval and the optimism correction are "not estimable" (our convention; we found no
+  published cut-off). When nothing fails, the numbers do not change.
+- **`/analyze-stats` regression template:** the interval of the apparent C-statistic was `nan` with current scikit-learn
+  when one resample held a single outcome class. Refits that did not converge are now counted too; they stay in the
+  correction.
+- **`/analyze-stats` agreement template:** when all raters use one category, kappa is undefined. Fleiss' kappa was
+  reported as 1.000, and both kappas as "almost perfect". An ICC on identical ratings is undefined too, and was reported as
+  a number made of rounding noise or as "excellent".
 - **`/make-figures` Love plot exemplar:** it said the R package cobalt always keeps the unadjusted SD. For overlap
   weights its default is a weighted SD.
 

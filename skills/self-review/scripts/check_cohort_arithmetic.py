@@ -33,7 +33,12 @@ section echoes the same wrong number:
                        the sign that a non-exclusive component was mixed among the
                        mutually exclusive categories. The partition-cue gate keeps
                        it off legitimate overlapping-attribute prose (comorbidity
-                       prevalence).
+                       prevalence). In a manuscript, four or more rows, or a
+                       sentence whose percentages do not add up to 100, must
+                       come to between half and one and a half times the total
+                       (or miss it by one zero): further off, they are usually
+                       not a split. So a very large mismatch can stay silent.
+                       A --data file is held to the exact sum.
   4. ANALYSIS_UNIT_   when --data carries a subject ID and records > unique
      UNDISCLOSED       subjects (health-screening / EMR / registry repeat
                        attendees), observations are non-independent -> anti-
@@ -769,8 +774,14 @@ def _subtotal_rows(rows, label_of, value_of, total_row, tot) -> list:
     words = {w.rstrip("s") for w in re.findall(r"[a-z]{4,}", label_of(total_row).lower())} - COUNTED_THINGS
     named = [r for r in rows if words & {w.rstrip("s") for w in re.findall(r"[a-z]{4,}", label_of(r).lower())}]
     vals = [value_of(r) for r in named]
-    if 2 <= len(named) < len(rows) and tot is not None and None not in vals and abs(sum(vals) - tot) < 1:
-        return named
+    if 2 <= len(named) < len(rows) and tot is not None and None not in vals:
+        # "All validation cohorts 170" over 100 and 60 is a wrong subtotal of those two rows. "Total cholesterol
+        # 185" over HDL and LDL is a mean, so only "All ..." is read this way.
+        everyone = sum(v for v in map(value_of, rows) if v is not None)
+        wrong_subtotal = (re.match(r"\W*all\s", label_of(total_row), re.I)
+                          and not _is_near_total(everyone, tot) and _is_near_total(sum(vals), tot))
+        if abs(sum(vals) - tot) < 1 or wrong_subtotal:
+            return named
     return rows
 
 
@@ -780,8 +791,22 @@ def _alternatives(vals: list[float], tot: float) -> bool:
     return len(vals) >= 4 and sum(vals) >= 2 * tot > 0 and max(vals) <= tot
 
 
+def _is_near_total(parts: float, tot: float) -> bool:
+    """Rows that miss or double-count someone still add up to about the total. A sum far from it mostly means that
+    the rows are several characteristics, or that the "total" is a score or a mean. A zero left out of either
+    number ("Total 98" under rows that add up to 980) is still an error."""
+    return 0.5 * tot <= parts <= 1.5 * tot or tot > 0 and (parts == 10 * tot or tot == 10 * parts)
+
+
+def _is_split(vals: list, tot: float) -> bool:
+    """Two or three rows are a split whatever they add up to ("Male 5000, Female 480, Total 980"). A longer
+    table is often a list of characteristics, so there the sum must be near the total."""
+    return len(vals) <= 3 or _is_near_total(sum(vals), tot)
+
+
 def _partition_from_rows(label_of, n_of, ev_of, rows, source: str) -> list[dict]:
     claims = []
+    given = source == "--data partition"  # a --data file is given as a partition, so there any difference counts
     labelled = [label_of(r).strip() for r in rows if _is_total_label(label_of(r))]
 
     def is_total(r) -> bool:
@@ -843,6 +868,8 @@ def _partition_from_rows(label_of, n_of, ev_of, rows, source: str) -> list[dict]
                 continue
             else:
                 parts = subtotals + count(own)
+            if not given and not _is_near_total(parts, stated):
+                continue
             claims.append({
                 "verdict": "PARTITION_OVERLAP",
                 "severity": "Major",
@@ -856,7 +883,7 @@ def _partition_from_rows(label_of, n_of, ev_of, rows, source: str) -> list[dict]
         same = [rows[i] for i in reversed(totals) if agree(count(after), n_of(rows[i]))]
         if after and same:
             check_events(same[0], after)
-        elif after and not claims:
+        elif after and not claims and (given or count(after) <= 1.5 * last):
             claims.append({
                 "verdict": "PARTITION_OVERLAP",
                 "severity": "Major",
@@ -888,7 +915,8 @@ def _partition_from_rows(label_of, n_of, ev_of, rows, source: str) -> list[dict]
             })
             return claims
         ns = [x for x in map(n_of, _subtotal_rows(body, label_of, n_of, total_row, tot_n)) if x is not None]
-        if tot_n is not None and abs(sum(ns) - tot_n) >= 1 and not _alternatives(ns, tot_n):
+        if (tot_n is not None and abs(sum(ns) - tot_n) >= 1 and not _alternatives(ns, tot_n)
+                and (given or _is_split(ns, tot_n))):
             claims.append({
                 "verdict": "PARTITION_OVERLAP",
                 "severity": "Major",
@@ -903,7 +931,8 @@ def _partition_from_rows(label_of, n_of, ev_of, rows, source: str) -> list[dict]
         evs = [x for x in evs if x is not None]
         is_partition = tot_n is not None and abs(sum(ns) - tot_n) < 1
         if (len(evs) >= 2 and tot_ev is not None and abs(sum(evs) - tot_ev) >= 1
-                and (is_partition or not _alternatives(evs, tot_ev))):
+                and (is_partition or not _alternatives(evs, tot_ev))
+                and (given or is_partition or _is_split(evs, tot_ev))):
             claims.append({
                 "verdict": "PARTITION_OVERLAP",
                 "severity": "Major",
@@ -1021,6 +1050,8 @@ def check_partition_text(text: str) -> list[dict]:
             continue
         sum_c = sum(counts)
         sum_p = sum(float(p) for _, p in cats)
+        if not _is_near_total(sum_c, total) and not 99.0 <= sum_p <= 101.0:
+            continue  # counts before and after a test, or one count from each of several groups
         if abs(sum_c - total) >= 1:
             claims.append({
                 "verdict": "PARTITION_OVERLAP",

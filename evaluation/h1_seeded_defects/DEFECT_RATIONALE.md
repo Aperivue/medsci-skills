@@ -76,8 +76,9 @@ Codes in parentheses are the detector signal the benchmark scores.
   genuinely incoherent; SKIPPED where there is no cross-sectional design statement.)
 
 ### Reporting compliance (`framework_naming`)
-- **FRM_BASE_MISSING** (`BASE_MISSING`) — names `PROBAST-AI` without naming base `PROBAST`.
-  Represents citing an AI extension as if it were a finished standalone instrument.
+- **FRM_BASE_MISSING** (`BASE_MISSING`) — names `CONSORT-AI` without naming base `CONSORT`.
+  Represents citing an AI extension whose items are reported in addition to the base checklist as if it were
+  complete by itself. (The canonical v3.8 run used `PROBAST-AI`; PROBAST+AI may replace PROBAST, so it no longer fires.)
 - **FRM_HYPHEN_MIX** (`HYPHEN_MIX`) — names base `TRIPOD` then mixes `TRIPOD+AI` and `TRIPOD-AI`.
   Represents inconsistent extension hyphenation that signals a fabricated/garbled framework name.
 

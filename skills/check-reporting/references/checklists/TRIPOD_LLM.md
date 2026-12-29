@@ -26,9 +26,9 @@ article.
 ## Naming and scope (read first)
 
 - TRIPOD-LLM is an **extension** of the **TRIPOD** family (TRIPOD 2015 → TRIPOD+AI 2024 →
-  TRIPOD-LLM 2025). In Methods, name **both** the base instrument and the extension and cite each
-  (manuscript-style-classical §14): "reported per TRIPOD (Collins et al. 2015) and its large-language-model
-  extension TRIPOD-LLM (Gallifant et al. 2025)."
+  TRIPOD-LLM 2025). It is a complete checklist (19 main items, 50 subitems), so in
+  Methods name and cite TRIPOD-LLM itself: "reported per TRIPOD-LLM (Gallifant et al. 2025)." Citing TRIPOD
+  as well is optional.
 - **Applies to** studies that develop, fine-tune, prompt, or evaluate **large language models** for a
   biomedical/clinical task (classification, extraction, summarization, generation, question
   answering, etc.) — not only to risk-prediction models.

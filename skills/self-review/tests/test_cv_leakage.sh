@@ -17,7 +17,7 @@ check() { local label="$1"; shift
 [[ -f "$SCRIPT" ]] || { echo "ENV-ERR: script missing" >&2; exit 2; }
 
 python3 "$SCRIPT" --manuscript "$BAD" --out "$OUT" --strict --quiet >/dev/null 2>&1
-check "exit 1 under --strict (Major present)" test "$?" -eq 1
+check "exit 0 under --strict (Minor, a prompt to confirm)" test "$?" -eq 0
 check "CV_SELECTION_LEAKAGE on selection+CV without nesting" python3 -c "
 import json
 d=json.load(open('$OUT'))

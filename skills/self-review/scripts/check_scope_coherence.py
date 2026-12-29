@@ -10,10 +10,14 @@ conclusion action verb co-occur, and both are documented anti-patterns:
                               surveillance claim (rescreen interval, surveillance,
                               disease progression, predicting future risk). A single
                               time point cannot license a longitudinal conclusion.
+                              Minor, a prompt to confirm: the words are found, the
+                              design is not understood.
   SURROGATE_CARE_DIRECTIVE    a binary surrogate endpoint (present/absent, >0,
                               dichotomized) drives a patient-care directive (defer,
                               withhold, initiate/discontinue therapy, statin). A
                               risk-stratification marker is not a management trigger.
+                              Minor, a prompt to confirm, and only when the endpoint
+                              and the directive are in the same sentence.
   UNIVERSAL_NEGATIVE_UNSCOPED  a 'nobody / first to / has not been' novelty claim
                           in a claim region with no named discipline-scope qualifier
                           (Minor): a single-database search cannot support a universal
@@ -44,12 +48,11 @@ INPUTS
 OUTPUT
   A reconciliation table (stdout) and, with --out, a JSON artifact:
     {manuscript, claims[{verdict, severity, detail, where}], summary}
-  CROSS_SECTIONAL_PROGNOSTIC and SURROGATE_CARE_DIRECTIVE are Major; UNIVERSAL_NEGATIVE_
-  UNSCOPED, CROSS_SECTIONAL_YIELD_LANGUAGE and GRADIENT_WITHOUT_INTERACTION are Minor.
-  Exit 1 (with --strict) on any Major.
+  Every verdict is Minor. On published papers the first two were never judged right, so they
+  ask the reader to check instead of failing the run; --strict therefore exits 0.
 
-Stdlib-only (json / re / argparse / pathlib). Exit codes: 0 clean (or report-only),
-1 Major claim(s) found (with --strict), 2 input/usage error.
+Stdlib-only (json / re / argparse / pathlib). Exit codes: 0 report (also with --strict),
+2 input/usage error.
 """
 
 from __future__ import annotations
@@ -64,6 +67,10 @@ DESIGN_CROSS_SECTIONAL = re.compile(
     r"cross[-\s]?sectional|single[-\s](?:time[-\s]?point|visit|examination|measurement)|"
     r"at (?:a |one )?(?:single |one )?time[-\s]?point|point[-\s]prevalence|"
     r"prevalence (?:study|survey|design)", re.IGNORECASE)
+
+# Not the period of "present vs. absent" or "(Fig. 2)".
+SENTENCE_END = re.compile(r"(?<!\bvs\.)(?<!\bfigs\.)(?<!\bfig\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bet al\.)(?<!\bref\.)"
+                          r"(?<=[.!?])\s+|\n\s*\n", re.IGNORECASE)
 
 PROGNOSTIC_VERB = re.compile(
     r"surveillance|\bre[-\s]?screen|screening interval|rescreening|"
@@ -446,23 +453,29 @@ def check(text: str) -> list[dict]:
                 continue
             claims.append({
                 "verdict": "CROSS_SECTIONAL_PROGNOSTIC",
-                "severity": "Major",
-                "detail": (f"cross-sectional/single-visit design, but the conclusion makes a "
-                           f"prognostic/surveillance claim ('{pm.group(0).strip()}')"),
+                "severity": "Minor",
+                "detail": (f"check: the text names a cross-sectional/single-visit design and the conclusion "
+                           f"says '{pm.group(0).strip()}'. If this study has no follow-up, it cannot support a "
+                           f"prognostic or surveillance claim; if it has follow-up, or the word means "
+                           f"something else here, ignore this"),
                 "where": stated[max(0, pm.start() - 40):pm.end() + 40].strip()[:160],
             })
             break
 
-    dm = DIRECTIVE_VERB.search(concl)
-    sm = SURROGATE_SIGNAL.search(concl)
-    if dm and sm:
+    for sentence in SENTENCE_END.split(concl):
+        dm = DIRECTIVE_VERB.search(sentence)
+        sm = SURROGATE_SIGNAL.search(sentence)
+        if not (dm and sm):
+            continue
         claims.append({
             "verdict": "SURROGATE_CARE_DIRECTIVE",
-            "severity": "Major",
-            "detail": (f"a binary surrogate endpoint ('{sm.group(0).strip()}') drives a "
-                       f"patient-care directive ('{dm.group(0).strip()}') in the conclusion"),
-            "where": concl[max(0, dm.start() - 40):dm.end() + 40].strip()[:160],
+            "severity": "Minor",
+            "detail": (f"check: one sentence of the conclusion names a present/absent finding "
+                       f"('{sm.group(0).strip()}') and a care decision ('{dm.group(0).strip()}'). If it advises "
+                       f"care from a surrogate marker, the study must have tested that decision"),
+            "where": sentence[max(0, dm.start() - 40):dm.end() + 40].strip()[:160],
         })
+        break
 
     if _own_cross_sectional(text):
         # "Detection rate of the sign" is ordinary diagnostic-accuracy wording. It reads as screening
@@ -541,7 +554,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Endpoint↔conclusion scope-coherence gate (§D).")
     ap.add_argument("--manuscript", required=True, help="manuscript markdown/text")
     ap.add_argument("--out", help="write JSON artifact to this path")
-    ap.add_argument("--strict", action="store_true", help="exit 1 if any Major claim exists")
+    ap.add_argument("--strict", action="store_true", help="exit 1 if any Major claim exists (no verdict is Major now)")
     ap.add_argument("--quiet", action="store_true", help="suppress stdout table")
     args = ap.parse_args()
 

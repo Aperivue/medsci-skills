@@ -271,7 +271,11 @@ say so and recommend biostatistician review before the results are reported.
     point table of the score version the analysis uses, from the publication that defines that
     version, into a comment beside the code with its DOI or PMID, and compare the coded points
     with it item by item. Rerunning the same code does not independently check the points.
-11. **Estimators written by hand**: when a statistic, test or model is coded directly instead of
+11. **Failed resamples are results.** Count the bootstrap, permutation or simulation runs that gave
+    no value or did not converge, and report "used of requested" beside the interval and in the
+    text whenever any failed. They fail for a reason (rare category, few events), so never drop
+    them silently or write that all runs succeeded.
+12. **Estimators written by hand**: when a statistic, test or model is coded directly instead of
     taken from an established package (for example because the package does not run in this
     environment), check the implementation before reporting its results, against a published
     worked example or an independent implementation run on the current data. A package that does

@@ -3,6 +3,8 @@
 **Fired:** `check_scope_coherence.py` — `CROSS_SECTIONAL_PROGNOSTIC` (a single-timepoint /
 cross-sectional design signal co-occurs with a conclusion-region action verb such as
 "predict", "progression", "rescreen", "surveillance").
+The gate prints Minor, a prompt to confirm; the severity below applies once the
+design is confirmed to have no follow-up.
 **Severity:** Fatal → Anticipated **Major**. **Category:** D. Clinical Framing & Importance.
 
 ## Anticipated Major Comment (how a reviewer will put it)

@@ -73,7 +73,7 @@ decision-curve analysis at the prespecified threshold; full curve in Figure X.
   a model has to be recalibrated, do it on data other than the test set. Recalibrating on the test
   outcomes and then evaluating on them is no longer a validation of a frozen model.
 - **One decimal discipline / CIs everywhere**: every estimate carries a 95% CI; bootstrap CIs state
-  the number of replicates; the same bootstrap resamples are reused across paired metrics.
+  the number of replicates, and how many were usable if some failed; the same bootstrap resamples are reused across paired metrics.
 
 ## Common pitfalls (flag in review)
 - Reporting only ΔAUROC and calling it "added value" (no clinical-utility metric).

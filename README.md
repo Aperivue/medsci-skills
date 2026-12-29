@@ -27,7 +27,7 @@ The skills draft and check, bundled scripts recompute what can be recomputed, an
 <a id="what-a-check-catches"></a>
 ## Errors it catches in a manuscript
 
-**In a real draft.** While building the [NHANES demo](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/demo/03_nhanes_obesity) from public survey data, the toolkit's own first draft wrote "predicts incident" in a cross-sectional study, which cannot show who develops a disease later. `/self-review` flagged it (`CROSS_SECTIONAL_PROGNOSTIC`, Major) and the draft was reworded to an association. The same run also raised false alarms about confounding, which were dismissed; [the review log](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/demo/03_nhanes_obesity/qc/self_review.md) shows them all.
+**In a real draft.** While building the [NHANES demo](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/demo/03_nhanes_obesity) from public survey data, the toolkit's own first draft wrote "predicts incident" in a cross-sectional study, which cannot show who develops a disease later. `/self-review` flagged it (`CROSS_SECTIONAL_PROGNOSTIC`) and the draft was reworded to an association. The same run also raised false alarms about confounding, which were dismissed; [the review log](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/demo/03_nhanes_obesity/qc/self_review.md) shows them all.
 
 **In a planted example.** Two checks on a made-up methods paragraph and bibliography with planted errors. The inputs are synthetic; the findings are what the scripts in v7.0.0 returned, shortened.
 

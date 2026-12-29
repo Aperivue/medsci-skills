@@ -41,7 +41,7 @@ stand for the study's real specifics — fill them; do not copy this text.
 - Software + version.
 
 ## Reporting-guideline fit
-- STARD 2015 (or STARD-AI for an AI index test — name BOTH base and extension). Critical
+- STARD 2015 (or STARD-AI for an AI index test; it is complete by itself). Critical
   items: reference standard + rationale, reader blinding, participant flow, indeterminate
   handling (see `peer-review/references/reviewer_calibration/compliance_floor.md`).
 

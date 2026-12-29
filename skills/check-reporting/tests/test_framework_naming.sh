@@ -28,11 +28,14 @@ assert any(c['verdict']=='$1' for c in d['claims']), '$1 not found'
 
 [[ -f "$SCRIPT" ]] || { echo "ENV-ERR: script missing" >&2; exit 2; }
 
-# (1) bad manuscript: BASE_MISSING is Major -> exit 1 under --strict
+# (1) bad manuscript: every verdict is Minor -> exit 0 under --strict
 python3 "$SCRIPT" --manuscript "$BAD" --out "$OUT" --strict --quiet >/dev/null 2>&1
-check "exit 1 under --strict (Major present)" test "$?" -eq 1
+check "exit 0 under --strict (Minor only)" test "$?" -eq 0
 check "JSON artifact written" test -s "$OUT"
 check "BASE_MISSING detected (extension without base)" has_verdict BASE_MISSING
+check "BASE_MISSING only for CONSORT-AI, not for the complete PROBAST+AI and STARD-AI" python3 -c "
+import json
+assert [c['where'] for c in json.load(open('$OUT'))['claims'] if c['verdict']=='BASE_MISSING']==['CONSORT-AI']"
 check "HYPHEN_MIX detected (PROBAST+AI vs PROBAST-AI)"  has_verdict HYPHEN_MIX
 check "VAGUE_GUIDANCE detected (adapted per recent guidance)" has_verdict VAGUE_GUIDANCE
 check "SELF_COINED_LABEL detected (12-AI)" has_verdict SELF_COINED_LABEL

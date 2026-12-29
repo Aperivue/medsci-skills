@@ -28,11 +28,11 @@ headline gap regardless of the overall percentage.
 | **REMARK** (prognostic tumor-marker study) | Marker definition + pre-specified vs exploratory hypotheses; **cutpoint justification** when a continuous marker is categorized; multivariable effect **adjusted for established prognostic variables** (not a marker-alone analysis); all examined endpoints reported, not only the significant ones |
 | **TARGET** (observational study emulating a target trial) | Explicit target-trial protocol specification (eligibility, treatment strategies, assignment, time zero, outcome, causal contrast) **and** its emulation mapping in the data; **time-zero alignment** of eligibility / assignment / start of follow-up (immortal-time control); stated causal estimand + identifying assumptions including baseline confounding |
 
-Where an extension genuinely extends a base instrument (e.g., STARD-AI extends STARD), a
-manuscript that names only the extension and skips the base items is a gap — but defer this
-to Step 4e (framework naming), which already distinguishes true extensions from standalone
-rewrites (TRIPOD+AI is a complete rewrite, not an add-on to TRIPOD 2015, so it implies no
-separate TRIPOD-2015 floor). Do not manufacture a base-citation Critical gap here.
+Where an extension only adds items to a base instrument (CONSORT-AI to CONSORT, SPIRIT-AI to
+SPIRIT), a manuscript that names only the extension and skips the base items is a gap — but defer
+this to Step 4e (framework naming), which already distinguishes those from checklists that are
+complete by themselves (STARD-AI, PRISMA-DTA, TRIPOD+AI and TRIPOD-LLM, so they imply no separate
+base floor). Do not manufacture a base-citation Critical gap here.
 
 ## AI / radiomics: appraisal is separate from reporting
 

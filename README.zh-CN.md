@@ -27,7 +27,7 @@ MedSci Skills 是一套面向医学论文的免费开源 [Agent Skills](https://
 
 ## 能在医学论文稿件中发现哪些错误
 
-**真实草稿。** 在用公开调查数据制作 [NHANES 示例](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/demo/03_nhanes_obesity)时，本工具自己写的初稿在一项横断面研究中用了 "predicts incident"，而横断面研究无法说明谁将来会患病。`/self-review` 指出了这一点（`CROSS_SECTIONAL_PROGNOSTIC`，Major），初稿随后改为只描述关联。同一次核查还给出了关于混杂因素的误报，已被排除。这些都记录在[审查日志](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/demo/03_nhanes_obesity/qc/self_review.md)（英文）中。
+**真实草稿。** 在用公开调查数据制作 [NHANES 示例](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/demo/03_nhanes_obesity)时，本工具自己写的初稿在一项横断面研究中用了 "predicts incident"，而横断面研究无法说明谁将来会患病。`/self-review` 指出了这一点（`CROSS_SECTIONAL_PROGNOSTIC`），初稿随后改为只描述关联。同一次核查还给出了关于混杂因素的误报，已被排除。这些都记录在[审查日志](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/demo/03_nhanes_obesity/qc/self_review.md)（英文）中。
 
 **预设错误的示例。** 下面以一段虚构的稿件文字和参考文献为例，展示两项核查如何发现预先放入的错误。结果摘自 v7.0.0 脚本的实际输出。
 

@@ -10,11 +10,13 @@ reviewer catches deterministically, and it is distinct from patient-vs-image spl
 leakage (`model-assessment/check_split_leakage.py`).
 
 Verdict:
-  CV_SELECTION_LEAKAGE (Major)  a feature-selection / vocabulary / threshold step
+  CV_SELECTION_LEAKAGE (Minor)  a feature-selection / vocabulary / threshold step
                                 co-occurs with a cross-validation description AND no
                                 fold-nesting disclosure ("within each fold", "nested
                                 CV", "inside the training fold") is present. The
-                                headline CV metric is likely optimistic.
+                                headline CV metric may be optimistic. A prompt to
+                                confirm: whether the reported performance comes from
+                                those folds or from a held-out set is not read.
 
 Read for this study only: the Introduction, tables, the reference list and a systematic review of other
 people's models are left out. LASSO and elastic net do not count where the sentence names
@@ -24,7 +26,7 @@ Conservative by construction: fires only when BOTH a selection token AND a CV to
 appear AND no nesting-disclosure token is anywhere in the document. A single
 "within each training fold" / "nested cross-validation" sentence suppresses it.
 
-Exit codes: 0 clean/report-only, 1 with --strict when any Major, 2 usage. Stdlib-only.
+Exit codes: 0 clean or Minor only (also with --strict), 2 usage. Stdlib-only.
 
 Usage:
     python3 check_cv_leakage.py --manuscript manuscript.md \
@@ -110,11 +112,13 @@ def check(text: str) -> list[dict]:
         return []  # nesting is disclosed
     return [{
         "verdict": "CV_SELECTION_LEAKAGE",
-        "severity": "Major",
-        "detail": (f"a data-driven selection step ('{sel.group(0).strip()}') co-occurs with "
+        "severity": "Minor",
+        "detail": (f"check: a data-driven selection step ('{sel.group(0).strip()}') co-occurs with "
                    f"cross-validation ('{cv.group(0).strip()}') but no fold-nesting is disclosed "
-                   f"(no 'within each fold' / 'nested CV'); if the selection was fit on the full "
-                   f"dataset the CV metric is optimistically inflated — nest it in each training fold"),
+                   f"(no 'within each fold' / 'nested CV'). If the reported performance comes from "
+                   f"these folds and the selection saw the full dataset, it is optimistically inflated: nest "
+                   f"the selection in each training fold. If it comes from a held-out or external set that the "
+                   f"selection never saw, or cross-validation only tuned the penalty, ignore this"),
         "where": text[max(0, sel.start() - 30):sel.end() + 50].replace("\n", " ").strip()[:170],
     }]
 
@@ -148,7 +152,7 @@ def main() -> int:
         description="Feature-selection-outside-CV leakage gate (Phase 2.5 / data-prep).")
     ap.add_argument("--manuscript", required=True, help="manuscript markdown/text")
     ap.add_argument("--out", help="write JSON artifact to this path")
-    ap.add_argument("--strict", action="store_true", help="exit 1 if any Major claim exists")
+    ap.add_argument("--strict", action="store_true", help="exit 1 if any Major claim exists (no verdict is Major now)")
     ap.add_argument("--quiet", action="store_true", help="suppress stdout table")
     args = ap.parse_args()
 
@@ -162,6 +166,8 @@ def main() -> int:
         print()
         if result["summary"]["n_major"]:
             print("MAJOR candidate: a selection step co-occurs with CV and no fold-nesting is disclosed.")
+        elif result["summary"]["n_flag"]:
+            print("MINOR flag: check that the selection was nested in each training fold (see table).")
         else:
             print("OK: no feature-selection-outside-CV leakage detected.")
 
