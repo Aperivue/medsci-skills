@@ -290,6 +290,16 @@ ck "a narrative account" "$MISS" "$(data "Why surgeons delay consent" "This pape
 ck "a narrative review of charts" "$MISS" "$(data "Delayed diagnosis: a narrative review of 312 hospital charts" "The charts came from one hospital." "")"
 printf '# %s\n\n## Methods\n\nWe enrolled 40 patients.\n\n## Data Availability\n\nSequencing data have been deposited in the Gene Expression Omnibus under accession GSE000000 and are freely available to all researchers; the forms are available from the authors.\n\n## Funding\nNone.\n\n## Conflicts of interest\nNone.\n' "$T" > "$TMP/data.md"
 ck "deposited data, named without a link" "" "$(run --manuscript "$TMP/data.md" --journal radiology >/dev/null; rules)"
+while IFS='|' read -r want line; do
+  printf '# %s\n\n## Methods\n\nWe enrolled 40 patients.\n\n## Data Availability\n\n%s\n\n## Funding\nNone.\n\n## Conflicts of interest\nNone.\n' "$T" "$line" > "$TMP/data.md"
+  ck "offer or refusal: $line" "$want" "$(run --manuscript "$TMP/data.md" --journal radiology >/dev/null; rules)"
+done <<'EOL'
+|The patient data cannot be provided on request because participant consent prohibits external sharing.
+|The data are not available from the authors.
+|All data are in the article. No data were provided on request.
+soft:data_availability_hollow|The data are not public but can be provided by email on request.
+soft:data_availability_hollow|The data are not in a repository. They will be shared on request.
+EOL
 ck "how a registry gets its data" "$MISS" "$(data "$T" "The registry data are provided by hospitals on request of the national board.")"
 ck "a survey that cites a narrative review" "$MISS" "$(data "Opioid use after surgery" "We surveyed 312 surgeons. Our narrative review of earlier surveys informed the items." "## Survey responses")"
 ck "a case report and mini-review" "$MISS" "$(data "Amyloidosis: a case report and mini-review" "A 60-year-old man had a stroke." "")"

@@ -106,7 +106,8 @@ PLACEHOLDER = re.compile(r"\[(?:version|date|tool|name|model|n)\]|\bTODO\b|XXXX|
 REASONABLE_REQUEST = re.compile(r"available (?:from the (?:corresponding )?authors? )?(?:up)?on (?:reasonable )?request", re.IGNORECASE)
 # The other forms that DATA_OFFERED reads, so that a journal that expects a repository still gets its prompt. Not where the
 # data are in a repository named without a link ("deposited in ... under accession ...").
-OTHER_REQUEST = re.compile(r"(?<!no data were )\b(?:available|shared|provided)\b[^.;]{0,80}?\b(?:from\s+the\s+(?:\w+\s+)?authors?|(?:up)?on\s+(?:\w+\s+)?request)\b", re.IGNORECASE)
+OTHER_REQUEST = re.compile(r"\b(?:available|shared|provided)\b[^.;]{0,80}?\b(?:from\s+the\s+(?:\w+\s+)?authors?|(?:up)?on\s+(?:\w+\s+)?request)\b", re.IGNORECASE)
+REFUSED = re.compile(r"\b(?:no|not|cannot|never|neither|nor)\b(?:(?!\bbut\b|\bhowever\b|[.;,]).)*$", re.IGNORECASE | re.DOTALL)
 DEPOSITED = re.compile(r"\bdeposited\b(?<!not deposited)(?<!not publicly deposited)|\baccession\b", re.IGNORECASE)
 RESOLVABLE = re.compile(r"https?://|doi\.org/|\bgithub\.com\b|\bzenodo\b|\bosf\.io\b|10\.\d{4,}/", re.IGNORECASE)
 
@@ -209,6 +210,12 @@ def has_no_own_data(text: str) -> bool:
     body = re.split(r"(?im)^#{1,6}\s+\**(?:references|bibliography)\b", text)[0]
     return not OWN_RESULTS.search(body) and not OWN_PARTICIPANTS.search(body) and not OWN_STUDY_TITLE.search(title) and bool(
         NO_OWN_DATA_TITLE.search(title) or NO_OWN_DATA_SENTENCE.search(body))
+
+
+def offered_on_request(blk: str) -> bool:
+    """Not "The data cannot be provided on request because participant consent prohibits external sharing"."""
+    return bool(REASONABLE_REQUEST.search(blk)) or not DEPOSITED.search(blk) and any(
+        not REFUSED.search(blk[:m.start()]) for m in OTHER_REQUEST.finditer(blk))
 
 
 def find_statement(text: str, key: str) -> str | None:
@@ -445,7 +452,7 @@ def check(text: str, policy: dict, ai_study: bool, require: set[str], strict: bo
             findings.append({"rule": "data_availability_present", "severity": "hard",
                              "detail": "no Data Availability statement found"})
     else:
-        if policy.get("repository_required") and (REASONABLE_REQUEST.search(data_blk) or OTHER_REQUEST.search(data_blk) and not DEPOSITED.search(data_blk)) and not RESOLVABLE.search(data_blk):
+        if policy.get("repository_required") and offered_on_request(data_blk) and not RESOLVABLE.search(data_blk):
             findings.append({"rule": "data_availability_hollow", "severity": "soft",
                              "detail": "Data Availability is 'available on request' but the journal expects a repository/DOI"})
 
