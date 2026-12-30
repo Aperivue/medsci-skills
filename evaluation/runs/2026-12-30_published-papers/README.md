@@ -11,7 +11,7 @@ scripts alone, not a review in which a language model also reads the manuscript.
 
 | Run | Commit | Articles | Result | 95% CI |
 |---|---|---|---|---|
-| A1, alerts judged correct | `e81cb8d` (merged as `705d979`, #840) | 120 | 79 of 185 (43%) | 35 to 50% |
+| A1, alerts judged correct | `705d979` (#840) | 120 | 79 of 185 (43%) | 35 to 50% |
 | A2, alerts judged correct | `fdf8c3e` | 120 | 72 of 145 (50%) | 41 to 58% |
 | B, planted errors caught, types the checks claim to cover | `bbca3d7` | 60 | 28 of 164 (17%) | 11 to 24% |
 
@@ -53,4 +53,4 @@ Per result name and per error type: [`alerts_by_result.csv`](alerts_by_result.cs
 - Published, copy-edited articles are not drafts. The share of correct alerts in a draft was not measured.
 - Some wrong alerts come from converting XML to text.
 - Article-level alerts and judgments are not published here, because they make claims about other authors' work that no human has checked.
-  The tables cannot be recomputed from this folder alone.
+  The tables cannot be recomputed from this folder alone, and the two earlier runs and the re-test after #853 are given as totals only.
