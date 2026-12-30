@@ -5828,8 +5828,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_claim_artifact.py",
-      "size": 50333,
-      "sha256": "33ae23301c9f470e83db99d1552b47b77eb0e1a5f016d83cb2f6f40b064b10a4"
+      "size": 50980,
+      "sha256": "3eb441d6c278e7ba366f1d0f787c81e1b435d0c5e9933cf24bcc9abdfde0c9dc"
     },
     {
       "path": "skills/self-review/scripts/check_classical_style.py",

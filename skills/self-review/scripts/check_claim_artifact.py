@@ -463,6 +463,13 @@ _SEARCH_PREP_RE = re.compile(
     r"(?!.*\b(?:run|ran|perform\w*|conduct\w*|execut\w*|carried|complet\w*|appl(?:y|ied)|search(?:ed|es)?|updat\w*|from|inception|up)\b)", re.I | re.S)
 
 
+# "Recruitment materials were prepared in March 2022": what follows the noun must still speak of the recruitment itself.
+_NOT_THE_EVENT_RE = re.compile(
+    r"(?:recruitment|enrol?lment|data\s+collection)\s+(?!(?:of|for|at|in|into|by|and|was|were|is|has|had|have|began|started|commenced|opened|took|occurred|ran|period|phase|"
+    r"window|dates?|process|activit\w+|spanned|lasted|across|through\w*|via|using|with|within|between|from|on|since|during|over|also|first|then|covering|"
+    r"extend\w*|proceeded|happened|itself|continued|start|beginning|\w+ly)\b)[A-Za-z]", re.I)
+
+
 def _denied(sentence: str, m: "re.Match") -> bool:
     """"Recruitment did not begin in March 2022", "no patients were recruited in March 2022"."""
     return bool(re.match(r"\s*(?:\w+\s+)?(?:\w+n['\u2019]t|(?:did|do|was|were|has|had|have|could|is|are)\s+(?:not|never))\b", m["gap"], re.I)
@@ -551,10 +558,10 @@ def check_registration_start(manuscript: str) -> list[dict]:
     for x in sents:
         if re.search(r"\b(?:databases?|records|registry\s+data|retrospective\w*|pilot(?:ed|ing|-tested|\s+(?:phase|stud(?:y|ies)|survey|test\w*))|previous\w*|prior|earlier|parent|original|historical\w*|biobank|included\s+(?:trials|studies)|(?:trials|studies)\s+(?:recruited|enrol\w+)|et\s+al)\b", x, re.I) is None:
             events += [(w, "recruitment or data collection began") for rx in (_START_RE, _START_AFTER_RE) for m in rx.finditer(x)
-                       if not _denied(x, m)
+                       if not _denied(x, m) and not _NOT_THE_EVENT_RE.match(m.group(0))
                        # "scheduled to begin in March 2022, but was postponed": a plan, not a start.
                        and not re.search(r"\b(?:schedul|planned|expect|anticipat|intend|postpon|delay|will\b|due\b)\w*", x[max(0, m.start() - 20):m.start()] + m["gap"], re.I)
-                       and not re.search(r"\b(?:approv|accord|complian|declar|ethic|consent|after|before|prior|follow(?:ing|ed\b)|establish|develop|design|"
+                       and not re.search(r"\b(?:approv|accord|complian|declar|ethic|consent|after|before|prior|follow(?:ing|ed\b)|establish|develop|design|prepar|draft|creat|train|"
                                         r"if\b|unless|provided|whose|diagnos|born|criteri|eligib|"   # "included if they were diagnosed in January 2020"
                                         r"revis|guideline|forms?\b|protocol|had\s+been|publish|version|test)|\bregist|\b(?:stop|end|clos|suspend|paus|resum|interrupt|extend|complet|finish|terminat|halt)\w*", m["gap"], re.I) and (w := _when(m))]
     # "Recruited from May" and "a second survey in June": the earliest start decides, unless one of
