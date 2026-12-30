@@ -77,8 +77,8 @@ Enrolment is shown in Figure 1.
 EOF
 
 summary_line() { python3 "$D" --manuscript "$WORK/$1" 2>/dev/null | tail -1; }
-jq_field() {  # jq_field <fixture> <summary key>
-  python3 "$D" --manuscript "$WORK/$1" --out "$WORK/$1.json" --quiet >/dev/null 2>&1
+jq_field() {  # jq_field <fixture> <summary key> [flag]
+  python3 "$D" --manuscript "$WORK/$1" ${3:-} --out "$WORK/$1.json" --quiet >/dev/null 2>&1
   python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['summary'][sys.argv[2]])" \
     "$WORK/$1.json" "$2"
 }
@@ -86,13 +86,18 @@ jq_field() {  # jq_field <fixture> <summary key>
 echo "==== the summary line must not report orphans that are not there ===="
 ck "no 'orphan' in the not-embedded summary" no \
    "$(summary_line not_embedded.md | grep -qi orphan && echo yes || echo no)"
-ck "it names what it did find" yes \
-   "$(summary_line not_embedded.md | grep -qi 'no image embedded' && echo yes || echo no)"
-ck "n_orphan is 0"        0 "$(jq_field not_embedded.md n_orphan)"
-ck "n_not_embedded is 1"  1 "$(jq_field not_embedded.md n_not_embedded)"
+ck "a text without images is no finding" 0 "$(jq_field not_embedded.md n_claims)"
+ck "  it says that the image files were not checked" yes \
+   "$(summary_line not_embedded.md | grep -q '^Not checked: .*3 captioned figure' && echo yes || echo no)"
+ck "  and never calls the figures embedded" 0 \
+   "$(python3 "$D" --manuscript "$WORK/not_embedded.md" | grep -c 'and embedded')"
+ck "under --require-embedded it names what it found" yes \
+   "$(python3 "$D" --manuscript "$WORK/not_embedded.md" --require-embedded | tail -1 | grep -qi 'no image embedded' && echo yes || echo no)"
+ck "n_orphan is 0"        0 "$(jq_field not_embedded.md n_orphan --require-embedded)"
+ck "n_not_embedded is 1"  1 "$(jq_field not_embedded.md n_not_embedded --require-embedded)"
 
 echo "==== a document-level fact is stated once, and names every figure ===="
-ck "3 captioned figures -> 1 claim" 1 "$(jq_field not_embedded.md n_claims)"
+ck "3 captioned figures -> 1 claim" 1 "$(jq_field not_embedded.md n_claims --require-embedded)"
 for n in 1 2 3; do
   ck "  claim names Figure $n" yes \
      "$(python3 -c "
@@ -109,6 +114,73 @@ ck "orphan fixture: not_embedded is 0"      0 "$(jq_field orphan.md n_not_embedd
 ck "clean manuscript: no claims"            0 "$(jq_field clean.md n_claims)"
 ck "clean manuscript: says OK"              yes \
    "$(summary_line clean.md | grep -q '^OK:' && echo yes || echo no)"
+
+echo "==== captions without a full stop, and callouts to a float that is not there ===="
+python3 - "$D" <<'PY'
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("d", sys.argv[1]); d = importlib.util.module_from_spec(spec); spec.loader.exec_module(d)
+CAP = "\n\n**Figure 1** Study flow\n\n**Figure 2** ROC curves\n\n**Table 1** Baseline\n"
+cases = [  # text, the verdicts besides FIGURE_NOT_EMBEDDED
+    ("See Figures 1 and 2 and Table 1." + CAP, []),
+    ("See Figs. 1-2 and Table1." + CAP, []),
+    ("See Figure 1 and Table 1." + CAP, ["FIGURE_ORPHAN"]),
+    ("See Figures 1, 2 and 4 and Table 1." + CAP, ["FIGURE_CALLOUT_NO_CAPTION"]),
+    ("See Figures 1 and 2, Table 1 and Table 3." + CAP, ["TABLE_CALLOUT_NO_CAPTION"]),
+    ("See Figs. 1c, d and 2 and Table 1." + CAP, []),
+    ("See Figures 1 and 2, Table 1 and Supplementary Table 7." + CAP, []),
+    ("See Figures 1 and 2, Table 1, and Table 4 in S3 File." + CAP, []),
+    ("See Figures 1 and 2 and Table 1. | source Table 5 |" + CAP, []),
+    ("See Figures 1 and 2, Table 1 and Table 2A." + CAP + "\n**Table 2a** Parts\n", []),
+    ("Figures 1 and 2, 12 patients. Table 1." + CAP, []),
+    ("See Figure 1 (Figure 1, 2 of 30 patients) and Table 1." + CAP, ["FIGURE_ORPHAN"]),
+    ("See Figures 1 and 2 and Table 1. Accuracy against the reference standard is in Table 9." + CAP, ["TABLE_CALLOUT_NO_CAPTION"]),
+    ("See Figures 1 and 2 and Table 1. We referred patients (Figure 9)." + CAP, ["FIGURE_CALLOUT_NO_CAPTION"]),
+    ("See Figures 1 and 2 and Table 1. Online surveys were sent (Figure 9)." + CAP, ["FIGURE_CALLOUT_NO_CAPTION"]),
+    ("See Figures 1 and 2, Table 1 and online Figure 9." + CAP, []),
+    ("See Figs. 1-4 and Table 1." + CAP, ["FIGURE_CALLOUT_NO_CAPTION"] * 2),
+    ("See Figures 1 and 2, Table 1 and Figure 3-1." + CAP, []),
+    ("As shown in Figure 1, 2 died. See Table 1." + CAP, ["FIGURE_ORPHAN"]),
+    ("See Figure 1, 2 and Table 1." + CAP, []),
+    ("See Figure 1 and 2 (Table 1)." + CAP, []),
+    ("See Figure 1 and 2 (Table 1). See Figure 1 and 9." + CAP, ["FIGURE_CALLOUT_NO_CAPTION"]),
+    ("See Figure 1 and 2 (Table 1). As in Figure 1, 9 died." + CAP, []),
+    ("See Figures 1, 2, Supplementary Figure S1 and Table 1." + CAP, []),
+    ("See Figure 1, Table 1 and Supplementary Figures 1 and 2." + CAP, ["FIGURE_ORPHAN"]),
+    ("See Table 1 (Figure 1, 2)." + CAP, []),
+    ("See Figures 1 and 2, Table 1 and Web Appendix Figure 9." + CAP, []),
+    ("See Figures 1 and 2 and Table 1." + CAP + "\n**Figure 3** shows the workflow of the study.\n", []),
+]
+cases += [("See Figure 1 and Figure 2.\n\n**Figure 2.** ROC\n\n" + c, []) for c in (
+    "![Figure 1. Flow](a.png)", "***Figure 1.*** Flow", "__Figure 1.__ Flow", "_Figure 1._ Flow", "> **Figure 1.** Flow",
+    "Fig.1. Flow", "<b>Figure 1.</b> Flow", "![Figure 1](a.png)")]
+cases += [("See Table 1 and Table 2.\n\n**Table 1.** Baseline\n\n: Table 2. Outcomes\n", [])]
+cases += [("See Figures 1 and 2, Table 1. " + x + CAP, w) for x, w in (
+    ('Table 3 in Additional file 1', []),
+    ('Table 3 (Additional file 1)', []),
+    ('Table 3 in Multimedia Appendix 1', []),
+    ('Table 3 (Supplementary Material)', []),
+    ('Table 3 in the Data Supplement', []),
+    ('Table 3 of the protocol', []),
+    ('Table 3 of the STARD 2015 explanation', []),
+    ('Table 3 in the main text', ['TABLE_CALLOUT_NO_CAPTION']),
+    ('as Table 3 of women shows', ['TABLE_CALLOUT_NO_CAPTION']),
+)]
+d.check("**Figure 1" + " " * 3000 + "x")   # must not take minutes
+bad = 0
+for text, want in cases:
+    got = [c["verdict"] for c in d.check(text) if c["verdict"] != "FIGURE_NOT_EMBEDDED"]
+    if got != want:
+        bad += 1; print("  FAIL ", repr(text[:70]), "expected", want, "got", got)
+raise SystemExit(bad)
+PY
+ck "all caption and callout cases" 0 "$?"
+printf 'See Figure 1.\n\nFigure 1 Study flow\n' > "$WORK/unread.md"
+python3 "$D" --manuscript "$WORK/unread.md" --strict > "$WORK/unread.out" 2>&1
+ck "callouts but no caption read: exit 2" 2 "$?"
+printf 'See Figs. 1-3.\n' > "$WORK/range.md"
+python3 "$D" --manuscript "$WORK/range.md" --strict > /dev/null 2>&1
+ck "a hyphenated range and no caption: exit 2" 2 "$?"
+ck "  and it does not say OK" 0 "$(grep -c '^OK' "$WORK/unread.out")"
 
 echo "==== the documented exit contract is real: Major IS reachable ===="
 python3 "$D" --manuscript "$WORK/not_embedded.md" --require-embedded --strict >/dev/null 2>&1

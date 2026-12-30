@@ -104,6 +104,9 @@ TAKES_RESPONSIBILITY = re.compile(r"\b(?:we|authors?)\b[^.\n]{0,120}\b(?:respons
 PLACEHOLDER = re.compile(r"\[(?:version|date|tool|name|model|n)\]|\bTODO\b|XXXX|\bTBD\b", re.IGNORECASE)
 
 REASONABLE_REQUEST = re.compile(r"available (?:from the (?:corresponding )?author )?on (?:reasonable )?request", re.IGNORECASE)
+# The forms that `data_sentence` reads, so that a journal that expects a repository still gets its prompt.
+OTHER_REQUEST = re.compile(r"\b(?:available|shared|provided)\b[^.;]{0,80}?\b(?:from\s+the\s+(?:\w+\s+)?authors?|(?:up)?on\s+(?:\w+\s+)?request)\b", re.IGNORECASE)
+REFUSED = re.compile(r"\b(?:no|not|cannot|never|neither|nor)\b(?:(?!\bbut\b|\bhowever\b|[.;,]).)*$", re.IGNORECASE | re.DOTALL)
 RESOLVABLE = re.compile(r"https?://|doi\.org/|\bgithub\.com\b|\bzenodo\b|\bosf\.io\b|10\.\d{4,}/", re.IGNORECASE)
 
 # House style is not optional vocabulary — it is what the target journal's own author instructions
@@ -151,6 +154,63 @@ STATEMENT_SENTENCES = {
 }
 
 
+# "The data, analytic methods (code) and study materials are available from the corresponding author upon reasonable request",
+# as the AHA journals print it in the Methods. The data must be what is available, not "the code to process the data".
+DATA_OFFERED = re.compile(
+    r"^(?!(?:if|when\w*|where\w*|unless|although|in\s+case|for\s+(?:studies|trials))\b)(?P<what>[^;]*?)\s(?:is|are|will\s+be)\s+(?:[^;]{0,60}?\s)?(?:available|shared|provided)\b(?!\s+by\s+(?!e-?mail|the\s+(?:\w+\s+)?authors?))(?:"
+    r"(?P<asked>[^;]{0,80}?\b(?:from\s+the\s+(?:\w+\s+)?authors?|(?:up)?on\s+(?:\w+\s+)?request(?!\s+(?:in|within|at|of)\b))\b)|"
+    r"\s+(?:with)?in\s+(?:the|this)\s+(?:article|paper|manuscript)\b)", re.I)
+DATA_ITEM = re.compile(r"^\W*(?:[\w\u2010-]+\s+){0,4}?(?:data|datasets?|data\s+sets?)(?:\s+(?:set|generated|supporting|underlying|that|used|from|of|in|for|collected|analy[sz]ed)\b.*)?\W*$", re.I | re.S)
+NOT_THE_DATA = re.compile(r"\b(?:codes?|scripts?|software|algorithms?|models?|methods?|tools?|no|other|additional|further|more)\b", re.I)
+# "Published data from previous studies are available from the authors of those studies" is about somebody else's data.
+OTHERS_DATA = re.compile(r"\b(?:previous|prior|earlier|published|those|their|other|original|primary|included)\s+(?:\w+\s+){0,2}?(?:stud(?:y|ies)|trials?|authors?|"
+                         r"investigators?|reports?|papers?|articles?|reviews|cohorts?|data|datasets?)\b|\bauthors?\s+of\b|\bet\s+al\b", re.I)
+OTHER_PART = re.compile(r"(?ims)^(?:#{1,6}\s+\**|\*\*)(?:[\d.]+\s+)?(?:introduction|background|related\s+work|discussion)\b.*?(?=^#{1,2}\s|^\*\*[^*\n]+\*\*\s*$|\Z)")
+OWN_DATA = re.compile(r"\b(?:all|generated|supporting|underlying|analy[sz]ed)\b", re.I)
+
+
+def data_sentence(text: str) -> str | None:
+    """The sentence, in a paper without a labelled statement, that says how its data can be had. "Our data use
+    agreement prohibits sharing patient data" is not read: the same words explain a method or exclude a study."""
+    body = OTHER_PART.sub("\n\n", re.split(r"(?im)^#{1,6}\s+\**(?:references|bibliography)\b", text)[0])
+    for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])|\n\s*\n", body):
+        s = re.sub(r"\s+", " ", s).strip()
+        if (m := DATA_OFFERED.match(s)) and not OTHERS_DATA.search(s):
+            items = re.split(r",\s*(?:and\s+)?|\band\b|\([^()]*\)", m["what"])
+            if any(DATA_ITEM.match(i) and not NOT_THE_DATA.search(re.split(r"\bdata", i, flags=re.I)[0]) for i in items) and (
+                    m["asked"] or OWN_DATA.search(m["what"])):
+                return s
+    return None
+
+
+# A review that says it is a narrative one, or a printed lecture, has no data of its own to share. "We adapted the guide from this
+# narrative review" is about another paper, so those words must open the sentence.
+NO_OWN_DATA_TITLE = re.compile(r"\bnarrative\s+(?:\w+\s+)?review\b|\bmini-?\s?review\b|\b(?:award|memorial)\s+lecture\b", re.I)
+NO_OWN_DATA_SENTENCE = re.compile(
+    r"(?:^|[.!?:]\s+)[\s*_]*(?:in\s+)?(?:this|the\s+present)\s+(?:narrative\s+(?:\w+\s+)?|mini-?\s?)review\b(?!\s+(?:by|of\s+\d|\())|"
+    r"\b(?:this|the\s+present)\s+(?:article|paper|review|work)\s+(?:is|was)\s+(?:(?:conducted|written|designed)\s+as\s+)?(?:a\s+)?(?:narrative\s+(?:\w+\s+)?(?:review|overview)|mini-?\s?review)\b"
+    r"(?!\s+(?:by|of\s+\d|\())", re.I | re.M)
+# "We interviewed 24 surgeons": there are data, whatever the paper calls itself.
+OWN_PARTICIPANTS = re.compile(r"\bwe\s+(?:interviewed|enrol\w+|recruited|surveyed)\b|\bparticipated\s+in\b|\binformed\s+consent\s+was\b|\b(?:review|read|reviewed)\s+(?:of\s+)?[\d,]+\s+(?:\w+\s+){0,2}(?:charts?|records?|patients|cases|scans|images)\b", re.I)
+OWN_RESULTS = re.compile(r"^(?:#{1,6}\s+\**(?:[\d.]+\s+)?(?:(?:main|key|survey|study)\s+)?(?:results?|findings|case\s+(?:presentation|report|description))\b|"
+                         r"\**(?:[\d.]+\s+)?results?\W*$)", re.I | re.M)
+OWN_STUDY_TITLE = re.compile(r"\b(?:systematic|scoping|umbrella|meta-?analys[ei]s|trial|cohort|cross-sectional|case-control|retrospective|prospective|surveys?|"
+                             r"case\s+(?:reports?|series)|randomi[sz]ed)\b", re.I)
+
+
+def has_no_own_data(text: str) -> bool:
+    title = next((x for x in text.splitlines() if x.strip()), "")
+    body = re.split(r"(?im)^#{1,6}\s+\**(?:references|bibliography)\b", text)[0]
+    return not OWN_RESULTS.search(body) and not OWN_PARTICIPANTS.search(body) and not OWN_STUDY_TITLE.search(title) and bool(
+        NO_OWN_DATA_TITLE.search(title) or NO_OWN_DATA_SENTENCE.search(body))
+
+
+def offered_on_request(blk: str, own_sentence: bool) -> bool:
+    """A labelled section may offer the code on request beside deposited data, so only its plain wording counts there."""
+    return bool(REASONABLE_REQUEST.search(blk)) or own_sentence and any(
+        not REFUSED.search(blk[:m.start()]) for m in OTHER_REQUEST.finditer(blk))
+
+
 def find_statement(text: str, key: str) -> str | None:
     """The labelled section, else the paragraph that carries the unlabelled statement."""
     blk = find_section(text, SECTION_LABELS[key])
@@ -158,6 +218,8 @@ def find_statement(text: str, key: str) -> str | None:
         for para in re.split(r"\n\s*\n", text):
             if STATEMENT_SENTENCES[key].search(para):
                 return para.strip()
+    if blk is None and key == "data_availability":
+        return data_sentence(text)
     return blk
 
 
@@ -348,8 +410,9 @@ def writing_gaps(blocks: list[tuple[str, str]], date_required: bool) -> list[str
     return max((min(g, key=len) for g in by_tool.values()), key=len, default=[])
 
 
-def check(text: str, policy: dict, ai_study: bool, require: set[str], strict: bool) -> dict:
+def check(text: str, policy: dict, ai_study: bool, require: set[str], strict: bool, venue: str | None = None) -> dict:
     findings: list[dict] = []
+    notes: list[str] = []
 
     # --- AI disclosure (only when the authors say that they used an AI tool to prepare the paper) ---
     blocks = ai_disclosure_blocks(text)
@@ -375,11 +438,14 @@ def check(text: str, policy: dict, ai_study: bool, require: set[str], strict: bo
     data_blk = find_statement(text, "data_availability")
     data_required = policy.get("data_required", False) or ("data_availability" in require)
     if data_blk is None:
-        if data_required:
+        if data_required and not venue and "data_availability" not in require and has_no_own_data(text):
+            notes.append("no Data Availability statement, and none is asked for here because the paper calls itself a narrative review "
+                         "or lecture; some journals still want \"No new data were generated\"")
+        elif data_required:
             findings.append({"rule": "data_availability_present", "severity": "hard",
                              "detail": "no Data Availability statement found"})
     else:
-        if policy.get("repository_required") and REASONABLE_REQUEST.search(data_blk) and not RESOLVABLE.search(data_blk):
+        if policy.get("repository_required") and offered_on_request(data_blk, data_blk == data_sentence(text)) and not RESOLVABLE.search(data_blk):
             findings.append({"rule": "data_availability_hollow", "severity": "soft",
                              "detail": "Data Availability is 'available on request' but the journal expects a repository/DOI"})
 
@@ -409,7 +475,7 @@ def check(text: str, policy: dict, ai_study: bool, require: set[str], strict: bo
         verdict = "BLOCKER" if strict else "ADVISORY"
     else:
         verdict = "CLEAN"
-    return {"verdict": verdict, "ai_disclosure_found": bool(blocks), "findings": findings}
+    return {"verdict": verdict, "ai_disclosure_found": bool(blocks), "findings": findings, "notes": notes}
 
 
 def main() -> int:
@@ -433,7 +499,7 @@ def main() -> int:
         return _err(f"policy not found: {policy_path}")
 
     policy = load_policy(policy_path, args.journal)
-    report = check(man.read_text(encoding="utf-8"), policy, args.ai_study, set(args.require), args.strict)
+    report = check(man.read_text(encoding="utf-8"), policy, args.ai_study, set(args.require), args.strict, args.journal or args.policy)
 
     out_path = Path(args.out) if args.out else Path("qc") / "disclosure_availability_report.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -446,6 +512,8 @@ def main() -> int:
     print(f"verdict: {report['verdict']}")
     for f in report["findings"]:
         print(f"  [{f['severity']}] {f['rule']}: {f['detail']}")
+    for n in report["notes"]:
+        print(f"  note: {n}")
     print(f"report: {out_path}")
 
     if report["verdict"] == "BLOCKER":

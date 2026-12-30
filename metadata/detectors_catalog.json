@@ -719,7 +719,7 @@
       "skill": "self-review",
       "family": "numerical_cohort",
       "family_label": "Numerical, cohort & pool arithmetic",
-      "description": "recompute every ``n (p%)`` table cell against its own column denominator and flag a printed percentage that does not match the count."
+      "description": "recompute every ``n (p%)`` table cell and every ``n/N (p%)`` in the text, and flag a printed percentage that does not match the count."
     },
     {
       "id": "check_test_statistic_p",

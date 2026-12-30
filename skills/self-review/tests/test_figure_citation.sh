@@ -38,12 +38,12 @@ assert not d['claims'], d['claims']
 
 # FIGURE_NOT_EMBEDDED: captions present, cited, but no image link anywhere.
 NE="$HERE/fixtures/figcite_not_embedded.md"
-python3 "$SCRIPT" --manuscript "$NE" --out "$OUT" --quiet >/dev/null 2>&1
+python3 "$SCRIPT" --manuscript "$NE" --require-embedded --out "$OUT" --quiet >/dev/null 2>&1
 check "FIGURE_NOT_EMBEDDED when no image is embedded" has_verdict FIGURE_NOT_EMBEDDED
-# advisory (Minor) by default -> exit 0 even under --strict
+# without --require-embedded it is "Not checked", no finding -> exit 0 even under --strict
 python3 "$SCRIPT" --manuscript "$NE" --strict --quiet >/dev/null 2>&1
-check "advisory Minor by default (exit 0 under --strict)" test "$?" -eq 0
-# submission context: --require-embedded escalates to Major -> exit 1 under --strict
+check "no finding by default (exit 0 under --strict)" test "$?" -eq 0
+# submission context: --require-embedded raises it as Major -> exit 1 under --strict
 python3 "$SCRIPT" --manuscript "$NE" --require-embedded --strict --quiet >/dev/null 2>&1
 check "Major under --require-embedded (exit 1 under --strict)" test "$?" -eq 1
 # a manuscript that embeds its figures stays silent
