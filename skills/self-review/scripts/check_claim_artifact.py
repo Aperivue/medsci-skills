@@ -461,6 +461,12 @@ _SEARCH_PREP_RE = re.compile(
     r"\b(?:(?:was|were|been)\s+(?:\w+\s+){0,2}(?:developed|designed|planned|piloted|drafted|constructed|created|formulated|devised|prepared|refined|"
     r"(?:peer[- ])?reviewed|validated|tested|approved|finali[sz]ed|built|started|initiated)|began|begun|started|commenced|ongoing)\b"
     r"(?!.*\b(?:run|ran|perform\w*|conduct\w*|execut\w*|carried|complet\w*|appl(?:y|ied)|search(?:ed|es)?|updat\w*|from|inception|up)\b)", re.I | re.S)
+def _denied(sentence: str, m: "re.Match") -> bool:
+    """"Recruitment did not begin in March 2022", "no patients were recruited in March 2022"."""
+    return bool(re.match(r"\s*(?:\w+\s+)?(?:\w+n['\u2019]t|(?:did|do|was|were|has|had|have|could|is|are)\s+(?:not|never))\b", m["gap"], re.I)
+                or re.search(r"\b(?:no|not|never|none|neither|\w+n['\u2019]t)\s+(?:\w+\s+){0,2}$", sentence[:m.start()], re.I))
+
+
 _REGISTER = r"(?:regist(?:ered|ration)|preregist(?:ered|ration)|lodged|published\s+(?:on|at|in)\s+(?:the\s+)?(?:OSF|Open\s+Science))"
 _CLAIM_RE = re.compile(
     rf"\bprospectiv(?:e|ely)\s+(?:\w+\s+){{0,2}}{_REGISTER}|\b{_REGISTER}\s+(?:\w+\s+)?prospectively|"
@@ -538,11 +544,12 @@ def check_registration_start(manuscript: str) -> list[dict]:
     for x in sents:
         if re.search(r"\b(?:databases?|records|registry\s+data|retrospective\w*|pilot(?:ed|ing|-tested|\s+(?:phase|stud(?:y|ies)|survey|test\w*))|previous\w*|prior|earlier|parent|original|historical\w*|biobank|included\s+(?:trials|studies)|(?:trials|studies)\s+(?:recruited|enrol\w+)|et\s+al)\b", x, re.I) is None:
             events += [(w, "recruitment or data collection began") for rx in (_START_RE, _START_AFTER_RE) for m in rx.finditer(x)
+                       if not _denied(x, m)
                        # "scheduled to begin in March 2022, but was postponed": a plan, not a start.
-                       if not re.search(r"\b(?:schedul|planned|expect|anticipat|intend|postpon|delay|will\b|due\b)\w*", x[max(0, m.start() - 20):m.start()] + m["gap"], re.I)
+                       and not re.search(r"\b(?:schedul|planned|expect|anticipat|intend|postpon|delay|will\b|due\b)\w*", x[max(0, m.start() - 20):m.start()] + m["gap"], re.I)
                        and not re.search(r"\b(?:approv|accord|complian|declar|ethic|consent|after|before|prior|follow(?:ing|ed\b)|establish|develop|design|"
                                         r"if\b|unless|provided|whose|diagnos|born|criteri|eligib|"   # "included if they were diagnosed in January 2020"
-                                        r"revis|guideline|forms?\b|protocol|had\s+been|publish|version|test)|\bregist|\b(?:stop|end|clos|complet|finish|terminat|halt)\w*", m["gap"], re.I) and (w := _when(m))]
+                                        r"revis|guideline|forms?\b|protocol|had\s+been|publish|version|test)|\bregist|\b(?:stop|end|clos|suspend|paus|resum|interrupt|extend|complet|finish|terminat|halt)\w*", m["gap"], re.I) and (w := _when(m))]
     # "Recruited from May" and "a second survey in June": the earliest start decides, unless one of
     # the printed starts still lies after the registration.
     # In a review, recruitment dates are those of the included studies.
@@ -563,7 +570,7 @@ def check_registration_start(manuscript: str) -> list[dict]:
     if events:
         return []
     ends = [w for x in sents for m in _SEARCH_TO_RE.finditer(x)
-            if not _SEARCH_PREP_RE.search(m.group("gap")) and not re.search(r"\b(?:registered|registration|updat|re-?run)", x, re.I) and (w := _when(m))]
+            if not _SEARCH_PREP_RE.search(m.group("gap")) and not _denied(x, m) and not re.search(r"\b(?:registered|registration|updat|re-?run)", x, re.I) and (w := _when(m))]
     if ends and all(w[0][1] < reg[0] for w in ends):
         end_s = max(ends)[1]
         return [{
