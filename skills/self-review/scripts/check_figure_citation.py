@@ -81,7 +81,7 @@ MORE_RE = re.compile(r"\s*(?P<sep>,\s*and|,|and|&|or|to|through|[-\u2010-\u2014]
 ELSEWHERE_BEFORE_RE = re.compile(r"(?:\bsuppl\w*\.?|\bappendi(?:x|ces)|\bextended\s+data|\badditional\s+file|\besm|\bS\d+|et\s+al\.?[^.]*|\bref(?:s|\.|erences?)?\s*\[?\d[^.]*)[\s,(:\w]{0,20}$|\b(?:online|web|additional|(?:source|their|original)(?:\s+(?:paper|article|report|study|publication))?)\s*\(?$", re.I)
 ELSEWHERE_AFTER_RE = re.compile(
     r"^[a-zA-Z]?\s*(?:\)\s*)?(?:,\s*)?(?:(?:of|in|from)\s+(?:the\s+)?(?:S\d|\[|ref|suppl|append|additional\s+file|multimedia|data\s+suppl|esm\b|protocol|(?-i:[A-Z]{3,}\b)|online|original|previous|published|guideline|statement|"
-    r"their|[A-Z]\w+(?:\s+(?:et\s+al|and\s+[A-Z]\w+|\[|\()))|(?:in\s+)?\(?(?:suppl|append|online\s+resource|additional\s+file|multimedia)|\[\d)", re.I)
+    r"their|[A-Z]\w+(?:\s+(?:et\s+al|and\s+[A-Z]\w+|\[|\()))|(?:in\s+)?\(?(?:suppl(?!\w*\.?\s+(?:Fig|Tab))|append|online\s+resource|additional\s+file|multimedia)|\[\d)", re.I)
 REFERENCES_RE = re.compile(r"^#{1,6}\s*\*{0,2}\s*(?:\d+\.?\s*)?(?:References|Bibliography|Literature cited)\b", re.I)
 # A markdown image embed: ![alt](path). Its presence is how a figure reaches the
 # rendered output; a manuscript with figure captions but zero image links ships
@@ -144,16 +144,19 @@ def _scan(text: str) -> tuple[dict, set, dict, set]:
             # "As shown in Figure 1, 2 died": a count. "Figure 1 and 2" is a loose plural.
             if not plural and re.fullmatch(r"(?:\s*,\s*\d+)+", line[m.end():end]) and re.match(r"\s+(?!(?:and|or)\s+(?:Fig|Tab))\w", line[end:]):
                 nums, end = nums[:1], m.end()
+            elsewhere = bool(ELSEWHERE_BEFORE_RE.search(line[max(0, m.start() - 80):m.start()])
+                             or ELSEWHERE_AFTER_RE.match(line[m.end():]) or ELSEWHERE_AFTER_RE.match(line[end:]))
             for k, num in enumerate(nums):
+                # "Supplementary Figures 1 and 2" does not cite this manuscript's Figure 2.
+                if k and elsewhere:
+                    break
                 # a mention on any line other than this float's own caption line = a citation
                 if own_line.get(i) != (kind, num):
                     cited.add((kind, num))
                     # "Figure 2, 30 patients": only a plural says that the later numbers are figures.
                     if (not in_refs and (k == 0 or plural)
                             # "Figure 3-1" is a number of its own, "Figs. 1-3" is a range.
-                            and not re.match(r"\.\d" if len(nums) > 1 and plural else r"[.\-]\d", line[m.end():]) and num
-                            and not ELSEWHERE_BEFORE_RE.search(line[max(0, m.start() - 80):m.start()])
-                            and not ELSEWHERE_AFTER_RE.match(line[m.end():]) and not ELSEWHERE_AFTER_RE.match(line[end:])):
+                            and not re.match(r"\.\d" if len(nums) > 1 and plural else r"[.\-]\d", line[m.end():]) and num and not elsewhere):
                         called.setdefault((kind, num), i)
     return declared, cited, called, maybe
 

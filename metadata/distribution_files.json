@@ -6043,8 +6043,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_figure_citation.py",
-      "size": 21316,
-      "sha256": "c64a94c04cead35f10618a100a05bcea7920101edf002a9a27d2cfbf09df6a2b"
+      "size": 21497,
+      "sha256": "7432ef9ebcac3f2be91fc9e966bc1f274f81f58e19af0cd1cb861d2420b2a326"
     },
     {
       "path": "skills/self-review/scripts/check_figure_citation_challenge/fixture/panel_regression.md",
