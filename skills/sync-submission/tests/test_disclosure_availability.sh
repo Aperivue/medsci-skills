@@ -240,6 +240,81 @@ ck "a text named the sentence before -> never a blocker" "soft:ai_disclosure_unc
 grammar "ChatGPT was used to improve grammar." "Ten patients died." >/dev/null
 ck "an unclear sentence does not meet --require ai_disclosure" 1 "$(run --manuscript "$TMP/grammar.md" --journal radiology --require ai_disclosure)"
 
+echo "== a data statement in the Methods, and papers without data of their own =="
+data() { printf '# %s\n\n## Methods\n\n%s\n\n%s\n\n## Funding\nNone.\n\n## Conflicts of interest\nNone.\n' "$1" "$2" "${3-## Results
+
+Ten patients died.}" > "$TMP/data.md"; shift 2; run --manuscript "$TMP/data.md" >/dev/null; rules; }
+MISS="hard:data_availability_present"
+T="Stroke after surgery: a cohort study"
+ck "data, methods and materials on request" "" "$(data "$T" "The data, analytic methods (code), and study materials supporting the findings are available from the corresponding author upon reasonable request.")"
+ck "not deposited, but from the author" "" "$(data "$T" "The extracted study-level data and analytic code are not publicly deposited but are available from the corresponding author upon request.")"
+for offer in "shared upon reasonable request" "provided by email on request" "available from the corresponding author" "shared with other groups on written request"; do
+  data "$T" "The data will be $offer." >/dev/null
+  ck "  a journal that expects a repository: $offer" "soft:data_availability_hollow" "$(run --manuscript "$TMP/data.md" --journal radiology >/dev/null; rules)"
+done
+ck "data in the article" "" "$(data "$T" "Data generated in this article are available in the article or in the online supplementary material.")"
+ck "an agreement prohibits sharing is not read as a statement" "$MISS" "$(data "$T" "Our data use agreement prohibits sharing subject-level data.")"
+ck "only the code is offered" "$MISS" "$(data "$T" "The analytic code used for the analyses is available from the corresponding author upon reasonable request.")"
+ck "the code to process the data" "$MISS" "$(data "$T" "The code to process the data is available from the corresponding author upon request.")"
+ck "data available for some patients" "$MISS" "$(data "$T" "Follow-up data are available in 80% of patients.")"
+ck "additional data in the article" "$MISS" "$(data "$T" "Baseline data are available in the article.")"
+ck "no data available" "$MISS" "$(data "$T" "No data are available from the authors.")"
+ck "an agreement prohibits contact, not sharing" "$MISS" "$(data "$T" "The registry agreement prohibits contacting patients.")"
+ck "a policy that explains the method" "$MISS" "$(data "$T" "Hospital policy prohibits sharing of patient data with external servers, so we used a local model.")"
+ck "an agreement that explains the method" "$MISS" "$(data "$T" "The agreement prohibits sharing patient data between hospitals, so we used federated learning.")"
+ck "asking other authors for their data" "$MISS" "$(data "$T" "If relevant data are not available in the full text, we will request them; when outcome data are not available in the article, they are requested.")"
+ck "  in a sentence of its own" "$MISS" "$(data "$T" "When outcome data are not available in the article, they are requested from the corresponding author.")"
+ck "the data of other studies" "$MISS" "$(data "$T" "Published data from previous studies are available from the authors of those studies.")"
+ck "  whoever the authors are" "$MISS" "$(data "$T" "The data of Roe et al. are available from the corresponding author on request.")"
+ck "an offer in the Introduction" "$MISS" "$(data "$T" "We enrolled 40 patients." "## Introduction
+
+Registry data are available on request.
+
+## Results")"
+while read -r line; do
+  ck "study logistics: $line" "$MISS" "$(data "$T" "$line")"
+done <<'EOL'
+We excluded studies if their data use agreement prohibits sharing patient data.
+The monitoring board charter prohibits disclosure of interim data.
+The data monitoring committee charter does not permit disclosure of unblinded data.
+The questionnaire data will be provided to the researchers by the ward staff in sealed envelopes.
+The remote monitoring data are available to the researchers in real time.
+Laboratory data are available on request in our hospital, so missing values were retrieved by hand.
+EOL
+ck "an offer under a bold Discussion heading" "$MISS" "$(data "$T" "We enrolled 40 patients." "**Results**
+
+**Discussion**
+
+The registry data are available on request.")"
+ck "interviews that cite a narrative review" "$MISS" "$(data "Why surgeons delay consent" "We interviewed 24 surgeons. This narrative review by Roe et al. informed the topic guide." "## Themes")"
+ck "a guide taken from a narrative review" "$MISS" "$(data "Why surgeons delay consent" "Forty surgeons were asked in semistructured interviews. We adapted the interview guide from this narrative review." "## Themes")"
+ck "a narrative account" "$MISS" "$(data "Why surgeons delay consent" "This paper is a narrative account of what 24 surgeons said." "## Themes")"
+ck "a narrative review of charts" "$MISS" "$(data "Delayed diagnosis: a narrative review of 312 hospital charts" "The charts came from one hospital." "")"
+printf '# %s\n\n## Methods\n\nWe enrolled 40 patients.\n\n## Data Availability\n\nSequencing data have been deposited in the Gene Expression Omnibus under accession GSE000000 and are freely available to all researchers; the forms are available from the authors.\n\n## Funding\nNone.\n\n## Conflicts of interest\nNone.\n' "$T" > "$TMP/data.md"
+ck "deposited data, named without a link" "" "$(run --manuscript "$TMP/data.md" --journal radiology >/dev/null; rules)"
+while IFS='|' read -r want line; do
+  printf '# %s\n\n## Methods\n\nWe enrolled 40 patients.\n\n## Data Availability\n\n%s\n\n## Funding\nNone.\n\n## Conflicts of interest\nNone.\n' "$T" "$line" > "$TMP/data.md"
+  ck "offer or refusal: $line" "$want" "$(run --manuscript "$TMP/data.md" --journal radiology >/dev/null; rules)"
+done <<'EOL'
+|The patient data cannot be provided on request because participant consent prohibits external sharing.
+|The data are not available from the authors.
+|All data are in the article. No data were provided on request.
+|All study data are included in the supplementary tables. The analysis code will be shared upon reasonable request.
+soft:data_availability_hollow|The data are available on reasonable request.
+EOL
+ck "how a registry gets its data" "$MISS" "$(data "$T" "The registry data are provided by hospitals on request of the national board.")"
+ck "a survey that cites a narrative review" "$MISS" "$(data "Opioid use after surgery" "We surveyed 312 surgeons. Our narrative review of earlier surveys informed the items." "## Survey responses")"
+ck "a case report and mini-review" "$MISS" "$(data "Amyloidosis: a case report and mini-review" "A 60-year-old man had a stroke." "")"
+ck "a plain Results line" "$MISS" "$(data "Stroke in the young" "This narrative review was combined with a registry." "**Results**")"
+ck "a narrative review" "" "$(data "AI in liver imaging: a narrative literature review" "We searched PubMed." "")"
+ck "a review that calls itself narrative" "" "$(data "AI in liver imaging" "This article is a narrative review rather than a systematic review." "")"
+ck "  and it says so" 1 "$(python3 "$SCRIPT" --manuscript "$TMP/data.md" --out "$TMP/r.json" | grep -c 'note: no Data Availability')"
+ck "  but a named journal still asks" 1 "$(run --manuscript "$TMP/data.md" --journal radiology)"
+ck "  and so does --require" 1 "$(run --manuscript "$TMP/data.md" --require data_availability)"
+ck "a narrative review with Results" "$MISS" "$(data "AI in liver imaging: a narrative review" "We searched PubMed.")"
+ck "a systematic review" "$MISS" "$(data "AI in liver imaging: a systematic review" "Unlike this narrative review, others pooled." "")"
+ck "a trial of a lecture" "$MISS" "$(data "Effect of a lecture on anxiety" "We enrolled 40 patients." "")"
+
 echo "----"
 echo "test_disclosure_availability: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

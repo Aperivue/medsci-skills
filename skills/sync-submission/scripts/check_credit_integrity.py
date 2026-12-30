@@ -251,7 +251,7 @@ def _splits(word: str, surname: str) -> list[list[str]]:
 
 def name_forms(name: str, syllables: bool = True) -> list[list[str]]:
     """Every list of words whose first letters may stand for this author, nicknames and particles in or out."""
-    words = [w for w in re.split(r"[\s\-\u2010\u2011.]+", without_accents(name)) if w.strip("()") and not _DEGREE.match(w)]
+    words = [w for w in re.split(r"[\s\-\u2010\u2011\u2013.]+", without_accents(name)) if w.strip("()") and not _DEGREE.match(w)]
     if not 2 <= len(words) <= 8:
         return []
     forms: list[list[str]] = [[]]
@@ -267,7 +267,7 @@ def name_forms(name: str, syllables: bool = True) -> list[list[str]]:
             ways = ways + [[]]
         forms = [f + way for f in forms for way in ways][:400]
     # "KOA" for Khaldoon O. Al-Nosairy, "SKF" for Sofia K. Forslund-Startceva: a family name with a hyphen may be one letter.
-    if m := re.search(r"\s([^\s\-\u2010\u2011]+)[\-\u2010\u2011]([^\s\-\u2010\u2011]+)$", without_accents(name)):
+    if m := re.search(r"\s([^\s\-\u2010\u2011\u2013]+)[\-\u2010\u2011\u2013]([^\s\-\u2010\u2011\u2013]+)$", without_accents(name)):
         if [m[1], m[2]] == words[-2:] and len(words) > 2:
             forms += [f[:-2] + [f"{m[1]}-{m[2]}"] for f in list(forms) if f[-2:] == words[-2:]]
     return forms
@@ -374,7 +374,7 @@ def with_points(body: str, forms: dict[str, list[list[str]]]) -> tuple[str, dict
 def same_form(token: str, authors: list[str]) -> str:
     """The letters of the initials, without points and spaces. A hyphen counts only where it can tell the authors
     apart: "J.-H.K." beside "J.H.K." for Ji-Hoon Kim and Jihoon Kim, not for Jane Roe and John Roe."""
-    hyphened = {bool(re.search(r"[-\u2010\u2011]", n)) for n in authors}
+    hyphened = {bool(re.search(r"[-\u2010\u2011\u2013]", n)) for n in authors}
     return ("-" if "-" in token and len(hyphened) == 2 else "") + ".".join(token_parts(token))
 
 
@@ -431,6 +431,32 @@ _OTHER_WORK_RE = re.compile(rf"\b(?:{_ROLE}|revis\w+|review\w*|edit\w+|writing|d
 
 # "All other authors did not contribute to the study", "all authors made no contribution".
 _NO_PART_RE = re.compile(r"\bauthors\s+(?:\w+\s+)?(?:\w+n['\u2019]t|(?:did|do|have|had|has|were|was|are|could)\s+(?:not|never)|never|(?:made|had|have|make)\s+no|neither)\b", re.I)
+
+
+_TOOL_NAMES = {"DeepL", "JavaScript", "GraphPad", "MedCalc", "RevMan", "EndNote", "PubMed", "GitHub", "PyTorch", "TensorFlow"}
+
+
+def shortened_names(body: str, names: list[str]) -> tuple[dict[str, str], list[str]]:
+    """Authors printed as the start of the given name with the start of the family name: "JianW", "GulAbud", "HYoshid".
+    Only where one author fits, since such forms are chosen to tell apart authors with the same initials.
+    Beside them, "JianX" and "HYoshim" are entries that no author fits, returned second. "PyTorch" in "trained in PyTorch"
+    is no entry: one stands in a list of names that opens a clause or follows "by", and starts like an author's given name."""
+    out, strangers = {}, []
+    words = {n: without_accents(n).lower().split() for n in names}
+    for m in re.finditer(r"(?<![\w.\-/])(?=[A-Za-z]{4})([A-Z][a-z]*)([A-Z][a-z]*)(?![\w\-/])", body):
+        given, family = m.groups()
+        entry = re.search(r"(?:^|[.;:(\n]|\bby\s)[\s*]*(?:[A-Z][\w.\-]*(?:\s*[,&]\s*(?:and\s+)?|\s+and\s+))*$", body[:m.start()]) and not re.match(
+            r"\s+(?:is|was)\b", body[m.end():])
+        if not entry or given + family in _TOOL_NAMES:
+            continue
+        g, f = given.lower(), family.lower()
+        # "LucasO" for Lucas de Oliveira Santos: with the given name written out, any family name will do.
+        fit = [n for n, w in words.items() if w[0].startswith(g) and any(x.startswith(f) for x in (w[1:] if len(g) > 2 else w[-1:]))]
+        if len(fit) == 1:
+            out[given + family] = fit[0]
+        elif not fit and any(w[0].startswith(g) and (len(g) > 2 or len(f) > 2 and w[-1].startswith(f[:3])) for w in words.values()):
+            strangers.append(given + family)
+    return out, list(dict.fromkeys(strangers)) if out else []
 
 
 def everyone_credited(body: str) -> bool:
@@ -559,7 +585,8 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
                   if m.group(1).split()[-1][0].isupper()
                   and re.search(rf"\b{re.escape(m.group(0)[0])}[^,;\n]*\b{re.escape(m.group(1))}\b", byline)]
     # "J. Kim" says who it is only when one author fits: not with Jane Kim and John Kim in the byline.
-    by_full = {n for n in names if re.search(rf"\b{re.escape(n)}\b", body_plain)}
+    short, short_strangers = shortened_names(without_accents(body), names)
+    by_full = {n for n in names if re.search(rf"\b{re.escape(n)}\b", body_plain)} | set(short.values())
     for m in by_surname:
         fit = [n for n in names if re.search(rf"\b{re.escape(m.group(0)[0])}[^,;\n]*?\b{re.escape(m.group(1))}$", n)]
         if len(fit) == 1:
@@ -682,7 +709,7 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
         unlisted = [] if everyone_credited(body_plain) else [n for n in names if n not in listed]
         for ini in used_initials:
             who = owners[ini]
-            if len(who) == 1 or ini in numbered:
+            if len(who) == 1 or ini in numbered or printed.get(ini, ini) in short:
                 continue
             # "D.L.C." for Dana Cole: the byline and this section give the name differently.
             parts = [p.lower() for p in token_parts(ini)]
@@ -704,6 +731,15 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
                 "initials": printed.get(ini, ini),
                 "matches": who,
                 "message": message,
+            })
+        for token in [t for t in short_strangers if t not in {printed.get(i, i) for i in used_initials}]:
+            findings.append({
+                "verdict": "CREDIT_INITIALS_UNRESOLVED",
+                "severity": "major",
+                "initials": token,
+                "matches": [],
+                "message": f"\"{token}\" in the contributions section matches no author in the byline. A byline edit leaves "
+                           f"initials behind that still read as valid.",
             })
         for n in unlisted:
             ini = initials_of(n)
