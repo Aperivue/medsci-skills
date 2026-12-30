@@ -1,0 +1,28 @@
+group,error_type,caught,planted
+covered,Percentage does not match its count and denominator,9,26
+covered,Categories do not add up to the stated total,1,15
+covered,Participant flow does not balance,3,25
+covered,Planned outcome or analysis never reported,2,19
+covered,Leakage between training and test data,0,5
+covered,Non-significant difference presented as equivalence or benefit,1,10
+covered,Subgroup effect claimed without support from an interaction test,0,9
+covered,Table or figure callout points to the wrong or a missing item,1,24
+covered,In-text citation does not match the reference list,10,21
+covered,Registration statement contradicts the study dates,1,10
+partly,Derived measure cannot be reproduced from the reported table,0,3
+partly,Primary outcome changes between sections,0,6
+partly,Reference standard not independent of the index test,0,3
+partly,Conclusion extends beyond the population or validation studied,0,16
+not_covered,P value contradicts the confidence interval,0,4
+not_covered,Point estimate incompatible with its confidence interval,0,9
+not_covered,Measure of spread mislabelled,0,16
+not_covered,Effect measure given the wrong name,0,5
+not_covered,Analysis population mislabelled,0,3
+not_covered,Abstract result differs from the main text,0,6
+not_covered,Results text differs from the table it cites,0,8
+not_covered,Direction of effect or group labels reversed,0,8
+not_covered,Causal conclusion from an observational association,0,5
+not_covered,Funding or competing-interest statement contradicted within the paper,0,7
+added,Required declaration missing,8,10
+added,"Table or figure never mentioned, or numbered out of order",5,15
+added,Author contributions do not match the author list,1,12

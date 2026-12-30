@@ -37,7 +37,9 @@ per-detector CI challenge cards — regression tripwires, not a benchmark.
 family-stratified coverage of the detector catalog with hard negatives (Arm A), an alert-burden
 measurement on clean manuscripts (Arm B), and an out-of-band real-use precision ledger (Arm C).
 Arm A was first run on 2026-12-25 ([record](runs/2026-12-25_arm-a/README.md)): triggering coverage,
-not accuracy. Arm B has no results yet. The protocol records two constraints up front: an
+not accuracy. Arm B has no results yet. A separate test on published
+articles, judged by language-model agents only, is in
+[`runs/2026-12-30_published-papers/`](runs/2026-12-30_published-papers/README.md). The protocol records two constraints up front: an
 injection benchmark cannot report precision (there is no defined defect prevalence), and the
 clean-manuscript arm should not be run to completion while the only available adjudicator is the
 person who wrote the detectors.

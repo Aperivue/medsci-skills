@@ -3,6 +3,7 @@ title: "MedSci Skills: Deterministic Integrity Gates and an Agent-Skill Toolkit 
 tags:
   - medical research
   - research integrity
+  - large language models
   - reporting guidelines
   - systematic review
   - reproducibility
@@ -14,67 +15,64 @@ authors:
 affiliations:
   - name: "Department of Radiology and Research Institute of Radiology, University of Ulsan College of Medicine, Asan Medical Center, Seoul, Republic of Korea"
     index: 1
-date: 12 July 2026
+date: 30 December 2026
 bibliography: paper.bib
 ---
 
 # Summary
 
-MedSci Skills is an open-source toolkit that pairs LLM-assisted medical research workflows with a **deterministic verification layer**. Its core is a suite of 93 deterministic detectors — almost all Python-standard-library-only — that *recompute* what a manuscript already asserts rather than asking a language model to judge it: reference records are checked against PubMed and CrossRef, printed percentages against their column denominators, reported *P* values against the cell counts they were computed from, sensitivity and specificity denominators against the reference-standard counts in the characteristics table, and reporting compliance against 49 vendored checklists (STROBE, PRISMA, STARD, CONSORT, TRIPOD+AI, and others). Synthetic challenge cards, each a positive case with a negative control, run in continuous integration, so for the detectors they cover a clean result is meaningful and a flagged defect is reproducible; coverage is partial, and the contributing guide lists the detectors that still lack one.
+Preparing a medical research paper involves hundreds of small facts that must agree with each other: a percentage with its count, a citation with a real publication, a participant flow with its totals, and the text with the checklist that journals require. Large language models (LLMs) now help researchers write such papers, but fluent text can hide errors of exactly this kind.
 
-Around that verification core, the toolkit exposes 51 task-bounded skills spanning the manuscript lifecycle: literature search and reference management, study design and sample-size planning, de-identification and data cleaning, statistical analysis and publication figures, drafting, reporting-guideline audits, peer review, revision, and submission hygiene — together with a medical-AI model-engineering lane covering architecture selection, reproducible training scaffolds, validation, evaluation, explainability, and model documentation. The skills are agent-agnostic: a single transactional installer targets Claude Code [@anthropic_claude_code], Codex, Cursor, and GitHub Copilot, and skills interoperate with external tools such as reference managers through the Model Context Protocol [@model_context_protocol]. Five end-to-end demonstrations on public data — diagnostic accuracy, meta-analysis, epidemiology, a medical-AI model, and external validation of a segmentation model — produce complete, inspectable outputs.
+MedSci Skills is an open-source toolkit that helps clinical researchers plan, analyse, write and check medical studies with an AI coding assistant. It has two layers. The first is 51 task-bounded skills: written procedures, with reference material and scripts, that an assistant loads when a task calls for them. They cover literature search, study design, sample size, data cleaning, statistical analysis, figures, drafting, peer review, revision, and the development and validation of medical-imaging AI models. The second is a suite of 93 deterministic detectors: ordinary programs, almost all using only the Python standard library, that recompute or look up what a manuscript claims instead of asking a language model to judge it. Reporting audits draw on 49 vendored checklists, including STROBE, PRISMA, STARD and TRIPOD+AI.
+
+The skills install into Claude Code [@anthropic_claude_code], Codex, Cursor and GitHub Copilot. Five worked demonstrations on public data show complete outputs, including failures.
 
 # Statement of Need
 
-LLM assistance in clinical manuscript preparation fails less often at generation than at **verification**. References drift from the records they claim to cite, printed percentages disagree with their denominators, reporting checklists are applied after the analysis is frozen, and submission bundles accumulate stale artifacts. These are quality-control failures rather than model-capability failures, and they are precisely the class of error a language model is least reliable at catching in its own output.
+LLM assistance moves the difficulty of manuscript preparation from writing to verification. References drift from the records they cite, percentages disagree with their denominators, and reporting checklists are applied after the analysis is frozen. A language model asked to review its own draft may share the blind spots that produced the error.
 
-A companion evaluation of this architecture, conducted on an earlier release of the toolkit [@nam2026gates], found that deterministic gates detected 27 of 27 seeded defects with zero false positives, while a single-prompt LLM reviewer detected 11 of 27. MedSci Skills operationalizes that result as a design rule: work that can be settled by recomputation is routed to a deterministic script, and the language model is used for synthesis, drafting, and procedural coordination — never as the final arbiter of a verifiable fact. The evaluation and the current catalog are deliberately reported as separate facts: detectors added since that benchmark are covered by their own continuous-integration challenge cards, not by a re-run of it.
+MedSci Skills addresses this with one rule: where a question can be settled by recomputation or lookup, a script settles it, and the language model is used for synthesis, drafting and coordination. The output is a trail that a co-author can re-run, rather than an assurance from an assistant.
 
-The intended users are clinician-researchers, research assistants, medical-AI teams, and methods collaborators who already keep analysis and writing in a local repository, and who need an auditable, re-executable trail rather than an opaque assistant.
+The intended users are clinician-researchers, research assistants, medical-AI teams and methods collaborators who keep analysis and writing in local files. The detectors assist human checking and do not replace it; the measurements below show why.
 
 # State of the Field
 
-General LLM agent frameworks and prompt libraries provide broad orchestration patterns, but they rarely encode the domain constraints that decide whether a medical manuscript survives peer review: EQUATOR reporting guidelines [@equator_network] — for example PRISMA [@page2021prisma], STARD [@bossuyt2015stard], STROBE [@vonelm2007strobe], TRIPOD+AI [@collins2024tripodai], and CLAIM [@mongan2020claim] — PubMed-backed reference verification, staged systematic-review screening, and submission-bundle hygiene. Medical-AI software ecosystems, in turn, emphasize models, datasets, and training libraries.
+**Statistical and manuscript checkers.** `statcheck` recomputes *P* values from test statistics reported in psychology papers [@nuijten2016statcheck], and the GRIM test asks whether a reported mean is possible for its sample size [@brown2017grim]. `metacheck` [@metacheck] is the closest related tool: a modular R package that screens manuscripts and repositories, runs `statcheck`, and checks references, preregistrations, transparency statements and data sharing. MedSci Skills differs in what it checks and when. Its detectors target the conventions of clinical papers, such as counts with percentages, participant flow, diagnostic-accuracy denominators and item-level reporting guidelines [@equator_network; @page2021prisma; @bossuyt2015stard; @vonelm2007strobe; @collins2024tripodai; @mongan2020claim], and they run while a study is being analysed and drafted, on working files as well as the finished text.
 
-MedSci Skills targets the research-production workflow that surrounds those analyses, complementing rather than replacing statistical packages, reference managers, and reporting-guideline templates. It routes deterministic work to scripts or external tools wherever a check can be decided by recomputation, and uses agent behavior only for synthesis, review, and procedural coordination.
+**Agent-skill libraries.** Scientific Agent Skills [@kassis2026scientific] offers a broad library of procedures across the sciences, and its paper reports no task-level evaluation. MedSci Skills is narrower, covering clinical and medical-imaging research, and couples its procedures to executable checks that can halt a workflow.
+
+**Build versus contribute.** The contribution here is the coupling of procedure and check. The checks must run inside an assistant's session, on a clinician's computer, with Python alone in most cases, and must return a result that the surrounding skill can act on. Neither an R package for finished manuscripts nor a general skill library provides that combination. Where good tools exist, the toolkit calls them instead of replacing them: for example `metafor` for meta-analysis, and MONAI and nnU-Net for imaging models.
 
 # Software Design
 
-The repository is organized as a modular skill library over a deterministic audit layer.
+- **Scripts decide, the model explains.** A deterministic check is narrow, since it reads only the wording and layouts it was written for. In exchange, its result is repeatable, costs no model calls and shows the numbers behind it. The toolkit accepts lower coverage for that property and leaves interpretive questions to a separate, model-led review.
+- **Alerts have consequences only on request.** Detectors print named findings with a severity. By default they report; with `--strict` they return a non-zero exit code, so the same check can advise during drafting and halt a submission step. Finding types that proved mostly wrong on published papers were narrowed or lowered in severity.
+- **Silence must be interpretable.** A check that found nothing to read should not say "OK". After testing exposed four that did, they now report that the text was not assessed.
+- **Bounded skills rather than one agent.** Each skill states when it should and should not be used. This duplicates some context, but lets a user adopt one step without the whole pipeline. Orchestrating skills only sequence the others.
+- **Plain files rather than a framework.** Skills are text files and scripts, which makes them portable across assistants and readable by clinicians who do not program. The cost is that following a procedure still depends on the host model.
+- **Tests for the checks.** Synthetic positive cases and negative controls run in continuous integration for each change. Coverage by self-contained challenge cards is partial, and the contributing guide shows how to list the gaps.
 
-- **Bounded skills.** Each skill owns one research task and declares when it should *and should not* be used, keeping procedural context next to the task instead of centralizing every rule in a single orchestrator. Higher-level skills such as `/orchestrate`, `/self-review`, and `/revise` coordinate downstream checks without hiding the underlying artifacts.
-- **Deterministic detectors.** Checks that must not depend on model judgment are implemented as stdlib-only Python scripts with explicit verdicts and non-zero exit codes, so they compose into halt-on-failure gates and can be re-executed independently by a reviewer.
-- **Challenge cards and continuous integration.** Every detector is paired with synthetic fixtures — a positive case and a negative control — that run on each push, alongside catalog-consistency, routing-reachability, and public-claim gates that keep the documentation and the code from drifting apart.
-- **Reproducible demonstrations.** The demos use openly available datasets and content-hash manifests, so complete outputs — manuscripts, figures, compliance audits, and model-evaluation tables — can be inspected without private data.
-- **Release hygiene.** Repository validators enforce public-release constraints, including project-identifier blocklists and metadata checks, before a release is cut.
-
-The toolkit is archived with a citable Zenodo DOI and a public version history, and is distributed through npm and a plugin marketplace in addition to the source repository.
-
-# Example
-
-A detector recomputes a claim rather than judging it. Consider a baseline table in which a categorical comparison reports a *P* value that its own cell counts do not support:
+For example, given a synthetic table with the row `Diabetes | 31 (28.5%)` under the column `Treated (n = 120)`, `check_table_percentages.py` prints:
 
 ```
-| Characteristic | Full cohort (n = 132) | Subset (n = 33) | P       |
-| -------------- | --------------------- | --------------- | ------- |
-| Adenocarcinoma | 5 (4)                 | 4 (12)          | <0.001  |
+[MAJOR] PERCENT_MISMATCH  L3  printed 28.5% but 31/120 (header n=) = 25.8%
 ```
 
-Running the reported-*P* detector on the manuscript:
+# Research Impact Statement
 
-```
-$ python3 check_reported_p_from_counts.py --manuscript table3.md
+**Benchmarks.** A companion study of an earlier release (v3.8.0) injected 27 defects into three public-data manuscripts and matched fixtures. The deterministic checks detected all 27, with no false positives on the matched clean fixtures; a single-prompt LLM reviewer detected 11 [@nam2026gates]. Those defects were of kinds the checks were built to find.
 
-[MAJOR] P_NOT_REPRODUCIBLE  row 'Adenocarcinoma' (5/132 vs 4/33)
-  reports P<0.001, but recomputes to Fisher 0.0799 / Yates 0.145 /
-  uncorrected 0.0594 (closest Pearson chi-square (uncorrected))
-```
+Tests of the December 2026 development version on published open-access articles gave a much less favourable picture. In 120 articles not used to develop the checks, 72 of 145 alerts at the level that halts a workflow were judged correct (50%, 95% CI 41--58%); an earlier run on 120 others gave 79 of 185 (43%, 35--50%). In 60 further articles, one realistic error at a time was planted in a copy, and the manuscript checks caught 28 of the 164 errors of types they claim to cover (17%, 11--24%). After fixes they caught 40 of the same 164, but those articles had guided the fixes, so this is not an independent estimate. Errors were planted, and all alerts judged, by LLM agents without human adjudication. The figures describe the scripts alone, not a full review with the toolkit. The method, counts and limitations are [in the repository](https://github.com/Aperivue/medsci-skills/tree/main/evaluation/runs/2026-12-30_published-papers). In practice, an alert is a prompt to look, and a clean result is not evidence that a manuscript is free of errors.
 
-The detector reconstructs the 2×2 table from the printed counts, recomputes the test with a standard-library Fisher exact test and a Pearson chi-square, and reports the discrepancy with an explicit verdict and a non-zero signal — so it can halt a submission gate or be re-run by a reviewer. A correct table returns `OK` and passes silently. The same pattern underlies the other detectors: references are re-resolved against PubMed and CrossRef, printed percentages are re-divided by their denominators, and reporting compliance is re-scored against the vendored checklists.
+**Community use and contribution.** The repository has been public since April 2026, with 69 tagged releases. By 30 December 2026, 36 pull requests from 11 contributors other than the author had been merged, including journal profiles, citation styles, figure guides and a translation. Reports from other users led to corrections: a TRIPOD+AI checklist that did not match the published statement, a flaw in merging separately de-identified batches, and errors in journal profiles. The toolkit is listed in the community-maintained [Evidence Synthesis Tools](https://evidencesynthesis-tools.github.io/) directory.
+
+**Scholarly uptake.** Three independent preprints cite the companion paper when discussing deterministic checks around LLM output [@chen2026recursive; @girda2026review; @chejarla2026anchor]. They cite the design; none reports using the software. The repository keeps a public ledger that separates citation, interest and confirmed use.
+
+**Reproducible materials.** The demonstrations cover diagnostic accuracy, meta-analysis, survey epidemiology, an imaging classifier and external validation of a segmentation model, with content-hash manifests. Releases are archived on Zenodo [@medsci_zenodo].
 
 # AI Usage Disclosure
 
-Generative AI tools, including Claude Code and Codex, were used to draft, revise, and audit skill documentation, scripts, validators, release notes, and this paper. The author made the core design decisions, reviewed all AI-assisted output, ran the repository validation suite, and is responsible for the accuracy, originality, licensing, and research-integrity compliance of the work.
+Generative AI was used throughout this project: to write and refactor code, tests and documentation, to review changes, and to draft and revise this paper. The main tool was Claude Code. Commit records name Claude Opus 4.6, 4.7, 4.8, 5, 5.5 and 5.6, Claude Sonnet 4.6, and Claude Fable 5 and 5.2. OpenAI Codex was used for code review. LLM agents also planted the errors and judged the alerts in the tests on published articles described above. AI-assisted changes were checked with the automated test suite and repository validators. The author made the core design decisions, reviewed all AI-assisted output, ran the repository validation suite, and is responsible for the accuracy, originality, licensing, and research-integrity compliance of the work.
 
 # Competing Interests
 
