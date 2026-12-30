@@ -77,8 +77,8 @@ Enrolment is shown in Figure 1.
 EOF
 
 summary_line() { python3 "$D" --manuscript "$WORK/$1" 2>/dev/null | tail -1; }
-jq_field() {  # jq_field <fixture> <summary key>
-  python3 "$D" --manuscript "$WORK/$1" --out "$WORK/$1.json" --quiet >/dev/null 2>&1
+jq_field() {  # jq_field <fixture> <summary key> [flag]
+  python3 "$D" --manuscript "$WORK/$1" ${3:-} --out "$WORK/$1.json" --quiet >/dev/null 2>&1
   python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['summary'][sys.argv[2]])" \
     "$WORK/$1.json" "$2"
 }
@@ -86,13 +86,18 @@ jq_field() {  # jq_field <fixture> <summary key>
 echo "==== the summary line must not report orphans that are not there ===="
 ck "no 'orphan' in the not-embedded summary" no \
    "$(summary_line not_embedded.md | grep -qi orphan && echo yes || echo no)"
-ck "it names what it did find" yes \
-   "$(summary_line not_embedded.md | grep -qi 'no image embedded' && echo yes || echo no)"
-ck "n_orphan is 0"        0 "$(jq_field not_embedded.md n_orphan)"
-ck "n_not_embedded is 1"  1 "$(jq_field not_embedded.md n_not_embedded)"
+ck "a text without images is no finding" 0 "$(jq_field not_embedded.md n_claims)"
+ck "  it says that the image files were not checked" yes \
+   "$(summary_line not_embedded.md | grep -q '^Not checked: .*3 captioned figure' && echo yes || echo no)"
+ck "  and never calls the figures embedded" 0 \
+   "$(python3 "$D" --manuscript "$WORK/not_embedded.md" | grep -c 'and embedded')"
+ck "under --require-embedded it names what it found" yes \
+   "$(python3 "$D" --manuscript "$WORK/not_embedded.md" --require-embedded | tail -1 | grep -qi 'no image embedded' && echo yes || echo no)"
+ck "n_orphan is 0"        0 "$(jq_field not_embedded.md n_orphan --require-embedded)"
+ck "n_not_embedded is 1"  1 "$(jq_field not_embedded.md n_not_embedded --require-embedded)"
 
 echo "==== a document-level fact is stated once, and names every figure ===="
-ck "3 captioned figures -> 1 claim" 1 "$(jq_field not_embedded.md n_claims)"
+ck "3 captioned figures -> 1 claim" 1 "$(jq_field not_embedded.md n_claims --require-embedded)"
 for n in 1 2 3; do
   ck "  claim names Figure $n" yes \
      "$(python3 -c "

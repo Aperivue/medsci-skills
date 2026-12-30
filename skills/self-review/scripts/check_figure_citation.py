@@ -12,14 +12,13 @@ Verdict:
                          "Figure N" / "Fig. N" citation anywhere outside its caption.
   TABLE_ORPHAN  (Minor)  the same for a "Table N." caption.
   FIGURE_NOT_EMBEDDED    the manuscript has figure captions but NO markdown image link
-        (Minor;          (`![...](...)`) anywhere, so every figure is captioned yet
-   Major w/ --require-   absent from the rendered output — the "complete" submission that
-   embedded)             ships with the legends and none of the pictures. Advisory by
-                         default (a drafting manuscript may keep figures as separate
-                         files); --require-embedded (the submission preflight) makes it
-                         Major. Conservative: fires only when ZERO images are embedded,
-                         never a per-figure guess, so it stays silent once any figure is
-                         embedded.
+        (Major, only     (`![...](...)`) anywhere, so every figure is captioned yet
+   with --require-       absent from the rendered output — the "complete" submission that
+   embedded)             ships with the legends and none of the pictures. Fires only when
+                         ZERO images are embedded, never a per-figure guess. Without the
+                         flag it is no finding: a text manuscript keeps its figures in
+                         separate files, so a "Not checked" line says that nobody looked
+                         whether those files are attached.
 
   FIGURE_CALLOUT_NO_CAPTION / TABLE_CALLOUT_NO_CAPTION
         (Minor)        the text sends the reader to "Figure 4", other figures are
@@ -38,8 +37,8 @@ When the text calls out figures or tables and no caption was recognised, the res
 NOT ASSESSED, never OK.
 
 Exit codes: 0 clean/report-only, 1 with --strict when any Major, 2 usage, or --strict with NOT_ASSESSED. Major is reachable two
-ways: FIGURE_ATTR_STALE is Major unconditionally, and FIGURE_NOT_EMBEDDED escalates to Major under
---require-embedded. (This line used to read "none — Minor only", which was stale in the direction
+ways: FIGURE_ATTR_STALE is Major unconditionally, and FIGURE_NOT_EMBEDDED, raised only under
+--require-embedded, is Major. (This line used to read "none — Minor only", which was stale in the direction
 that matters: it described a submission-adjacent gate as unable to block.) Stdlib-only.
 
 Usage:
@@ -197,13 +196,11 @@ def check(text: str, require_embedded: bool = False) -> list[dict]:
     # it stays silent whenever any figure is embedded. Tables are inline markdown, not
     # embedded images, so they are exempt.
     figures = sorted((n, ln) for (k, n), ln in declared.items() if k == "Figure")
-    if figures and not IMG_LINK_RE.search(text):
-        # Advisory by default: a markdown manuscript with figures kept as separate
-        # attachment files legitimately embeds no image. --require-embedded (the
-        # submission preflight) escalates to Major, where captions-with-no-picture
-        # is the "complete package that ships with the legends and none of the
-        # figures" failure.
-        sev = "Major" if require_embedded else "Minor"
+    # Only under --require-embedded, where captions-with-no-picture is the "complete package that
+    # ships with the legends and none of the figures" failure. A text manuscript with figures in
+    # separate files embeds none by design: on 225 published papers turned into text the finding
+    # appeared on 213 and said nothing about any of them. `analyze` reports it as not checked.
+    if figures and require_embedded and not IMG_LINK_RE.search(text):
         # ONE claim, because the condition above is document-level: `not IMG_LINK_RE.search(text)`
         # is true or false for the whole manuscript, never per figure. Emitting it once per caption
         # repeated a single fact N times — on the repo's own demo manuscripts, 8 claims for 3
@@ -211,7 +208,7 @@ def check(text: str, require_embedded: bool = False) -> list[dict]:
         nums = ", ".join(f"Figure {n}" for n, _ in figures)
         claims.append({
             "verdict": "FIGURE_NOT_EMBEDDED",
-            "severity": sev,
+            "severity": "Major",
             "detail": (f"no image is embedded anywhere in the manuscript, while {len(figures)} "
                        f"figure(s) are captioned ({nums}); confirm they are embedded or attached "
                        f"as separate files before submission"),
@@ -265,6 +262,8 @@ def analyze(manuscript: str, require_embedded: bool = False) -> dict:
     # Callouts of a kind whose captions were not found at all: nothing about them was checked.
     unread = {k: sum(1 for x, _ in called if x == k) for k in ("Figure", "Table")
               if not any(x == k for x, _ in declared)}
+    n_figures = sum(1 for k, _ in declared if k == "Figure")
+    images_unchecked = n_figures if not require_embedded and not IMG_LINK_RE.search(text) else 0
     n_major = sum(1 for c in claims if c["severity"] == "Major")
     # Counted BY VERDICT, because the summary line names a kind of defect and `n_major`/`n_flag`
     # name a severity. This detector emits five verdicts, only two of which are orphans, so
@@ -282,6 +281,7 @@ def analyze(manuscript: str, require_embedded: bool = False) -> dict:
             "n_orphan": n_orphan,
             "n_not_embedded": n_not_embedded,
             "n_captions": len(declared),
+            "n_figures_image_not_checked": images_unchecked,
             "n_callouts_not_assessed": sum(unread.values()),
             "not_assessed": [f"{n} {k.lower()} number(s) called out, no {k.lower()} caption found"
                              for k, n in unread.items() if n],
@@ -311,7 +311,7 @@ def main() -> int:
                     help="exit 1 if any Major (a captioned figure with no embedded image under --require-embedded); "
                          "exit 2 if the text calls out floats and no caption was found")
     ap.add_argument("--require-embedded", action="store_true",
-                    help="submission context: escalate FIGURE_NOT_EMBEDDED to Major (figures must be "
+                    help="submission context: raise FIGURE_NOT_EMBEDDED (Major) when no image is embedded (figures must be "
                          "embedded in the manuscript, not kept as separate files)")
     ap.add_argument("--quiet", action="store_true", help="suppress stdout table")
     args = ap.parse_args()
@@ -342,11 +342,15 @@ def main() -> int:
             print("NOT ASSESSED: " + "; ".join(s["not_assessed"]) + ". Start each caption line with "
                   "\"Figure N.\" or \"Table N.\", or check the numbers by hand.")
         elif s["n_captions"]:
-            print(f"OK: all {s['n_captions']} captioned float(s) are cited and embedded.")
+            print(f"OK: all {s['n_captions']} captioned float(s) are cited"
+                  + ("." if s["n_figures_image_not_checked"] else " and embedded."))
         else:
             print("OK: no figure or table is captioned or called out, so there was nothing to check.")
         if s["not_assessed"] and s["verdict"] != "NOT_ASSESSED":
             print("Not checked: " + "; ".join(s["not_assessed"]) + ".")
+        if s["n_figures_image_not_checked"]:
+            print(f"Not checked: whether the image files of the {s['n_figures_image_not_checked']} captioned figure(s) are "
+                  "attached, because this text embeds no image.")
 
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)

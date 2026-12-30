@@ -251,7 +251,7 @@ def _splits(word: str, surname: str) -> list[list[str]]:
 
 def name_forms(name: str, syllables: bool = True) -> list[list[str]]:
     """Every list of words whose first letters may stand for this author, nicknames and particles in or out."""
-    words = [w for w in re.split(r"[\s\-\u2010\u2011.]+", without_accents(name)) if w.strip("()") and not _DEGREE.match(w)]
+    words = [w for w in re.split(r"[\s\-\u2010\u2011\u2013.]+", without_accents(name)) if w.strip("()") and not _DEGREE.match(w)]
     if not 2 <= len(words) <= 8:
         return []
     forms: list[list[str]] = [[]]
@@ -267,7 +267,7 @@ def name_forms(name: str, syllables: bool = True) -> list[list[str]]:
             ways = ways + [[]]
         forms = [f + way for f in forms for way in ways][:400]
     # "KOA" for Khaldoon O. Al-Nosairy, "SKF" for Sofia K. Forslund-Startceva: a family name with a hyphen may be one letter.
-    if m := re.search(r"\s([^\s\-\u2010\u2011]+)[\-\u2010\u2011]([^\s\-\u2010\u2011]+)$", without_accents(name)):
+    if m := re.search(r"\s([^\s\-\u2010\u2011\u2013]+)[\-\u2010\u2011\u2013]([^\s\-\u2010\u2011\u2013]+)$", without_accents(name)):
         if [m[1], m[2]] == words[-2:] and len(words) > 2:
             forms += [f[:-2] + [f"{m[1]}-{m[2]}"] for f in list(forms) if f[-2:] == words[-2:]]
     return forms
@@ -374,7 +374,7 @@ def with_points(body: str, forms: dict[str, list[list[str]]]) -> tuple[str, dict
 def same_form(token: str, authors: list[str]) -> str:
     """The letters of the initials, without points and spaces. A hyphen counts only where it can tell the authors
     apart: "J.-H.K." beside "J.H.K." for Ji-Hoon Kim and Jihoon Kim, not for Jane Roe and John Roe."""
-    hyphened = {bool(re.search(r"[-\u2010\u2011]", n)) for n in authors}
+    hyphened = {bool(re.search(r"[-\u2010\u2011\u2013]", n)) for n in authors}
     return ("-" if "-" in token and len(hyphened) == 2 else "") + ".".join(token_parts(token))
 
 
@@ -431,6 +431,25 @@ _OTHER_WORK_RE = re.compile(rf"\b(?:{_ROLE}|revis\w+|review\w*|edit\w+|writing|d
 
 # "All other authors did not contribute to the study", "all authors made no contribution".
 _NO_PART_RE = re.compile(r"\bauthors\s+(?:\w+\s+)?(?:\w+n['\u2019]t|(?:did|do|have|had|has|were|was|are|could)\s+(?:not|never)|never|(?:made|had|have|make)\s+no|neither)\b", re.I)
+
+
+def shortened_names(body: str, names: list[str]) -> set[str]:
+    """Authors printed as the start of the given name with the start of the family name: "JianW", "GulAbud", "HYoshid".
+    Only where one author fits, since such forms are chosen to tell apart authors with the same initials."""
+    out = set()
+    for given, family in re.findall(r"(?<![\w.\-/])(?=[A-Za-z]{4})([A-Z][a-z]*)([A-Z][a-z]*)(?![\w\-/])", body):
+        fit = [n for n in names if (w := without_accents(n).split())[0].startswith(given) and w[-1].startswith(family)]
+        if len(fit) == 1:
+            out.add(fit[0])
+    return out
+
+
+def left_out_a_name(token: str, forms: list[list[str]]) -> bool:
+    """"SA" for Suhaib Abo Matar, "JM" for Juliana Victoria Martinez Janne: the first name and one other. Longer initials
+    without the family name ("M.J.G." for Mary Jane Grace Turner) stay a question."""
+    parts = [p.lower() for p in token_parts(token)]
+    return len(parts) == 2 and any(len(form) > 2 and form[0].lower().startswith(parts[0]) and any(
+        w.lower().startswith(parts[1]) for w in form[1:]) for form in forms)
 
 
 def everyone_credited(body: str) -> bool:
@@ -559,7 +578,7 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
                   if m.group(1).split()[-1][0].isupper()
                   and re.search(rf"\b{re.escape(m.group(0)[0])}[^,;\n]*\b{re.escape(m.group(1))}\b", byline)]
     # "J. Kim" says who it is only when one author fits: not with Jane Kim and John Kim in the byline.
-    by_full = {n for n in names if re.search(rf"\b{re.escape(n)}\b", body_plain)}
+    by_full = {n for n in names if re.search(rf"\b{re.escape(n)}\b", body_plain)} | shortened_names(without_accents(body), names)
     for m in by_surname:
         fit = [n for n in names if re.search(rf"\b{re.escape(m.group(0)[0])}[^,;\n]*?\b{re.escape(m.group(1))}$", n)]
         if len(fit) == 1:
@@ -679,6 +698,15 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
             # "reviewed the CT and MR images"
             if not set(m.groups()) & {"CT", "MR", "MRI", "US", "PET", "CXR", "AI", "ML", "DL", "IT"} and all(len(f) == 1 for f in fits_two) and fits_two[0] != fits_two[1]:
                 listed |= {n for f in fits_two for n in f}
+        # A family name left out ("SA" for Suhaib Abo Matar) is read only when it completes the list: every other author
+        # and every other entry has its match, and this entry stands where this author stands in the byline.
+        order = sorted(used_initials, key=lambda i: re.search(rf"(?<![\w.-]){re.escape(i)}", body_plain).start())
+        strangers = [i for i in order if not owners[i] and i not in numbered]
+        missing = [n for n in names if n not in listed]
+        if len(order) == len(names) and len(strangers) == len(missing) and all(
+                names[order.index(i)] == n and left_out_a_name(i, name_forms(n, syllables=False)) for i, n in zip(strangers, missing)):
+            owners.update({i: [n] for i, n in zip(strangers, missing)})
+            listed |= set(missing)
         unlisted = [] if everyone_credited(body_plain) else [n for n in names if n not in listed]
         for ini in used_initials:
             who = owners[ini]
