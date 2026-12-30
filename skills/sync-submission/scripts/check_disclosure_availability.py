@@ -103,8 +103,11 @@ READS_WELL = re.compile(r"readab|clarity|wording|plain language|reading (?:grade
 TAKES_RESPONSIBILITY = re.compile(r"\b(?:we|authors?)\b[^.\n]{0,120}\b(?:responsib|accountab|review|check|edit|verif|approv)", re.IGNORECASE)
 PLACEHOLDER = re.compile(r"\[(?:version|date|tool|name|model|n)\]|\bTODO\b|XXXX|\bTBD\b", re.IGNORECASE)
 
-# Every form of an offer on request that DATA_OFFERED reads, so that a journal that expects a repository still gets its prompt.
-REASONABLE_REQUEST = re.compile(r"\b(?:available|shared|provided)\b[^.;]{0,80}?\b(?:from\s+the\s+(?:\w+\s+)?authors?|(?:up)?on\s+(?:\w+\s+)?request|to\s+(?:\w+\s+){0,2}researchers)\b", re.IGNORECASE)
+REASONABLE_REQUEST = re.compile(r"available (?:from the (?:corresponding )?authors? )?(?:up)?on (?:reasonable )?request", re.IGNORECASE)
+# The other forms that DATA_OFFERED reads, so that a journal that expects a repository still gets its prompt. Not where the
+# data are in a repository named without a link ("deposited in ... under accession ...").
+OTHER_REQUEST = re.compile(r"(?<!no data were )\b(?:available|shared|provided)\b[^.;]{0,80}?\b(?:from\s+the\s+(?:\w+\s+)?authors?|(?:up)?on\s+(?:\w+\s+)?request)\b", re.IGNORECASE)
+DEPOSITED = re.compile(r"\bdeposited\b(?<!not deposited)(?<!not publicly deposited)|\baccession\b", re.IGNORECASE)
 RESOLVABLE = re.compile(r"https?://|doi\.org/|\bgithub\.com\b|\bzenodo\b|\bosf\.io\b|10\.\d{4,}/", re.IGNORECASE)
 
 # House style is not optional vocabulary — it is what the target journal's own author instructions
@@ -156,19 +159,20 @@ STATEMENT_SENTENCES = {
 # as the AHA journals print it in the Methods. The data must be what is available, not "the code to process the data".
 DATA_OFFERED = re.compile(
     r"^(?!(?:if|when\w*|where\w*|unless|although|in\s+case|for\s+(?:studies|trials))\b)(?P<what>[^;]*?)\s(?:is|are|will\s+be)\s+(?:[^;]{0,60}?\s)?(?:available|shared|provided)\b(?!\s+by\s+(?!e-?mail|the\s+(?:\w+\s+)?authors?))(?:"
-    r"(?P<asked>[^;]{0,80}?\b(?:from\s+the\s+(?:\w+\s+)?authors?|(?:up)?on\s+(?:\w+\s+)?request|to\s+(?:\w+\s+){0,2}researchers)\b)|"
+    r"(?P<asked>[^;]{0,80}?\b(?:from\s+the\s+(?:\w+\s+)?authors?|(?:up)?on\s+(?:\w+\s+)?request(?!\s+(?:in|within|at|of)\b))\b)|"
     r"\s+(?:with)?in\s+(?:the|this)\s+(?:article|paper|manuscript)\b)", re.I)
 DATA_ITEM = re.compile(r"^\W*(?:[\w\u2010-]+\s+){0,4}?(?:data|datasets?|data\s+sets?)(?:\s+(?:set|generated|supporting|underlying|that|used|from|of|in|for|collected|analy[sz]ed)\b.*)?\W*$", re.I | re.S)
 NOT_THE_DATA = re.compile(r"\b(?:codes?|scripts?|software|algorithms?|models?|methods?|tools?|no|other|additional|further|more)\b", re.I)
 # "Published data from previous studies are available from the authors of those studies" is about somebody else's data.
 OTHERS_DATA = re.compile(r"\b(?:previous|prior|earlier|published|those|their|other|original|primary|included)\s+(?:\w+\s+){0,2}?(?:stud(?:y|ies)|trials?|authors?|"
                          r"investigators?|reports?|papers?|articles?|reviews|cohorts?|data|datasets?)\b|\bauthors?\s+of\b|\bet\s+al\b", re.I)
-OTHER_PART = re.compile(r"(?ims)^#{1,6}\s+\**(?:[\d.]+\s+)?(?:introduction|background|related\s+work|discussion)\b.*?(?=^#{1,2}\s|\Z)")
+OTHER_PART = re.compile(r"(?ims)^(?:#{1,6}\s+\**|\*\*)(?:[\d.]+\s+)?(?:introduction|background|related\s+work|discussion)\b.*?(?=^#{1,2}\s|^\*\*[^*\n]+\*\*\s*$|\Z)")
 OWN_DATA = re.compile(r"\b(?:all|generated|supporting|underlying|analy[sz]ed)\b", re.I)
 # "Our data use agreement prohibits sharing subject-level data": the reason why the data stay closed. Not "Hospital policy
-# prohibits sharing patient data with external servers, so we ran the model locally", which explains the method.
-DATA_CLOSED = re.compile(r"\b(?:agreements?|committee|board)\b[^.;\n]{0,60}?\b(?:prohibits?|precludes?|forbids?|(?:does|do)\s+not\s+(?:allow|permit))\s+"
-                         r"(?:us\s+from\s+)?(?:the\s+|public\s+)*(?:sharing|release|disclosure|distribution)\s+(?:of\s+)?(?:the\s+|these\s+|any\s+|our\s+)?(?:[\w\u2010-]+\s+){0,2}data(?:\s+publicly)?\W*$", re.I)
+# prohibits sharing patient data with external servers, so we ran the model locally", which explains the method, and not
+# "The monitoring board charter prohibits disclosure of interim data", which is about blinding.
+DATA_CLOSED = re.compile(r"\bagreements?\b[^.;\n]{0,60}?\b(?:prohibits?|precludes?|forbids?|(?:does|do)\s+not\s+(?:allow|permit))\s+"
+                         r"(?:us\s+from\s+)?(?:the\s+|public\s+)*(?:sharing|distribution)\s+(?:of\s+)?(?:the\s+|these\s+|any\s+|our\s+)?(?:[\w\u2010-]+\s+){0,2}data(?:\s+publicly)?\W*$", re.I)
 
 
 def data_sentence(text: str) -> str | None:
@@ -190,7 +194,10 @@ def data_sentence(text: str) -> str | None:
 NO_OWN_DATA_TITLE = re.compile(r"\bnarrative\s+(?:\w+\s+)?review\b|\bmini-?\s?review\b|\b(?:award|memorial)\s+lecture\b", re.I)
 NO_OWN_DATA_SENTENCE = re.compile(
     r"\b(?:this|the\s+present)\s+(?:(?:narrative\s+(?:\w+\s+)?|mini-?\s?)review\b|"
-    r"(?:article|paper|review|work)\s+(?:is|was)\s+(?:(?:conducted|written|designed)\s+as\s+)?(?:a\s+)?(?:narrative|mini-?\s?review)\b)", re.I)
+    r"(?:article|paper|review|work)\s+(?:is|was)\s+(?:(?:conducted|written|designed)\s+as\s+)?(?:a\s+)?(?:narrative\s+(?:\w+\s+)?(?:review|overview)|mini-?\s?review)\b)"
+    r"(?!\s+(?:by|of\s+\d|\())", re.I)
+# "We interviewed 24 surgeons": there are data, whatever the paper calls itself.
+OWN_PARTICIPANTS = re.compile(r"\bwe\s+(?:interviewed|enrol\w+|recruited|surveyed)\b|\binformed\s+consent\s+was\b|\b(?:review|read|reviewed)\s+(?:of\s+)?[\d,]+\s+(?:\w+\s+){0,2}(?:charts?|records?|patients|cases|scans|images)\b", re.I)
 OWN_RESULTS = re.compile(r"^(?:#{1,6}\s+\**(?:[\d.]+\s+)?(?:(?:main|key|survey|study)\s+)?(?:results?|findings|case\s+(?:presentation|report|description))\b|"
                          r"\**(?:[\d.]+\s+)?results?\W*$)", re.I | re.M)
 OWN_STUDY_TITLE = re.compile(r"\b(?:systematic|scoping|umbrella|meta-?analys[ei]s|trial|cohort|cross-sectional|case-control|retrospective|prospective|surveys?|"
@@ -200,7 +207,7 @@ OWN_STUDY_TITLE = re.compile(r"\b(?:systematic|scoping|umbrella|meta-?analys[ei]
 def has_no_own_data(text: str) -> bool:
     title = next((x for x in text.splitlines() if x.strip()), "")
     body = re.split(r"(?im)^#{1,6}\s+\**(?:references|bibliography)\b", text)[0]
-    return not OWN_RESULTS.search(body) and not OWN_STUDY_TITLE.search(title) and bool(
+    return not OWN_RESULTS.search(body) and not OWN_PARTICIPANTS.search(body) and not OWN_STUDY_TITLE.search(title) and bool(
         NO_OWN_DATA_TITLE.search(title) or NO_OWN_DATA_SENTENCE.search(body))
 
 
@@ -403,7 +410,7 @@ def writing_gaps(blocks: list[tuple[str, str]], date_required: bool) -> list[str
     return max((min(g, key=len) for g in by_tool.values()), key=len, default=[])
 
 
-def check(text: str, policy: dict, ai_study: bool, require: set[str], strict: bool, journal: str | None = None) -> dict:
+def check(text: str, policy: dict, ai_study: bool, require: set[str], strict: bool, venue: str | None = None) -> dict:
     findings: list[dict] = []
     notes: list[str] = []
 
@@ -431,14 +438,14 @@ def check(text: str, policy: dict, ai_study: bool, require: set[str], strict: bo
     data_blk = find_statement(text, "data_availability")
     data_required = policy.get("data_required", False) or ("data_availability" in require)
     if data_blk is None:
-        if data_required and not journal and "data_availability" not in require and has_no_own_data(text):
+        if data_required and not venue and "data_availability" not in require and has_no_own_data(text):
             notes.append("no Data Availability statement, and none is asked for here because the paper calls itself a narrative review "
                          "or lecture; some journals still want \"No new data were generated\"")
         elif data_required:
             findings.append({"rule": "data_availability_present", "severity": "hard",
                              "detail": "no Data Availability statement found"})
     else:
-        if policy.get("repository_required") and REASONABLE_REQUEST.search(data_blk) and not RESOLVABLE.search(data_blk):
+        if policy.get("repository_required") and (REASONABLE_REQUEST.search(data_blk) or OTHER_REQUEST.search(data_blk) and not DEPOSITED.search(data_blk)) and not RESOLVABLE.search(data_blk):
             findings.append({"rule": "data_availability_hollow", "severity": "soft",
                              "detail": "Data Availability is 'available on request' but the journal expects a repository/DOI"})
 
@@ -492,7 +499,7 @@ def main() -> int:
         return _err(f"policy not found: {policy_path}")
 
     policy = load_policy(policy_path, args.journal)
-    report = check(man.read_text(encoding="utf-8"), policy, args.ai_study, set(args.require), args.strict, args.journal)
+    report = check(man.read_text(encoding="utf-8"), policy, args.ai_study, set(args.require), args.strict, args.journal or args.policy)
 
     out_path = Path(args.out) if args.out else Path("qc") / "disclosure_availability_report.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)

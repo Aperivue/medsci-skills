@@ -433,21 +433,28 @@ _OTHER_WORK_RE = re.compile(rf"\b(?:{_ROLE}|revis\w+|review\w*|edit\w+|writing|d
 _NO_PART_RE = re.compile(r"\bauthors\s+(?:\w+\s+)?(?:\w+n['\u2019]t|(?:did|do|have|had|has|were|was|are|could)\s+(?:not|never)|never|(?:made|had|have|make)\s+no|neither)\b", re.I)
 
 
-def shortened_names(body: str, names: list[str]) -> tuple[set[str], list[str]]:
+_TOOL_NAMES = {"DeepL", "JavaScript", "GraphPad", "MedCalc", "RevMan", "EndNote", "PubMed", "GitHub", "PyTorch", "TensorFlow"}
+
+
+def shortened_names(body: str, names: list[str]) -> tuple[dict[str, str], list[str]]:
     """Authors printed as the start of the given name with the start of the family name: "JianW", "GulAbud", "HYoshid".
     Only where one author fits, since such forms are chosen to tell apart authors with the same initials.
-    Beside them, "JianX" and "HYoshim" are entries that no author fits, returned second. "PyTorch" in
-    "trained in PyTorch" is no entry: one stands in a list of names that opens a clause or follows "by"."""
-    out, strangers = set(), []
-    parts = [(w[0], w[-1]) for w in (without_accents(n).split() for n in names)]
+    Beside them, "JianX" and "HYoshim" are entries that no author fits, returned second. "PyTorch" in "trained in PyTorch"
+    is no entry: one stands in a list of names that opens a clause or follows "by", and starts like an author's given name."""
+    out, strangers = {}, []
+    words = {n: without_accents(n).lower().split() for n in names}
     for m in re.finditer(r"(?<![\w.\-/])(?=[A-Za-z]{4})([A-Z][a-z]*)([A-Z][a-z]*)(?![\w\-/])", body):
         given, family = m.groups()
         entry = re.search(r"(?:^|[.;:(\n]|\bby\s)[\s*]*(?:[A-Z][\w.\-]*(?:\s*[,&]\s*(?:and\s+)?|\s+and\s+))*$", body[:m.start()]) and not re.match(
             r"\s+(?:is|was)\b", body[m.end():])
-        fit = [n for n in names if (w := without_accents(n).split())[0].startswith(given) and w[-1].startswith(family)]
+        if not entry or given + family in _TOOL_NAMES:
+            continue
+        g, f = given.lower(), family.lower()
+        # "LucasO" for Lucas de Oliveira Santos: with the given name written out, any family name will do.
+        fit = [n for n, w in words.items() if w[0].startswith(g) and any(x.startswith(f) for x in (w[1:] if len(g) > 2 else w[-1:]))]
         if len(fit) == 1:
-            out.add(fit[0])
-        elif not fit and entry and any(len(given) > 2 and g.startswith(given) or len(family) > 2 and f.startswith(family[:3]) for g, f in parts):
+            out[given + family] = fit[0]
+        elif not fit and any(w[0].startswith(g) and (len(g) > 2 or len(f) > 2 and w[-1].startswith(f[:3])) for w in words.values()):
             strangers.append(given + family)
     return out, list(dict.fromkeys(strangers)) if out else []
 
@@ -579,7 +586,7 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
                   and re.search(rf"\b{re.escape(m.group(0)[0])}[^,;\n]*\b{re.escape(m.group(1))}\b", byline)]
     # "J. Kim" says who it is only when one author fits: not with Jane Kim and John Kim in the byline.
     short, short_strangers = shortened_names(without_accents(body), names)
-    by_full = {n for n in names if re.search(rf"\b{re.escape(n)}\b", body_plain)} | short
+    by_full = {n for n in names if re.search(rf"\b{re.escape(n)}\b", body_plain)} | set(short.values())
     for m in by_surname:
         fit = [n for n in names if re.search(rf"\b{re.escape(m.group(0)[0])}[^,;\n]*?\b{re.escape(m.group(1))}$", n)]
         if len(fit) == 1:
@@ -702,7 +709,7 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
         unlisted = [] if everyone_credited(body_plain) else [n for n in names if n not in listed]
         for ini in used_initials:
             who = owners[ini]
-            if len(who) == 1 or ini in numbered:
+            if len(who) == 1 or ini in numbered or printed.get(ini, ini) in short:
                 continue
             # "D.L.C." for Dana Cole: the byline and this section give the name differently.
             parts = [p.lower() for p in token_parts(ini)]
@@ -725,7 +732,7 @@ def build_report(manuscript: Path, record_path: Path | None) -> dict | None:
                 "matches": who,
                 "message": message,
             })
-        for token in short_strangers:
+        for token in [t for t in short_strangers if t not in {printed.get(i, i) for i in used_initials}]:
             findings.append({
                 "verdict": "CREDIT_INITIALS_UNRESOLVED",
                 "severity": "major",

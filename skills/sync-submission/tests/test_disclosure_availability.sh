@@ -248,7 +248,7 @@ MISS="hard:data_availability_present"
 T="Stroke after surgery: a cohort study"
 ck "data, methods and materials on request" "" "$(data "$T" "The data, analytic methods (code), and study materials supporting the findings are available from the corresponding author upon reasonable request.")"
 ck "not deposited, but from the author" "" "$(data "$T" "The extracted study-level data and analytic code are not publicly deposited but are available from the corresponding author upon request.")"
-for offer in "shared upon reasonable request" "provided by email on request" "available from the corresponding author" "shared with other groups on written request" "available to qualified researchers"; do
+for offer in "shared upon reasonable request" "provided by email on request" "available from the corresponding author" "shared with other groups on written request"; do
   data "$T" "The data will be $offer." >/dev/null
   ck "  a journal that expects a repository: $offer" "soft:data_availability_hollow" "$(run --manuscript "$TMP/data.md" --journal radiology >/dev/null; rules)"
 done
@@ -271,6 +271,25 @@ ck "an offer in the Introduction" "$MISS" "$(data "$T" "We enrolled 40 patients.
 Registry data are available on request.
 
 ## Results")"
+while read -r line; do
+  ck "study logistics: $line" "$MISS" "$(data "$T" "$line")"
+done <<'EOL'
+The monitoring board charter prohibits disclosure of interim data.
+The data monitoring committee charter does not permit disclosure of unblinded data.
+The questionnaire data will be provided to the researchers by the ward staff in sealed envelopes.
+The remote monitoring data are available to the researchers in real time.
+Laboratory data are available on request in our hospital, so missing values were retrieved by hand.
+EOL
+ck "an offer under a bold Discussion heading" "$MISS" "$(data "$T" "We enrolled 40 patients." "**Results**
+
+**Discussion**
+
+The registry data are available on request.")"
+ck "interviews that cite a narrative review" "$MISS" "$(data "Why surgeons delay consent" "We interviewed 24 surgeons. This narrative review by Roe et al. informed the topic guide." "## Themes")"
+ck "a narrative account" "$MISS" "$(data "Why surgeons delay consent" "This paper is a narrative account of what 24 surgeons said." "## Themes")"
+ck "a narrative review of charts" "$MISS" "$(data "Delayed diagnosis: a narrative review of 312 hospital charts" "The charts came from one hospital." "")"
+printf '# %s\n\n## Methods\n\nWe enrolled 40 patients.\n\n## Data Availability\n\nSequencing data have been deposited in the Gene Expression Omnibus under accession GSE000000 and are freely available to all researchers; the forms are available from the authors.\n\n## Funding\nNone.\n\n## Conflicts of interest\nNone.\n' "$T" > "$TMP/data.md"
+ck "deposited data, named without a link" "" "$(run --manuscript "$TMP/data.md" --journal radiology >/dev/null; rules)"
 ck "how a registry gets its data" "$MISS" "$(data "$T" "The registry data are provided by hospitals on request of the national board.")"
 ck "a survey that cites a narrative review" "$MISS" "$(data "Opioid use after surgery" "We surveyed 312 surgeons. Our narrative review of earlier surveys informed the items." "## Survey responses")"
 ck "a case report and mini-review" "$MISS" "$(data "Amyloidosis: a case report and mini-review" "A 60-year-old man had a stroke." "")"

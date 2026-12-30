@@ -280,6 +280,20 @@ has   "JianX is nobody in this byline"          "$OUT" "\"JianX\" in the contrib
 hasnt "  and GitHub is no author entry"         "$OUT" "GitHub"
 initials_case "Xiao Wang, Jane Roe, Alan Torres" "Xiao Wang (XiaoW), J.R. and A.T. designed the study. A.T. implemented the model in PyTorch. TorchVision was used by J.R. and A.T."
 hasnt "PyTorch is not Alan Torres"              "$OUT" "CREDIT_"
+while IFS='|' read -r who what; do
+  initials_case "Yun Shen, Hong Zhang, $who" "$what"
+  hasnt "a tool name: $who"                     "$OUT" "CREDIT_"
+done <<'EOL'
+Carla Mancini|YShen and HZhang designed the study. RevMan analyses were run by CMancini.
+Luis Medina|YShen, HZhang and LMedina designed the review. PubMed and Embase were searched by YShen.
+Deepak Sharma|YShen, HZhang and DSharma designed the study. DeepL and Grammarly were used for language editing.
+EOL
+initials_case "Lucas de Oliveira Santos, Jian Wang, Jane Roe" "LucasO, JianW and JaneR designed the study."
+hasnt "LucasO is Lucas de Oliveira Santos"      "$OUT" "CREDIT_"
+initials_case "Eva van der Berg, Jian Wang, Jun Wang" "EvaV and JianW designed the study. JunW drafted."
+hasnt "EvaV is Eva van der Berg"                "$OUT" "CREDIT_"
+initials_case "Deepak Lal, Jane Roe, Alan Doe" "J.R. and A.D. designed the study. The text was translated with DeepL."
+has   "DeepL is not Deepak Lal"                 "$OUT" "Deepak Lal (D.L.) is in the byline"
 initials_case "Hisato Yoshida, Jane Roe, Alan Doe" "Design: HYoshid, JR. Data were collected by AD and HYoshim."
 has   "HYoshim after by"                        "$OUT" "\"HYoshim\" in the contributions section matches no author"
 initials_case "Jane Roe, Mary Ann Smith, Alan Doe" "JR: design. MA: data. AD: draft."

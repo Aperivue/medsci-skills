@@ -56,7 +56,7 @@
     a text that embeds no image gets a "Not checked" line instead of a Minor finding.
   - `/sync-submission`, Data Availability: a sentence in the Methods that offers the data, or says why they cannot be
     shared, counts as the statement. A paper that calls itself a narrative review gets a note instead of a blocker,
-    unless a journal is named or the statement is required.
+    unless a journal or policy is named or the statement is required.
 - **`/analyze-stats` propensity score template:** the SMD after matching or weighting is now divided by the pooled SD
   of the unadjusted sample, the same denominator as before adjustment. It used the SD of the matched or weighted sample,
   so a change in spread could move the SMD. The weighted-SD version is also in published use, so earlier results are not

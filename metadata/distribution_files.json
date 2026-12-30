@@ -6883,8 +6883,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_credit_integrity.py",
-      "size": 51803,
-      "sha256": "cb8f3248165c811cde26bd94163f3fb0e652e97b770dc2872316254cb08138cd"
+      "size": 52319,
+      "sha256": "8f9fbda96ee8d81a94ecae6846202fb4a90f9515e8a1bcebcd4d98a02c36ea7a"
     },
     {
       "path": "skills/sync-submission/scripts/check_cross_artifact_stale.py",
@@ -6893,8 +6893,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_disclosure_availability.py",
-      "size": 35299,
-      "sha256": "feb42464830709fe07d5e951413287e159da1464bf10bc609664f6374ad4530b"
+      "size": 36211,
+      "sha256": "69d66880c2c3b0265c74cf942fa27eec28397a3b01b66d43b4450b412899da4f"
     },
     {
       "path": "skills/sync-submission/scripts/check_marked_manuscript.py",
@@ -6963,8 +6963,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/credit_integrity_challenge/verify.sh",
-      "size": 19898,
-      "sha256": "3e1d0ba9b6ec245d2b60ef22eb5fc8d8645047f70b077bfddda5f9bb224372f9"
+      "size": 20924,
+      "sha256": "c5542726b8aaa845470ff0ef5996e99fa42a10db8abcebf5997930e404b7535c"
     },
     {
       "path": "skills/sync-submission/scripts/cross_document_n_check.py",
