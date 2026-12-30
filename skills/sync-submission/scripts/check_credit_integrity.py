@@ -436,14 +436,18 @@ _NO_PART_RE = re.compile(r"\bauthors\s+(?:\w+\s+)?(?:\w+n['\u2019]t|(?:did|do|ha
 def shortened_names(body: str, names: list[str]) -> tuple[set[str], list[str]]:
     """Authors printed as the start of the given name with the start of the family name: "JianW", "GulAbud", "HYoshid".
     Only where one author fits, since such forms are chosen to tell apart authors with the same initials.
-    Beside them, "JianX" and "HYoshim" are entries that no author fits, returned second; "GitHub" is no entry."""
+    Beside them, "JianX" and "HYoshim" are entries that no author fits, returned second. "PyTorch" in
+    "trained in PyTorch" is no entry: one stands in a list of names that opens a clause or follows "by"."""
     out, strangers = set(), []
     parts = [(w[0], w[-1]) for w in (without_accents(n).split() for n in names)]
-    for given, family in re.findall(r"(?<![\w.\-/])(?=[A-Za-z]{4})([A-Z][a-z]*)([A-Z][a-z]*)(?![\w\-/])", body):
+    for m in re.finditer(r"(?<![\w.\-/])(?=[A-Za-z]{4})([A-Z][a-z]*)([A-Z][a-z]*)(?![\w\-/])", body):
+        given, family = m.groups()
+        entry = re.search(r"(?:^|[.;:(\n]|\bby\s)[\s*]*(?:[A-Z][\w.\-]*(?:\s*[,&]\s*(?:and\s+)?|\s+and\s+))*$", body[:m.start()]) and not re.match(
+            r"\s+(?:is|was)\b", body[m.end():])
         fit = [n for n in names if (w := without_accents(n).split())[0].startswith(given) and w[-1].startswith(family)]
         if len(fit) == 1:
             out.add(fit[0])
-        elif not fit and any(len(given) > 2 and g.startswith(given) or len(family) > 2 and f.startswith(family[:3]) for g, f in parts):
+        elif not fit and entry and any(len(given) > 2 and g.startswith(given) or len(family) > 2 and f.startswith(family[:3]) for g, f in parts):
             strangers.append(given + family)
     return out, list(dict.fromkeys(strangers)) if out else []
 
