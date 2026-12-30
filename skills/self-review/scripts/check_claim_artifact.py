@@ -515,14 +515,15 @@ def _sentences(text: str) -> list[str]:
 def check_registration_start(manuscript: str) -> list[dict]:
     """Prospective registration claimed, but registered after recruitment began or after the search."""
     body = re.split(r"(?m)^#{1,6}\s*\**\s*(?:References|Bibliography)\b", manuscript)[0]
-    if re.search(r"\bretrospectively\s+(?:\w+\s+)?registered\b", body, re.I):
+    if re.search(r"\bretrospectively\s+(?:\w+\s+)?registered\b|\bregistered\s+(?:\w+\s+)?retrospectively\b", body, re.I):
         return []
     # A table row describes an included study, not this one.
     sents = _sentences(re.sub(r"(?m)^[ \t]*\|.*$", "", body))
     # "was not prospectively registered" is the disclosure asked for, and "whether trials were ..." is about others.
     # "Patients were prospectively registered in the hospital registry" is not the study's registration, and a secondary
     # analysis is registered after the recruitment of its parent study by nature.
-    if any(re.search(r"\b(?:not|never|nor|n't)\b(?:\s+\w+){0,2}\s+prospectively\s+(?:\w+\s+)?(?:pre-?)?regist", x, re.I) for x in sents) or not any(
+    if any(re.search(r"(?:\b(?:not|never|nor)|n['\u2019]t)\b(?:\s+\w+){0,2}\s+(?:prospectively\s+(?:\w+\s+)?(?:pre-?)?regist|"
+                     r"(?:pre-?)?registered\s+(?:\w+\s+){0,3}?(?:prospectively|before|prior\s+to)\b)", x, re.I) for x in sents) or not any(
             _CLAIM_RE.search(x) and not re.search(r"\bwhether\b|\b(?:secondary|post[- ]hoc|ancillary)\s+(?:analys|stud)|"
                                               r"\b(?:patients|participants|cases|subjects|individuals|women|men|children|data)\b[^.;]*\b(?:were|was|been)\s+(?:\w+\s+)?prospectively\s+regist|"
                                               r"\b(?:trials|studies)\s+(?:that\s+)?(?:were|are|had|have)\b", x, re.I) for x in sents):
