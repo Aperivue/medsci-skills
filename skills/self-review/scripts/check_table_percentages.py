@@ -358,6 +358,8 @@ CHANGE_RE = re.compile(r"\b(?:reduc\w+|increas\w+|decreas\w+|improv\w+|chang\w+|
 LABEL_RE = re.compile(r"(?:\bHPV|\btypes?|\bgrades?|\bstages?|\bscores?|\bclass(?:es)?|\bphases?|RADS|\bDeauville|\bASA|\bECOG|\bCKD|\bPS|\bGleason|"
                       r"\bNYHA|\blevels?|\bcategor(?:y|ies)|\bexons?|\bcodons?)\b(?=[^.]*$)", re.I)
 # "HPV types 6/11", "exons 18/21": the word right before the pair names two types, however far apart the numbers are.
+OWN_VALUE_RE = re.compile(r"\s*(?:(?:[IVX]+|\d+)[A-Da-d]?(?![\w/])(?!\s*(?:[-\u2010-\u2014/,&+]|and\b|or\b|to\b)\s*(?:[IVX]+\b|\d))\s+(?!(?:or|and|to|vs|versus)\b)[a-z]|"
+                          r"[^/]*\b(?:patients|participants|cases|subjects|of\s+(?:the|these))\b[^/]*$)")
 PAIR_LABEL_RE = re.compile(r"\b(?:(?:sero|geno|sub)?types?|exons?|codons?)\s*$", re.I)
 HPV_TYPES = {6, 11, 16, 18, 26, 31, 33, 35, 39, 40, 42, 43, 44, 45, 51, 52, 53, 54, 56, 58, 59, 61, 66, 68, 70, 72, 73, 81, 82}
 BOUND_RE = re.compile(r"(?:\b(?:over|(?:more|less|fewer|greater|higher|lower)\s+than|under|at\s+(?:least|most)|up\s+to|exceed\w*|below|above)|[<>\u2264\u2265]|\d\s*%?\s*(?:to|and|or|[-\u2010-\u2013]))\s*$", re.I)
@@ -380,7 +382,10 @@ def _check_fractions(text: str, rep: Report, tol: float | None) -> None:
             seen.add(m.start("n"))
             # "HPV 16/18: 0.3%" is a virus type, "grade 3/4 (12%)" a toxicity grade.
             start = max(text.rfind("\n", 0, m.start()), text.rfind(". ", 0, m.start()), text.rfind("|", 0, m.start())) + 1
-            if (d <= 5 or n >= d - 2) and LABEL_RE.search(text[start:m.start("n")] if d <= 5 else text[max(0, m.start("n") - 14):m.start("n")]):
+            lead = text[start:m.start("n")] if d <= 5 else text[max(0, m.start("n") - 14):m.start("n")]
+            label = max(LABEL_RE.finditer(lead), key=lambda x: x.start(), default=None) if d <= 5 or n >= d - 2 else None
+            # "stage III cancer, 3/5 (90%) responded": the label has its own value, and the pair counts patients.
+            if label and not (d <= 5 and OWN_VALUE_RE.match(lead[label.end():])):
                 continue
             near = text[max(0, m.start("n") - 14):m.start("n")]
             if PAIR_LABEL_RE.search(near) or re.search(r"\bHPV[\s-]*$", near) and {n, d} <= HPV_TYPES:

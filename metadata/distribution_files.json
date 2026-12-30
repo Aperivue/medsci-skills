@@ -6363,8 +6363,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages.py",
-      "size": 35435,
-      "sha256": "3d54fc8cdeaf4162df0ab9b6b89169a755433ede39fae7bad17564beda7b7f2a"
+      "size": 35989,
+      "sha256": "1db92cc8e76666a101bb908408f8ebe96707afccda9b5b2425784f949fe055e0"
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages_challenge/expected/bad.txt",
