@@ -7158,8 +7158,8 @@
     },
     {
       "path": "skills/verify-refs/scripts/verify_refs.py",
-      "size": 84493,
-      "sha256": "662ce5ed7903e6603decae83b3e228654c56a841d2e993dad8eebdff83f4e65c"
+      "size": 84611,
+      "sha256": "77ebe4ad994d93197189f948fcb3f81c7dbfa8048ae3fcefd070ced7984e4ae0"
     },
     {
       "path": "skills/verify-refs/skill.yml",
