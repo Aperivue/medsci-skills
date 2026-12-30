@@ -236,11 +236,11 @@ has   "a name beside M.S. credits only him"      "$OUT" "Maria Silva (M.S.) is i
 hasnt "  and M.S. is settled"                    "$OUT" "CREDIT_INITIALS_UNRESOLVED"
 initials_case "Maria Silva, Maximilian Schmidt" "M.S. (Maximilian Schmidt): design. M.S. (Maria Silva): draft."
 hasnt "M.S. with each of the two names"          "$OUT" "CREDIT_"
-for s in "contributed to final approval of the manuscript" "contributed to the approval of the submitted work" "participated in reading and approving the manuscript"; do
+for s in "contributed to final approval of the manuscript" "contributed to the approval of the submitted work" "participated in reading and approving the manuscript" "did not contribute to the study" "didn't participate in data collection" "made no contribution to the design"; do
   initials_case "Jane Roe, Alan Doe, Maria Silva" "J.R. and A.D. designed the study. All other authors $s."
   has "all other authors $s: not a contribution" "$OUT" "Maria Silva (M.S.) is in the byline"
 done
-for s in "contributed to critical revision and final approval of the manuscript" "contributed to final approval and data collection" "contributed equally"; do
+for s in "contributed to critical revision and final approval of the manuscript" "contributed to final approval and data collection" "contributed equally" "contributed to data collection and did not receive payment"; do
   initials_case "Jane Roe, Alan Doe, Maria Silva" "J.R. and A.D. designed the study. All other authors $s."
   hasnt "all other authors $s" "$OUT" "CREDIT_"
 done

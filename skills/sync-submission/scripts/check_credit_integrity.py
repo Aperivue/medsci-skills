@@ -429,13 +429,21 @@ _OTHER_WORK_RE = re.compile(rf"\b(?:{_ROLE}|revis\w+|review\w*|edit\w+|writing|d
                             r"stud(?:y|ies)|work|research|project|patients?|data|supervis\w+|resources|materials)\b", re.I)
 
 
+# "All other authors did not contribute to the study", "all authors made no contribution".
+_NO_PART_RE = re.compile(r"\bauthors\s+(?:\w+\s+)?(?:\w+n['\u2019]t|(?:did|do|have|had|has|were|was|are|could)\s+(?:not|never)|never|(?:made|had|have|make)\s+no|neither)\b", re.I)
+
+
 def everyone_credited(body: str) -> bool:
     for m in OTHER_AUTHORS_RE.finditer(body):
+        if _NO_PART_RE.search(m.group(0)):
+            continue
         # "contributed to final approval of the manuscript" says no more than every author does anyway.
         approval = _APPROVAL_RE.search(m.group(0))
         if not approval or _OTHER_WORK_RE.search(re.sub(r"\bapprov\w*\s+(?:of\s+)?(?:the\s+)?[^,]*?(?=,|\band\b|$)", "", m.group(0), flags=re.I)):
             return True
     for m in ALL_AUTHORS_RE.finditer(body):
+        if _NO_PART_RE.search(m.group(0)):
+            continue
         # "contributed to revision after interpretation of the data by J.R." credits no one else with the interpretation.
         said = re.split(r"\b(?:after|following|before|once|and\s+(?:take|had|have|agree|approve|read|gave|give|are|accept)\w*)\b", m.group(0))[0]
         if m.group("rest") is None or re.search(rf"\b{_ROLE}\b", said, re.I):
