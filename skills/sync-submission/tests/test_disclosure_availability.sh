@@ -299,8 +299,8 @@ done <<'EOL'
 |The patient data cannot be provided on request because participant consent prohibits external sharing.
 |The data are not available from the authors.
 |All data are in the article. No data were provided on request.
-soft:data_availability_hollow|The data are not public but can be provided by email on request.
-soft:data_availability_hollow|The data are not in a repository. They will be shared on request.
+|All study data are included in the supplementary tables. The analysis code will be shared upon reasonable request.
+soft:data_availability_hollow|The data are available on reasonable request.
 EOL
 ck "how a registry gets its data" "$MISS" "$(data "$T" "The registry data are provided by hospitals on request of the national board.")"
 ck "a survey that cites a narrative review" "$MISS" "$(data "Opioid use after surgery" "We surveyed 312 surgeons. Our narrative review of earlier surveys informed the items." "## Survey responses")"

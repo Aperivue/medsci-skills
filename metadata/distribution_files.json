@@ -6893,8 +6893,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_disclosure_availability.py",
-      "size": 36171,
-      "sha256": "f19d108621f27e30de2e125e595dd2f3105b99a95f6492a30d8f7e307e677bca"
+      "size": 35991,
+      "sha256": "8d380771c93fd8de61cbe0f2e32ddf27b2377f5438eeac3fbc4bb6293e5ae418"
     },
     {
       "path": "skills/sync-submission/scripts/check_marked_manuscript.py",
