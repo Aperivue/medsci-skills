@@ -185,14 +185,15 @@ def data_sentence(text: str) -> str | None:
     return None
 
 
-# A review that says it is a narrative one, or a printed lecture, has no data of its own to share.
+# A review that says it is a narrative one, or a printed lecture, has no data of its own to share. "We adapted the guide from this
+# narrative review" is about another paper, so those words must open the sentence.
 NO_OWN_DATA_TITLE = re.compile(r"\bnarrative\s+(?:\w+\s+)?review\b|\bmini-?\s?review\b|\b(?:award|memorial)\s+lecture\b", re.I)
 NO_OWN_DATA_SENTENCE = re.compile(
-    r"\b(?:this|the\s+present)\s+(?:(?:narrative\s+(?:\w+\s+)?|mini-?\s?)review\b|"
-    r"(?:article|paper|review|work)\s+(?:is|was)\s+(?:(?:conducted|written|designed)\s+as\s+)?(?:a\s+)?(?:narrative\s+(?:\w+\s+)?(?:review|overview)|mini-?\s?review)\b)"
-    r"(?!\s+(?:by|of\s+\d|\())", re.I)
+    r"(?:^|[.!?:]\s+)[\s*_]*(?:in\s+)?(?:this|the\s+present)\s+(?:narrative\s+(?:\w+\s+)?|mini-?\s?)review\b(?!\s+(?:by|of\s+\d|\())|"
+    r"\b(?:this|the\s+present)\s+(?:article|paper|review|work)\s+(?:is|was)\s+(?:(?:conducted|written|designed)\s+as\s+)?(?:a\s+)?(?:narrative\s+(?:\w+\s+)?(?:review|overview)|mini-?\s?review)\b"
+    r"(?!\s+(?:by|of\s+\d|\())", re.I | re.M)
 # "We interviewed 24 surgeons": there are data, whatever the paper calls itself.
-OWN_PARTICIPANTS = re.compile(r"\bwe\s+(?:interviewed|enrol\w+|recruited|surveyed)\b|\binformed\s+consent\s+was\b|\b(?:review|read|reviewed)\s+(?:of\s+)?[\d,]+\s+(?:\w+\s+){0,2}(?:charts?|records?|patients|cases|scans|images)\b", re.I)
+OWN_PARTICIPANTS = re.compile(r"\bwe\s+(?:interviewed|enrol\w+|recruited|surveyed)\b|\bparticipated\s+in\b|\binformed\s+consent\s+was\b|\b(?:review|read|reviewed)\s+(?:of\s+)?[\d,]+\s+(?:\w+\s+){0,2}(?:charts?|records?|patients|cases|scans|images)\b", re.I)
 OWN_RESULTS = re.compile(r"^(?:#{1,6}\s+\**(?:[\d.]+\s+)?(?:(?:main|key|survey|study)\s+)?(?:results?|findings|case\s+(?:presentation|report|description))\b|"
                          r"\**(?:[\d.]+\s+)?results?\W*$)", re.I | re.M)
 OWN_STUDY_TITLE = re.compile(r"\b(?:systematic|scoping|umbrella|meta-?analys[ei]s|trial|cohort|cross-sectional|case-control|retrospective|prospective|surveys?|"

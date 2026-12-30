@@ -287,6 +287,7 @@ ck "an offer under a bold Discussion heading" "$MISS" "$(data "$T" "We enrolled 
 
 The registry data are available on request.")"
 ck "interviews that cite a narrative review" "$MISS" "$(data "Why surgeons delay consent" "We interviewed 24 surgeons. This narrative review by Roe et al. informed the topic guide." "## Themes")"
+ck "a guide taken from a narrative review" "$MISS" "$(data "Why surgeons delay consent" "Forty surgeons were asked in semistructured interviews. We adapted the interview guide from this narrative review." "## Themes")"
 ck "a narrative account" "$MISS" "$(data "Why surgeons delay consent" "This paper is a narrative account of what 24 surgeons said." "## Themes")"
 ck "a narrative review of charts" "$MISS" "$(data "Delayed diagnosis: a narrative review of 312 hospital charts" "The charts came from one hospital." "")"
 printf '# %s\n\n## Methods\n\nWe enrolled 40 patients.\n\n## Data Availability\n\nSequencing data have been deposited in the Gene Expression Omnibus under accession GSE000000 and are freely available to all researchers; the forms are available from the authors.\n\n## Funding\nNone.\n\n## Conflicts of interest\nNone.\n' "$T" > "$TMP/data.md"
