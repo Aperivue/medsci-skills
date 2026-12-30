@@ -461,6 +461,8 @@ _SEARCH_PREP_RE = re.compile(
     r"\b(?:(?:was|were|been)\s+(?:\w+\s+){0,2}(?:developed|designed|planned|piloted|drafted|constructed|created|formulated|devised|prepared|refined|"
     r"(?:peer[- ])?reviewed|validated|tested|approved|finali[sz]ed|built|started|initiated)|began|begun|started|commenced|ongoing)\b"
     r"(?!.*\b(?:run|ran|perform\w*|conduct\w*|execut\w*|carried|complet\w*|appl(?:y|ied)|search(?:ed|es)?|updat\w*|from|inception|up)\b)", re.I | re.S)
+
+
 def _denied(sentence: str, m: "re.Match") -> bool:
     """"Recruitment did not begin in March 2022", "no patients were recruited in March 2022"."""
     return bool(re.match(r"\s*(?:\w+\s+)?(?:\w+n['\u2019]t|(?:did|do|was|were|has|had|have|could|is|are)\s+(?:not|never))\b", m["gap"], re.I)
@@ -473,7 +475,11 @@ _CLAIM_RE = re.compile(
     rf"\b{_REGISTER}\b(?:[^.;]|\.(?=\w)){{0,160}}?\b(?:before|prior\s+to)\s+(?:the\s+)?(?:\w+\s+){{0,3}}?"
     r"(?:recruit\w*|enrol\w*|data\s+(?:collection|extraction)|search\w*|start|commenc\w*|randomi[sz]\w*|participants?|patients?)", re.I)
 _REG_WHEN_RE = re.compile(rf"\b{_REGISTER}\b(?P<gap>(?:[^;]|;(?=[^;()]{{0,30}}\))){{0,160}}?)(?<![\w/])(?P<full>{_ANY_DATE})", re.I)
-_REG_WHEN_BEFORE_RE = re.compile(rf"\b(?:on|in)\s+(?P<full>{_ANY_DATE}),?\s+(?:[^.;]{{0,60}}?)\b(?:was|were)\s+(?:\w+\s+)?registered\b", re.I)
+_REG_WHEN_BEFORE_RE = re.compile(rf"\b(?:on|in)\s+(?P<full>{_ANY_DATE}),?\s+(?P<gap>[^.;]{{0,60}}?)\b(?:was|were)\s+(?:\w+\s+)?registered\b", re.I)
+# "prospectively registered, and follow-up ended in June 2022": the date belongs to another subject and verb.
+_NEW_CLAUSE_RE = re.compile(
+    r"\b(?:and|but|while|whereas|with|as|when)\s+(?:the\s+)?(?!was\b|were\b|is\b|first\b|assigned\b|posted\b|published\b|registered\b)[\w-]+\s+"
+    r"(?:[\w-]+\s+){0,4}?(?:was|were|is|are|had|has|began|ran|took|\w+ed|ending|starting)\b", re.I)
 _MON3 = {m[:3]: n for m, n in _MONTH_NUM.items()}
 
 
@@ -536,7 +542,8 @@ def check_registration_start(manuscript: str) -> list[dict]:
         return []
     # Several registration dates (a version, an amendment): the earliest counts.
     regs = [w for x in sents for rx in (_REG_WHEN_RE, _REG_WHEN_BEFORE_RE) for m in rx.finditer(x)
-            if not re.search(r"\b(?:amend|updat|search|recruit|enrol|collect|conduct|between|acronym|identifier\s*\(e\.g|access|approv|ethic|complet|nurse|train|grant|last|patient|particip)\w*", m.groupdict().get("gap") or "", re.I) and (w := _when(m))]
+            if not re.search(r"\b(?:amend|updat|search|recruit|enrol|collect|conduct|between|acronym|identifier\s*\(e\.g|access|approv|ethic|complet|nurse|train|grant|last|patient|particip)\w*", m["gap"], re.I)
+            and not _NEW_CLAUSE_RE.search(m["gap"]) and (w := _when(m))]
     if not regs:
         return []
     reg, reg_s = min(regs)
