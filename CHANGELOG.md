@@ -40,6 +40,16 @@
 
 ### Fixed
 
+- **Four manuscript checks said "OK" about things they had not read.** They now say `NOT ASSESSED` and exit 2 (the two
+  `/self-review` checks under `--strict`), and they read more. No new check was added.
+  - `/sync-submission`, author contributions against the byline: initials without points ("DY", "EvdG"), numbered
+    initials ("YL1"), names written in full and a "Contributors" heading are read. The "OK" used to appear even when none was compared.
+  - `/self-review`, figures and tables: captions without a full stop are read. A callout to a number that has no
+    caption is a new Minor message (`FIGURE_CALLOUT_NO_CAPTION`, `TABLE_CALLOUT_NO_CAPTION`). Because more captions are read, the existing Minor
+    `FIGURE_NOT_EMBEDDED` appears more often in a manuscript whose images are in separate files.
+  - `/self-review`, percentages: "27/261 (13.0%)" in the text is recomputed, not only in tables.
+  - `/self-review`, registration: a study called prospectively registered is compared with the start of recruitment or
+    data collection, and with a search end printed without a day (`REGISTRATION_CHRONOLOGY`, Major).
 - **`/analyze-stats` propensity score template:** the SMD after matching or weighting is now divided by the pooled SD
   of the unadjusted sample, the same denominator as before adjustment. It used the SD of the matched or weighted sample,
   so a change in spread could move the SMD. The weighted-SD version is also in published use, so earlier results are not
