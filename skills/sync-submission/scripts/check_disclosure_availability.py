@@ -103,7 +103,8 @@ READS_WELL = re.compile(r"readab|clarity|wording|plain language|reading (?:grade
 TAKES_RESPONSIBILITY = re.compile(r"\b(?:we|authors?)\b[^.\n]{0,120}\b(?:responsib|accountab|review|check|edit|verif|approv)", re.IGNORECASE)
 PLACEHOLDER = re.compile(r"\[(?:version|date|tool|name|model|n)\]|\bTODO\b|XXXX|\bTBD\b", re.IGNORECASE)
 
-REASONABLE_REQUEST = re.compile(r"available (?:from the (?:corresponding )?authors? )?(?:up)?on (?:reasonable )?request", re.IGNORECASE)
+# Every form of an offer on request that DATA_OFFERED reads, so that a journal that expects a repository still gets its prompt.
+REASONABLE_REQUEST = re.compile(r"\b(?:available|shared|provided)\b[^.;]{0,80}?\b(?:from\s+the\s+(?:\w+\s+)?authors?|(?:up)?on\s+(?:\w+\s+)?request|to\s+(?:\w+\s+){0,2}researchers)\b", re.IGNORECASE)
 RESOLVABLE = re.compile(r"https?://|doi\.org/|\bgithub\.com\b|\bzenodo\b|\bosf\.io\b|10\.\d{4,}/", re.IGNORECASE)
 
 # House style is not optional vocabulary — it is what the target journal's own author instructions
@@ -154,7 +155,7 @@ STATEMENT_SENTENCES = {
 # "The data, analytic methods (code) and study materials are available from the corresponding author upon reasonable request",
 # as the AHA journals print it in the Methods. The data must be what is available, not "the code to process the data".
 DATA_OFFERED = re.compile(
-    r"^(?!(?:if|when\w*|where\w*|unless|although|in\s+case|for\s+(?:studies|trials))\b)(?P<what>[^;]*?)\s(?:is|are|will\s+be)\s+(?:[^;]{0,60}?\s)?(?:available|shared|provided)\b(?!\s+by\b)(?:"
+    r"^(?!(?:if|when\w*|where\w*|unless|although|in\s+case|for\s+(?:studies|trials))\b)(?P<what>[^;]*?)\s(?:is|are|will\s+be)\s+(?:[^;]{0,60}?\s)?(?:available|shared|provided)\b(?!\s+by\s+(?!e-?mail|the\s+(?:\w+\s+)?authors?))(?:"
     r"(?P<asked>[^;]{0,80}?\b(?:from\s+the\s+(?:\w+\s+)?authors?|(?:up)?on\s+(?:\w+\s+)?request|to\s+(?:\w+\s+){0,2}researchers)\b)|"
     r"\s+(?:with)?in\s+(?:the|this)\s+(?:article|paper|manuscript)\b)", re.I)
 DATA_ITEM = re.compile(r"^\W*(?:[\w\u2010-]+\s+){0,4}?(?:data|datasets?|data\s+sets?)(?:\s+(?:set|generated|supporting|underlying|that|used|from|of|in|for|collected|analy[sz]ed)\b.*)?\W*$", re.I | re.S)

@@ -248,6 +248,10 @@ MISS="hard:data_availability_present"
 T="Stroke after surgery: a cohort study"
 ck "data, methods and materials on request" "" "$(data "$T" "The data, analytic methods (code), and study materials supporting the findings are available from the corresponding author upon reasonable request.")"
 ck "not deposited, but from the author" "" "$(data "$T" "The extracted study-level data and analytic code are not publicly deposited but are available from the corresponding author upon request.")"
+for offer in "shared upon reasonable request" "provided by email on request" "available from the corresponding author" "shared with other groups on written request" "available to qualified researchers"; do
+  data "$T" "The data will be $offer." >/dev/null
+  ck "  a journal that expects a repository: $offer" "soft:data_availability_hollow" "$(run --manuscript "$TMP/data.md" --journal radiology >/dev/null; rules)"
+done
 ck "data in the article" "" "$(data "$T" "Data generated in this article are available in the article or in the online supplementary material.")"
 ck "an agreement prohibits sharing" "" "$(data "$T" "Our data use agreement prohibits sharing subject-level data.")"
 ck "only the code is offered" "$MISS" "$(data "$T" "The analytic code used for the analyses is available from the corresponding author upon reasonable request.")"
