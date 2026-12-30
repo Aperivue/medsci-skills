@@ -260,6 +260,13 @@ ck "a policy that explains the method" "$MISS" "$(data "$T" "Hospital policy pro
 ck "an agreement that explains the method" "$MISS" "$(data "$T" "The agreement prohibits sharing patient data between hospitals, so we used federated learning.")"
 ck "asking other authors for their data" "$MISS" "$(data "$T" "If relevant data are not available in the full text, we will request them; when outcome data are not available in the article, they are requested.")"
 ck "  in a sentence of its own" "$MISS" "$(data "$T" "When outcome data are not available in the article, they are requested from the corresponding author.")"
+ck "the data of other studies" "$MISS" "$(data "$T" "Published data from previous studies are available from the authors of those studies.")"
+ck "  whoever the authors are" "$MISS" "$(data "$T" "The data of Roe et al. are available from the corresponding author on request.")"
+ck "an offer in the Introduction" "$MISS" "$(data "$T" "We enrolled 40 patients." "## Introduction
+
+Registry data are available on request.
+
+## Results")"
 ck "how a registry gets its data" "$MISS" "$(data "$T" "The registry data are provided by hospitals on request of the national board.")"
 ck "a survey that cites a narrative review" "$MISS" "$(data "Opioid use after surgery" "We surveyed 312 surgeons. Our narrative review of earlier surveys informed the items." "## Survey responses")"
 ck "a case report and mini-review" "$MISS" "$(data "Amyloidosis: a case report and mini-review" "A 60-year-old man had a stroke." "")"

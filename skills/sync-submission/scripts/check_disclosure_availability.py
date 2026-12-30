@@ -159,6 +159,10 @@ DATA_OFFERED = re.compile(
     r"\s+(?:with)?in\s+(?:the|this)\s+(?:article|paper|manuscript)\b)", re.I)
 DATA_ITEM = re.compile(r"^\W*(?:[\w\u2010-]+\s+){0,4}?(?:data|datasets?|data\s+sets?)(?:\s+(?:set|generated|supporting|underlying|that|used|from|of|in|for|collected|analy[sz]ed)\b.*)?\W*$", re.I | re.S)
 NOT_THE_DATA = re.compile(r"\b(?:codes?|scripts?|software|algorithms?|models?|methods?|tools?|no|other|additional|further|more)\b", re.I)
+# "Published data from previous studies are available from the authors of those studies" is about somebody else's data.
+OTHERS_DATA = re.compile(r"\b(?:previous|prior|earlier|published|those|their|other|original|primary|included)\s+(?:\w+\s+){0,2}?(?:stud(?:y|ies)|trials?|authors?|"
+                         r"investigators?|reports?|papers?|articles?|reviews|cohorts?|data|datasets?)\b|\bauthors?\s+of\b|\bet\s+al\b", re.I)
+OTHER_PART = re.compile(r"(?ims)^#{1,6}\s+\**(?:[\d.]+\s+)?(?:introduction|background|related\s+work|discussion)\b.*?(?=^#{1,2}\s|\Z)")
 OWN_DATA = re.compile(r"\b(?:all|generated|supporting|underlying|analy[sz]ed)\b", re.I)
 # "Our data use agreement prohibits sharing subject-level data": the reason why the data stay closed. Not "Hospital policy
 # prohibits sharing patient data with external servers, so we ran the model locally", which explains the method.
@@ -168,11 +172,12 @@ DATA_CLOSED = re.compile(r"\b(?:agreements?|committee|board)\b[^.;\n]{0,60}?\b(?
 
 def data_sentence(text: str) -> str | None:
     """The sentence, in a paper without a labelled statement, that says how its data can be had or why they cannot."""
-    for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])|\n\s*\n", re.split(r"(?im)^#{1,6}\s+\**(?:references|bibliography)\b", text)[0]):
+    body = OTHER_PART.sub("\n\n", re.split(r"(?im)^#{1,6}\s+\**(?:references|bibliography)\b", text)[0])
+    for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])|\n\s*\n", body):
         s = re.sub(r"\s+", " ", s).strip()
         if DATA_CLOSED.search(s):
             return s
-        if m := DATA_OFFERED.match(s):
+        if (m := DATA_OFFERED.match(s)) and not OTHERS_DATA.search(s):
             items = re.split(r",\s*(?:and\s+)?|\band\b|\([^()]*\)", m["what"])
             if any(DATA_ITEM.match(i) and not NOT_THE_DATA.search(re.split(r"\bdata", i, flags=re.I)[0]) for i in items) and (
                     m["asked"] or OWN_DATA.search(m["what"])):
