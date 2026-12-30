@@ -350,7 +350,7 @@ def main() -> int:
             print("Not checked: " + "; ".join(s["not_assessed"]) + ".")
         if s["n_figures_image_not_checked"]:
             print(f"Not checked: whether the image files of the {s['n_figures_image_not_checked']} captioned figure(s) are "
-                  "attached, because this text embeds no image.")
+                  "attached, because this text has no markdown image link.")
 
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)

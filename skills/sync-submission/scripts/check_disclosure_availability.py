@@ -154,15 +154,16 @@ STATEMENT_SENTENCES = {
 # "The data, analytic methods (code) and study materials are available from the corresponding author upon reasonable request",
 # as the AHA journals print it in the Methods. The data must be what is available, not "the code to process the data".
 DATA_OFFERED = re.compile(
-    r"^(?P<what>[^;]*?)\s(?:is|are|will\s+be)\s+(?:[^;]{0,60}?\s)?(?:available|shared|provided)\b(?:"
+    r"^(?!(?:if|when\w*|where\w*|unless|although|in\s+case|for\s+(?:studies|trials))\b)(?P<what>[^;]*?)\s(?:is|are|will\s+be)\s+(?:[^;]{0,60}?\s)?(?:available|shared|provided)\b(?!\s+by\b)(?:"
     r"(?P<asked>[^;]{0,80}?\b(?:from\s+the\s+(?:\w+\s+)?authors?|(?:up)?on\s+(?:\w+\s+)?request|to\s+(?:\w+\s+){0,2}researchers)\b)|"
     r"\s+(?:with)?in\s+(?:the|this)\s+(?:article|paper|manuscript)\b)", re.I)
 DATA_ITEM = re.compile(r"^\W*(?:[\w\u2010-]+\s+){0,4}?(?:data|datasets?|data\s+sets?)(?:\s+(?:set|generated|supporting|underlying|that|used|from|of|in|for|collected|analy[sz]ed)\b.*)?\W*$", re.I | re.S)
 NOT_THE_DATA = re.compile(r"\b(?:codes?|scripts?|software|algorithms?|models?|methods?|tools?|no|other|additional|further|more)\b", re.I)
 OWN_DATA = re.compile(r"\b(?:all|generated|supporting|underlying|analy[sz]ed)\b", re.I)
-# "Our data use agreement prohibits sharing subject-level data": the reason why the data stay closed.
-DATA_CLOSED = re.compile(r"\b(?:agreements?|regulations?|laws?|polic(?:y|ies)|committee|board)\b[^.;\n]{0,60}?\b(?:prohibits?|precludes?|forbids?|(?:does|do)\s+not\s+(?:allow|permit))\s+"
-                         r"(?:us\s+from\s+)?(?:the\s+|public\s+)*(?:sharing|release|disclosure|distribution)\s+(?:of\s+)?(?:the\s+|these\s+|any\s+|our\s+)?(?:[\w\u2010-]+\s+){0,2}data\b", re.I)
+# "Our data use agreement prohibits sharing subject-level data": the reason why the data stay closed. Not "Hospital policy
+# prohibits sharing patient data with external servers, so we ran the model locally", which explains the method.
+DATA_CLOSED = re.compile(r"\b(?:agreements?|committee|board)\b[^.;\n]{0,60}?\b(?:prohibits?|precludes?|forbids?|(?:does|do)\s+not\s+(?:allow|permit))\s+"
+                         r"(?:us\s+from\s+)?(?:the\s+|public\s+)*(?:sharing|release|disclosure|distribution)\s+(?:of\s+)?(?:the\s+|these\s+|any\s+|our\s+)?(?:[\w\u2010-]+\s+){0,2}data(?:\s+publicly)?\W*$", re.I)
 
 
 def data_sentence(text: str) -> str | None:
@@ -182,10 +183,12 @@ def data_sentence(text: str) -> str | None:
 # A review that says it is a narrative one, or a printed lecture, has no data of its own to share.
 NO_OWN_DATA_TITLE = re.compile(r"\bnarrative\s+(?:\w+\s+)?review\b|\bmini-?\s?review\b|\b(?:award|memorial)\s+lecture\b", re.I)
 NO_OWN_DATA_SENTENCE = re.compile(
-    r"\b(?:this|the\s+present|our)\s+(?:(?:narrative\s+(?:\w+\s+)?|mini-?\s?)review\b|"
+    r"\b(?:this|the\s+present)\s+(?:(?:narrative\s+(?:\w+\s+)?|mini-?\s?)review\b|"
     r"(?:article|paper|review|work)\s+(?:is|was)\s+(?:(?:conducted|written|designed)\s+as\s+)?(?:a\s+)?(?:narrative|mini-?\s?review)\b)", re.I)
-OWN_RESULTS = re.compile(r"^#{1,6}\s+\**(?:[\d.]+\s+)?(?:results?|findings)\b", re.I | re.M)
-OWN_STUDY_TITLE = re.compile(r"\b(?:systematic|scoping|umbrella|meta-?analys[ei]s|trial|cohort|cross-sectional|case-control|retrospective|prospective)\b", re.I)
+OWN_RESULTS = re.compile(r"^(?:#{1,6}\s+\**(?:[\d.]+\s+)?(?:(?:main|key|survey|study)\s+)?(?:results?|findings|case\s+(?:presentation|report|description))\b|"
+                         r"\**(?:[\d.]+\s+)?results?\W*$)", re.I | re.M)
+OWN_STUDY_TITLE = re.compile(r"\b(?:systematic|scoping|umbrella|meta-?analys[ei]s|trial|cohort|cross-sectional|case-control|retrospective|prospective|surveys?|"
+                             r"case\s+(?:reports?|series)|randomi[sz]ed)\b", re.I)
 
 
 def has_no_own_data(text: str) -> bool:

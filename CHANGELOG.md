@@ -50,9 +50,8 @@
   - `/self-review`, registration: a study called prospectively registered is compared with the start of recruitment or
     data collection, and with a search end printed without a day (`REGISTRATION_CHRONOLOGY`, Major).
 - **Fewer wrong alerts from three manuscript checks**, after a test on 225 published papers not used before.
-  - `/sync-submission`, author contributions: "JianW", "GulAbud" and "HYoshid" are read as the author they stand for, a
-    family name with an en dash is read, and two letters that leave a family name out ("SA" for Suhaib Abo Matar)
-    are accepted when that completes the list in byline order.
+  - `/sync-submission`, author contributions: "JianW", "GulAbud" and "HYoshid" are read as the author they stand for, and
+    a family name with an en dash is read. A form of this kind that fits no author is reported.
   - `/self-review`, figures: `FIGURE_NOT_EMBEDDED` is raised only with `--require-embedded`, where it stays Major. Without it,
     a text that embeds no image gets a "Not checked" line instead of a Minor finding.
   - `/sync-submission`, Data Availability: a sentence in the Methods that offers the data, or says why they cannot be

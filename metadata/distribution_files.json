@@ -5663,8 +5663,8 @@
     },
     {
       "path": "skills/self-review/references/phases/phase2_5d_xref_qc.md",
-      "size": 5908,
-      "sha256": "97e803e73a935bc1b9c0269f0b2c089752799f9d7e8b45295eca818c3922bac3"
+      "size": 6131,
+      "sha256": "0aa87837173ea8ec0e1510edc8ffca41436927799dac7b725a17831cf4fff3de"
     },
     {
       "path": "skills/self-review/references/phases/phase2_5f_claim_artifact.md",
@@ -6043,8 +6043,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_figure_citation.py",
-      "size": 22141,
-      "sha256": "043868b8532003b1e807cdf3db5e1fa2e287171fe03b468da86043ffe1536f78"
+      "size": 22152,
+      "sha256": "1651478a6f23326e7027279496bead20c81a39d56a28ec416db4b03eb8d970f1"
     },
     {
       "path": "skills/self-review/scripts/check_figure_citation_challenge/fixture/panel_regression.md",
@@ -6883,8 +6883,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_credit_integrity.py",
-      "size": 51851,
-      "sha256": "33eed63297bf93e12cb0e76214293eb52025311abc9f5b9edc3032686a3cc7c5"
+      "size": 51477,
+      "sha256": "eb71934f90724466d52b6d695fe5f80b5e080bfbaf16a70089c16ad62595d234"
     },
     {
       "path": "skills/sync-submission/scripts/check_cross_artifact_stale.py",
@@ -6893,8 +6893,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/check_disclosure_availability.py",
-      "size": 34009,
-      "sha256": "2ed4870433faf6cad5cea4902e2cee815fe969b3c5f2c8b15677d49929f12ae0"
+      "size": 34436,
+      "sha256": "0412e307f345f9102c190539a6e4335e3f7acb063b682470a64fa409902b2579"
     },
     {
       "path": "skills/sync-submission/scripts/check_marked_manuscript.py",
@@ -6963,8 +6963,8 @@
     },
     {
       "path": "skills/sync-submission/scripts/credit_integrity_challenge/verify.sh",
-      "size": 19596,
-      "sha256": "4dd1a221176db04c5b9e0be65dd9bfd30659a94da2af57ce911ec631c89dda36"
+      "size": 19423,
+      "sha256": "5726a1e4069d6ad8407ba7a2c1edc6cd0e0c3aacadc10d8310f78481bacf7622"
     },
     {
       "path": "skills/sync-submission/scripts/cross_document_n_check.py",
