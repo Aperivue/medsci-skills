@@ -144,6 +144,7 @@ def _scan(text: str) -> tuple[dict, set, dict, set]:
             # "As shown in Figure 1, 2 died": a count. "Figure 1 and 2" is a loose plural.
             if not plural and re.fullmatch(r"(?:\s*,\s*\d+)+", line[m.end():end]) and re.match(r"\s+(?!(?:and|or)\s+(?:Fig|Tab))\w", line[end:]):
                 nums, end = nums[:1], m.end()
+            listed = plural or bool(re.search(r"\band\b|&", line[m.end():end]) and not re.match(r"\s+[a-z]", line[end:]))
             elsewhere = bool(ELSEWHERE_BEFORE_RE.search(line[max(0, m.start() - 80):m.start()])
                              or ELSEWHERE_AFTER_RE.match(line[m.end():]) or ELSEWHERE_AFTER_RE.match(line[end:]))
             for k, num in enumerate(nums):
@@ -153,8 +154,8 @@ def _scan(text: str) -> tuple[dict, set, dict, set]:
                 # a mention on any line other than this float's own caption line = a citation
                 if own_line.get(i) != (kind, num):
                     cited.add((kind, num))
-                    # "Figure 2, 30 patients": only a plural says that the later numbers are figures.
-                    if (not in_refs and (k == 0 or plural)
+                    # "Figure 2, 30 patients": a plural says that the later numbers are figures, and so does "Figure 1 and 2."
+                    if (not in_refs and (k == 0 or listed)
                             # "Figure 3-1" is a number of its own, "Figs. 1-3" is a range.
                             and not re.match(r"\.\d" if len(nums) > 1 and plural else r"[.\-]\d", line[m.end():]) and num and not elsewhere):
                         called.setdefault((kind, num), i)

@@ -6043,8 +6043,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_figure_citation.py",
-      "size": 21497,
-      "sha256": "7432ef9ebcac3f2be91fc9e966bc1f274f81f58e19af0cd1cb861d2420b2a326"
+      "size": 21644,
+      "sha256": "9636cc14cc43f5fd2812b9247df780005d98a6caf0b7e96cd054cd5e5efafee3"
     },
     {
       "path": "skills/self-review/scripts/check_figure_citation_challenge/fixture/panel_regression.md",
@@ -6363,8 +6363,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages.py",
-      "size": 35989,
-      "sha256": "1db92cc8e76666a101bb908408f8ebe96707afccda9b5b2425784f949fe055e0"
+      "size": 36217,
+      "sha256": "d3a4fb758d889a2bb886b0215b0850a79bf02745f6c08b9bf8a860f7143d2339"
     },
     {
       "path": "skills/self-review/scripts/check_table_percentages_challenge/expected/bad.txt",

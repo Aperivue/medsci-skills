@@ -339,7 +339,9 @@ def _printed_tol(raw: str) -> float:
 
 # What closes "(13.0%": "(52% women" says something else. "10\u00b73%" is the Lancet's decimal point.
 _END = r"(?=\s*(?:[)\]|,;\[(]|$))"
-_PCT = r"(?<![\d.,\u00b7\-\u2013])(?P<pct>\d{1,3}(?:[.\u00b7]\d+)?)\s*%(?!\s*(?:CI\b|confidence|credible|CrI\b|UI\b|PI\b|[-\u2013]\s*\d|(?:versus|vs?\.?|and|or|compared|to|/|,)\s*\d))"
+_PCT = (r"(?<![\d.,\u00b7\-\u2013])(?P<pct>\d{1,3}(?:[.\u00b7]\d+)?)\s*%(?!\s*(?:CI\b|confidence|credible|CrI\b|UI\b|PI\b|[-\u2013]\s*\d|(?:versus|vs?\.?|and|or|compared|to|/)\s*\d|"
+        # "13.0%, 95% CI 9 to 17" and "13.0%, 9.0-17.0" give an interval, "13.0%, 14.0%" a second estimate.
+        r",\s*\d(?!\d*(?:\.\d+)?\s*(?:%\s*(?:CI\b|confidence|credible|CrI\b|UI\b|PI\b)|%?\s*(?:[-\u2013]|to\b)\s*\d))))")
 _FRAC = rf"(?<![\w./,\-\u2010-\u2013])(?P<n>{_INT})\s*/\s*(?P<d>{_INT})(?![\d/]|\.\d)"
 _OF = rf"(?<![\d./,\-\u2010-\u2013])(?P<n>{_INT})\s+(?:out\s+)?of\s+(?:the\s+|all\s+|these\s+|our\s+)?(?P<d>{_INT})(?![\d/]|\.\d)"
 FRACTION_RES = [re.compile(x, re.M) for x in (

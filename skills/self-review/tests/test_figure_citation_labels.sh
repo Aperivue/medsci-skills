@@ -137,6 +137,8 @@ cases = [  # text, the verdicts besides FIGURE_NOT_EMBEDDED
     ("As shown in Figure 1, 2 died. See Table 1." + CAP, ["FIGURE_ORPHAN"]),
     ("See Figure 1, 2 and Table 1." + CAP, []),
     ("See Figure 1 and 2 (Table 1)." + CAP, []),
+    ("See Figure 1 and 2 (Table 1). See Figure 1 and 9." + CAP, ["FIGURE_CALLOUT_NO_CAPTION"]),
+    ("See Figure 1 and 2 (Table 1). As in Figure 1, 9 died." + CAP, []),
     ("See Figures 1, 2, Supplementary Figure S1 and Table 1." + CAP, []),
     ("See Figure 1, Table 1 and Supplementary Figures 1 and 2." + CAP, ["FIGURE_ORPHAN"]),
     ("See Table 1 (Figure 1, 2)." + CAP, []),
