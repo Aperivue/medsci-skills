@@ -169,20 +169,14 @@ OTHERS_DATA = re.compile(r"\b(?:previous|prior|earlier|published|those|their|oth
                          r"investigators?|reports?|papers?|articles?|reviews|cohorts?|data|datasets?)\b|\bauthors?\s+of\b|\bet\s+al\b", re.I)
 OTHER_PART = re.compile(r"(?ims)^(?:#{1,6}\s+\**|\*\*)(?:[\d.]+\s+)?(?:introduction|background|related\s+work|discussion)\b.*?(?=^#{1,2}\s|^\*\*[^*\n]+\*\*\s*$|\Z)")
 OWN_DATA = re.compile(r"\b(?:all|generated|supporting|underlying|analy[sz]ed)\b", re.I)
-# "Our data use agreement prohibits sharing subject-level data": the reason why the data stay closed. Not "Hospital policy
-# prohibits sharing patient data with external servers, so we ran the model locally", which explains the method, and not
-# "The monitoring board charter prohibits disclosure of interim data", which is about blinding.
-DATA_CLOSED = re.compile(r"\bagreements?\b[^.;\n]{0,60}?\b(?:prohibits?|precludes?|forbids?|(?:does|do)\s+not\s+(?:allow|permit))\s+"
-                         r"(?:us\s+from\s+)?(?:the\s+|public\s+)*(?:sharing|distribution)\s+(?:of\s+)?(?:the\s+|these\s+|any\s+|our\s+)?(?:[\w\u2010-]+\s+){0,2}data(?:\s+publicly)?\W*$", re.I)
 
 
 def data_sentence(text: str) -> str | None:
-    """The sentence, in a paper without a labelled statement, that says how its data can be had or why they cannot."""
+    """The sentence, in a paper without a labelled statement, that says how its data can be had. "Our data use
+    agreement prohibits sharing patient data" is not read: the same words explain a method or exclude a study."""
     body = OTHER_PART.sub("\n\n", re.split(r"(?im)^#{1,6}\s+\**(?:references|bibliography)\b", text)[0])
     for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])|\n\s*\n", body):
         s = re.sub(r"\s+", " ", s).strip()
-        if DATA_CLOSED.search(s):
-            return s
         if (m := DATA_OFFERED.match(s)) and not OTHERS_DATA.search(s):
             items = re.split(r",\s*(?:and\s+)?|\band\b|\([^()]*\)", m["what"])
             if any(DATA_ITEM.match(i) and not NOT_THE_DATA.search(re.split(r"\bdata", i, flags=re.I)[0]) for i in items) and (

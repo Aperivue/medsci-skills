@@ -253,7 +253,7 @@ for offer in "shared upon reasonable request" "provided by email on request" "av
   ck "  a journal that expects a repository: $offer" "soft:data_availability_hollow" "$(run --manuscript "$TMP/data.md" --journal radiology >/dev/null; rules)"
 done
 ck "data in the article" "" "$(data "$T" "Data generated in this article are available in the article or in the online supplementary material.")"
-ck "an agreement prohibits sharing" "" "$(data "$T" "Our data use agreement prohibits sharing subject-level data.")"
+ck "an agreement prohibits sharing is not read as a statement" "$MISS" "$(data "$T" "Our data use agreement prohibits sharing subject-level data.")"
 ck "only the code is offered" "$MISS" "$(data "$T" "The analytic code used for the analyses is available from the corresponding author upon reasonable request.")"
 ck "the code to process the data" "$MISS" "$(data "$T" "The code to process the data is available from the corresponding author upon request.")"
 ck "data available for some patients" "$MISS" "$(data "$T" "Follow-up data are available in 80% of patients.")"
@@ -274,6 +274,7 @@ Registry data are available on request.
 while read -r line; do
   ck "study logistics: $line" "$MISS" "$(data "$T" "$line")"
 done <<'EOL'
+We excluded studies if their data use agreement prohibits sharing patient data.
 The monitoring board charter prohibits disclosure of interim data.
 The data monitoring committee charter does not permit disclosure of unblinded data.
 The questionnaire data will be provided to the researchers by the ward staff in sealed envelopes.
