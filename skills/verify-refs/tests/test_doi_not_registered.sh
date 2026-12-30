@@ -202,7 +202,9 @@ check("bib: DOI ending in ')' kept whole", bib_recs[0].doi == asce.lower())
 tsv_recs = vr.parse_tsv("title\tdoi\n%s\t%s\n" % (FAKE_TITLE, asce))
 check("tsv: DOI ending in ')' kept whole", tsv_recs[0].doi == asce.lower())
 for label, cited in (("before a full stop", "doi:%s."), ("inside brackets", "(doi:%s)."),
-                     ("as a URL inside brackets", "(https://doi.org/%s)"), ("at the end", "doi:%s")):
+                     ("as a URL inside brackets", "(https://doi.org/%s)"),
+                     ("as an autolink", "<https://doi.org/%s>."),
+                     ("as an autolink inside brackets", "(<https://doi.org/%s>)."), ("at the end", "doi:%s")):
     for name, doi in (("DOI ending in ')'", asce), ("ordinary DOI", "10.0000/synthetic.0002")):
         recs = vr.parse_reference_lines(
             "References\n1. Doe J. A synthetic reference. J Synth Eng. 1983. " + cited % doi

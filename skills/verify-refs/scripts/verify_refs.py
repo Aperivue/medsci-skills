@@ -138,11 +138,12 @@ def clean_doi(doi: str) -> str:
 
     A closing bracket is dropped only when nothing inside the DOI opens it: "(doi:10.1234/abc)"
     loses it, "10.1061/(ASCE)0733-9399(1983)109:6(1460)" keeps it. Cutting that one gives a DOI
-    no registry holds, and a real reference would be reported as FABRICATED.
+    no registry holds, and a real reference would be reported as FABRICATED. The `>` of an
+    autolink, "(<https://doi.org/10.1234/abc>)", goes the same way; a SICI DOI opens its own.
     """
     while doi:
         last = doi[-1]
-        opener = {")": "(", "]": "["}.get(last)
+        opener = {")": "(", "]": "[", ">": "<"}.get(last)
         if last not in ".,;" and not (opener and doi.count(last) > doi.count(opener)):
             break
         doi = doi[:-1]
