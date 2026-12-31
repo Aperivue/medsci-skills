@@ -76,6 +76,10 @@
   a number made of rounding noise or as "excellent".
 - **`/make-figures` Love plot exemplar:** it said the R package cobalt always keeps the unadjusted SD. For overlap
   weights its default is a weighted SD.
+- **`/verify-refs` and `/search-lit`, DOIs that end in a closing bracket:** older ASCE DOIs do, such as
+  `10.1061/(ASCE)0733-9399(1983)109:6(1460)`. The last bracket was cut off, no registry holds what is left, and
+  `/verify-refs` could report a real reference as `FABRICATED` and `/search-lit` its DOI as `DOI_UNRESOLVED`. The
+  bracket is now kept when the DOI opens it, and still dropped when it belongs to the sentence, as in "(doi:10.1234/abc)".
 
 ## [7.0.0] - 2026-12-27
 
