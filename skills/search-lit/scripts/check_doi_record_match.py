@@ -108,9 +108,16 @@ def similarity(a: str, b: str) -> float:
 
 
 def clean_doi(raw: str) -> str:
-    """Accept a DOI however a spreadsheet wrote it: bare, prefixed, or as a URL."""
+    """Accept a DOI however a spreadsheet wrote it: bare, prefixed, or as a URL.
+
+    A closing bracket is dropped only when the DOI does not open it: older ASCE DOIs end in one
+    (10.1061/(ASCE)0733-9399(1983)109:6(1460)), and without it they do not resolve.
+    """
     m = DOI_RE.search((raw or "").strip())
-    return m.group(0).rstrip(".,;)") if m else ""
+    doi = m.group(0).rstrip(".,;") if m else ""
+    while doi.endswith(")") and doi.count(")") > doi.count("("):
+        doi = doi[:-1].rstrip(".,;")
+    return doi
 
 
 def cache_path(cache: Path, doi: str) -> Path:

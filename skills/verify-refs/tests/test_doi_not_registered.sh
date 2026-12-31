@@ -12,8 +12,8 @@
 # Cases: not registered + no title match (FABRICATED, audit not submission-safe); not registered
 # + title match (MISMATCH); registered with another agency (never FABRICATED or MISMATCH, and an
 # index can still confirm it); doi.org failing (network, 5xx, unexpected JSON); CrossRef itself
-# unreachable (doi.org is not consulted); a placeholder that is not a DOI; and a legacy SICI DOI
-# extracted whole from text.
+# unreachable (doi.org is not consulted); a placeholder that is not a DOI; a legacy SICI DOI
+# extracted whole from text; and a DOI that ends in a closing bracket.
 # Network-free: http_fetch and http_json are monkeypatched.
 set -u
 
@@ -23,7 +23,7 @@ SCRIPT="$HERE/../scripts/verify_refs.py"
 [[ -f "$SCRIPT" ]] || { echo "ENV-ERR: script missing" >&2; exit 2; }
 
 python3 - "$SCRIPT" <<'PY'
-import importlib.util, json, sys, tempfile
+import importlib.util, json, sys, tempfile, urllib.parse
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location("vr", sys.argv[1])
@@ -191,6 +191,36 @@ route(CROSSREF_404, NOT_FOUND)
 out = run(record(sici_hash.lower()))
 check("SICI DOI not found at doi.org -> UNVERIFIED, not FABRICATED", out.status == "UNVERIFIED")
 check("evidence names the legacy SICI caveat", "legacy SICI DOI" in out.evidence)
+
+# 10. A DOI can end in ")" (older ASCE DOIs do). Cut there it is registered nowhere, so a real
+#     reference came out FABRICATED. Only a bracket the DOI does not open itself is dropped.
+asce = "10.1061/(ASCE)0733-9399(1983)109:6(1460)"
+def only(doi, hit, miss):
+    return lambda url: hit if urllib.parse.unquote(url).endswith(doi) else miss
+bib_recs = vr.parse_bib("@article{synthetic2024,\n  title = {%s},\n  doi = {%s}\n}\n" % (FAKE_TITLE, asce))
+check("bib: DOI ending in ')' kept whole", bib_recs[0].doi == asce.lower())
+tsv_recs = vr.parse_tsv("title\tdoi\n%s\t%s\n" % (FAKE_TITLE, asce))
+check("tsv: DOI ending in ')' kept whole", tsv_recs[0].doi == asce.lower())
+for label, cited in (("before a full stop", "doi:%s."), ("inside brackets", "(doi:%s)."),
+                     ("as a URL inside brackets", "(https://doi.org/%s)"),
+                     ("as an autolink", "<https://doi.org/%s>."),
+                     ("as an autolink inside brackets", "(<https://doi.org/%s>)."), ("at the end", "doi:%s")):
+    for name, doi in (("DOI ending in ')'", asce), ("ordinary DOI", "10.0000/synthetic.0002")):
+        recs = vr.parse_reference_lines(
+            "References\n1. Doe J. A synthetic reference. J Synth Eng. 1983. " + cited % doi
+            + "\n2. Roe R. Another synthetic reference. J Synth Med. 2020.\n")
+        check(f"text: {name} {label}", recs[0].doi == doi.lower())
+check("unopened ']' is still dropped", vr.clean_doi("10.0000/synthetic.0002].") == "10.0000/synthetic.0002")
+check("punctuation inside a dropped bracket goes too",
+      vr.clean_doi("10.0000/synthetic.0002.),") == "10.0000/synthetic.0002")
+check("duplicate key keeps the bracket",
+      vr.normalize_doi_for_dup("https://doi.org/" + asce) == asce.lower())
+route(CROSSREF_404, only(asce.lower(), REGISTERED, NOT_FOUND))
+out = run(bib_recs[0])
+check("registered DOI ending in ')' -> not FABRICATED", out.status == "UNVERIFIED")
+route(CROSSREF_404, NOT_FOUND)
+out = run(bib_recs[0])
+check("unregistered DOI ending in ')' -> still FABRICATED", out.status == "FABRICATED")
 
 print(f"fail={fail}")
 print("ALL PASS" if fail == 0 else f"FAILURES: {fail}")

@@ -5403,8 +5403,8 @@
     },
     {
       "path": "skills/search-lit/scripts/check_doi_record_match.py",
-      "size": 13230,
-      "sha256": "3791a1ee945aa3bd0238434b11cb4f3d98de86519d450e487bcdd8707a11a58b"
+      "size": 13531,
+      "sha256": "be19c1ab4e687fd7ed3d599c78df60f11c8093b75bf97b7f33e7c8b5efa50d8c"
     },
     {
       "path": "skills/search-lit/scripts/check_doi_record_match_challenge/fixture/cache/10.1000%2Farticle.008.json",
@@ -5453,8 +5453,8 @@
     },
     {
       "path": "skills/search-lit/scripts/check_doi_record_match_challenge/verify.sh",
-      "size": 6065,
-      "sha256": "0c4e1e4b7a57e6dfa2796694f4d6146074aeb3ac6c661bfa5eb05c08ea2c2b8e"
+      "size": 7528,
+      "sha256": "30ee0e63c2a86f838241782bebfb386f12aa526dd9d72d47c85fbf15b6e27e82"
     },
     {
       "path": "skills/search-lit/skill.yml",
@@ -7158,8 +7158,8 @@
     },
     {
       "path": "skills/verify-refs/scripts/verify_refs.py",
-      "size": 83780,
-      "sha256": "518c88ee3cee800908476615ac395ba0d9b63efc910bbe30ee4d535704bb80a0"
+      "size": 84611,
+      "sha256": "77ebe4ad994d93197189f948fcb3f81c7dbfa8048ae3fcefd070ced7984e4ae0"
     },
     {
       "path": "skills/verify-refs/skill.yml",
