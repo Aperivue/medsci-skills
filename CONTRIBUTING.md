@@ -22,16 +22,17 @@ one-file contribution, **you can do the whole thing in your browser** — no git
 
 If you would rather work locally, the git path is: fork → clone → `git checkout -b add-<thing>` → add
 the file → push → open a PR. Either way, you do **not** need the worktree discipline, the release
-process, or any catalog-count bump. The catalog-consistency check auto-derives journal-profile counts
-from disk, so adding a profile will not flag you; a maintainer handles the bookkeeping in review.
+process, or any count edited by hand.
 
-**One check may go red, and it is not your fault.** If your change *adds* a file that ships to users
-(a journal profile, a reference doc), the `Distribution manifests in sync` check fails: we keep a
-hashed list of every shipped file so the self-updater can verify a download, and your new file is not
-in it yet. If you are working locally, refresh it with `python3 scripts/gen_distribution_manifest.py`
-and commit the `metadata/` files it writes. **If you contributed through the browser, you cannot run
-that — and you are not expected to.** Leave it red, say so in the PR, and a maintainer will refresh
-the manifest before merging. A red mark on that one check is bookkeeping, not a rejection.
+**Two generated outputs may go stale, and it is not your fault.** If your change *adds* a file that
+ships to users (a journal profile, a reference doc), CI fails until both are refreshed: the pages
+under `docs/skills/`, which state how many files each skill folder holds, and the distribution
+manifest, a hashed list of every shipped file that lets the self-updater verify a download. If you are
+working locally, run `python3 scripts/gen_skill_docs.py`, then
+`python3 scripts/gen_distribution_manifest.py`, and commit the `docs/skills/` and `metadata/` files
+they write. **If you contributed through the browser, you cannot run those — and you are not expected
+to.** Leave CI red, say so in the PR, and a maintainer will refresh them before merging. A red mark for
+either one is bookkeeping, not a rejection.
 
 ### Already changed something on your own machine?
 

@@ -260,14 +260,17 @@ directories if missing. Do NOT write private profiles anywhere inside the medsci
 
 ### 4.3 Update Profile Counts
 
-Do not edit `SKILL.md`, `README.md` or any other file to update a profile count: counts are
+Do not hand-edit `SKILL.md`, `README.md` or any other file to update a profile count: counts are
 derived from disk at runtime, and private profiles are never counted.
 
 ### 4.4 Confirmation
 
 Report the target tier and the paths written, then:
 - `public`: remind the user to commit the two profile files (staged by path) with a message
-  recording which pages were opened and on what date, as POLICY.md requires.
+  recording which pages were opened and on what date, as POLICY.md requires. In a clone of the
+  medsci-skills repository, first run `python3 scripts/gen_skill_docs.py`, then
+  `python3 scripts/gen_distribution_manifest.py` from its root, and commit the `docs/skills/` and
+  `metadata/` files they write; CI fails while either is stale.
 - `private`: "Files are local-only in your private profiles directory (outside this repo) — do not
   commit to the public repo."
 
