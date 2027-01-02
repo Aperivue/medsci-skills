@@ -133,4 +133,6 @@ MIT 许可证，见 [LICENSE](https://github.com/Aperivue/medsci-skills/blob/v7.
 报告规范清单保留其来源的条款；其中几项没有开放许可，因此只以我们自己的话写成摘要收录，逐项记录见 [check-reporting 的 LICENSES.md](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/skills/check-reporting/references/LICENSES.md)。
 可选依赖：`pdf_to_md.py` 使用 [pymupdf4llm](https://pymupdf.readthedocs.io)（AGPL-3.0），不随附，需要时由用户自行 `pip install pymupdf4llm`。
 
+感谢[所有贡献者](https://github.com/Aperivue/medsci-skills/blob/main/CONTRIBUTORS.md)。
+
 Built by [Aperivue](https://aperivue.com). Project page: [aperivue.com/skills](https://aperivue.com/skills).

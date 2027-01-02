@@ -210,6 +210,8 @@ Optional dependency: `pdf_to_md.py` uses [pymupdf4llm](https://pymupdf.readthedo
 - [How it differs from other skill collections](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/docs/competitive_positioning.md) and the [scope boundary](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/ROADMAP.md#not-planned--explicitly-out-of-scope).
 - [Contributing](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/CONTRIBUTING.md) — most contributions are one file; `/contribute` sends a change from your installed copy after scanning it for patient data. [Good first issues](https://github.com/Aperivue/medsci-skills/contribute).
 - [Adoption](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/IMPACT.md) (stars, forks, downloads) and [citations](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/docs/citations.md).
-- Governance: [ROADMAP](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/ROADMAP.md), [MAINTAINERS](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/MAINTAINERS.md), [SECURITY](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/SECURITY.md), [CONTRIBUTORS](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/CONTRIBUTORS.md).
+- Governance: [ROADMAP](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/ROADMAP.md), [MAINTAINERS](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/MAINTAINERS.md), [SECURITY](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/SECURITY.md).
+
+Thank you to [everyone who has contributed](https://github.com/Aperivue/medsci-skills/blob/main/CONTRIBUTORS.md).
 
 Built by [Aperivue](https://aperivue.com). Project page: [aperivue.com/skills](https://aperivue.com/skills).
