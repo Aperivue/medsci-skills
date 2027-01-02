@@ -29,6 +29,10 @@
 #                 scipy.stats.chi2.sf(5.15 / 5.25, 1)  = 0.023246 / 0.021947  (χ2 = 5.2, df = 1, P = .02 consistent)
 #                 2*scipy.stats.norm.sf(0.305 / 0.315) = 0.760366 / 0.752762  (z = 0.31 (P = .021): Major)
 #                 2*scipy.stats.norm.sf(2.305 / 2.315) = 0.021167 / 0.020613  (z = 2.31, p‐value = 0.021 consistent)
+#   scipy 1.17.1  2*scipy.stats.t.sf(4.235 / 4.245, 48) = 1.028e-04 / 9.951e-05 (t(48) = 4.24, P = 1.0 × 10⁻⁴ / 10⁻⁴)
+#                 2*scipy.stats.t.sf(3.995 / 4.005, 48) = 2.215e-04 / 2.146e-04 (t(48) = 4.00, P = 2.2 × 10⁻⁴)
+#                 2*scipy.stats.t.sf(1.495 / 1.505, 48) = 0.141460 / 0.138877 (t(48) = 1.50, P = .14 before a
+#                   spaced '·' separator: consistent, because the '·' is not read as a multiplier)
 #   R 4.3.3       x <- (0:200)/25; any(x >= 3.465 & x <= 3.475)  -> FALSE (mean 3.47, n 25: GRIM Major)
 #                 any(x >= 3.475 & x <= 3.485)                   -> TRUE  (mean 3.48, n 25: consistent)
 #                 y <- (0:400)/28; any(y >= 5.185 & y <= 5.195)  -> FALSE (mean 5.19, n 28: GRIM Major)
@@ -201,6 +205,81 @@ check "UTF-8 BOM accepted" test "$(rc python3 "$SCRIPT" --grim "$TMP/g_bom.json"
 printf 'A: \xcf\x87\x32(1) = 1 024.3, P < .001.\nB: F(2, 4000) = 1\xc2\xa0234.56, P < .001.\nC: F(2, 400) = 1\xe2\x80\x89234.5, P < .001.\nD: t(30) = 1\xe2\x80\xaf234, P < .001.\nE: \xcf\x87\x32(2) = 1\x27234.0, P < .001.\n' > "$TMP/space_sep.md"
 check "space / NBSP / thin-space / apostrophe thousands groups: no Major, nothing checked (exit 2 NOT_ASSESSED under --strict)" test "$(rc python3 "$SCRIPT" --manuscript "$TMP/space_sep.md" --strict)" -eq 2
 check "space-type thousands groups are reported as not checked" bash -c "python3 '$SCRIPT' --manuscript '$TMP/space_sep.md' | grep -q '5 test statistic(s) written with a thousands separator'"
+
+# --- scientific-notation P values (Unicode superscripts, LaTeX, bare powers of 10, unparsed tails) ---
+cat <<'EOF' > "$TMP/sci_ok.md"
+A: t(48) = 4.24, P = 1.0 × 10⁻⁴.
+B: $t(48) = 4.24, P = 1.0 \times 10^{-4}$.
+C: $t(48) = 4.24, P = 1.0\times10^{-4}$.
+D: t(48) = 4.24, P = 1.0 ⋅ 10⁻⁴.
+E: t(48) = 4.24, P = 1.0 × 10^-4^.
+F: t(48) = 4.24, P = 10⁻⁴.
+G: t(48) = 4.00, P = 2.2 × 10⁻⁴.
+H: $t(48) = 4.00, P = 2.2 \times 10^{-4}$.
+I: t(48) = 4.00, P < 10^{-3}.
+J: t(48) = 2.10, P = 0.041¹.
+K: t(48) = 2.10, P = 0.041 · 10 patients.
+EOF
+run --manuscript "$TMP/sci_ok.md"
+check "scientific-notation P (Unicode sup, LaTeX, dot, Pandoc, bare 10^k, footnote, middle-dot separator): 11 checked, OK" \
+    js 'd["summary"]["verdict"] == "OK" and d["summary"]["n_statistics_checked"] == 11 and not d["claims"]'
+check "scientific-notation P consistent: exit 0 under --strict" \
+    test "$(rc python3 "$SCRIPT" --manuscript "$TMP/sci_ok.md" --strict)" -eq 0
+
+cat <<'EOF' > "$TMP/sci_bad.md"
+A: t(48) = 0.50, P < 1 × 10⁻⁴.
+B: $t(48) = 0.50, P < 1 \times 10^{-4}$.
+C: t(48) = 0.50, P < 10^{-4}.
+D: t(48) = 0.50, P < 10⁻⁴.
+E: t(48) = 0.50, P < 10^-4.
+F: t(48) = 0.50, P < 10<sup>-4</sup>.
+G: $t(48) = 0.50, P \le 10^{-4}$.
+EOF
+run --manuscript "$TMP/sci_bad.md"
+check "inconsistent scientific-notation P bounds (Unicode sup, LaTeX, bare 10^k): 7 Major, never silent OK" \
+    js 'd["summary"]["verdict"] == "MAJOR_CANDIDATE" and d["summary"]["n_statistics_checked"] == 7 and codes == ["P_STAT_DECISION_ERROR"] * 7'
+check "inconsistent scientific-notation P bounds: exit 1 under --strict" \
+    test "$(rc python3 "$SCRIPT" --manuscript "$TMP/sci_bad.md" --strict)" -eq 1
+
+cat <<'EOF' > "$TMP/sci_unparsed.md"
+A: t(48) = 0.50, P < 1 × 10^{foo}.
+B: t(48) = 0.50, P < 1 × 10^-14.2.
+C: t(48) = 0.50, P < 1e-14.2.
+D: t(48) = 0.50, P < 1e{-4}.
+E: t(48) = 4.24, P = 1.0 × 10^{2}.
+F: t(48) = 4.24, P = 1.0 × 10².
+EOF
+run --manuscript "$TMP/sci_unparsed.md"
+check "malformed / fractional / positive-exponent scientific P: never truncated, 6 P_STAT_NOT_ASSESSED" \
+    js 'd["summary"]["verdict"] == "NOT_ASSESSED" and d["summary"]["n_major"] == 0 and d["summary"]["n_statistics_checked"] == 0 and codes == ["P_STAT_NOT_ASSESSED"] * 6'
+check "malformed / positive-exponent scientific P: exit 2 under --strict" \
+    test "$(rc python3 "$SCRIPT" --manuscript "$TMP/sci_unparsed.md" --strict)" -eq 2
+
+# A spaced '·' and a significance star are separators far more often than multipliers, so
+# neither is read as scientific notation unless an exponent cue follows the 10 (E). A plain
+# hyphen or en dash is not a cue: A-C must stay clean and D must stay Major, as on main.
+cat <<'EOF' > "$TMP/sci_separator.md"
+A: t(48) = 1.50, P = .14 · 10–12 weeks.
+B: t(48) = 1.50, P = .14 · 10-12 weeks.
+C: t(48) = 2.10, P = .041 · 10-year follow-up.
+D: t(48) = 0.50, P = .001* 10 patients withdrew.
+E: t(48) = 4.24, P = 1.0 · 10⁻⁴.
+F: t(48) = 0.50, P = .001*  10 patients withdrew.
+G: t(48) = 0.50, P = .001*10 patients withdrew.
+EOF
+run --manuscript "$TMP/sci_separator.md"
+check "separator before a 10 ('· 10–12 weeks', '· 10-12', '· 10-year', '* 10 patients'): not read as an exponent, 7 checked, only the wrong P (L4) Major among A-E" \
+    js 'd["summary"]["n_statistics_checked"] == 7 and any(c["where"] == "L4" and c["severity"] == "Major" and c["verdict"] == "P_STAT_DECISION_ERROR" and "P = .001" in c["detail"] for c in d["claims"])'
+# The star must be a separator whatever spacing follows it. A fixed-width lookbehind cannot
+# say "not a star, then any run of spaces", so the star is excluded from the tail's multiplier
+# class instead and its own alternative owns it; without that, two spaces (F) dropped the
+# wrong P from Major to P_STAT_NOT_ASSESSED, which main reports as Major.
+check "a star before a 10 is a separator at any spacing (none, one space, two spaces): all three wrong Ps stay Major" \
+    js 'sorted(c["where"] for c in d["claims"] if c["severity"] == "Major") == ["L4", "L6", "L7"] and not any(c["verdict"] == "P_STAT_NOT_ASSESSED" for c in d["claims"])'
+check "spaced '·' with a real exponent (P = 1.0 · 10⁻⁴) is still read as scientific notation, not truncated to 1.0" \
+    js 'd["summary"]["n_statistics_checked"] == 7 and not any(c["where"] == "L5" for c in d["claims"])'
+check "separator before a 10: exit 1 under --strict (the star case alone)" \
+    test "$(rc python3 "$SCRIPT" --manuscript "$TMP/sci_separator.md" --strict)" -eq 1
 check "no input flag: exit 2" test "$(rc python3 "$SCRIPT")" -eq 2
 check "missing manuscript: exit 2" test "$(rc python3 "$SCRIPT" --manuscript "$TMP/nope.md")" -eq 2
 check "--alpha 1.5: exit 2" test "$(rc python3 "$SCRIPT" --manuscript "$FX/tsp_bad.md" --alpha 1.5)" -eq 2

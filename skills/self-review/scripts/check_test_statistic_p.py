@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check_test_statistic_p.py — recompute the P value of each reported test statistic from the
+r"""check_test_statistic_p.py — recompute the P value of each reported test statistic from the
 statistic and its degrees of freedom, and check declared means for GRIM consistency.
 
 A results sentence such as ``t(48) = 2.10, P = .041`` or ``χ2(2, N = 120) = 7.4, P = .02``
@@ -11,14 +11,15 @@ Text mode (--manuscript). In each sentence the detector finds
   t(df) = x,  F(df1, df2) = x,  χ2 / χ² / chi2 / X2 (df) = x  (also "χ2 (df, N = n) = x"
   and "χ2 = x, df = d"),  z = x  (only when the P follows it directly, "z = 2.31, P = .021"
   or "z = 2.31 (P = .021)"); markdown emphasis on the symbol (*t*, *P*) is ignored,
-and pairs each with the first P after it (``P =``, ``P <``, ``P >``, ``≤``, ``≥``; P or p;
-"·" as a decimal mark; ``2.1 × 10^-5`` / ``2.1e-5``) before the next statistic in the same
-sentence, never across a ")" that closes a parenthesis opened before the statistic. A
-statistic written with a thousands separator, a decimal comma or an exponent ("1,024.3",
-"2,10", "1e5"), a P with a decimal comma, a P labelled as from another method between the
-statistic and the P (Fisher, exact, permutation, bootstrap, Monte Carlo) and a df above 10^7
-are not recomputed (P_STAT_NOT_ASSESSED). The two-sided P is recomputed (t two-sided, F and χ2 upper tail, z two-sided) with
-a pure-Python regularized incomplete beta / gamma function.
+and pairs each with the first P after it (``P =``, ``P <``, ``P >``, ``≤``, ``≥``, ``\le``,
+``\ge``; P or p; "·" as a decimal mark; ``2.1 × 10^-5`` / ``2.1 × 10⁻⁵`` / ``2.1 \times 10^{-5}`` /
+``10^{-4}`` / ``2.1e-5``) before the next statistic in the same sentence, never across a ")" that
+closes a parenthesis opened before the statistic. A statistic written with a thousands separator,
+a decimal comma or an exponent ("1,024.3", "2,10", "1e5"), a P with a decimal comma or an
+unparsed exponent, a P labelled as from another method between the statistic and the P (Fisher,
+exact, permutation, bootstrap, Monte Carlo) and a df above 10^7 are not recomputed
+(P_STAT_NOT_ASSESSED). The two-sided P is recomputed (t two-sided, F and χ2 upper tail, z
+two-sided) with a pure-Python regularized incomplete beta / gamma function.
 
 Rounding is honoured on both sides. A reported ``P = 0.041`` stands for [0.0405, 0.0415];
 ``P < 0.001`` for [0, 0.001]; ``P > 0.05`` for [0.05, 1]. A statistic printed with k
@@ -221,12 +222,53 @@ STAT_RES = (
                         + r"\s*[,;]\s*(?:df|d\.f\.)\s*=\s*(\d+)(?![\d]|[.,·]\d)", re.I), (1, 0)),
     ("z", re.compile(r"(?<![A-Za-z0-9_\-])[zZ]\s*=\s*(" + _NUM + r")" + _TAIL), None),
 )
-_MANT = r"(\d*[.·]?\d+)"
-_EXP = (r"(?:\s*[×x*]\s*10\s*(?:\^|<sup>)?\s*\(?\s*([-−–]\s?\d+)\s*\)?(?:</sup>)?"
-        r"|[eE]\s*([-−–+]?\d+))?")
-# group 5: a decimal comma ("P < 0,001"), which would otherwise be read as P < 0
-P_RE = re.compile(r"(?<![A-Za-z0-9_])[Pp](?:\s*[-‐‑]?\s*value)?\s*(<=|>=|≤|≥|=|<|>)\s*"
-                  + _MANT + _EXP + r"(,\d+)?")
+_MANT = r"\d*[.·]?\d+"
+_MUL_EXPLICIT = r"\s*(?:[×xX*⋅]|\\(?:times|cdot)(?![A-Za-z]))\s*"
+# The same set without the star, for the unparsed-tail branch: a star before a 10 is
+# owned by its own alternative there, which requires an exponent cue. A lookbehind
+# cannot express "not a star and any run of spaces" (Python needs a fixed width), so
+# the star is excluded from the class instead.
+_MUL_EXPLICIT_NOSTAR = r"\s*(?:[×xX⋅]|\\(?:times|cdot)(?![A-Za-z]))\s*"
+_INT = r"[-−–+]?\s?\d+"
+_EXP10_STRICT = (
+    r"(?:"
+    r"\^\s*\{\s*" + _INT + r"\s*\}"
+    r"|\^\s*\(\s*" + _INT + r"\s*\)"
+    r"|\^\s*" + _INT + r"\^?(?![\d^]|[.·,]\d)"
+    r"|(?i:<sup>)\s*" + _INT + r"\s*(?i:</sup>)"
+    r"|\(\s*[-−–+]\s?\d+\s*\)"
+    r"|(?:\^\s*)?(?:[-−–⁺⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+(?![⁰¹²³⁴⁵⁶⁷⁸⁹\d]|[.·,][⁰¹²³⁴⁵⁶⁷⁸⁹\d])"
+    r"|⁻\s?\d+(?![\d]|[.·,]\d))"
+    r"|−\s?\d+(?![\d]|[.·,]\d)"
+    r")"
+)
+_EXP10_AFTER_MUL = r"(?:" + _EXP10_STRICT + r"|[-–]\s?\d+(?![\d]|[.·,]\d))"
+_PTAIL_ATOM = r"(?:\^\s*(?:\{[^}]*\}|\([^)]*\))|(?i:<sup>)[^<]*(?i:</sup>)|\.(?=\d)|[^\s,;.)\]$|])"
+_EXP_HINT = r"\s*(?:[\^⁻⁺⁰¹²³⁴⁵⁶⁷⁸⁹{]|(?i:<sup\b))"
+# comma: a decimal comma ("P < 0,001"), which would otherwise be read as P < 0.
+# ptail: an unparsed scientific-notation continuation ("× 10^{foo}", "1e-4.2"), so the
+# P is never read truncated to its bare mantissa. A spaced middle dot and a significance
+# star are separators far more often than multipliers ("P = .14 · 10–12 weeks",
+# "P = .001* 10 patients withdrew"), so either one before a 10 is read as an exponent only
+# when an explicit exponent cue follows: a caret, a superscript, <sup>, or (for the middle
+# dot) a true minus sign. A plain hyphen or en dash after the 10 is not a cue.
+P_RE = re.compile(
+    r"(?<![A-Za-z0-9_])[Pp](?:\s*[-‐‑]?\s*value)?\s*"
+    r"(?P<op><=|>=|≤|≥|\\leq?(?![A-Za-z])|\\geq?(?![A-Za-z])|=|<|>)\s*"
+    r"(?:"
+    r"10\s*(?P<bare_exp>" + _EXP10_STRICT + r")"
+    r"|(?P<mant>" + _MANT + r")"
+    r"(?:" + _MUL_EXPLICIT + r"10\s*(?P<mul_exp>" + _EXP10_AFTER_MUL + r")"
+    r"|\s+·\s+10\s*(?P<dot_exp>" + _EXP10_STRICT + r")"
+    r"|[eE]\s*(?P<e_exp>[-−–+]?\d+)(?![\d]|[.·,]\d))?"
+    r")"
+    r"(?P<comma>,\d+)?"
+    r"(?P<ptail>(?:" + _MUL_EXPLICIT_NOSTAR + r"10(?![\d])"
+    r"|\s*\*\s*10(?=" + _EXP_HINT + r"|\s*\*\*)"
+    r"|\s+·\s+10(?=" + _EXP_HINT + r")"
+    r"|[eE]\s*(?:[-−–+^⁻⁺{(]|\d))" + _PTAIL_ATOM + r"*)?"
+)
+_SUP_TRANS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻−–", "0123456789+---")
 # Markdown emphasis around a one-letter symbol: *t*(48), _P_ = .04, **F**(2, 96)
 EMPH_RE = re.compile(r"(?<![\w*])(\*{1,2}|_{1,2})([tFzZpPχX])\1(?![\w*])")
 ONE_SIDED_RE = re.compile(r"\bone[\s-]*(?:sided|tailed)\b", re.I)
@@ -255,22 +297,26 @@ def _interval(text: str) -> tuple[Decimal, Decimal, int]:
     return v - h, v + h, -v.as_tuple().exponent
 
 
-def _p_reported(op: str, mant: str, e1: str | None, e2: str | None):
+def _parse_exp(raw: str) -> int:
+    return int(re.sub(r"(?i:</?sup>)|[\s^(){}]", "", raw).translate(_SUP_TRANS))
+
+
+def _p_reported(op: str, mant: str | None, exp_raw: str | None):
     """Reported P as (lo, hi, value-as-printed) or None when it is not a probability."""
-    m = Decimal(_num(mant) if not _num(mant).startswith(".") else "0" + _num(mant))
-    exp_s = e1 or e2
+    ms = _num(mant) if mant is not None else "1"
+    m = Decimal(ms if not ms.startswith(".") else "0" + ms)
     scale = Decimal(1)
-    if exp_s:
-        ex = int(_num(exp_s).replace("+", ""))
+    if exp_raw:
+        ex = _parse_exp(exp_raw)
         if abs(ex) > 400:
             return None
         scale = Decimal(10) ** ex
     v = m * scale
     if not (0 <= v <= 1):
         return None
-    if op in ("<", "<=", "≤"):
+    if op in ("<", "<=", "≤", r"\le", r"\leq"):
         return Decimal(0), v, v
-    if op in (">", ">=", "≥"):
+    if op in (">", ">=", "≥", r"\ge", r"\geq"):
         return v, Decimal(1), v
     h = Decimal(5).scaleb(m.as_tuple().exponent - 1) * scale
     return max(Decimal(0), v - h), min(Decimal(1), v + h), v
@@ -428,12 +474,16 @@ def check_text(text: str, alpha: Decimal) -> tuple[list[dict], int, int]:
             if pm is None:
                 unpaired.append(f"L{ln} {label}")
                 continue
-            rep = _p_reported(pm.group(1), pm.group(2), pm.group(3), pm.group(4))
             ptxt = pm.group(0).strip()
             where = f"L{ln}"
-            if pm.group(5):
+            if pm.group("comma"):
                 claims.append(_claim("P_STAT_NOT_ASSESSED", "Minor", where,
                                      f"{label}, {ptxt}: the P is written with a decimal comma; "
+                                     "check it by hand."))
+                continue
+            if pm.group("ptail"):
+                claims.append(_claim("P_STAT_NOT_ASSESSED", "Minor", where,
+                                     f"{label}, {ptxt}: the P has an unparsed exponent; "
                                      "check it by hand."))
                 continue
             other = OTHER_TEST_P_RE.search(gap)
@@ -443,6 +493,9 @@ def check_text(text: str, alpha: Decimal) -> tuple[list[dict], int, int]:
                                      f"('{other.group(0)}'), not from the printed statistic; "
                                      "check it by hand."))
                 continue
+            exp_raw = (pm.group("bare_exp") or pm.group("mul_exp") or pm.group("dot_exp")
+                       or pm.group("e_exp"))
+            rep = _p_reported(pm.group("op"), pm.group("mant"), exp_raw)
             if rep is None:
                 claims.append(_claim("P_STAT_NOT_ASSESSED", "Minor", where,
                                      f"{label}, {ptxt}: the reported P is not a probability; "
