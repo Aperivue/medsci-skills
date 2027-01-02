@@ -15,6 +15,7 @@
   for treatment sequences (#845) and the interrupted time series plot (#846).
 - **A review example in `/peer-review`** for an open-label trial whose subjective outcome is scored by an unblinded
   clinician (#841). All six are by @pinjun99.
+- **A review example in `/peer-review`** for a prediction model built on too few outcome events. By @pinjun99 (#866).
 - **Toxicon journal profile** for `/find-journal` and `/write-paper`, checked against the publisher's pages. By
   @AnasBedr (#859).
 - **`/define-variables`** covers variables that a language model extracted from reports or images: what to record about
@@ -83,10 +84,16 @@
   `/verify-refs` could report a real reference as `FABRICATED` and `/search-lit` its DOI as `DOI_UNRESOLVED`. The
   bracket is now kept when the DOI opens it, and still dropped when it belongs to the sentence, as in "(doi:10.1234/abc)".
   Contributed by @DevMankad1 (#852).
+- **`/self-review`, P values in scientific notation:** the check that recomputes P from a test statistic read
+  `P = 1.0 × 10⁻⁴` as 1.0, so a correct sentence got a Major alert and a wrong `P < 1 × 10⁻⁴` passed as OK. Superscripts,
+  LaTeX (`1.0 \times 10^{-4}`) and a bare `10⁻⁴` are now read in full, and most exponents it cannot read are reported as
+  not assessed. Some forms are still cut short, for example a dot with no spaces (`1.0·10⁻⁴`), separate math marks
+  (`1.0 $\times$ 10$^{-4}$`) and LaTeX spacing (`1.0\,\times\,10^{-4}`). Contributed by @chenyangsu (#858).
 
 ### Contributors to this version
 
-Thank you to @AnasBedr (#859), @DevMankad1 (#852) and @pinjun99 (#841, #842, #843, #844, #845, #846).
+Thank you to @AnasBedr (#859), @chenyangsu (#858), @DevMankad1 (#852) and @pinjun99 (#841, #842, #843, #844, #845, #846,
+#866).
 
 ## [7.0.0] - 2026-12-27
 
