@@ -42,6 +42,9 @@ models, authored from scratch**, not extracted from any published review.
   crediting users with pre-treatment survival time and distorting a protective-effect claim.
 - `outcome_assessment_unblinded.md` — a subjective trial primary outcome scored by people who
   knew the allocation when blinded assessment was feasible.
+- `complete_case_missing_data.md` — an adjusted estimate from a complete-case analysis that drops a
+  large share of the cohort, with no per-variable missingness, no included vs excluded comparison and
+  no stated missing-data assumption.
 
 ## Curator guidelines (for adding more)
 

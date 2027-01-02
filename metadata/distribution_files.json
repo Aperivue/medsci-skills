@@ -4153,8 +4153,8 @@
     },
     {
       "path": "skills/peer-review/references/exemplar_reviews/README.md",
-      "size": 3444,
-      "sha256": "7e63318684fd33d478d84474b33793c4e1a9e62e2602a637468e88ccdb94990f"
+      "size": 3685,
+      "sha256": "1e4158608806d7f7cb39ad4bfaf8705ccf3fd1a0d971386f4d361797d46de63b"
     },
     {
       "path": "skills/peer-review/references/exemplar_reviews/ai_overclaiming.md",
@@ -4170,6 +4170,11 @@
       "path": "skills/peer-review/references/exemplar_reviews/comparator_adequacy.md",
       "size": 5145,
       "sha256": "3767f4e502a9f926367ef06be363431a1c0c9507e5b569b6975d960bdb3bde31"
+    },
+    {
+      "path": "skills/peer-review/references/exemplar_reviews/complete_case_missing_data.md",
+      "size": 4289,
+      "sha256": "ac98b3498c604ec3c383e877269fb8921b5f42cc744174553c3ae08e6b8d6150"
     },
     {
       "path": "skills/peer-review/references/exemplar_reviews/data_leakage.md",
