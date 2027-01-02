@@ -42,6 +42,9 @@ models, authored from scratch**, not extracted from any published review.
   crediting users with pre-treatment survival time and distorting a protective-effect claim.
 - `outcome_assessment_unblinded.md` — a subjective trial primary outcome scored by people who
   knew the allocation when blinded assessment was feasible.
+- `case_control_diagnostic_sampling.md` — a two-gate (case-control) diagnostic accuracy study whose
+  sensitivity and specificity are presented as accuracy for a clinical role, with PPV and NPV taken
+  from the design's own prevalence.
 
 ## Curator guidelines (for adding more)
 
