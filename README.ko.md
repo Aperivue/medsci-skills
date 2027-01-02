@@ -150,4 +150,6 @@ MIT License입니다. [LICENSE](https://github.com/Aperivue/medsci-skills/blob/v
 reporting guideline 체크리스트는 원 출처의 조건을 유지합니다. 그중 몇 개는 공개 라이선스가 없어 원문 대신 직접 다시 쓴 요약으로만 넣었고, 항목별 기록은 [check-reporting의 LICENSES.md](https://github.com/Aperivue/medsci-skills/blob/v7.0.0/skills/check-reporting/references/LICENSES.md)에 있습니다.
 선택 의존성: `pdf_to_md.py`는 [pymupdf4llm](https://pymupdf.readthedocs.io)(AGPL-3.0)을 씁니다. 함께 배포하지 않으며, 필요하면 `pip install pymupdf4llm`으로 직접 설치합니다.
 
+[기여해 주신 분들](https://github.com/Aperivue/medsci-skills/blob/main/CONTRIBUTORS.md)께 감사드립니다.
+
 Built by [Aperivue](https://aperivue.com). Project page: [aperivue.com/skills](https://aperivue.com/skills).

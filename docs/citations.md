@@ -53,7 +53,8 @@ With your permission, it will be added below.
 ## Community contributions & external verification
 
 Documented independent engagement — external bug reports, fix verifications, and code
-contributions — each verified against its public GitHub thread.
+contributions — each verified against its public GitHub thread. The full list of contributors is in
+[`../CONTRIBUTORS.md`](../CONTRIBUTORS.md).
 
 | Date | Contributor | Contribution | Link |
 |---|---|---|---|

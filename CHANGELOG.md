@@ -11,6 +11,8 @@
   cohort, and an AI score against nodule diameter.
 - **Two journal profiles:** PLOS Digital Health (#842) and PLOS ONE (#844), each for `/find-journal` and
   `/write-paper`.
+- **Toxicon journal profile** for `/find-journal` and `/write-paper`, checked against the publisher's pages. By
+  @AnasBedr (#859).
 - **Three figure models in `/make-figures`:** the Love plot for covariate balance (#843), the alluvial (Sankey) plot
   for treatment sequences (#845) and the interrupted time series plot (#846).
 - **A review example in `/peer-review`** for an open-label trial whose subjective outcome is scored by an unblinded
@@ -80,6 +82,11 @@
   `10.1061/(ASCE)0733-9399(1983)109:6(1460)`. The last bracket was cut off, no registry holds what is left, and
   `/verify-refs` could report a real reference as `FABRICATED` and `/search-lit` its DOI as `DOI_UNRESOLVED`. The
   bracket is now kept when the DOI opens it, and still dropped when it belongs to the sentence, as in "(doi:10.1234/abc)".
+  Contributed by @DevMankad1 (#852).
+
+### Contributors to this version
+
+Thank you to @AnasBedr (#859), @DevMankad1 (#852) and @pinjun99 (#841, #842, #843, #844, #845, #846).
 
 ## [7.0.0] - 2026-12-27
 
@@ -253,7 +260,7 @@ numbers or misplaced figure elements in the situations below. Each line is expla
   of predicted risks.** Pass them as `flexible` and `predicted`. The `/analyze-stats` calibration guide
   now shows how to calculate the band. The legend moved below the plot, and the logistic fit is
   dash-dotted so that it differs from the flexible curve without colour.
-- **`/make-figures` has a nomogram guide** (PR #716, by an outside contributor). It lists what each axis must show, what a
+- **`/make-figures` has a nomogram guide** (contributed by @goktugozkanmd, #716). It lists what each axis must show, what a
   logistic, Cox or competing-risks model must publish so that readers can calculate the same risk, and which
   calibration to report beside it. It is guidance; no script draws the nomogram.
 - **`/model-scaffold` keeps a record of when the test set was used.** Each run of the generated `evaluate.py` that
@@ -353,11 +360,11 @@ numbers or misplaced figure elements in the situations below. Each line is expla
   either spelling, an Introduction, and its P value format. Clinical and Molecular Hepatology: what the
   6,000 words exclude, and 8 panels per figure. Medical Image Analysis: the required Statement of
   Significance and a 250-word abstract. Artificial Intelligence in Medicine: the APC.
-- **Eleven more points in four of those profiles are corrected** (issue #813, Zaious). J Korean Med Sci:
+- **Eleven more points in four of those profiles are corrected** (issue #813, reported by @Zaious). J Korean Med Sci:
   units, guideline, opinion and editorial limits, review time. JASN: AI may be used beyond language editing
   when it is reported. European Radiology: which article types need a graphical abstract, and its current
   template. Artificial Intelligence in Medicine: publication frequency.
-- **Six more journals have corrected profiles** (issue #813, contributed by Zaious in PR #819). Diabetes &
+- **Six more journals have corrected profiles** (issue #813, contributed by @Zaious in PR #819). Diabetes &
   Metabolism Journal: ISSN, publication charge, acceptance rate and submission site, which were blank.
   IEEE JBHI and Journal of Biomedical Informatics: article types. JMIR Medical Education: Viewpoint and
   Students' Corner limits. KJR: which limits count figures only. JAMIA: who publishes a journal it is
@@ -589,7 +596,8 @@ excluded counts from `qc/prisma_cascade.json`:** rounds 1 and 2 were calculated 
   that starts each entry with `*` or `•` is now split into entries. In BibTeX, `author = "..."` in
   double quotes was not read, so its authors were never checked; `AND` in capitals now separates
   names, and LaTeX letter commands (`\v{S}`, `\c{c}`, `\o`) no longer leave a stray letter.
-  **Re-run `/verify-refs` on `.bib` files that put authors in double quotes.**
+  **Re-run `/verify-refs` on `.bib` files that put authors in double quotes.** @chenyangsu reported the
+  double-quote problem first, with a fix and tests (#757).
 - **`/verify-refs` compares the named authors when a group is listed beside them.** One collective
   name in the cited or the CrossRef author list ("for the CONSORT Group") exempted the whole list,
   so a real DOI cited with invented authors came back `OK`. The group is now left out and the people
@@ -609,6 +617,7 @@ excluded counts from `qc/prisma_cascade.json`:** rounds 1 and 2 were calculated 
   phrasing can still be read as the rate. A row
   is also skipped when person-years is missing or 0. In `--data`, a negative event count that does
   not match its rate is a Major `RATE_BACKCALC` and does not abort the run.
+  Contributed by @pinjun99 (#764).
 - **`/check-reporting` PRISMA cascade excluded counts.** `prisma_cascade_check.py`
   computed `round1_to_round2.excluded` as `round1_total - round2_include` and
   `round2_to_round3.excluded` as `round2_include - (round3_include + round3_exclude)`.
@@ -620,7 +629,7 @@ excluded counts from `qc/prisma_cascade.json`:** rounds 1 and 2 were calculated 
   PENDING, is reported as `other_decisions` and not as an exclusion. The second old quantity, round-2 keeps minus
   round-3 decisions, is now `cascade_arithmetic.round3_unadjudicated.count`, not an
   exclusion; it compares totals, not record IDs, and does not change `submission_safe`. If you copied `excluded` from `qc/prisma_cascade.json` into
-  a flow diagram, re-check those boxes.
+  a flow diagram, re-check those boxes. Contributed by @pinjun99 (#776).
 
 ## [6.7.0] - 2026-12-08
 
@@ -805,6 +814,7 @@ when you pick them.
   other, so when the estimate had fewer decimals, OR 1.0 (1.03, 0.98) got only a Minor
   "not assessed" note and passed `--strict`. It is now a Major `RATIO_CI_IMPOSSIBLE`.
   Exact decimal comparisons prevent float rounding from misclassifying touching boundaries.
+  Contributed by @pinjun99 (#761).
 - **`/verify-refs` no longer reports a correct reference as an author MISMATCH when an author's
   surname has a particle.** Better BibTeX writes such names in the biblatex extended form
   (`family=Elm, given=Erik, prefix=von, useprefix=true`); the plain `Last, First` split read
@@ -1079,6 +1089,11 @@ another style.
   on the side that was read is still listed in `action_items`.
 
 ### Added
+
+- **Applied Clinical Informatics journal profile** for `/find-journal` and `/write-paper`. Contributed by
+  @rtmalikian (#708).
+- **`/make-figures`: a dose-response (restricted cubic spline) figure exemplar.** Contributed by @pinjun99 (#712).
+- **`/peer-review`: an example review comment on immortal-time bias.** Contributed by @pinjun99 (#713).
 
 - **`/present-paper`: a slide template and handout that are now the default look for a new deck.**
   `templates/slide_template/` ships `medsci_slides.pptx`, a template with no slides (31 layouts, including ten for research
@@ -2502,6 +2517,8 @@ This happened in two ways. First, lower-case letter-bearing IDs and postcodes we
 ## [5.25.0] - 2026-08-17
 
 ### Added
+
+- **Simplified Chinese README** (`README.zh-CN.md`). Contributed by @tomatotomata (#467).
 
 - **`/obsidian-paper-vault` — a folder of PDFs becomes an Obsidian vault.** The reference
   pipeline could sync a Zotero library into literature notes (`/lit-sync`), but not start from the
@@ -5082,7 +5099,7 @@ below; the release does not wait the usual 14 days because a wrong result is alr
   The other seven AI/extension checklists (CLAIM 2024, PROBAST+AI, STARD-AI, TRIPOD-LLM, DECIDE-AI,
   CONSORT-AI, SPIRIT-AI) were checked against their official sources and are faithful.
 - **The bundled TRIPOD+AI checklist was TRIPOD 2015 with `-AI` additions, not the official 2024
-  statement (issue #352, external report).** The file was labelled "TRIPOD+AI 2024" but carried the
+  statement (issue #352, reported by @zhang8630).** The file was labelled "TRIPOD+AI 2024" but carried the
   TRIPOD 2015 section sequence, non-canonical identifiers (`1-AI`, `10-AI-a`, …), and had no Open
   Science or Patient-and-Public-Involvement items. The official TRIPOD+AI 2024 (Collins et al., BMJ
   2024;385:e078378) is a **rewrite**: 27 main items, 52 subitems, with Open science (18) and PPI (19)
@@ -5574,10 +5591,10 @@ below; the release does not wait the usual 14 days because a wrong result is alr
 ### Fixed
 
 - **We invited contributors through the browser, then failed them with a Python script.** A
-  stranger's first pull request — five nephrology journal profiles, exactly what our "good first
+  first pull request from outside (#330, by @insanehahaha) — five nephrology journal profiles, exactly what our "good first
   issue" asked for — went red with `DISTRIBUTION_MANIFEST_DRIFT: … out of date — run python3
-  scripts/gen_distribution_manifest.py`. He had added ten shipped files, so the hashed inventory the
-  self-updater verifies against no longer matched. Nothing was wrong with his work. But CONTRIBUTING
+  scripts/gen_distribution_manifest.py`. It added ten shipped files, so the hashed inventory the
+  self-updater verifies against no longer matched. Nothing was wrong with the work. But CONTRIBUTING
   promises a browser-only path with **no git and no terminal**, and someone who accepts that
   invitation cannot run a Python script: we told them to do the one thing we had just promised they
   would never have to do. The gate stays strict — it protects the updater — but it now **names the
@@ -5749,7 +5766,7 @@ and `/find-cohort-gap` opened to researchers who do not have a named public coho
   an acronym, not on any lowercase-then-uppercase transition — so `mRNA`, `hTERT`, `nnU-Net`, `pH`
   and `1,2-dichloroethane` do not fire. A gate is only worth having if a clean run means something.
 
-- **`/find-cohort-gap` accepts your own cohort** (issue #69, requested by an external user).
+- **`/find-cohort-gap` accepts your own cohort** (issue #69, requested by @Rochelle1995).
   The skill used to start from a *named* database — NHIS, UK Biobank, and the handful of registries it
   knows about. Most researchers do not have one of those: they have an institutional registry, a
   single-centre EMR export, or a specialty cohort, described by a data dictionary nobody else has ever
@@ -6002,7 +6019,7 @@ demo. Additive and backward-compatible; **55 skills / 44 guidelines / 51 integri
   missing-input exit code and the WARN-tolerated (no app.xml) path. CI-wired. No skill-logic change.
 
 - **Backbone full-text readiness gate for `/write-paper`** (`skills/write-paper/scripts/gate_backbone_fulltext.py`,
-  issues #4 + #8). Phase 0 records a backbone article (`project.yaml::backbone_article`), but nothing forced
+  issues #4 + #8, proposed by @ibadmursalov-crypto). Phase 0 records a backbone article (`project.yaml::backbone_article`), but nothing forced
   its **full text** to be extracted before drafting — so the draft could follow an abstract. The gate resolves
   the backbone (via `project.yaml`, or `--backbone`, mapping citekey→DOI from `refs.bib`) and confirms an
   extracted Markdown full text exists and is substantial: `BACKBONE_FULLTEXT_MISSING` (nothing extracted),
@@ -6061,6 +6078,11 @@ demo. Additive and backward-compatible; **55 skills / 44 guidelines / 51 integri
   single source of truth); gate outputs (split-leakage, training-hygiene, explainability-report) are all
   clean; references were verified with `/verify-refs`. Tooling demonstration, not a clinical claim. README
   "Live Demos" now lists four pipelines.
+
+### Fixed
+
+- **`/render-pdf-doc` works on Windows.** The dependency check finds MiKTeX from Git Bash, and Korean text falls back to
+  Malgun Gothic (#286). Reported (#68) and verified on Windows 11 by @Rochelle1995.
 
 ## [5.17.0] - 2026-07-04
 
