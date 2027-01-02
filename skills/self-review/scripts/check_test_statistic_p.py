@@ -224,7 +224,11 @@ STAT_RES = (
 )
 _MANT = r"\d*[.·]?\d+"
 _MUL_EXPLICIT = r"\s*(?:[×xX*⋅]|\\(?:times|cdot)(?![A-Za-z]))\s*"
-_MUL = r"(?:" + _MUL_EXPLICIT + r"|\s+·\s+)"
+# The same set without the star, for the unparsed-tail branch: a star before a 10 is
+# owned by its own alternative there, which requires an exponent cue. A lookbehind
+# cannot express "not a star and any run of spaces" (Python needs a fixed width), so
+# the star is excluded from the class instead.
+_MUL_EXPLICIT_NOSTAR = r"\s*(?:[×xX⋅]|\\(?:times|cdot)(?![A-Za-z]))\s*"
 _INT = r"[-−–+]?\s?\d+"
 _EXP10_STRICT = (
     r"(?:"
@@ -240,22 +244,27 @@ _EXP10_STRICT = (
 )
 _EXP10_AFTER_MUL = r"(?:" + _EXP10_STRICT + r"|[-–]\s?\d+(?![\d]|[.·,]\d))"
 _PTAIL_ATOM = r"(?:\^\s*(?:\{[^}]*\}|\([^)]*\))|(?i:<sup>)[^<]*(?i:</sup>)|\.(?=\d)|[^\s,;.)\]$|])"
-_EXP_HINT = r"\s*(?:[\^⁻⁺⁰¹²³⁴⁵⁶⁷⁸⁹{]|(?i:<sup\b)|[-−–+]\s*\S)"
+_EXP_HINT = r"\s*(?:[\^⁻⁺⁰¹²³⁴⁵⁶⁷⁸⁹{]|(?i:<sup\b))"
 # comma: a decimal comma ("P < 0,001"), which would otherwise be read as P < 0.
 # ptail: an unparsed scientific-notation continuation ("× 10^{foo}", "1e-4.2"), so the
-# P is never read truncated to its bare mantissa. A spaced middle dot ("· 10 patients") is
-# treated as a tail only when 10 is followed by an exponent cue.
+# P is never read truncated to its bare mantissa. A spaced middle dot and a significance
+# star are separators far more often than multipliers ("P = .14 · 10–12 weeks",
+# "P = .001* 10 patients withdrew"), so either one before a 10 is read as an exponent only
+# when an explicit exponent cue follows: a caret, a superscript, <sup>, or (for the middle
+# dot) a true minus sign. A plain hyphen or en dash after the 10 is not a cue.
 P_RE = re.compile(
     r"(?<![A-Za-z0-9_])[Pp](?:\s*[-‐‑]?\s*value)?\s*"
     r"(?P<op><=|>=|≤|≥|\\leq?(?![A-Za-z])|\\geq?(?![A-Za-z])|=|<|>)\s*"
     r"(?:"
     r"10\s*(?P<bare_exp>" + _EXP10_STRICT + r")"
     r"|(?P<mant>" + _MANT + r")"
-    r"(?:" + _MUL + r"10\s*(?P<mul_exp>" + _EXP10_AFTER_MUL + r")"
+    r"(?:" + _MUL_EXPLICIT + r"10\s*(?P<mul_exp>" + _EXP10_AFTER_MUL + r")"
+    r"|\s+·\s+10\s*(?P<dot_exp>" + _EXP10_STRICT + r")"
     r"|[eE]\s*(?P<e_exp>[-−–+]?\d+)(?![\d]|[.·,]\d))?"
     r")"
     r"(?P<comma>,\d+)?"
-    r"(?P<ptail>(?:" + _MUL_EXPLICIT + r"10(?![\d])"
+    r"(?P<ptail>(?:" + _MUL_EXPLICIT_NOSTAR + r"10(?![\d])"
+    r"|\s*\*\s*10(?=" + _EXP_HINT + r"|\s*\*\*)"
     r"|\s+·\s+10(?=" + _EXP_HINT + r")"
     r"|[eE]\s*(?:[-−–+^⁻⁺{(]|\d))" + _PTAIL_ATOM + r"*)?"
 )
@@ -484,7 +493,8 @@ def check_text(text: str, alpha: Decimal) -> tuple[list[dict], int, int]:
                                      f"('{other.group(0)}'), not from the printed statistic; "
                                      "check it by hand."))
                 continue
-            exp_raw = pm.group("bare_exp") or pm.group("mul_exp") or pm.group("e_exp")
+            exp_raw = (pm.group("bare_exp") or pm.group("mul_exp") or pm.group("dot_exp")
+                       or pm.group("e_exp"))
             rep = _p_reported(pm.group("op"), pm.group("mant"), exp_raw)
             if rep is None:
                 claims.append(_claim("P_STAT_NOT_ASSESSED", "Minor", where,

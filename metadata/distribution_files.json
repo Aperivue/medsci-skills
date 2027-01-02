@@ -6438,8 +6438,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_test_statistic_p.py",
-      "size": 36066,
-      "sha256": "02641e3b60c792479350162b78b6209f5706a68399aed5caaf6bfc099c918e0c"
+      "size": 36825,
+      "sha256": "df399eaa6155bcaf6f37da1d5d08115cd9faea66d439b688f5d7655044006d05"
     },
     {
       "path": "skills/self-review/scripts/check_test_statistic_p_challenge/expected/bad.txt",

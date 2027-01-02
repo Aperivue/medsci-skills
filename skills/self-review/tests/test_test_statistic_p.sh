@@ -31,6 +31,8 @@
 #                 2*scipy.stats.norm.sf(2.305 / 2.315) = 0.021167 / 0.020613  (z = 2.31, p‐value = 0.021 consistent)
 #   scipy 1.17.1  2*scipy.stats.t.sf(4.235 / 4.245, 48) = 1.028e-04 / 9.951e-05 (t(48) = 4.24, P = 1.0 × 10⁻⁴ / 10⁻⁴)
 #                 2*scipy.stats.t.sf(3.995 / 4.005, 48) = 2.215e-04 / 2.146e-04 (t(48) = 4.00, P = 2.2 × 10⁻⁴)
+#                 2*scipy.stats.t.sf(1.495 / 1.505, 48) = 0.141460 / 0.138877 (t(48) = 1.50, P = .14 before a
+#                   spaced '·' separator: consistent, because the '·' is not read as a multiplier)
 #   R 4.3.3       x <- (0:200)/25; any(x >= 3.465 & x <= 3.475)  -> FALSE (mean 3.47, n 25: GRIM Major)
 #                 any(x >= 3.475 & x <= 3.485)                   -> TRUE  (mean 3.48, n 25: consistent)
 #                 y <- (0:400)/28; any(y >= 5.185 & y <= 5.195)  -> FALSE (mean 5.19, n 28: GRIM Major)
@@ -252,6 +254,32 @@ check "malformed / fractional / positive-exponent scientific P: never truncated,
     js 'd["summary"]["verdict"] == "NOT_ASSESSED" and d["summary"]["n_major"] == 0 and d["summary"]["n_statistics_checked"] == 0 and codes == ["P_STAT_NOT_ASSESSED"] * 6'
 check "malformed / positive-exponent scientific P: exit 2 under --strict" \
     test "$(rc python3 "$SCRIPT" --manuscript "$TMP/sci_unparsed.md" --strict)" -eq 2
+
+# A spaced '·' and a significance star are separators far more often than multipliers, so
+# neither is read as scientific notation unless an exponent cue follows the 10 (E). A plain
+# hyphen or en dash is not a cue: A-C must stay clean and D must stay Major, as on main.
+cat <<'EOF' > "$TMP/sci_separator.md"
+A: t(48) = 1.50, P = .14 · 10–12 weeks.
+B: t(48) = 1.50, P = .14 · 10-12 weeks.
+C: t(48) = 2.10, P = .041 · 10-year follow-up.
+D: t(48) = 0.50, P = .001* 10 patients withdrew.
+E: t(48) = 4.24, P = 1.0 · 10⁻⁴.
+F: t(48) = 0.50, P = .001*  10 patients withdrew.
+G: t(48) = 0.50, P = .001*10 patients withdrew.
+EOF
+run --manuscript "$TMP/sci_separator.md"
+check "separator before a 10 ('· 10–12 weeks', '· 10-12', '· 10-year', '* 10 patients'): not read as an exponent, 7 checked, only the wrong P (L4) Major among A-E" \
+    js 'd["summary"]["n_statistics_checked"] == 7 and any(c["where"] == "L4" and c["severity"] == "Major" and c["verdict"] == "P_STAT_DECISION_ERROR" and "P = .001" in c["detail"] for c in d["claims"])'
+# The star must be a separator whatever spacing follows it. A fixed-width lookbehind cannot
+# say "not a star, then any run of spaces", so the star is excluded from the tail's multiplier
+# class instead and its own alternative owns it; without that, two spaces (F) dropped the
+# wrong P from Major to P_STAT_NOT_ASSESSED, which main reports as Major.
+check "a star before a 10 is a separator at any spacing (none, one space, two spaces): all three wrong Ps stay Major" \
+    js 'sorted(c["where"] for c in d["claims"] if c["severity"] == "Major") == ["L4", "L6", "L7"] and not any(c["verdict"] == "P_STAT_NOT_ASSESSED" for c in d["claims"])'
+check "spaced '·' with a real exponent (P = 1.0 · 10⁻⁴) is still read as scientific notation, not truncated to 1.0" \
+    js 'd["summary"]["n_statistics_checked"] == 7 and not any(c["where"] == "L5" for c in d["claims"])'
+check "separator before a 10: exit 1 under --strict (the star case alone)" \
+    test "$(rc python3 "$SCRIPT" --manuscript "$TMP/sci_separator.md" --strict)" -eq 1
 check "no input flag: exit 2" test "$(rc python3 "$SCRIPT")" -eq 2
 check "missing manuscript: exit 2" test "$(rc python3 "$SCRIPT" --manuscript "$TMP/nope.md")" -eq 2
 check "--alpha 1.5: exit 2" test "$(rc python3 "$SCRIPT" --manuscript "$FX/tsp_bad.md" --alpha 1.5)" -eq 2
