@@ -4153,8 +4153,8 @@
     },
     {
       "path": "skills/peer-review/references/exemplar_reviews/README.md",
-      "size": 3444,
-      "sha256": "7e63318684fd33d478d84474b33793c4e1a9e62e2602a637468e88ccdb94990f"
+      "size": 3683,
+      "sha256": "e79766eed985943a281c6ea020cc04bf4f81e49dcac8905f28c978f8123f0974"
     },
     {
       "path": "skills/peer-review/references/exemplar_reviews/ai_overclaiming.md",
@@ -4195,6 +4195,11 @@
       "path": "skills/peer-review/references/exemplar_reviews/outcome_assessment_unblinded.md",
       "size": 4647,
       "sha256": "3f5879f0c9b0c6de445670091d58b21a3d55e885e95d3b1e2c73dc988148c87f"
+    },
+    {
+      "path": "skills/peer-review/references/exemplar_reviews/prediction_model_too_few_events.md",
+      "size": 4298,
+      "sha256": "f8bcc401038cdbb4c87796802efcb1279c60ded71280bcbd03c1aa4f45116969"
     },
     {
       "path": "skills/peer-review/references/exemplar_reviews/reference_standard_validity.md",
