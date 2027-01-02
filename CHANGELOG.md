@@ -3365,6 +3365,9 @@ anonymisation gate passed a double-blind institution leak, the language linter a
 
 ### Added
 
+- **Three nephrology journal profiles** (AJKD, JASN and Kidney International) for `/find-journal` and `/write-paper`.
+  Contributed by @insanehahaha (#330).
+
 - **`CLAUDE.md` — the held-out corpus fence, moved out of a prompt and into the repository.**
   `_corpus/heldout/` exists to be material no detector was written knowing about, and its protocol
   spends a *fresh* corpus by the act of **reading it**. That rule lived in `reverse_engineer/HELDOUT.md`

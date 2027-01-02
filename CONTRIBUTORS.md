@@ -1,7 +1,7 @@
 # Contributors
 
 Thank you to everyone who has sent a change, reported a problem or tested a fix. This page lists every outside
-contributor whose pull request was merged, or whose report or proposal led to a change. It uses public GitHub
+contributor whose pull request was merged, or whose report, proposal or test led to a change or came first. It uses public GitHub
 handles and is in order of first contribution.
 
 GitHub's own [contributors graph](https://github.com/Aperivue/medsci-skills/graphs/contributors) counts commits only, so people who reported a problem
@@ -30,7 +30,7 @@ or tested a fix do not appear there.
 | [@DevMankad1](https://github.com/DevMankad1) | `/verify-refs` and `/search-lit` keep a closing bracket that belongs to the DOI | [#852](https://github.com/Aperivue/medsci-skills/pull/852) |
 | [@AnasBedr](https://github.com/AnasBedr) | Toxicon journal profile | [#859](https://github.com/Aperivue/medsci-skills/pull/859) |
 
-## Reports, proposals and testing that led to a change
+## Reports, proposals and testing
 
 | Contributor | Contribution | Link |
 |---|---|---|
@@ -38,7 +38,7 @@ or tested a fix do not appear there.
 | [@Rochelle1995](https://github.com/Rochelle1995) | Reported that `/render-pdf-doc` failed on Windows, then verified the fix on Windows 11; proposed local codebooks as input to `/find-cohort-gap` | [#68](https://github.com/Aperivue/medsci-skills/issues/68), [#69](https://github.com/Aperivue/medsci-skills/issues/69), [#286](https://github.com/Aperivue/medsci-skills/pull/286) |
 | [@zhang8630](https://github.com/zhang8630) | Reported that the TRIPOD+AI checklist did not match the official 2024 version | [#352](https://github.com/Aperivue/medsci-skills/issues/352) |
 | [@Dr-HSU](https://github.com/Dr-HSU) | Reported that separately de-identified batches could mix up patients when merged | [#695](https://github.com/Aperivue/medsci-skills/issues/695) |
-| [@chenyangsu](https://github.com/chenyangsu) | First to report, with a fix and tests, that `/verify-refs` skipped authors in double-quoted BibTeX fields | [#757](https://github.com/Aperivue/medsci-skills/pull/757) |
+| [@chenyangsu](https://github.com/chenyangsu) | First to report, with a fix and tests, that `/verify-refs` skipped authors in double-quoted BibTeX fields; fixed separately in [#785](https://github.com/Aperivue/medsci-skills/pull/785) | [#757](https://github.com/Aperivue/medsci-skills/pull/757) |
 
 Missing, or want your entry changed or removed? [Open an issue](https://github.com/Aperivue/medsci-skills/issues) or say so in your pull request.
 
