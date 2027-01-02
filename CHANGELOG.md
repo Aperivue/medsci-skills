@@ -11,12 +11,12 @@
   cohort, and an AI score against nodule diameter.
 - **Two journal profiles:** PLOS Digital Health (#842) and PLOS ONE (#844), each for `/find-journal` and
   `/write-paper`.
-- **Toxicon journal profile** for `/find-journal` and `/write-paper`, checked against the publisher's pages. By
-  @AnasBedr (#859).
 - **Three figure models in `/make-figures`:** the Love plot for covariate balance (#843), the alluvial (Sankey) plot
   for treatment sequences (#845) and the interrupted time series plot (#846).
 - **A review example in `/peer-review`** for an open-label trial whose subjective outcome is scored by an unblinded
   clinician (#841). All six are by @pinjun99.
+- **Toxicon journal profile** for `/find-journal` and `/write-paper`, checked against the publisher's pages. By
+  @AnasBedr (#859).
 - **`/define-variables`** covers variables that a language model extracted from reports or images: what to record about
   the run, and how to check a sample against readers. The operationalization table has a new value source, `LLM-coded`.
 - **`/search-lit`** (Build on Prior Work) asks how many independent data sources stand behind a finding, so that five
