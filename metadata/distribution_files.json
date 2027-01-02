@@ -2463,8 +2463,8 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/README.md",
-      "size": 14713,
-      "sha256": "d2b1f3cf43bb96c9d3780fd78339c4b2f6a855e3ab6b8a4e56fb414fbb8fde48"
+      "size": 15552,
+      "sha256": "44b65143a4f09c20c7365902b4dfebdcff2dd423d0bbc3b2b3f49f7e755e3c18"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/ai_assistance_effect.md",
@@ -2600,6 +2600,11 @@
       "path": "skills/make-figures/references/exemplar_plots/swimmer_plot.md",
       "size": 3239,
       "sha256": "a239eb48e8c4910af337165a87973d6015172037c22a2e81340e35e23396b42d"
+    },
+    {
+      "path": "skills/make-figures/references/exemplar_plots/upset_plot.md",
+      "size": 4741,
+      "sha256": "47932ea4b0f0ad0f02a488681633311fb29b2da1ab213448c6a880fff55f2b12"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/waterfall_plot.md",

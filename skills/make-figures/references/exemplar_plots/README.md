@@ -160,6 +160,13 @@ the figure types that do not yet have a generator.
   censored / treatment-free kept as states** so each axis sums to the index cohort, ribbon width on one
   scale with n and % per stratum, the **line-of-therapy algorithm** and follow-up in the caption; never
   a treatment-effect claim and never a timing view. Pairs `swimmer_plot.md` and `cumulative_incidence.md`.
+- `upset_plot.md` — UpSet plot of set intersections (co-occurring conditions, shared variants or
+  failure cases): membership matrix with the "no set" bucket, intersection bars sorted by size on
+  an explicit unit, **marginal set-size bars on the same scale**, the denominator the study N
+  reconciles to, the truncation cut and dropped tail stated, set ascertainment (window/source),
+  and — if overlap is called beyond chance — the expected-under-independence comparison with its
+  multiplicity correction. Never a disguised bar chart for one mutually exclusive variable.
+  Pairs `confusion_matrix.md` (two-set case) and the contingency table-type.
 
 ## Curator guidelines (for adding more)
 
