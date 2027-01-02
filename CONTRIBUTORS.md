@@ -1,7 +1,7 @@
 # Contributors
 
-Thank you to everyone who has sent a change, reported a problem or tested a fix. This page lists every outside
-contributor whose pull request was merged, or whose report, proposal or test led to a change or came first. It uses public GitHub
+Thank you to everyone who has sent a change, reported a problem or tested a fix. This page lists outside
+contributors whose pull request was merged, or whose report, proposal or test led to a change or came first. It uses public GitHub
 handles and is in order of first contribution.
 
 GitHub's own [contributors graph](https://github.com/Aperivue/medsci-skills/graphs/contributors) counts commits only, so people who reported a problem
@@ -22,7 +22,6 @@ or tested a fix do not appear there.
 | [@aniruddhaadak80](https://github.com/aniruddhaadak80) | SHAP beeswarm figure exemplar and a review example on comparator adequacy | [#541](https://github.com/Aperivue/medsci-skills/pull/541), [#542](https://github.com/Aperivue/medsci-skills/pull/542) |
 | [@rtmalikian](https://github.com/rtmalikian) | Italian and Spanish de-identification packs, reuse of an earlier de-identification mapping, one citation style, and the JAMIA and Applied Clinical Informatics profiles | [#544](https://github.com/Aperivue/medsci-skills/pull/544), [#687](https://github.com/Aperivue/medsci-skills/pull/687), [#692](https://github.com/Aperivue/medsci-skills/pull/692), [#697](https://github.com/Aperivue/medsci-skills/pull/697), [#705](https://github.com/Aperivue/medsci-skills/pull/705), [#708](https://github.com/Aperivue/medsci-skills/pull/708) |
 | [@Steve0012345](https://github.com/Steve0012345) | JAMA Surgery profile and funnel plot exemplar | [#690](https://github.com/Aperivue/medsci-skills/pull/690), [#691](https://github.com/Aperivue/medsci-skills/pull/691) |
-| @dajiaohuang | `/deidentify` refuses a table that repeats a column name | [#701](https://github.com/Aperivue/medsci-skills/commit/2afbad6eef9d43909595c05a725fe29c676bef65) |
 | [@dhruva207-ctrml](https://github.com/dhruva207-ctrml) | Raincloud plot exemplar | [#703](https://github.com/Aperivue/medsci-skills/pull/703) |
 | [@pinjun99](https://github.com/pinjun99) | Three journal profiles, five figure exemplars, three review examples, and fixes to three checks (confidence intervals, event rates, PRISMA counts) | [#711](https://github.com/Aperivue/medsci-skills/pull/711), [#712](https://github.com/Aperivue/medsci-skills/pull/712), [#713](https://github.com/Aperivue/medsci-skills/pull/713), [#758](https://github.com/Aperivue/medsci-skills/pull/758), [#759](https://github.com/Aperivue/medsci-skills/pull/759), [#761](https://github.com/Aperivue/medsci-skills/pull/761), [#764](https://github.com/Aperivue/medsci-skills/pull/764), [#776](https://github.com/Aperivue/medsci-skills/pull/776), [#841](https://github.com/Aperivue/medsci-skills/pull/841), [#842](https://github.com/Aperivue/medsci-skills/pull/842), [#843](https://github.com/Aperivue/medsci-skills/pull/843), [#844](https://github.com/Aperivue/medsci-skills/pull/844), [#845](https://github.com/Aperivue/medsci-skills/pull/845), [#846](https://github.com/Aperivue/medsci-skills/pull/846) |
 | [@goktugozkanmd](https://github.com/goktugozkanmd) | Prognostic nomogram figure exemplar | [#716](https://github.com/Aperivue/medsci-skills/pull/716) |
@@ -40,7 +39,8 @@ or tested a fix do not appear there.
 | [@Dr-HSU](https://github.com/Dr-HSU) | Reported that separately de-identified batches could mix up patients when merged | [#695](https://github.com/Aperivue/medsci-skills/issues/695) |
 | [@chenyangsu](https://github.com/chenyangsu) | First to report, with a fix and tests, that `/verify-refs` skipped authors in double-quoted BibTeX fields; fixed separately in [#785](https://github.com/Aperivue/medsci-skills/pull/785) | [#757](https://github.com/Aperivue/medsci-skills/pull/757) |
 
-Missing, or want your entry changed or removed? [Open an issue](https://github.com/Aperivue/medsci-skills/issues) or say so in your pull request.
+If you want your name removed or changed, or if you are missing, let us know: [open an issue](https://github.com/Aperivue/medsci-skills/issues)
+or comment on your pull request.
 
 ## How to contribute
 
