@@ -160,6 +160,11 @@ the figure types that do not yet have a generator.
   censored / treatment-free kept as states** so each axis sums to the index cohort, ribbon width on one
   scale with n and % per stratum, the **line-of-therapy algorithm** and follow-up in the caption; never
   a treatment-effect claim and never a timing view. Pairs `swimmer_plot.md` and `cumulative_incidence.md`.
+- `upset_plot.md` — UpSet plot of set intersections (multimorbidity, which tests flagged a case):
+  **exclusive** intersection bars with counts, a combination matrix on the same column grid, set-size
+  bars, the **denominator and the "none" count** so the bars add up to the cohort, stated ordering, and
+  the **total hidden below any display threshold**; missing membership never counted as absence, one
+  counting unit, no cause or sequence read from overlap. Replaces a Venn diagram beyond three sets.
 
 ## Curator guidelines (for adding more)
 
