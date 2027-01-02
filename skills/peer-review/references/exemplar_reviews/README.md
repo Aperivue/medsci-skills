@@ -42,6 +42,9 @@ models, authored from scratch**, not extracted from any published review.
   crediting users with pre-treatment survival time and distorting a protective-effect claim.
 - `outcome_assessment_unblinded.md` — a subjective trial primary outcome scored by people who
   knew the allocation when blinded assessment was feasible.
+- `prediction_model_too_few_events.md` — a prediction model selected from many candidate parameters
+  on few outcome events, with apparent (development-data) performance reported as the expected
+  performance and no internal validation.
 
 ## Curator guidelines (for adding more)
 
