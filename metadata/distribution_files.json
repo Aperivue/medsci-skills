@@ -2463,8 +2463,8 @@
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/README.md",
-      "size": 14713,
-      "sha256": "d2b1f3cf43bb96c9d3780fd78339c4b2f6a855e3ab6b8a4e56fb414fbb8fde48"
+      "size": 15229,
+      "sha256": "93916c0eec10730047dbfbc3b203435ae978a0c91dc40c26387f10ef70d19bc6"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/ai_assistance_effect.md",
@@ -2550,6 +2550,11 @@
       "path": "skills/make-figures/references/exemplar_plots/manhattan_plot.md",
       "size": 4097,
       "sha256": "60b2ada79a65162b1697fad23e168645355f7b090064b2a356ebebef38fb0f6b"
+    },
+    {
+      "path": "skills/make-figures/references/exemplar_plots/meta_regression_bubble.md",
+      "size": 4778,
+      "sha256": "8dfb77be06cddef87624fc8ca78fd8e0970fd7ae019ae9ec670f49935ac33243"
     },
     {
       "path": "skills/make-figures/references/exemplar_plots/model_comparison_leaderboard.md",
