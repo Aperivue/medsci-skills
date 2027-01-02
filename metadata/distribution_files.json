@@ -183,8 +183,8 @@
     },
     {
       "path": "skills/add-journal/SKILL.md",
-      "size": 12998,
-      "sha256": "1d750e8ffed55cbf00118901b4f645086ca46b535ba51f6a47394a96a6e1a504"
+      "size": 13263,
+      "sha256": "8cc6c24df6103f7ab4455105022b35043ede2a4b99a6d85165342bbd3875d1a6"
     },
     {
       "path": "skills/add-journal/references/write_paper_profile_template.md",
@@ -1855,6 +1855,11 @@
       "path": "skills/find-journal/references/journal_profiles/The_Lancet_Digital_Health.md",
       "size": 2172,
       "sha256": "166bfecb971ba39234bf4de3644de20a8e83d6b7506b80f1b3f90460eb006315"
+    },
+    {
+      "path": "skills/find-journal/references/journal_profiles/Toxicon.md",
+      "size": 1874,
+      "sha256": "b91d8daf41ff07d6760092acf9a949b6c744389128d7ebe0d5c0f1a4d96631b3"
     },
     {
       "path": "skills/find-journal/references/journal_profiles/World_Journal_of_Hepatology.md",
@@ -7640,6 +7645,11 @@
       "path": "skills/write-paper/references/journal_profiles/The_Lancet_Digital_Health.md",
       "size": 8944,
       "sha256": "723b0f5e91be86298401ea2f1b6e76675881675de1a7622dde8de906f0033a2f"
+    },
+    {
+      "path": "skills/write-paper/references/journal_profiles/Toxicon.md",
+      "size": 7718,
+      "sha256": "5589bb21c5d49d83141dfae53414e98c38efbed745c2524ae0dc33a0f425e831"
     },
     {
       "path": "skills/write-paper/references/journal_profiles/World_Journal_of_Hepatology.md",

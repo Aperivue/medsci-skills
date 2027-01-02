@@ -28,6 +28,19 @@ final release approval at every stage.
    (see [`CONTRIBUTING.md`](../CONTRIBUTING.md) and [`SECURITY.md`](../SECURITY.md)).
 5. New deterministic scripts ship a challenge/regression test wired into CI.
 
+## Crediting outside contributors
+
+When an outside pull request is merged, or an outside report or proposal leads to a change:
+
+1. Add the person to [`CONTRIBUTORS.md`](../CONTRIBUTORS.md): public GitHub handle and one line, no real name.
+2. Name them in the `CHANGELOG.md` entry ("Contributed by @handle (#number)" or "reported by @handle") and under
+   `### Contributors to this version` in `## [Unreleased]`.
+3. Keep them on GitHub's contributors graph, which counts commit authors and co-authors on `main`. A squash merge
+   of their own pull request does this. When their code or text is redone in a maintainer's pull request instead, end
+   the squash commit message with `Co-authored-by: <handle> <ID+handle@users.noreply.github.com>`. `ID` is the `id` at
+   `https://api.github.com/users/<handle>`. Do not use it for a report alone, and do not copy a private
+   e-mail address into a commit.
+
 ## Release checklist
 
 A release is cut from `main` by pushing a version tag; `release.yml` builds the
@@ -46,11 +59,16 @@ it simply does not gate.)
      so the accumulated items stay under it; do **not** insert a new `## [x.y.z]` header *above*
      `## [Unreleased]` (that orphans the items under a stale Unreleased heading). Verify with
      `grep '^## \[' CHANGELOG.md`.
+   - `CHANGELOG.md` — end the version's section with `### Contributors to this version`: every outside
+     contributor since the last tag, as `@handle (#number)`, reporters included. `release.yml` copies the
+     section into the GitHub release notes. Compare it with `CONTRIBUTORS.md` and with the outside pull
+     requests merged since the last tag. Leave the heading out when there were none.
    - `CITATION.cff` — `version` + `date-released`.
    - `package.json` — `version` (npm).
    - `README.md`, `README.ko.md`, `README.zh-CN.md` — point the pinned `blob/vX.Y.Z` links and the
      `npx medsci-skills@X.Y.Z` example at the new version, and pin any
-     `blob/main` link that stood in for a file the previous tag lacked.
+     `blob/main` link that stood in for a file the previous tag lacked. The `CONTRIBUTORS.md` link stays on
+     `main`, so that it always shows the current list.
 3. **Regenerate the distribution manifest + catalogs:**
    - `python3 scripts/gen_distribution_manifest.py` — refreshes `distribution_manifest.json`
      (version, from `CITATION.cff`) + the `distribution_files.json` inventory. Run
