@@ -26,6 +26,6 @@ toxinology, venom, antivenom, natural toxins, envenoming, poisoning, pharmacolog
 - **Field:** Toxinology and natural-toxin research
 
 ## Special Notes
-Affiliated with the International Society on Toxinology, Brazilian Society of Toxinology and North American Society of Toxinology. Prefer this journal for natural-toxin studies, rather than synthetic chemical toxicity; Toxicon: X has the same scope and an open-access-only model. AI policy: supervised author assistance is permitted with disclosure; figure use depends on image category. See the detailed Toxicon profile.
+Affiliated with the International Society on Toxinology, Brazilian Society of Toxinology and North American Society of Toxinology. Prefer this journal for natural-toxin studies, rather than synthetic chemical toxicity; Toxicon: X has the same scope but differs in access model (fully open access) and indexing status; confirm the current indexing of each title. AI policy: supervised author assistance is permitted with disclosure; figure use depends on image category. See the detailed Toxicon profile.
 
 <!-- Verified 2027-01 against the Toxicon homepage and guide for authors, ISSN Portal records https://portal.issn.org/resource/ISSN/0041-0101 and https://portal.issn.org/resource/ISSN/1879-3150, and Elsevier's December 2026 AI policy https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals. -->

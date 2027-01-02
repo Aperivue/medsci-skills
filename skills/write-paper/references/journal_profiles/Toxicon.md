@@ -8,7 +8,7 @@
 - **ISSN**: 0041-0101 (print), 1879-3150 (online)
 - **Frequency**: [TODO: verify at journal site]
 - **Impact Factor**: 2.8 (publisher homepage, 2027-01; JCR year [TODO: verify at journal site])
-- **Open Access**: Hybrid; subscription route has no publication fee; optional OA APC USD 3,350 before taxes (2027-01).
+- **Open Access**: Hybrid; subscription route has no publication fee; optional OA APC: [open access options](https://www.sciencedirect.com/journal/toxicon/publish/open-access-options) lists USD 3,350, whereas [Journal Insights](https://www.sciencedirect.com/journal/toxicon/about/insights) lists USD 3,420 (both before taxes; checked 2027-01-02). Publisher pages disagree; confirm the applicable fee during submission.
 - **Acceptance rate**: Not found in the consulted homepage and guide [TODO: verify at journal site].
 - **Peer review**: Single-anonymized; editorial screening, normally at least two reviewers.
 
@@ -20,9 +20,9 @@
 | Short communication | 5 double-spaced pages excluding references and display items | 75 words | Not found | 2 total |
 | Correspondence | Not found | Not found | Not found | Not found |
 | Review / short review | Not found | General guidance: 250 words | Not found | Not found |
-| Case report | Not found | General guidance: 250 words | Not found | Not found |
+| Case report | 2,500 words total (longer justified for complex cases); see caveat below | General guidance: 250 words | ≤15; see caveat below | Not found |
 
-“Not found” denotes limits not verified in the consulted guide, not permission for unlimited length. Recheck article-type limits at submission. Short communications have no IMRAD subdivisions.
+“Not found” denotes limits not verified in the consulted guide, not permission for unlimited length. Recheck article-type limits at submission. Short communications have no IMRAD subdivisions. The case report limits appear in the Toxicon author guide after the submission checklist under a section headed for Toxicon: X; confirm their applicability with the journal.
 
 ---
 
@@ -96,7 +96,7 @@ https://www.sciencedirect.com/journal/toxicon/publish/guide-for-authors
 
 ## Positioning
 
-Choose Toxicon for natural-toxin research with a substantive toxinology contribution. For an equivalent scope with mandatory open access, consider Toxicon: X. For broader mechanistic or predictive toxicology not limited to natural toxins, compare Toxicology Letters.
+Choose Toxicon for natural-toxin research with a substantive toxinology contribution. For the same scope with mandatory open access, consider Toxicon: X. The Toxicon guide also distinguishes the two titles by indexing status; check current index coverage before choosing. For broader mechanistic or predictive toxicology not limited to natural toxins, compare Toxicology Letters.
 
 | Dimension | Toxicon | Toxicon: X | Toxicology Letters |
 |-----------|---------|------------|--------------------|
@@ -105,4 +105,4 @@ Choose Toxicon for natural-toxin research with a substantive toxinology contribu
 | Impact factor displayed 2027-01 | 2.8 | 3.2 | 3.1 |
 | Emphasis | Hybrid | Full OA | Hybrid |
 
-<!-- Verified 2027-01: Toxicon homepage https://www.sciencedirect.com/journal/toxicon and guide https://www.sciencedirect.com/journal/toxicon/publish/guide-for-authors (Article types, Peer review, Writing and formatting, Research data, AI disclosure and figures); ISSN Portal https://portal.issn.org/resource/ISSN/0041-0101 and https://portal.issn.org/resource/ISSN/1879-3150; linked clinical-report PDF and Elsevier December 2026 policy at above URLs; comparison scopes https://www.sciencedirect.com/journal/toxicon-x and https://www.sciencedirect.com/journal/toxicology-letters. -->
+<!-- Verified 2027-01: Toxicon homepage https://www.sciencedirect.com/journal/toxicon and guide https://www.sciencedirect.com/journal/toxicon/publish/guide-for-authors (Article types, Peer review, Writing and formatting, Research data, AI disclosure and figures; case report section headed for Toxicon: X); APC discrepancy checked 2027-01-02 against the open access options and Journal Insights pages linked above; ISSN Portal https://portal.issn.org/resource/ISSN/0041-0101 and https://portal.issn.org/resource/ISSN/1879-3150; linked clinical-report PDF and Elsevier December 2026 policy at above URLs; comparison scopes https://www.sciencedirect.com/journal/toxicon-x and https://www.sciencedirect.com/journal/toxicology-letters. -->
