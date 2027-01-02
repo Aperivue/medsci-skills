@@ -160,6 +160,11 @@ the figure types that do not yet have a generator.
   censored / treatment-free kept as states** so each axis sums to the index cohort, ribbon width on one
   scale with n and % per stratum, the **line-of-therapy algorithm** and follow-up in the caption; never
   a treatment-effect claim and never a timing view. Pairs `swimmer_plot.md` and `cumulative_incidence.md`.
+- `meta_regression_bubble.md` — random-effects meta-regression bubble plot: effect on the analysis
+  scale against a study-level covariate with its unit, **bubble area = random-effects weight (stated)**,
+  null line, fitted line over the observed range only with a 95% band, slope with CI, residual τ² and
+  k in the caption; never read as patient-level effect modification, not below ~10 studies per
+  covariate, no baseline-risk axis without a method built for it. Pairs `forest_plot.md` and `funnel_plot.md`.
 
 ## Curator guidelines (for adding more)
 
