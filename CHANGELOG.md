@@ -86,9 +86,9 @@
   Contributed by @DevMankad1 (#852).
 - **`/self-review`, P values in scientific notation:** the check that recomputes P from a test statistic read
   `P = 1.0 × 10⁻⁴` as 1.0, so a correct sentence got a Major alert and a wrong `P < 1 × 10⁻⁴` passed as OK. Superscripts,
-  LaTeX (`1.0 \times 10^{-4}`) and a bare `10⁻⁴` are now read in full, and an exponent it cannot read is reported as not
-  assessed. Two forms are still cut short: a dot with no spaces (`1·10⁻⁴`) and separate math marks
-  (`1 $\times$ 10$^{-4}$`). Contributed by @chenyangsu (#858).
+  LaTeX (`1.0 \times 10^{-4}`) and a bare `10⁻⁴` are now read in full, and most exponents it cannot read are reported as
+  not assessed. Some forms are still cut short, for example a dot with no spaces (`1.0·10⁻⁴`), separate math marks
+  (`1.0 $\times$ 10$^{-4}$`) and LaTeX spacing (`1.0\,\times\,10^{-4}`). Contributed by @chenyangsu (#858).
 
 ### Contributors to this version
 
